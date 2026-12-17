@@ -1,0 +1,198 @@
+{
+  "linear_benchmark": {
+    "meta_1d_weight_fprop_dgrad_mismatch_rel_mse": 0.0033237098653511824,
+    "MXFP4 + FWHT(B=32) + Bwd-SR [L1 Base]": {
+      "fprop_rel_mse": 0.02373887239760518,
+      "fprop_sqnr_db": 16.245399139883517,
+      "dgrad_rel_mse": 0.054165292414795445,
+      "dgrad_rel_bias2": 0.0008122469188060981,
+      "dgrad_rel_var": 0.05335304549598935,
+      "wgrad_rel_mse": 0.036347242571801414,
+      "wgrad_rel_bias2": 0.0005702351149768572,
+      "wgrad_rel_var": 0.03577700745682456,
+      "fprop_dgrad_w_mismatch": 0.0033237098653511824
+    },
+    "Pathway A: MXFP4 + FWHT(B=64) + Bwd-SR": {
+      "fprop_rel_mse": 0.024801956652369714,
+      "fprop_sqnr_db": 16.055140558751173,
+      "dgrad_rel_mse": 0.053071721536636494,
+      "dgrad_rel_bias2": 0.000775593888416871,
+      "dgrad_rel_var": 0.05229612764821962,
+      "wgrad_rel_mse": 0.039493924890988095,
+      "wgrad_rel_bias2": 0.0008951899756719125,
+      "wgrad_rel_var": 0.03859873491531618,
+      "fprop_dgrad_w_mismatch": 0.0033237098653511824
+    },
+    "Pathway A: MXFP4 + FWHT(B=128) + Bwd-SR": {
+      "fprop_rel_mse": 0.02447016984471214,
+      "fprop_sqnr_db": 16.113630162483222,
+      "dgrad_rel_mse": 0.05490611357189248,
+      "dgrad_rel_bias2": 0.0008832295037623924,
+      "dgrad_rel_var": 0.054022884068130085,
+      "wgrad_rel_mse": 0.03580949973664491,
+      "wgrad_rel_bias2": 0.0007187782724414778,
+      "wgrad_rel_var": 0.03509072146420344,
+      "fprop_dgrad_w_mismatch": 0.0033237098653511824
+    },
+    "Pathway B: MXFP4 2D-W(32x32) no-Had": {
+      "fprop_rel_mse": 0.04645660424167995,
+      "fprop_sqnr_db": 13.329525382507622,
+      "dgrad_rel_mse": 0.07790066248115066,
+      "dgrad_rel_bias2": 0.021931185915653097,
+      "dgrad_rel_var": 0.05596947656549756,
+      "wgrad_rel_mse": 0.08483815827944735,
+      "wgrad_rel_bias2": 0.0011049887310502844,
+      "wgrad_rel_var": 0.08373316954839706,
+      "fprop_dgrad_w_mismatch": 0.0
+    },
+    "Pathway B: MXFP4 2D-W(32x32) + Dual-Had": {
+      "fprop_rel_mse": 0.03153629874937377,
+      "fprop_sqnr_db": 15.011892788906739,
+      "dgrad_rel_mse": 0.04912624901310517,
+      "dgrad_rel_bias2": 0.022942054729071706,
+      "dgrad_rel_var": 0.026184194284033464,
+      "wgrad_rel_mse": 0.03742718113355512,
+      "wgrad_rel_bias2": 0.0006332476424535911,
+      "wgrad_rel_var": 0.03679393349110153,
+      "fprop_dgrad_w_mismatch": 0.0
+    },
+    "Pathway C: NVFP4 (Blk16 E4M3) no-FWHT": {
+      "fprop_rel_mse": 0.020582901158591942,
+      "fprop_sqnr_db": 16.86493411479903,
+      "dgrad_rel_mse": 0.044991083869768876,
+      "dgrad_rel_bias2": 0.0006609995083026161,
+      "dgrad_rel_var": 0.04433008436146626,
+      "wgrad_rel_mse": 0.039161808385659275,
+      "wgrad_rel_bias2": 0.0010725260783296115,
+      "wgrad_rel_var": 0.038089282307329664,
+      "fprop_dgrad_w_mismatch": 0.0033237098653511824
+    },
+    "Pathway C: NVFP4 (Blk16 E4M3 ceil)+FWHT32": {
+      "fprop_rel_mse": 0.024472406868204358,
+      "fprop_sqnr_db": 16.113233155613344,
+      "dgrad_rel_mse": 0.04541571451164761,
+      "dgrad_rel_bias2": 0.0006605677270628961,
+      "dgrad_rel_var": 0.04475514678458471,
+      "wgrad_rel_mse": 0.032761945690335775,
+      "wgrad_rel_bias2": 0.0005918975135539793,
+      "wgrad_rel_var": 0.0321700481767818,
+      "fprop_dgrad_w_mismatch": 0.0033237098653511824
+    },
+    "Pathway C: NVFP4 (Blk16 E4M3 rtne)+FWHT32": {
+      "fprop_rel_mse": 0.02004099018687981,
+      "fprop_sqnr_db": 16.980808246174547,
+      "dgrad_rel_mse": 0.03757103560805889,
+      "dgrad_rel_bias2": 0.0007746146763974078,
+      "dgrad_rel_var": 0.03679642093166148,
+      "wgrad_rel_mse": 0.027321685380941284,
+      "wgrad_rel_bias2": 0.00038339106880196653,
+      "wgrad_rel_var": 0.026938294312139316,
+      "fprop_dgrad_w_mismatch": 0.0033237098653511824
+    },
+    "Pathway C Ref: MXFP4 (ocp_floor)+FWHT32": {
+      "fprop_rel_mse": 0.024407023616991264,
+      "fprop_sqnr_db": 16.124851786135373,
+      "dgrad_rel_mse": 0.0497889659221672,
+      "dgrad_rel_bias2": 0.003758085922567313,
+      "dgrad_rel_var": 0.046030879999599886,
+      "wgrad_rel_mse": 0.033063232295148196,
+      "wgrad_rel_bias2": 0.009420014756771046,
+      "wgrad_rel_var": 0.023643217538377153,
+      "fprop_dgrad_w_mismatch": 0.0033237098653511824
+    },
+    "Pathway D Ref: MXFP8 (E4M3+Blk32 E8M0)": {
+      "fprop_rel_mse": 0.0014537525164767316,
+      "fprop_sqnr_db": 28.375095204897978,
+      "dgrad_rel_mse": 0.003141631519871371,
+      "dgrad_rel_bias2": 5.447766597889341e-05,
+      "dgrad_rel_var": 0.0030871538538924776,
+      "wgrad_rel_mse": 0.002439255475982062,
+      "wgrad_rel_bias2": 3.3013431402180455e-05,
+      "wgrad_rel_var": 0.0024062420445798813,
+      "fprop_dgrad_w_mismatch": 0.0033237098653511824
+    }
+  },
+  "long_horizon_600": {
+    "FP32 Baseline": {
+      "val_150": 1.6463395357131958,
+      "val_400": 1.503128170967102,
+      "val_600": 1.4850019216537476,
+      "best_val": 1.4850019216537476,
+      "gap_vs_fp32_600_pct": 0.0,
+      "gap_vs_bf16_600_pct": 0.09051221477001863,
+      "elapsed_sec": 12.871882804000052
+    },
+    "BF16 Baseline": {
+      "val_150": 1.653592586517334,
+      "val_400": 1.5019503831863403,
+      "val_600": 1.483659029006958,
+      "best_val": 1.483659029006958,
+      "gap_vs_fp32_600_pct": -0.09043036424451632,
+      "gap_vs_bf16_600_pct": 0.0,
+      "elapsed_sec": 16.87009474200022
+    },
+    "L1 Base: MXFP4+FWHT(32)+Bwd-SR": {
+      "val_150": 1.7311655282974243,
+      "val_400": 1.5091968774795532,
+      "val_600": 1.4917292594909668,
+      "best_val": 1.4917292594909668,
+      "gap_vs_fp32_600_pct": 0.45301879675195644,
+      "gap_vs_bf16_600_pct": 0.5439410488682398,
+      "elapsed_sec": 136.27521873099977
+    },
+    "Pathway A: MXFP4+FWHT(64)+Bwd-SR": {
+      "val_150": 1.8554807901382446,
+      "val_400": 1.5169121026992798,
+      "val_600": 1.4989986419677734,
+      "best_val": 1.4989986419677734,
+      "gap_vs_fp32_600_pct": 0.9425388688008339,
+      "gap_vs_bf16_600_pct": 1.0339041963760724,
+      "elapsed_sec": 136.68263026299974
+    },
+    "Pathway A: MXFP4+FWHT(128)+Bwd-SR": {
+      "val_150": 1.744686245918274,
+      "val_400": 1.5146592855453491,
+      "val_600": 1.4928979873657227,
+      "best_val": 1.4928979873657227,
+      "gap_vs_fp32_600_pct": 0.5317209086963185,
+      "gap_vs_bf16_600_pct": 0.6227143958371933,
+      "elapsed_sec": 126.10583934799979
+    },
+    "Pathway B: MXFP4 2D-W+DualHad": {
+      "val_150": 1.7942925691604614,
+      "val_400": 1.5068556070327759,
+      "val_600": 1.4886491298675537,
+      "best_val": 1.4886491298675537,
+      "gap_vs_fp32_600_pct": 0.24560292890021987,
+      "gap_vs_bf16_600_pct": 0.3363374443207261,
+      "elapsed_sec": 115.53161465700032
+    },
+    "Pathway C: NVFP4(Blk16)+FWHT(32)": {
+      "val_150": 1.6842104196548462,
+      "val_400": 1.5058913230895996,
+      "val_600": 1.4888066053390503,
+      "best_val": 1.4888066053390503,
+      "gap_vs_fp32_600_pct": 0.25620732403266605,
+      "gap_vs_bf16_600_pct": 0.3469514377260696,
+      "elapsed_sec": 115.32497356699969
+    },
+    "Pathway D1: MXFP4 + MXFP8(w2)": {
+      "val_150": 1.8282296657562256,
+      "val_400": 1.511179804801941,
+      "val_600": 1.494720458984375,
+      "best_val": 1.494720458984375,
+      "gap_vs_fp32_600_pct": 0.6544461114100482,
+      "gap_vs_bf16_600_pct": 0.7455506798499804,
+      "elapsed_sec": 107.66956895199837
+    },
+    "Pathway D2: MXFP4 + MXFP8(L1)": {
+      "val_150": 1.8232862949371338,
+      "val_400": 1.5300748348236084,
+      "val_600": 1.4886772632598877,
+      "best_val": 1.4886772632598877,
+      "gap_vs_fp32_600_pct": 0.2474974309829279,
+      "gap_vs_bf16_600_pct": 0.33823366115922804,
+      "elapsed_sec": 93.32494910199966
+    }
+  }
+}

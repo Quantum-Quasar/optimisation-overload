@@ -1,0 +1,1452 @@
+{
+  "small_batch": {
+    "batch_size": 8,
+    "steps": 350,
+    "target_val": 2.30295,
+    "target_recall": 2.7791,
+    "optimizers": {
+      "AdamW": {
+        "lr": 0.006,
+        "state_bytes": 870912,
+        "fb_flops_per_step": 169869312,
+        "opt_flops_per_step": 1306368,
+        "opt_flops_pct": 0.76,
+        "ms_per_step": 20.432,
+        "ms_fb": 18.319,
+        "ms_opt": 2.113,
+        "opt_time_pct": 10.34,
+        "final_val_loss": 2.30309,
+        "best_val_loss": 2.30295,
+        "final_recall_loss": 2.7791,
+        "best_recall_loss": 2.7791,
+        "curve": [
+          {
+            "step": 0,
+            "wall_s": 0.0,
+            "total_flops": 0,
+            "val_loss": 4.16954,
+            "recall_loss": 4.15817
+          },
+          {
+            "step": 25,
+            "wall_s": 0.48,
+            "total_flops": 4279392000,
+            "val_loss": 2.85237,
+            "recall_loss": 3.04025
+          },
+          {
+            "step": 50,
+            "wall_s": 0.931,
+            "total_flops": 8558784000,
+            "val_loss": 2.51879,
+            "recall_loss": 2.88662
+          },
+          {
+            "step": 75,
+            "wall_s": 1.521,
+            "total_flops": 12838176000,
+            "val_loss": 2.45923,
+            "recall_loss": 2.82547
+          },
+          {
+            "step": 100,
+            "wall_s": 2.009,
+            "total_flops": 17117568000,
+            "val_loss": 2.4056,
+            "recall_loss": 2.83937
+          },
+          {
+            "step": 125,
+            "wall_s": 2.717,
+            "total_flops": 21396960000,
+            "val_loss": 2.39353,
+            "recall_loss": 2.80803
+          },
+          {
+            "step": 150,
+            "wall_s": 3.346,
+            "total_flops": 25676352000,
+            "val_loss": 2.38049,
+            "recall_loss": 2.84449
+          },
+          {
+            "step": 175,
+            "wall_s": 3.94,
+            "total_flops": 29955744000,
+            "val_loss": 2.37344,
+            "recall_loss": 2.8073
+          },
+          {
+            "step": 200,
+            "wall_s": 4.45,
+            "total_flops": 34235136000,
+            "val_loss": 2.36235,
+            "recall_loss": 2.82481
+          },
+          {
+            "step": 225,
+            "wall_s": 4.865,
+            "total_flops": 38514528000,
+            "val_loss": 2.33753,
+            "recall_loss": 2.79986
+          },
+          {
+            "step": 250,
+            "wall_s": 5.357,
+            "total_flops": 42793920000,
+            "val_loss": 2.33114,
+            "recall_loss": 2.79634
+          },
+          {
+            "step": 275,
+            "wall_s": 5.758,
+            "total_flops": 47073312000,
+            "val_loss": 2.3165,
+            "recall_loss": 2.79535
+          },
+          {
+            "step": 300,
+            "wall_s": 6.189,
+            "total_flops": 51352704000,
+            "val_loss": 2.31342,
+            "recall_loss": 2.80098
+          },
+          {
+            "step": 325,
+            "wall_s": 6.651,
+            "total_flops": 55632096000,
+            "val_loss": 2.30295,
+            "recall_loss": 2.78438
+          },
+          {
+            "step": 350,
+            "wall_s": 7.151,
+            "total_flops": 59911488000,
+            "val_loss": 2.30309,
+            "recall_loss": 2.7791
+          }
+        ],
+        "to_adamw_val_target": {
+          "step": 325.0,
+          "wall_s": 6.651,
+          "total_flops": 55632096000
+        },
+        "to_adamw_recall_target": {
+          "step": 350.0,
+          "wall_s": 7.151,
+          "total_flops": 59911488000
+        }
+      },
+      "ScheduleFree": {
+        "lr": 0.012,
+        "state_bytes": 870912,
+        "fb_flops_per_step": 169869312,
+        "opt_flops_per_step": 1524096,
+        "opt_flops_pct": 0.89,
+        "ms_per_step": 20.535,
+        "ms_fb": 18.207,
+        "ms_opt": 2.328,
+        "opt_time_pct": 11.33,
+        "final_val_loss": 2.29924,
+        "best_val_loss": 2.29924,
+        "final_recall_loss": 2.78145,
+        "best_recall_loss": 2.78145,
+        "curve": [
+          {
+            "step": 0,
+            "wall_s": 0.0,
+            "total_flops": 0,
+            "val_loss": 4.16954,
+            "recall_loss": 4.15817
+          },
+          {
+            "step": 25,
+            "wall_s": 0.625,
+            "total_flops": 4284835200,
+            "val_loss": 2.72245,
+            "recall_loss": 2.93254
+          },
+          {
+            "step": 50,
+            "wall_s": 1.227,
+            "total_flops": 8569670400,
+            "val_loss": 2.46218,
+            "recall_loss": 2.85039
+          },
+          {
+            "step": 75,
+            "wall_s": 1.67,
+            "total_flops": 12854505600,
+            "val_loss": 2.39601,
+            "recall_loss": 2.82581
+          },
+          {
+            "step": 100,
+            "wall_s": 2.202,
+            "total_flops": 17139340800,
+            "val_loss": 2.35046,
+            "recall_loss": 2.78762
+          },
+          {
+            "step": 125,
+            "wall_s": 2.702,
+            "total_flops": 21424176000,
+            "val_loss": 2.33327,
+            "recall_loss": 2.78382
+          },
+          {
+            "step": 150,
+            "wall_s": 3.146,
+            "total_flops": 25709011200,
+            "val_loss": 2.32698,
+            "recall_loss": 2.79294
+          },
+          {
+            "step": 175,
+            "wall_s": 3.563,
+            "total_flops": 29993846400,
+            "val_loss": 2.32636,
+            "recall_loss": 2.7901
+          },
+          {
+            "step": 200,
+            "wall_s": 4.113,
+            "total_flops": 34278681600,
+            "val_loss": 2.32142,
+            "recall_loss": 2.79103
+          },
+          {
+            "step": 225,
+            "wall_s": 4.592,
+            "total_flops": 38563516800,
+            "val_loss": 2.31301,
+            "recall_loss": 2.79344
+          },
+          {
+            "step": 250,
+            "wall_s": 5.033,
+            "total_flops": 42848352000,
+            "val_loss": 2.30895,
+            "recall_loss": 2.78426
+          },
+          {
+            "step": 275,
+            "wall_s": 5.526,
+            "total_flops": 47133187200,
+            "val_loss": 2.3073,
+            "recall_loss": 2.78785
+          },
+          {
+            "step": 300,
+            "wall_s": 6.021,
+            "total_flops": 51418022400,
+            "val_loss": 2.30578,
+            "recall_loss": 2.7912
+          },
+          {
+            "step": 325,
+            "wall_s": 6.623,
+            "total_flops": 55702857600,
+            "val_loss": 2.30189,
+            "recall_loss": 2.78715
+          },
+          {
+            "step": 350,
+            "wall_s": 7.187,
+            "total_flops": 59987692800,
+            "val_loss": 2.29924,
+            "recall_loss": 2.78145
+          }
+        ],
+        "to_adamw_val_target": {
+          "step": 318.19,
+          "wall_s": 6.459,
+          "total_flops": 54535267545
+        },
+        "to_adamw_recall_target": null
+      },
+      "Muon-Jordan5": {
+        "lr": 0.012,
+        "state_bytes": 477696,
+        "fb_flops_per_step": 169869312,
+        "opt_flops_per_step": 158002944,
+        "opt_flops_pct": 48.19,
+        "ms_per_step": 28.894,
+        "ms_fb": 18.421,
+        "ms_opt": 10.473,
+        "opt_time_pct": 36.25,
+        "final_val_loss": 2.29393,
+        "best_val_loss": 2.29393,
+        "final_recall_loss": 2.77773,
+        "best_recall_loss": 2.77773,
+        "curve": [
+          {
+            "step": 0,
+            "wall_s": 0.0,
+            "total_flops": 0,
+            "val_loss": 4.16954,
+            "recall_loss": 4.15817
+          },
+          {
+            "step": 25,
+            "wall_s": 0.732,
+            "total_flops": 8196806400,
+            "val_loss": 2.82917,
+            "recall_loss": 3.07138
+          },
+          {
+            "step": 50,
+            "wall_s": 1.422,
+            "total_flops": 16393612800,
+            "val_loss": 2.45859,
+            "recall_loss": 2.88182
+          },
+          {
+            "step": 75,
+            "wall_s": 2.079,
+            "total_flops": 24590419200,
+            "val_loss": 2.43346,
+            "recall_loss": 2.83595
+          },
+          {
+            "step": 100,
+            "wall_s": 2.891,
+            "total_flops": 32787225600,
+            "val_loss": 2.3772,
+            "recall_loss": 2.83072
+          },
+          {
+            "step": 125,
+            "wall_s": 3.663,
+            "total_flops": 40984032000,
+            "val_loss": 2.37116,
+            "recall_loss": 2.79857
+          },
+          {
+            "step": 150,
+            "wall_s": 4.363,
+            "total_flops": 49180838400,
+            "val_loss": 2.36502,
+            "recall_loss": 2.84183
+          },
+          {
+            "step": 175,
+            "wall_s": 5.073,
+            "total_flops": 57377644800,
+            "val_loss": 2.35372,
+            "recall_loss": 2.80065
+          },
+          {
+            "step": 200,
+            "wall_s": 5.802,
+            "total_flops": 65574451200,
+            "val_loss": 2.34365,
+            "recall_loss": 2.82771
+          },
+          {
+            "step": 225,
+            "wall_s": 6.504,
+            "total_flops": 73771257600,
+            "val_loss": 2.32212,
+            "recall_loss": 2.8021
+          },
+          {
+            "step": 250,
+            "wall_s": 7.229,
+            "total_flops": 81968064000,
+            "val_loss": 2.32434,
+            "recall_loss": 2.79719
+          },
+          {
+            "step": 275,
+            "wall_s": 7.985,
+            "total_flops": 90164870400,
+            "val_loss": 2.31078,
+            "recall_loss": 2.79416
+          },
+          {
+            "step": 300,
+            "wall_s": 8.687,
+            "total_flops": 98361676800,
+            "val_loss": 2.3058,
+            "recall_loss": 2.80032
+          },
+          {
+            "step": 325,
+            "wall_s": 9.417,
+            "total_flops": 106558483200,
+            "val_loss": 2.29681,
+            "recall_loss": 2.78221
+          },
+          {
+            "step": 350,
+            "wall_s": 10.113,
+            "total_flops": 114755289600,
+            "val_loss": 2.29393,
+            "recall_loss": 2.77773
+          }
+        ],
+        "to_adamw_val_target": {
+          "step": 307.93,
+          "wall_s": 8.918,
+          "total_flops": 100960219429
+        },
+        "to_adamw_recall_target": {
+          "step": 342.35,
+          "wall_s": 9.9,
+          "total_flops": 112248676928
+        }
+      },
+      "Muon-PE3": {
+        "lr": 0.012,
+        "state_bytes": 477696,
+        "fb_flops_per_step": 169869312,
+        "opt_flops_per_step": 95088384,
+        "opt_flops_pct": 35.89,
+        "ms_per_step": 26.48,
+        "ms_fb": 19.035,
+        "ms_opt": 7.445,
+        "opt_time_pct": 28.12,
+        "final_val_loss": 2.29413,
+        "best_val_loss": 2.29413,
+        "final_recall_loss": 2.78078,
+        "best_recall_loss": 2.78078,
+        "curve": [
+          {
+            "step": 0,
+            "wall_s": 0.0,
+            "total_flops": 0,
+            "val_loss": 4.16954,
+            "recall_loss": 4.15817
+          },
+          {
+            "step": 25,
+            "wall_s": 0.635,
+            "total_flops": 6623942400,
+            "val_loss": 2.83016,
+            "recall_loss": 3.06718
+          },
+          {
+            "step": 50,
+            "wall_s": 1.231,
+            "total_flops": 13247884800,
+            "val_loss": 2.45789,
+            "recall_loss": 2.87801
+          },
+          {
+            "step": 75,
+            "wall_s": 1.865,
+            "total_flops": 19871827200,
+            "val_loss": 2.43578,
+            "recall_loss": 2.83044
+          },
+          {
+            "step": 100,
+            "wall_s": 2.451,
+            "total_flops": 26495769600,
+            "val_loss": 2.37759,
+            "recall_loss": 2.83063
+          },
+          {
+            "step": 125,
+            "wall_s": 3.036,
+            "total_flops": 33119712000,
+            "val_loss": 2.37233,
+            "recall_loss": 2.7987
+          },
+          {
+            "step": 150,
+            "wall_s": 3.667,
+            "total_flops": 39743654400,
+            "val_loss": 2.36834,
+            "recall_loss": 2.84608
+          },
+          {
+            "step": 175,
+            "wall_s": 4.265,
+            "total_flops": 46367596800,
+            "val_loss": 2.35103,
+            "recall_loss": 2.79921
+          },
+          {
+            "step": 200,
+            "wall_s": 4.881,
+            "total_flops": 52991539200,
+            "val_loss": 2.34476,
+            "recall_loss": 2.8225
+          },
+          {
+            "step": 225,
+            "wall_s": 5.591,
+            "total_flops": 59615481600,
+            "val_loss": 2.32279,
+            "recall_loss": 2.80036
+          },
+          {
+            "step": 250,
+            "wall_s": 6.241,
+            "total_flops": 66239424000,
+            "val_loss": 2.32312,
+            "recall_loss": 2.79759
+          },
+          {
+            "step": 275,
+            "wall_s": 6.983,
+            "total_flops": 72863366400,
+            "val_loss": 2.31079,
+            "recall_loss": 2.79726
+          },
+          {
+            "step": 300,
+            "wall_s": 7.841,
+            "total_flops": 79487308800,
+            "val_loss": 2.30527,
+            "recall_loss": 2.80267
+          },
+          {
+            "step": 325,
+            "wall_s": 8.592,
+            "total_flops": 86111251200,
+            "val_loss": 2.29716,
+            "recall_loss": 2.78653
+          },
+          {
+            "step": 350,
+            "wall_s": 9.268,
+            "total_flops": 92735193600,
+            "val_loss": 2.29413,
+            "recall_loss": 2.78078
+          }
+        ],
+        "to_adamw_val_target": {
+          "step": 307.15,
+          "wall_s": 8.056,
+          "total_flops": 81382197378
+        },
+        "to_adamw_recall_target": null
+      },
+      "SOAP-2S": {
+        "lr": 0.006,
+        "state_bytes": 3623424,
+        "fb_flops_per_step": 169869312,
+        "opt_flops_per_step": 274984704,
+        "opt_flops_pct": 61.81,
+        "ms_per_step": 45.963,
+        "ms_fb": 20.31,
+        "ms_opt": 25.653,
+        "opt_time_pct": 55.81,
+        "final_val_loss": 2.29372,
+        "best_val_loss": 2.29372,
+        "final_recall_loss": 2.78077,
+        "best_recall_loss": 2.78077,
+        "curve": [
+          {
+            "step": 0,
+            "wall_s": 0.0,
+            "total_flops": 0,
+            "val_loss": 4.16954,
+            "recall_loss": 4.15817
+          },
+          {
+            "step": 25,
+            "wall_s": 1.188,
+            "total_flops": 11121350400,
+            "val_loss": 2.81492,
+            "recall_loss": 3.04774
+          },
+          {
+            "step": 50,
+            "wall_s": 2.373,
+            "total_flops": 22242700800,
+            "val_loss": 2.4617,
+            "recall_loss": 2.88783
+          },
+          {
+            "step": 75,
+            "wall_s": 3.478,
+            "total_flops": 33364051200,
+            "val_loss": 2.43439,
+            "recall_loss": 2.82861
+          },
+          {
+            "step": 100,
+            "wall_s": 4.638,
+            "total_flops": 44485401600,
+            "val_loss": 2.37108,
+            "recall_loss": 2.81825
+          },
+          {
+            "step": 125,
+            "wall_s": 5.676,
+            "total_flops": 55606752000,
+            "val_loss": 2.37334,
+            "recall_loss": 2.80976
+          },
+          {
+            "step": 150,
+            "wall_s": 6.892,
+            "total_flops": 66728102400,
+            "val_loss": 2.362,
+            "recall_loss": 2.83402
+          },
+          {
+            "step": 175,
+            "wall_s": 7.963,
+            "total_flops": 77849452800,
+            "val_loss": 2.354,
+            "recall_loss": 2.80224
+          },
+          {
+            "step": 200,
+            "wall_s": 9.183,
+            "total_flops": 88970803200,
+            "val_loss": 2.34492,
+            "recall_loss": 2.8265
+          },
+          {
+            "step": 225,
+            "wall_s": 10.257,
+            "total_flops": 100092153600,
+            "val_loss": 2.32141,
+            "recall_loss": 2.80108
+          },
+          {
+            "step": 250,
+            "wall_s": 11.407,
+            "total_flops": 111213504000,
+            "val_loss": 2.32204,
+            "recall_loss": 2.79459
+          },
+          {
+            "step": 275,
+            "wall_s": 12.496,
+            "total_flops": 122334854400,
+            "val_loss": 2.30999,
+            "recall_loss": 2.79601
+          },
+          {
+            "step": 300,
+            "wall_s": 13.75,
+            "total_flops": 133456204800,
+            "val_loss": 2.30461,
+            "recall_loss": 2.80079
+          },
+          {
+            "step": 325,
+            "wall_s": 14.852,
+            "total_flops": 144577555200,
+            "val_loss": 2.29693,
+            "recall_loss": 2.78542
+          },
+          {
+            "step": 350,
+            "wall_s": 16.087,
+            "total_flops": 155698905600,
+            "val_loss": 2.29372,
+            "recall_loss": 2.78077
+          }
+        ],
+        "to_adamw_val_target": {
+          "step": 305.4,
+          "wall_s": 13.988,
+          "total_flops": 135860038349
+        },
+        "to_adamw_recall_target": null
+      },
+      "SOAP-1S": {
+        "lr": 0.006,
+        "state_bytes": 1264128,
+        "fb_flops_per_step": 169869312,
+        "opt_flops_per_step": 54783744,
+        "opt_flops_pct": 24.39,
+        "ms_per_step": 25.756,
+        "ms_fb": 19.126,
+        "ms_opt": 6.63,
+        "opt_time_pct": 25.74,
+        "final_val_loss": 2.29795,
+        "best_val_loss": 2.29795,
+        "final_recall_loss": 2.77993,
+        "best_recall_loss": 2.77993,
+        "curve": [
+          {
+            "step": 0,
+            "wall_s": 0.0,
+            "total_flops": 0,
+            "val_loss": 4.16954,
+            "recall_loss": 4.15817
+          },
+          {
+            "step": 25,
+            "wall_s": 0.674,
+            "total_flops": 5616326400,
+            "val_loss": 2.82711,
+            "recall_loss": 3.03229
+          },
+          {
+            "step": 50,
+            "wall_s": 1.311,
+            "total_flops": 11232652800,
+            "val_loss": 2.48059,
+            "recall_loss": 2.89338
+          },
+          {
+            "step": 75,
+            "wall_s": 1.984,
+            "total_flops": 16848979200,
+            "val_loss": 2.44041,
+            "recall_loss": 2.82746
+          },
+          {
+            "step": 100,
+            "wall_s": 2.649,
+            "total_flops": 22465305600,
+            "val_loss": 2.38131,
+            "recall_loss": 2.82457
+          },
+          {
+            "step": 125,
+            "wall_s": 3.317,
+            "total_flops": 28081632000,
+            "val_loss": 2.38601,
+            "recall_loss": 2.8097
+          },
+          {
+            "step": 150,
+            "wall_s": 3.975,
+            "total_flops": 33697958400,
+            "val_loss": 2.37208,
+            "recall_loss": 2.84429
+          },
+          {
+            "step": 175,
+            "wall_s": 4.651,
+            "total_flops": 39314284800,
+            "val_loss": 2.36553,
+            "recall_loss": 2.80099
+          },
+          {
+            "step": 200,
+            "wall_s": 5.315,
+            "total_flops": 44930611200,
+            "val_loss": 2.3531,
+            "recall_loss": 2.82618
+          },
+          {
+            "step": 225,
+            "wall_s": 5.974,
+            "total_flops": 50546937600,
+            "val_loss": 2.32932,
+            "recall_loss": 2.8018
+          },
+          {
+            "step": 250,
+            "wall_s": 6.62,
+            "total_flops": 56163264000,
+            "val_loss": 2.32409,
+            "recall_loss": 2.79281
+          },
+          {
+            "step": 275,
+            "wall_s": 7.278,
+            "total_flops": 61779590400,
+            "val_loss": 2.3127,
+            "recall_loss": 2.79578
+          },
+          {
+            "step": 300,
+            "wall_s": 7.944,
+            "total_flops": 67395916800,
+            "val_loss": 2.30802,
+            "recall_loss": 2.80126
+          },
+          {
+            "step": 325,
+            "wall_s": 8.457,
+            "total_flops": 73012243200,
+            "val_loss": 2.29985,
+            "recall_loss": 2.78519
+          },
+          {
+            "step": 350,
+            "wall_s": 9.015,
+            "total_flops": 78628569600,
+            "val_loss": 2.29795,
+            "recall_loss": 2.77993
+          }
+        ],
+        "to_adamw_val_target": {
+          "step": 315.51,
+          "wall_s": 8.262,
+          "total_flops": 70881201359
+        },
+        "to_adamw_recall_target": null
+      }
+    }
+  },
+  "large_batch": {
+    "batch_size": 128,
+    "steps": 110,
+    "target_val": 2.28772,
+    "target_recall": 2.7758,
+    "optimizers": {
+      "AdamW": {
+        "lr": 0.006,
+        "state_bytes": 870912,
+        "fb_flops_per_step": 2717908992,
+        "opt_flops_per_step": 1306368,
+        "opt_flops_pct": 0.05,
+        "ms_per_step": 419.687,
+        "ms_fb": 417.427,
+        "ms_opt": 2.26,
+        "opt_time_pct": 0.54,
+        "final_val_loss": 2.28772,
+        "best_val_loss": 2.28772,
+        "final_recall_loss": 2.77736,
+        "best_recall_loss": 2.7758,
+        "curve": [
+          {
+            "step": 0,
+            "wall_s": 0.0,
+            "total_flops": 0,
+            "val_loss": 4.16954,
+            "recall_loss": 4.15817
+          },
+          {
+            "step": 10,
+            "wall_s": 4.28,
+            "total_flops": 27192153600,
+            "val_loss": 3.08077,
+            "recall_loss": 3.16325
+          },
+          {
+            "step": 20,
+            "wall_s": 8.897,
+            "total_flops": 54384307200,
+            "val_loss": 2.48224,
+            "recall_loss": 2.80564
+          },
+          {
+            "step": 30,
+            "wall_s": 12.924,
+            "total_flops": 81576460800,
+            "val_loss": 2.35809,
+            "recall_loss": 2.7758
+          },
+          {
+            "step": 40,
+            "wall_s": 16.916,
+            "total_flops": 108768614400,
+            "val_loss": 2.32293,
+            "recall_loss": 2.7809
+          },
+          {
+            "step": 50,
+            "wall_s": 21.262,
+            "total_flops": 135960768000,
+            "val_loss": 2.31597,
+            "recall_loss": 2.78104
+          },
+          {
+            "step": 60,
+            "wall_s": 25.65,
+            "total_flops": 163152921600,
+            "val_loss": 2.30986,
+            "recall_loss": 2.78056
+          },
+          {
+            "step": 70,
+            "wall_s": 29.822,
+            "total_flops": 190345075200,
+            "val_loss": 2.30618,
+            "recall_loss": 2.78132
+          },
+          {
+            "step": 80,
+            "wall_s": 33.327,
+            "total_flops": 217537228800,
+            "val_loss": 2.29701,
+            "recall_loss": 2.78406
+          },
+          {
+            "step": 90,
+            "wall_s": 37.012,
+            "total_flops": 244729382400,
+            "val_loss": 2.29041,
+            "recall_loss": 2.7804
+          },
+          {
+            "step": 100,
+            "wall_s": 41.495,
+            "total_flops": 271921536000,
+            "val_loss": 2.28935,
+            "recall_loss": 2.78223
+          },
+          {
+            "step": 110,
+            "wall_s": 46.166,
+            "total_flops": 299113689600,
+            "val_loss": 2.28772,
+            "recall_loss": 2.77736
+          }
+        ],
+        "to_adamw_val_target": {
+          "step": 110.0,
+          "wall_s": 46.166,
+          "total_flops": 299113689600
+        },
+        "to_adamw_recall_target": {
+          "step": 30.0,
+          "wall_s": 12.924,
+          "total_flops": 81576460800
+        }
+      },
+      "ScheduleFree": {
+        "lr": 0.006,
+        "state_bytes": 870912,
+        "fb_flops_per_step": 2717908992,
+        "opt_flops_per_step": 1524096,
+        "opt_flops_pct": 0.06,
+        "ms_per_step": 437.894,
+        "ms_fb": 435.012,
+        "ms_opt": 2.882,
+        "opt_time_pct": 0.66,
+        "final_val_loss": 2.28369,
+        "best_val_loss": 2.28369,
+        "final_recall_loss": 2.78053,
+        "best_recall_loss": 2.78053,
+        "curve": [
+          {
+            "step": 0,
+            "wall_s": 0.0,
+            "total_flops": 0,
+            "val_loss": 4.16954,
+            "recall_loss": 4.15817
+          },
+          {
+            "step": 10,
+            "wall_s": 4.834,
+            "total_flops": 27194330880,
+            "val_loss": 3.27192,
+            "recall_loss": 3.25817
+          },
+          {
+            "step": 20,
+            "wall_s": 9.858,
+            "total_flops": 54388661760,
+            "val_loss": 2.65593,
+            "recall_loss": 2.87923
+          },
+          {
+            "step": 30,
+            "wall_s": 14.545,
+            "total_flops": 81582992640,
+            "val_loss": 2.45449,
+            "recall_loss": 2.81408
+          },
+          {
+            "step": 40,
+            "wall_s": 19.125,
+            "total_flops": 108777323520,
+            "val_loss": 2.37171,
+            "recall_loss": 2.79736
+          },
+          {
+            "step": 50,
+            "wall_s": 23.527,
+            "total_flops": 135971654400,
+            "val_loss": 2.33236,
+            "recall_loss": 2.78845
+          },
+          {
+            "step": 60,
+            "wall_s": 28.004,
+            "total_flops": 163165985280,
+            "val_loss": 2.31014,
+            "recall_loss": 2.78447
+          },
+          {
+            "step": 70,
+            "wall_s": 32.481,
+            "total_flops": 190360316160,
+            "val_loss": 2.29967,
+            "recall_loss": 2.78218
+          },
+          {
+            "step": 80,
+            "wall_s": 36.923,
+            "total_flops": 217554647040,
+            "val_loss": 2.29414,
+            "recall_loss": 2.78171
+          },
+          {
+            "step": 90,
+            "wall_s": 40.934,
+            "total_flops": 244748977920,
+            "val_loss": 2.28953,
+            "recall_loss": 2.78118
+          },
+          {
+            "step": 100,
+            "wall_s": 44.488,
+            "total_flops": 271943308800,
+            "val_loss": 2.28601,
+            "recall_loss": 2.78224
+          },
+          {
+            "step": 110,
+            "wall_s": 48.168,
+            "total_flops": 299137639680,
+            "val_loss": 2.28369,
+            "recall_loss": 2.78053
+          }
+        ],
+        "to_adamw_val_target": {
+          "step": 95.14,
+          "wall_s": 42.761,
+          "total_flops": 258732426469
+        },
+        "to_adamw_recall_target": null
+      },
+      "Muon-Jordan5": {
+        "lr": 0.02,
+        "state_bytes": 477696,
+        "fb_flops_per_step": 2717908992,
+        "opt_flops_per_step": 158002944,
+        "opt_flops_pct": 5.49,
+        "ms_per_step": 379.829,
+        "ms_fb": 370.222,
+        "ms_opt": 9.607,
+        "opt_time_pct": 2.53,
+        "final_val_loss": 2.25301,
+        "best_val_loss": 2.25301,
+        "final_recall_loss": 2.72292,
+        "best_recall_loss": 2.72292,
+        "curve": [
+          {
+            "step": 0,
+            "wall_s": 0.0,
+            "total_flops": 0,
+            "val_loss": 4.16954,
+            "recall_loss": 4.15817
+          },
+          {
+            "step": 10,
+            "wall_s": 3.879,
+            "total_flops": 28759119360,
+            "val_loss": 3.03701,
+            "recall_loss": 3.15627
+          },
+          {
+            "step": 20,
+            "wall_s": 8.09,
+            "total_flops": 57518238720,
+            "val_loss": 2.40566,
+            "recall_loss": 2.80013
+          },
+          {
+            "step": 30,
+            "wall_s": 11.922,
+            "total_flops": 86277358080,
+            "val_loss": 2.32485,
+            "recall_loss": 2.77413
+          },
+          {
+            "step": 40,
+            "wall_s": 15.736,
+            "total_flops": 115036477440,
+            "val_loss": 2.30466,
+            "recall_loss": 2.77622
+          },
+          {
+            "step": 50,
+            "wall_s": 19.686,
+            "total_flops": 143795596800,
+            "val_loss": 2.29872,
+            "recall_loss": 2.77912
+          },
+          {
+            "step": 60,
+            "wall_s": 23.494,
+            "total_flops": 172554716160,
+            "val_loss": 2.29289,
+            "recall_loss": 2.7708
+          },
+          {
+            "step": 70,
+            "wall_s": 27.058,
+            "total_flops": 201313835520,
+            "val_loss": 2.27746,
+            "recall_loss": 2.77047
+          },
+          {
+            "step": 80,
+            "wall_s": 30.731,
+            "total_flops": 230072954880,
+            "val_loss": 2.27101,
+            "recall_loss": 2.77013
+          },
+          {
+            "step": 90,
+            "wall_s": 34.387,
+            "total_flops": 258832074240,
+            "val_loss": 2.26171,
+            "recall_loss": 2.75901
+          },
+          {
+            "step": 100,
+            "wall_s": 38.044,
+            "total_flops": 287591193600,
+            "val_loss": 2.25611,
+            "recall_loss": 2.74549
+          },
+          {
+            "step": 110,
+            "wall_s": 41.781,
+            "total_flops": 316350312960,
+            "val_loss": 2.25301,
+            "recall_loss": 2.72292
+          }
+        ],
+        "to_adamw_val_target": {
+          "step": 63.35,
+          "wall_s": 24.688,
+          "total_flops": 182190791797
+        },
+        "to_adamw_recall_target": {
+          "step": 29.36,
+          "wall_s": 11.676,
+          "total_flops": 84430137721
+        }
+      },
+      "Muon-PE3": {
+        "lr": 0.02,
+        "state_bytes": 477696,
+        "fb_flops_per_step": 2717908992,
+        "opt_flops_per_step": 95088384,
+        "opt_flops_pct": 3.38,
+        "ms_per_step": 341.329,
+        "ms_fb": 335.571,
+        "ms_opt": 5.758,
+        "opt_time_pct": 1.69,
+        "final_val_loss": 2.25022,
+        "best_val_loss": 2.25022,
+        "final_recall_loss": 2.71035,
+        "best_recall_loss": 2.71035,
+        "curve": [
+          {
+            "step": 0,
+            "wall_s": 0.0,
+            "total_flops": 0,
+            "val_loss": 4.16954,
+            "recall_loss": 4.15817
+          },
+          {
+            "step": 10,
+            "wall_s": 3.723,
+            "total_flops": 28129973760,
+            "val_loss": 3.05079,
+            "recall_loss": 3.17139
+          },
+          {
+            "step": 20,
+            "wall_s": 7.437,
+            "total_flops": 56259947520,
+            "val_loss": 2.39802,
+            "recall_loss": 2.80083
+          },
+          {
+            "step": 30,
+            "wall_s": 11.349,
+            "total_flops": 84389921280,
+            "val_loss": 2.32366,
+            "recall_loss": 2.77559
+          },
+          {
+            "step": 40,
+            "wall_s": 15.09,
+            "total_flops": 112519895040,
+            "val_loss": 2.30454,
+            "recall_loss": 2.77719
+          },
+          {
+            "step": 50,
+            "wall_s": 18.838,
+            "total_flops": 140649868800,
+            "val_loss": 2.29858,
+            "recall_loss": 2.7777
+          },
+          {
+            "step": 60,
+            "wall_s": 21.983,
+            "total_flops": 168779842560,
+            "val_loss": 2.28759,
+            "recall_loss": 2.77192
+          },
+          {
+            "step": 70,
+            "wall_s": 25.135,
+            "total_flops": 196909816320,
+            "val_loss": 2.27561,
+            "recall_loss": 2.77159
+          },
+          {
+            "step": 80,
+            "wall_s": 28.262,
+            "total_flops": 225039790080,
+            "val_loss": 2.26687,
+            "recall_loss": 2.76722
+          },
+          {
+            "step": 90,
+            "wall_s": 31.324,
+            "total_flops": 253169763840,
+            "val_loss": 2.25771,
+            "recall_loss": 2.75537
+          },
+          {
+            "step": 100,
+            "wall_s": 34.573,
+            "total_flops": 281299737600,
+            "val_loss": 2.25322,
+            "recall_loss": 2.74044
+          },
+          {
+            "step": 110,
+            "wall_s": 37.546,
+            "total_flops": 309429711360,
+            "val_loss": 2.25022,
+            "recall_loss": 2.71035
+          }
+        ],
+        "to_adamw_val_target": {
+          "step": 59.88,
+          "wall_s": 21.946,
+          "total_flops": 168447094917
+        },
+        "to_adamw_recall_target": {
+          "step": 29.92,
+          "wall_s": 11.316,
+          "total_flops": 84155876331
+        }
+      },
+      "SOAP-2S": {
+        "lr": 0.008,
+        "state_bytes": 3623424,
+        "fb_flops_per_step": 2717908992,
+        "opt_flops_per_step": 274984704,
+        "opt_flops_pct": 9.19,
+        "ms_per_step": 314.975,
+        "ms_fb": 298.108,
+        "ms_opt": 16.867,
+        "opt_time_pct": 5.36,
+        "final_val_loss": 2.26082,
+        "best_val_loss": 2.26082,
+        "final_recall_loss": 2.77874,
+        "best_recall_loss": 2.7766,
+        "curve": [
+          {
+            "step": 0,
+            "wall_s": 0.0,
+            "total_flops": 0,
+            "val_loss": 4.16954,
+            "recall_loss": 4.15817
+          },
+          {
+            "step": 10,
+            "wall_s": 3.175,
+            "total_flops": 29928936960,
+            "val_loss": 2.94023,
+            "recall_loss": 3.01941
+          },
+          {
+            "step": 20,
+            "wall_s": 6.613,
+            "total_flops": 59857873920,
+            "val_loss": 2.38828,
+            "recall_loss": 2.79462
+          },
+          {
+            "step": 30,
+            "wall_s": 10.143,
+            "total_flops": 89786810880,
+            "val_loss": 2.33242,
+            "recall_loss": 2.7784
+          },
+          {
+            "step": 40,
+            "wall_s": 13.436,
+            "total_flops": 119715747840,
+            "val_loss": 2.31846,
+            "recall_loss": 2.78014
+          },
+          {
+            "step": 50,
+            "wall_s": 16.795,
+            "total_flops": 149644684800,
+            "val_loss": 2.30401,
+            "recall_loss": 2.78546
+          },
+          {
+            "step": 60,
+            "wall_s": 20.237,
+            "total_flops": 179573621760,
+            "val_loss": 2.30019,
+            "recall_loss": 2.7766
+          },
+          {
+            "step": 70,
+            "wall_s": 23.73,
+            "total_flops": 209502558720,
+            "val_loss": 2.29431,
+            "recall_loss": 2.78388
+          },
+          {
+            "step": 80,
+            "wall_s": 27.115,
+            "total_flops": 239431495680,
+            "val_loss": 2.28457,
+            "recall_loss": 2.78651
+          },
+          {
+            "step": 90,
+            "wall_s": 29.579,
+            "total_flops": 269360432640,
+            "val_loss": 2.2759,
+            "recall_loss": 2.78239
+          },
+          {
+            "step": 100,
+            "wall_s": 32.087,
+            "total_flops": 299289369600,
+            "val_loss": 2.26832,
+            "recall_loss": 2.78429
+          },
+          {
+            "step": 110,
+            "wall_s": 34.647,
+            "total_flops": 329218306560,
+            "val_loss": 2.26082,
+            "recall_loss": 2.77874
+          }
+        ],
+        "to_adamw_val_target": {
+          "step": 76.77,
+          "wall_s": 26.02,
+          "total_flops": 229752219353
+        },
+        "to_adamw_recall_target": null
+      },
+      "SOAP-1S": {
+        "lr": 0.008,
+        "state_bytes": 1264128,
+        "fb_flops_per_step": 2717908992,
+        "opt_flops_per_step": 54783744,
+        "opt_flops_pct": 1.98,
+        "ms_per_step": 325.25,
+        "ms_fb": 320.42,
+        "ms_opt": 4.83,
+        "opt_time_pct": 1.49,
+        "final_val_loss": 2.28353,
+        "best_val_loss": 2.28353,
+        "final_recall_loss": 2.77446,
+        "best_recall_loss": 2.77446,
+        "curve": [
+          {
+            "step": 0,
+            "wall_s": 0.0,
+            "total_flops": 0,
+            "val_loss": 4.16954,
+            "recall_loss": 4.15817
+          },
+          {
+            "step": 10,
+            "wall_s": 3.152,
+            "total_flops": 27726927360,
+            "val_loss": 2.90689,
+            "recall_loss": 3.01584
+          },
+          {
+            "step": 20,
+            "wall_s": 6.386,
+            "total_flops": 55453854720,
+            "val_loss": 2.38358,
+            "recall_loss": 2.79356
+          },
+          {
+            "step": 30,
+            "wall_s": 9.124,
+            "total_flops": 83180782080,
+            "val_loss": 2.34867,
+            "recall_loss": 2.78073
+          },
+          {
+            "step": 40,
+            "wall_s": 11.657,
+            "total_flops": 110907709440,
+            "val_loss": 2.32956,
+            "recall_loss": 2.7779
+          },
+          {
+            "step": 50,
+            "wall_s": 14.142,
+            "total_flops": 138634636800,
+            "val_loss": 2.31069,
+            "recall_loss": 2.78235
+          },
+          {
+            "step": 60,
+            "wall_s": 17.757,
+            "total_flops": 166361564160,
+            "val_loss": 2.30374,
+            "recall_loss": 2.77482
+          },
+          {
+            "step": 70,
+            "wall_s": 21.299,
+            "total_flops": 194088491520,
+            "val_loss": 2.30062,
+            "recall_loss": 2.7806
+          },
+          {
+            "step": 80,
+            "wall_s": 24.81,
+            "total_flops": 221815418880,
+            "val_loss": 2.29481,
+            "recall_loss": 2.784
+          },
+          {
+            "step": 90,
+            "wall_s": 28.1,
+            "total_flops": 249542346240,
+            "val_loss": 2.28748,
+            "recall_loss": 2.77817
+          },
+          {
+            "step": 100,
+            "wall_s": 31.546,
+            "total_flops": 277269273600,
+            "val_loss": 2.28486,
+            "recall_loss": 2.77967
+          },
+          {
+            "step": 110,
+            "wall_s": 35.777,
+            "total_flops": 304996200960,
+            "val_loss": 2.28353,
+            "recall_loss": 2.77446
+          }
+        ],
+        "to_adamw_val_target": {
+          "step": 89.67,
+          "wall_s": 27.992,
+          "total_flops": 248634506872
+        },
+        "to_adamw_recall_target": {
+          "step": 58.7,
+          "wall_s": 17.287,
+          "total_flops": 162753013188
+        }
+      }
+    }
+  }
+}

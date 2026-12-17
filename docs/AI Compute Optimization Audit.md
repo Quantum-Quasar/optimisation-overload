@@ -559,3 +559,33 @@ To isolate Engram's memory-locality and dispatch properties without needing full
 - [x] Arithmetic, compilers & hardware (Winograd, structured ops, T-MAC vs. Engram, BitNet 1.58, QTIP/CurveTQ/CPTC rate-distortion bounds, SmoothQuant/AWQ/SpinQuant, Mirage/MPK megakernels, Piecewise CUDA Graphs, TileLang/ThunderKittens/CuTe DSL, DSM clusters, NPU dataflows, DVFS/DynamoLLM, SRAM/wafer-scale, HBM-PIM, photonic/analog limits, RandNLA & Count-Min Sketch)
 - [x] Engram case study (DeepSeek V4.1 48 IDs, TRT-LLM PR #20609, NVMe preprint `2611.13413`, CPU trace proposal)
 - [x] Ranked picks with hypotheses, baselines, gates, and falsification criteria
+
+---
+
+## 10. Empirical Lab Verdicts & Graveyard Registry
+
+> **Coordinator Synthesis (Waves 1–3, 13 Autonomous Research Labs):** Full code, proofs, unit tests, and structured failure reports live in each problem directory and `knowledge/ledgers/*.md` (indexed in `knowledge/INDEX.md` and `knowledge/BOARD.md`).
+
+### High-Confidence `[PROMISING]` Empirical Findings
+- **Hybrid Retrieval (`hybrid-wand-bounds/`):** Compiled C++20 AVX-512 Hybrid BMW with Certified INT8 Rank-4 Subspace Envelopes (`10.94 B/doc`) + Bădoiu–Clarkson MEB 1-center + Dense-Guided Warm-Start achieves **40.2×–115.8× p50 speedup** at $N=100	ext{K}$ (`0.24–0.59 ms` vs. AVX-512 brute-force) with **100.0% exact recall (0 false skips)**.
+- **KV-Cache Compression (`kv-eviction-quant-lab/`):** **Zero-Extra-Metadata KIVI + Quest Fusion** (setting KIVI Key group size $G = P$ so FP16 `(k_min, scale)` doubles as Quest's `(k_min, k_max)` envelope) delivers **5.71× HBM capacity compression AND +96.11% HBM bandwidth reduction** at `1.00` NIAH recall.
+- **Matrix-Preconditioned Optimizers (`muon-vs-adamw-opt/`):** BF16-safe **Polar-Express 3-step Muon** reaches AdamW target validation loss in **2.10× faster wall-clock / 1.78× fewer FLOPs** (`45%` less state memory); **Int8 Block-64 Momentum Muon** (`7.53×` less memory than FP32 AdamW) matches FP32 Muon within `+0.0001 nats`.
+- **FP4 Native Training (`mxfp4-hadamard-training/`):** **NVFP4 (Block-16 FP8-E4M3)** (`+0.35%` vs. BF16) and **2D Block-32×32 Weight Scaling + Dual-Axis Hadamard** (`+0.34%` vs. BF16, zero Fprop/Dgrad weight mismatch) with asymmetric `Fprop RTNE + Bwd-SR` clear the `<0.5%` BF16 parity gate.
+- **Pipeline Parallelism (`dualpipe-zbv-scheduler/`):** **DualPipeV** achieves **1.330×–1.439×** speedup over `ZB-V` under MoE All-to-All at `1.0×` weight memory; critical-path + local-search auto-scheduling beats `ZB-H1` by **+3.0%–5.2%** under tight HBM caps.
+- **RLVR Rollout Scheduling (`rlvr-rollout-scheduling/`):** **EAGLE-3 speculative rollout decoding** yields **2.44×–2.51× exact on-policy** speedup on 128× H100 veRL; **StreamRL** ($	au_{\max}=2$) yields **2.07×–2.41×** with bounded staleness.
+- **Video Sparse Attention (`video-sparse-attn-lab/`):** **Hybrid STA/Radial + 3%–5% `DualRep` anchors** (`max(mean-dot, peak-dot)`) cuts re-entry `StrL2` **16.9×** and hard-cut `StrL2` **7.8×** at `3.81×` FLOP reduction (`6.43×–7.27×` H100x with SageAttention2).
+- **Megakernels & CUDA Graphs (`mpk-megakernel-sched/`):** Exact $O(KM\log M)$ D&C DP bucketization cuts Piecewise CG padding waste to **11.21%–14.57%** (vs. `30.86%` Power-of-2 / `20.88%` vLLM-Heuristic); H100 4-way Attn-safe sub-megakernels capture **73.3%–81.0%** of idealized MPK gain with 0 spills.
+- **Agentic Serving (`agentic-cache-speculation/`):** Coordinated `bounded_p2c` + tail-only pruning + confidence-gated read-only PASTE cuts p99 task latency **1.48×** and p99 TTFT **3.04×** with 0 prefix invalidations.
+- **Rate-Distortion Quantization (`trellis-rate-distortion/`):** C++ $L=8$ lookup-free bitshift TCQ achieves $K_{	ext{eff}} = 3.796$ at 4 bits (`2.57×` lower MSE than MXFP4) in 4–5 SASS instructions.
+
+### Verified `[NOT PROMISING]` / Graveyard Dead Ends (Do Not Repeat Without Changing `breaks_at`)
+- **Full-Prefix Context Compaction Below $R^*$ (`agentic-cache-speculation/`):** Strictly worse than keeping cached KV when remaining turns $R < R^*$ (`5.19` turns H100 BF16 / `11.61` turns H200 FP8 at $ho=0.5$); naively stacking all 3 agentic papers regresses p99 by **1.79×**.
+- **Monolithic MPK Above $R^* = 184$ Regs/Thread on H100 (`mpk-megakernel-sched/`):** Collapses **3.4×–6.1×** vs. Piecewise CUDA Graphs once register spills thrash L1/HBM.
+- **Low-Rank Projected Muon / GaLore-Muon (`muon-vs-adamw-opt/`):** Wipes out **80%** of Muon's gain while using *more* memory than Int8 Muon (`1.50` vs. `1.06 B/param`) because low-rank truncation discards the tail singular directions Muon equalizes.
+- **All-SR, FWHT+RTNE Alone, & Wider Decoupled FWHT ($B=64/128$) (`mxfp4-hadamard-training/`):** `All-SR` degrades `+3.88%` via Jensen bias; `FWHT+RTNE` pushes small gradients into the E2M1 zero dead-zone; wider $B=64/128$ bleeds outliers into clean block-32 E8M0 scales.
+- **2-Bit PTQ in Small-Model Regimes (`trellis-rate-distortion/`):** Loses to 4-bit smaller layers in **20/20** iso-byte budget cells; `CurveTQ-LDL` without rotation collapses **25.1×** on $\pm 12\sigma$ extreme weight outliers.
+- **Permanent KV Eviction on NIAH/Multi-Turn & Unfused `xKV` (`kv-eviction-quant-lab/`):** StreamingLLM/H2O/SnapKV hit `0.00` NIAH recall; unfused `xKV` suffers decode BW inversion (`-103%` at $r=256$).
+- **Original `DualPipe` on Dense Models & Big-M MILP Beyond $M=12$ (`dualpipe-zbv-scheduler/`):** `DualPipe` runs `0.950×` vs. `ZB-V` at `2.0×` weight memory with no EP comm; Big-M MILP times out at $M \ge 12$.
+- **Static Disaggregated RL Pools, Off-Policy Staleness $	au \ge 8$, & Low-FLOP H20 Rollouts (`rlvr-rollout-scheduling/`):** Static pools gain only `1.02×–1.09×` (same 64K straggler barrier); $	au \ge 8$ hits a sharp convergence cliff; H20 turns compute-bound at $B \ge 16$.
+- **Token-Level 3D Video Windows & Unsmoothed SageAttention2 (`video-sparse-attn-lab/`):** Token-level 3D windows waste `62.5%–80.3%` masked MACs; unsmoothed Sage2 degrades `5.3×`.
+- **Full-$m$ Residual Box & Adaptive Per-Block Rank in Hybrid Retrieval (`hybrid-wand-bounds/`):** Full box loses `2.30×` to Euclidean ball in $m=128$; adaptive rank loses on P95 excess and memory vs. fixed INT8 $r=4$.
