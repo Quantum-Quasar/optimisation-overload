@@ -4,3 +4,6 @@ engram-cpu-benchmark/test_parity
 engram-cpu-benchmark/benchmark
 engram-cpu-benchmark/test_parity_loop2
 engram-cpu-benchmark/benchmark_loop2
+hybrid-wand-bounds/hybrid_bmw_cpp
+trellis-rate-distortion/bench_decode
+trellis-rate-distortion/libtcq.so

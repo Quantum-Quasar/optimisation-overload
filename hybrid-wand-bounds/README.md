@@ -2,89 +2,82 @@
 
 **Research Track:** Problem 4 (*Tight Certified Upper Bounds for Exact Hybrid Sparse+Dense Top-$k$ Retrieval*, Section 8 of `docs/AI Compute Optimization Audit.md`).
 
-This directory contains formal mathematical proofs (`PROOFS.md`), a runnable exact **Hybrid Block-Max WAND** engine (`hybrid_bmw.py`), and an exhaustive exactness & certification test suite (`test_exactness.py`) for exact full-corpus hybrid retrieval:
+This directory contains formal proofs (`PROOFS.md`), a Python reference engine + ablations (`hybrid_bmw.py`, `loop2_experiments.py`), an exhaustive exactness test suite (`test_exactness.py`), and a compiled **C++20 AVX-512** Hybrid BMW engine (`hybrid_bmw_cpp.cpp`) for exact full-corpus hybrid retrieval:
 
 $$s(q, d) = \alpha \, s_{\text{sparse}}(q, d) + (1 - \alpha) \, s_{\text{dense}}(q, d), \qquad \alpha \in [0, 1].$$
 
 ---
 
-## Key Result
+## Headline Results (Loop 1 + Loop 2)
 
-Jointly co-clustering documents (lexical SVD sketch + dense embeddings) into contiguous docID blocks paired with our **Local Rank-4 Orthogonal Residual-Subspace Bound** (`subspace`) and **Certified Min-Envelope** (`min_env`) exceeds the audit's $>70\%$ skip-rate target across **all** $\alpha \in \{0.1, 0.3, 0.5, 0.7, 0.9\}$ and **both** $k \in \{10, 100\}$ with **100.0% exact full-corpus top-$k$ recall (zero false skips)**:
-
-- **Correlated sparse/dense regime (`coclustered`, `min_env`):** **91.7%–93.6%** of documents skipped at $k = 10$ and **88.3%–92.9%** at $k = 100$ (vs. **0.0%–22.8%** for the trivial bound at $\alpha \in \{0.1, 0.3\}$).
-- **Adversarial orthogonal regime (`coclustered`, `min_env`, zero mutual information between lexical and dense topics):** **90.3%–98.0%** skipped at $k = 10$ and **82.4%–92.8%** at $k = 100$ — **refuting** the audit's falsification risk ($<20\%$ skip rate under orthogonal geometry) because dense bounds are evaluated on dense-coherent doc-blocks rather than raw lexical posting blocks.
+1. **Compiled C++20 AVX-512 Wall-Clock Speedups (Sapphire Rapids Xeon 8481C, 100.0% Exact Recall, 0 False Skips):**
+   - **$N = 100\text{K}$, Correlated ($k=10$):** `min_env_int8+W` achieves **0.26–0.45 ms p50** vs. **18.2–31.7 ms** compiled AVX-512 brute-force (**40.2×–107.5× speedup**, **97.5%–99.6% skip rate**); `ball_meb_int8` (**2.12 B/doc**) reaches **0.24–0.65 ms (28.0×–115.8× speedup)**.
+   - **$N = 100\text{K}$, Orthogonal (adversarial zero-MI sparse/dense):** `min_env_int8+W` achieves **0.41–0.58 ms p50** at $k=10$ (**40.1×–56.9× speedup**, **97.2%–99.4% skip rate**) and **0.81–1.70 ms p50** at $k=100$ (**13.8×–29.4× speedup**, **94.9%–98.5% skip rate**) — **refuting** the audit's $<20\%$ falsification risk.
+2. **Certified INT8 Subspace + Bădoiu–Clarkson MEB 1-Center (`PROOFS.md`, Theorem 5 & Prop. 5.1):**
+   - Quantizing $(c_B, V_B)$ to INT8 with Gram $\lambda_{\max}$ / Gershgorin correction $\gamma_B = 1/\hat{\lambda}_B$ cuts subspace metadata by **$3.7\times$** (**40.56 $\to$ 10.94 B/doc**, 2.1% of raw FP32 vectors) with **$<0.0001$** excess inflation and **0 violations**.
+   - Replacing mean centroids with Bădoiu–Clarkson MEB 1-centers shrinks mean block radius $R_B$ by **15.5%** (`0.7551 -> 0.6380`) and cuts p95 ball excess by **33.9%** (`0.9824 -> 0.6495`) at **2.12 B/doc** in INT8.
+3. **Dense-Guided Warm-Start ($W = \lceil k / B \rceil$) & SPLADE-Like Heavy-Tailed Postings:**
+   - Pre-scoring the top-$W$ highest-$U_{\text{dense}}$ blocks cures late-$\theta$ warmup, boosting correlated $k=10$ skip rates by **+5.3%–5.5%** (to **97.2%–98.9%**) and boosting heavy-tailed SPLADE-like postings (~120 nnz/doc, 12 expanded query terms) from **69.5%–83.9%** to **93.7%–96.3%** (+12.5%–24.4%).
+   - Regime limit proven (`PROOFS.md`, Theorem 6): warm-start requires $W \cdot B \ge k$ to initialize a finite $\theta_0$.
+4. **Dead End Identified — Adaptive Per-Block Rank $r_g \in \{0, 2, 4, 8\}$ (`[NOT PROMISING]`):**
+   - Variable per-block FP32 rank (avg $r=3.5$, 36.3 B/doc) yields worse p95 excess (`0.5847` vs. `0.5696` for fixed INT8 $r=4$ at 10.94 B/doc) and breaks uniform SIMD block evaluation.
 
 ---
 
-## Certified Bounds Summary (see [`PROOFS.md`](./PROOFS.md))
+## Certified Bounds Comparison ($N = 10\text{K}$, Co-Clustered, $m = 128$, $B = 64$)
 
-| Bound | Formula over doc-block $B$ ($|B| = 64$, $m = 128$) | FP32 Metadata | Co-Clustered Mean Excess | Co-Clustered P95 Excess | Violations |
+| Bound | Formula / Mechanism (`PROOFS.md`) | Metadata | Mean Excess | P95 Excess | Violations |
 | :--- | :--- | :---: | :---: | :---: | :---: |
-| **`trivial`** | $\|q\|_2 \max_{d \in B} \|v_d\|_2$ ($= 1$ on $\mathbb{S}^{m-1}$) | 0.06 B/doc | 0.8310 | 1.0316 | 0 |
-| **`ball`** | $q^\top c_B + \|q\|_2 R_B$ (Centroid + Radius) | 8.06 B/doc | 0.5926 | 0.9824 | 0 |
+| **`trivial`** | $\|q\|_2 \max_{d \in B}\|v_d\|_2$ | 0.06 B/doc | 0.8310 | 1.0316 | 0 |
+| **`ball_mean`** | $q^\top c_B + \|q\|_2 R_B$ (FP32 mean centroid) | 8.06 B/doc | 0.5926 | 0.9824 | 0 |
 | **`cap`** | $\cos(\max(0, \theta_q - \theta_B))$ (Spherical Cap) | 8.12 B/doc | 0.5453 | 0.8304 | 0 |
 | **`box`** | $q^\top c_B + \sum_{i=1}^m \max(q_i \underline{r}_{B,i}, q_i \overline{r}_{B,i})$ | 16.00 B/doc | 0.8452 | 1.0325 | 0 |
-| **`subspace`** | $q^\top c_B + \text{box}(V_B^\top q, \underline{z}_B, \overline{z}_B) + \|P_B^\perp q\|_2 R_{B,\perp}$ ($r=4$) | 40.56 B/doc | 0.4967 | 0.5697 | 0 |
-| **`min_env`** | $\min(U_{\text{ball}}, U_{\text{cap}}, U_{\text{sub}})$ | 40.75 B/doc | **0.4603** | **0.5503** | **0** |
-
-*Why full-$m$ `box` loses while rank-4 `subspace` wins:* On $m = 128$ dimensions with $|B| = 64$, a full coordinate box suffers an extreme-value penalty of $\sim\sqrt{(4\ln|B|)/\pi} \approx 2.30\times$ over the Euclidean ball (`PROOFS.md`, Theorem 2). Projecting onto each block's top-$4$ local singular vectors $V_B \in \mathbb{R}^{m \times 4}$ captures cluster elongation in a tiny 4-D box while bounding the remaining 124 orthogonal dimensions with $R_{B,\perp}$, cutting p95 excess by **42%** over `ball` (0.9824 $\to$ 0.5697) for only ~7.9% of raw FP32 embedding size (512 B/doc).
-
----
-
-## Empirical Skip Rates (Full-Corpus Exact Top-$k$, $N = 10{,}000$, $Q = 50$, $B = 64$)
-
-Every entry below achieved **100.0% exact full-corpus recall** (Phase 1 Hybrid BMW over $D_q$ + Phase 2 Certified Dense-Only Closure over $D \setminus D_q$).
-
-### Correlated Regime (Aligned Semantic-Lexical Topics)
-
-| $\alpha$ | $k$ | Unclustered `trivial` | Unclustered `ball` | Co-Clustered `trivial` | Co-Clustered `ball` | Co-Clustered `box` | Co-Clustered `subspace` | Co-Clustered `min_env` |
-| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| 0.1 | 10 | 0.00% | 0.00% | 0.00% | 66.88% | 22.83% | 90.52% | **91.74%** |
-| 0.3 | 10 | 22.98% | 5.89% | 22.77% | 74.88% | 42.43% | 92.17% | **92.49%** |
-| 0.5 | 10 | 95.59% | 90.85% | 93.10% | 87.49% | 76.92% | 92.37% | **93.10%** |
-| 0.7 | 10 | 97.85% | 97.64% | 93.42% | 92.88% | 92.61% | 92.99% | **93.42%** |
-| 0.9 | 10 | 98.14% | 98.12% | 93.60% | 93.44% | 93.35% | 93.47% | **93.60%** |
-| 0.1 | 100 | 0.00% | 0.00% | 0.00% | 60.73% | 11.43% | 84.65% | **88.25%** |
-| 0.3 | 100 | 0.00% | 0.00% | 0.00% | 65.55% | 20.33% | 89.36% | **91.18%** |
-| 0.5 | 100 | 24.25% | 13.57% | 24.66% | 73.33% | 39.11% | 91.70% | **92.28%** |
-| 0.7 | 100 | 83.48% | 70.42% | 86.91% | 85.55% | 71.81% | 92.22% | **92.83%** |
-| 0.9 | 100 | 84.45% | 84.45% | 89.01% | 91.69% | 89.45% | 92.71% | **92.85%** |
-
-### Orthogonal Regime (Independent Lexical & Dense Topics)
-
-| $\alpha$ | $k$ | Unclustered `trivial` | Unclustered `ball` | Co-Clustered `trivial` | Co-Clustered `ball` | Co-Clustered `box` | Co-Clustered `subspace` | Co-Clustered `min_env` |
-| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| 0.1 | 10 | 0.00% | 0.00% | 0.00% | 62.82% | 15.03% | 88.15% | **90.30%** |
-| 0.3 | 10 | 0.00% | 0.00% | 0.00% | 62.91% | 15.47% | 88.28% | **90.39%** |
-| 0.5 | 10 | 0.00% | 0.00% | 0.00% | 63.05% | 15.66% | 88.37% | **90.42%** |
-| 0.7 | 10 | 32.94% | 22.28% | 32.85% | 73.72% | 37.80% | 92.56% | **94.32%** |
-| 0.9 | 10 | 97.05% | 97.00% | 97.59% | 97.72% | 97.31% | 97.89% | **97.97%** |
-| 0.1 | 100 | 0.00% | 0.00% | 0.00% | 54.43% | 6.88% | 77.02% | **82.37%** |
-| 0.3 | 100 | 0.00% | 0.00% | 0.00% | 54.47% | 6.97% | 77.13% | **82.41%** |
-| 0.5 | 100 | 0.00% | 0.00% | 0.00% | 54.47% | 7.00% | 77.08% | **82.35%** |
-| 0.7 | 100 | 0.00% | 0.00% | 0.00% | 56.46% | 8.09% | 80.26% | **84.83%** |
-| 0.9 | 100 | 67.27% | 62.31% | 67.50% | 83.51% | 68.43% | 91.77% | **92.81%** |
-
-**Latency Note (Python vs. Native BLAS):** In this pure-Python reference engine at $N = 10{,}000$, `min_env` reduces Hybrid BMW query latency by **$2.2\times\text{--}3.5\times$** over `trivial` (e.g., 14.59 ms $\to$ 6.42 ms on correlated $\alpha=0.1, k=10$; 17.39 ms $\to$ 4.97 ms on orthogonal $\alpha=0.1, k=10$). However, raw NumPy BLAS brute-force (`dense_vecs @ q_dense`) runs in 0.25–1.5 ms at $N = 10\text{K}$ because the WAND cursor loop executes in interpreted Python while brute-force runs in C/BLAS. Converting the 82%–98% document skip rate into wall-clock speedups over BLAS at $N = 10^6\text{--}10^8$ requires a compiled C++/Rust SIMD engine (Loop 2 #1 below).
+| **`ball_meb`** | Bădoiu–Clarkson 1-center MEB Ball (INT8: 2.12 B/doc) | 8.06 / 2.12 B/doc | 0.4748 | 0.6495 | 0 |
+| **`subspace_fp32`** | Local rank-4 SVD box + $\|P_B^\perp q\|_2 R_{B,\perp}$ | 40.56 B/doc | 0.4967 | 0.5697 | 0 |
+| **`subspace_int8`** | INT8 $(c_B, V_B)$ + certified $\gamma_B = 1/\lambda_{\max}(\tilde{G}_B)$ | **10.94 B/doc** | 0.4968 | 0.5696 | 0 |
+| **`min_env_int8`** | $\min(U_{\text{ball,int8}}, U_{\text{sub,int8}}, U_{\text{triv}})$ | **11.06 B/doc** | **0.4652** | **0.5509** | **0** |
+| **`subspace_adaptive`** | Variable FP32 $r_g \in \{0,2,4,8\}$ (avg 3.5) `[NOT PROMISING]` | 36.32 B/doc | 0.4903 | 0.5847 | 0 |
 
 ---
 
-## Exactness Verification
+## C++20 AVX-512 Wall-Clock Results ($N = 100\text{K}$, $m = 128$, $B = 64$, 100.0% Exact Recall)
 
-Run the test suite and benchmark locally:
+| Regime | $\alpha$ | $k$ | AVX-512 BF p50 | `trivial` p50 | `ball_meb_int8` p50 (Skip) | `min_env_int8+W` p50 (Skip) | Peak Speedup |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Correlated | 0.1 | 10 | 18.19 ms | 27.62 ms | 0.650 ms (91.9%) | **0.453 ms (97.5%)** | **40.2×** |
+| Correlated | 0.3 | 10 | 20.12 ms | 6.20 ms | **0.364 ms (96.6%)** | 0.420 ms (98.4%) | **55.2×** |
+| Correlated | 0.5 | 10 | 31.68 ms | 0.249 ms | **0.282 ms (97.3%)** | 0.323 ms (99.0%) | **112.3×** |
+| Correlated | 0.9 | 10 | 28.29 ms | 0.252 ms | **0.244 ms (97.8%)** | 0.263 ms (99.6%) | **115.8×** |
+| Correlated | 0.1 | 100 | 31.51 ms | 31.62 ms | 1.340 ms (88.7%) | **0.594 ms (96.4%)** | **53.0×** |
+| Correlated | 0.5 | 100 | 24.01 ms | 0.362 ms | **0.310 ms (96.7%)** | 0.343 ms (97.8%) | **77.3×** |
+| Orthogonal | 0.1 | 10 | 24.56 ms | 22.74 ms | 4.694 ms (88.8%) | **0.487 ms (97.2%)** | **50.4×** |
+| Orthogonal | 0.5 | 10 | 23.36 ms | 8.17 ms | 0.643 ms (96.4%) | **0.543 ms (98.4%)** | **43.0×** |
+| Orthogonal | 0.9 | 10 | 23.32 ms | 0.351 ms | **0.330 ms (99.4%)** | 0.410 ms (99.4%) | **70.7×** |
+| Orthogonal | 0.1 | 100 | 23.36 ms | 23.83 ms | 7.386 ms (83.6%) | **0.818 ms (95.4%)** | **28.6×** |
+| Orthogonal | 0.5 | 100 | 23.47 ms | 23.86 ms | 7.488 ms (84.2%) | **1.351 ms (94.9%)** | **17.4×** |
+
+---
+
+## Reproducing All Tests & Benchmarks
 
 ```bash
-python3 test_exactness.py   # 30,240+ exact top-k query checks + adversarial unit/non-unit/tie/empty-posting tests
-python3 hybrid_bmw.py       # Full 2-regime x 2-layout x 5-alpha x 2-k x 6-bound benchmark -> benchmark_results.json
-```
+# 1. Exhaustive Python exactness & certification tests (30,240+ query checks, 0 false skips)
+python3 test_exactness.py
 
-All **30,240** grid evaluations in `test_exactness.py` (spanning $\alpha \in \{0.0, 0.1, 0.3, 0.5, 0.7, 0.9, 1.0\}$, $k \in \{1, 10, 100\}$, all 6 bounds, and 3 layouts) plus adversarial antipodal, rank-0, non-unit, exact-tie, and zero-sparse-overlap tests pass with **0 bound violations and 0 false skips**.
+# 2. Loop 1 Python benchmark (Correlated vs. Orthogonal, Unclustered vs. Co-Clustered)
+python3 hybrid_bmw.py
+
+# 3. Loop 2 Python ablations (Pathways B, C, D: INT8 Subspace, MEB, Warm-Start, Adaptive Rank, SPLADE)
+python3 loop2_experiments.py
+
+# 4. Loop 2 C++20 AVX-512 engine & N=10K/100K wall-clock benchmark (0 false skips)
+g++ -O3 -march=native -std=c++20 -funroll-loops hybrid_bmw_cpp.cpp -o hybrid_bmw_cpp
+./hybrid_bmw_cpp
+```
 
 ---
 
-## Top Next Optimization Opportunities for Loop 2
+## Next Steps for Loop 3
 
-1. **Dense-Guided Threshold Warm-Start + Cluster-Ordered Dynamic Traversal:** Notice that at $\alpha \in \{0.5, 0.9\}, k = 10$ on correlated data, `unclustered` slightly out-skips `coclustered` in Phase 1 (98.1% vs. 93.6%) because co-clustering concentrates relevant documents into a single docID range that static docID-order WAND may reach late, delaying $\theta$ warmup. Pre-scoring the top-$1$ or top-$2$ highest-$U_{\text{dense}}$ blocks (or traversing doc-clusters dynamically in descending order of combined cluster upper bound, PISA/MaxScore-style) will raise $\theta$ immediately on step 1 and push high-$\alpha$ skip rates past 98%+.
-2. **Quantized Subspace Envelopes (INT8 $c_B, V_B$) + SIMD C++/Rust Kernel:** Quantizing per-block centroids $c_B$ and local rank-4 bases $V_B$ to INT8 with certified quantization-error inflation ($\Delta R_B = \max_d \|v_d - \tilde{c}_B\|_2$ computed against the *quantized* centroid!) cuts metadata from 40.7 B/doc down to ~10.5 B/doc while remaining **100% mathematically certified**. Pairing this with a compiled C++/Rust SIMD WAND + AVX-512/NEON `U_dense` evaluator on real BEIR / MS MARCO ($N = 10^6\text{--}8.8\times 10^6$, BM25/SPLADE + BGE/E5) will translate the 82%–98% skip rate into genuine wall-clock p95 speedups over brute-force GEMV and FAISS IVF-Flat.
-3. **Adaptive Per-Block Rank $r_g$ & Welzl Minimum Enclosing Ball Centers:** Instead of fixed $r = 4$ and mean centroid $c_B$, using a lightweight Welzl / approximate 1-center (minimum enclosing ball) per block shrinks $R_B$ on skewed blocks for zero query-time cost, and allocating higher subspace rank $r_g \in \{0, 2, 4, 8\}$ strictly to high-variance boundary blocks (zero rank for tight interior blocks) improves the memory-tightness Pareto frontier.
+1. **Two-Stage Lazy Subspace Evaluation (`ball_meb_int8` $\to$ `subspace_int8`):** Evaluate only the 1-vector `ball_meb_int8` across all $M$ blocks upfront (~0.02 ms), and lazily evaluate the 4-vector `subspace_int8` refinement only on blocks that survive `ball_meb_int8`—combining `ball_meb_int8`'s 0.24 ms high-$\alpha$ speed with `min_env_int8+W`'s 0.45 ms low-$\alpha$ speed.
+2. **Real BEIR / MS MARCO Validation ($N = 1\text{M}\text{--}8.8\text{M}$, $m = 768$, BM25/SPLADE + BGE/E5):** Validate INT8 MEB-Ball + Lazy Rank-4 Subspace + AVX-512 VNNI (`_mm512_dpbusd_epi32` with quantized query) at million-scale against FAISS IVF-Flat and PISA.

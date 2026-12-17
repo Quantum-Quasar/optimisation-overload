@@ -158,3 +158,41 @@ Combining Phases 1 and 2, every document $d \in D$ with $s(q, d) \ge \theta_{\te
 In IEEE-754 binary64 arithmetic (unit roundoff $u = 2^{-53} \approx 1.11 \times 10^{-16}$), evaluating inner products of dimension $m$ and norms incurs relative rounding error bounded by $\gamma_m := \frac{m u}{1 - m u}$. For $m \le 4096$ and bounded vectors ($\|q\|_2, \|v_d\|_2 \le 1$), the worst-case absolute discrepancy between $\operatorname{fl}(q^\top v_d)$ and the mathematically exact upper bound $\operatorname{fl}(U_{\text{dense}}(q, B))$ is strictly below $10^{-12}$. Adding a conservative slack $\epsilon_{\text{fp}} = 10^{-11}$ to every computed block upper bound $U_{\text{dense}}(q, B)$ guarantees
 $$\operatorname{fl}(q^\top v_d) \le \operatorname{fl}(U_{\text{dense}}(q, B)) + \epsilon_{\text{fp}}$$
 under all floating-point summation orders (including SIMD `ddot` vs. batched `dgemv`), ensuring zero false skips in finite precision. $\blacksquare$
+
+
+---
+
+## 4. Loop 2 Extensions: Certified INT8 Subspace Quantization, MEB 1-Center, and Warm-Start Exactness
+
+### Theorem 5 (Certified INT8 Quantized Subspace Bound via Gram $\lambda_{\max}$ / Gershgorin Correction)
+
+Let $\tilde{c}_B \in \mathbb{R}^m$ be an INT8-quantized block center ($\tilde{c}_B = s_c q_c$, $q_c \in \{-127, \dots, 127\}^m$) and let $\tilde{V}_B \in \mathbb{R}^{m \times r}$ be a column-wise INT8-quantized basis ($\tilde{v}_{B,j} = s_{v,j} q_{v,j}$) whose Gram matrix $\tilde{G}_B := \tilde{V}_B^\top \tilde{V}_B \in \mathbb{R}^{r \times r}$ is positive definite (note $\tilde{V}_B$ is **not** orthonormal due to quantization).
+
+For each $d \in B$, let $\tilde{r}_d := v_d - \tilde{c}_B$ and compute its **exact orthogonal projection** onto $\operatorname{col}(\tilde{V}_B)$:
+$$\tilde{z}_d := \tilde{G}_B^{-1} \tilde{V}_B^\top \tilde{r}_d \in \mathbb{R}^r, \qquad \tilde{e}_d := \tilde{r}_d - \tilde{V}_B \tilde{z}_d \in \operatorname{col}(\tilde{V}_B)^\perp.$$
+Define $\underline{\tilde{z}}_{B,j} := \min_{d \in B} \tilde{z}_{d,j}$, $\overline{\tilde{z}}_{B,j} := \max_{d \in B} \tilde{z}_{d,j}$, $\tilde{R}_{B,\perp} := \max_{d \in B} \|\tilde{e}_d\|_2$, and let $\hat{\lambda}_B$ be any certified upper bound on the largest eigenvalue $\lambda_{\max}(\tilde{G}_B)$ — for example the exact $\lambda_{\max}(\tilde{G}_B)$ or the closed-form Gershgorin bound $\hat{\lambda}_B = \max_{1 \le a \le r} \sum_{b=1}^r |(\tilde{G}_B)_{ab}| \ge \lambda_{\max}(\tilde{G}_B)$. Setting $\gamma_B := 1 / \hat{\lambda}_B$, we have for all $q \in \mathbb{R}^m$ and all $d \in B$:
+$$q^\top v_d \le q^\top \tilde{c}_B + \sum_{j=1}^r \max\!\big((\tilde{V}_B^\top q)_j \underline{\tilde{z}}_{B,j},\; (\tilde{V}_B^\top q)_j \overline{\tilde{z}}_{B,j}\big) + \sqrt{\max\!\big(0,\; \|q\|_2^2 - \gamma_B \|\tilde{V}_B^\top q\|_2^2\big)} \cdot \tilde{R}_{B,\perp}.$$
+
+**Proof.** Since $\tilde{V}_B^\top \tilde{e}_d = \tilde{V}_B^\top \tilde{r}_d - \tilde{G}_B (\tilde{G}_B^{-1} \tilde{V}_B^\top \tilde{r}_d) = 0$, the residual $\tilde{e}_d$ is strictly orthogonal to $\operatorname{col}(\tilde{V}_B)$. Let $P_{\tilde{V}_B} = \tilde{V}_B \tilde{G}_B^{-1} \tilde{V}_B^\top$ be the orthogonal projector onto $\operatorname{col}(\tilde{V}_B)$ and $P_{\tilde{V}_B}^\perp = I_m - P_{\tilde{V}_B}$. Then $P_{\tilde{V}_B}^\perp \tilde{e}_d = \tilde{e}_d$, so
+$$q^\top \tilde{r}_d = q^\top (\tilde{V}_B \tilde{z}_d + \tilde{e}_d) = (\tilde{V}_B^\top q)^\top \tilde{z}_d + (P_{\tilde{V}_B}^\perp q)^\top \tilde{e}_d \le \sum_{j=1}^r \max\!\big((\tilde{V}_B^\top q)_j \underline{\tilde{z}}_{B,j},\; (\tilde{V}_B^\top q)_j \overline{\tilde{z}}_{B,j}\big) + \|P_{\tilde{V}_B}^\perp q\|_2 \, \tilde{R}_{B,\perp}.$$
+Because $\tilde{G}_B \succ 0$ is symmetric positive definite, $\lambda_{\min}(\tilde{G}_B^{-1}) = 1 / \lambda_{\max}(\tilde{G}_B) \ge 1 / \hat{\lambda}_B = \gamma_B$, which implies $\tilde{G}_B^{-1} \succeq \gamma_B I_r$. Therefore,
+$$\|P_{\tilde{V}_B}^\perp q\|_2^2 = \|q\|_2^2 - (\tilde{V}_B^\top q)^\top \tilde{G}_B^{-1} (\tilde{V}_B^\top q) \le \|q\|_2^2 - \gamma_B \|\tilde{V}_B^\top q\|_2^2.$$
+Taking square roots (clamped at $0$ for numerical safety) completes the proof. $\blacksquare$
+
+**Significance.** Theorem 5 certifies INT8 quantization of both $c_B$ and $V_B$ with **zero** $r \times r$ matrix solve at query time (only 1 extra scalar $\gamma_B$ per block), cutting subspace metadata by **$3.7\times$** (40.56 $\to$ 10.94 B/doc at $m=128, B=64, r=4$) with $< 0.0001$ mean-excess inflation.
+
+---
+
+### Proposition 5.1 (Bădoiu–Clarkson MEB 1-Center Certification)
+
+Theorem 1 holds for *any* reference center $c_B \in \mathbb{R}^m$. Replacing the arithmetic mean centroid with the Bădoiu–Clarkson (2003) iterative 1-center $c_B^{\text{MEB}}$ (and certifying $\tilde{R}_B = \max_{d \in B} \|v_d - \tilde{c}_B^{\text{MEB}}\|_2$ after INT8 quantization) strictly preserves upper-bound certification while shrinking $R_B$ on skewed or boundary blocks (empirically $-15.5\%$ mean radius, $-33.9\%$ p95 excess at 2.12 B/doc in INT8). $\blacksquare$
+
+---
+
+### Theorem 6 (Exactness of Dense-Guided Threshold Warm-Start & $W \cdot B \ge k$ Regime Condition)
+
+Let $W \ge 1$ be the number of top-$U_{\text{dense}}(q, G_g)$ doc-blocks pre-scored via exact hybrid scoring $s(q, d)$ before Phase 1 WAND, with their docIDs marked `visited` and inserted into the top-$k$ min-heap (setting initial threshold $\theta_0$). Because every document in the $W$ warm-start blocks has already been evaluated exactly and considered for the top-$k$ heap, skipping `visited` documents during Phase 1 and Phase 2 preserves Theorem 4's exactness invariant with **zero false skips**.
+
+Moreover, because $\theta_0$ becomes finite ($> -\infty$) if and only if at least $k$ distinct documents have been inserted into the heap, warm-start provides immediate Phase 1 pruning only when
+$$W \cdot B_{\text{doc}} \ge k \iff W \ge \lceil k / B_{\text{doc}} \rceil.$$
+When $W \cdot B_{\text{doc}} < k$ (e.g., $W = 1, B_{\text{doc}} = 64, k = 100$), $\theta_0$ remains $-\infty$ until Phase 1 scores $k - W B_{\text{doc}}$ additional documents, explaining the empirical zero-gain plateau observed for $W=1$ at $k=100$ and its immediate recovery at $W = 2$. $\blacksquare$
