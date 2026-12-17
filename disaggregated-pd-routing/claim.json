@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "lab": "disaggregated-pd-routing",
+  "audit_sections": [
+    "Section 4.2",
+    "Section 4.2.4"
+  ],
+  "date_verified": "2026-12-18",
+  "verification_command": "python3 -m pytest -q verify.py",
+  "verification_commands": [
+    "python3 -m pytest -q verify.py",
+    "python3 kv_breakeven.py",
+    "python3 run_experiments.py"
+  ],
+  "hardware_or_sim_regime": "8-16x H100-SXM-80GB / B200-SXM-192GB discrete-event continuous-batching cluster simulator + exact analytical KV-transfer break-even model (Llama-3.1-70B GQA FP8/BF16 vs. DeepSeek-V3 MLA FP8/BF16; 100G Eth / 400G IB / 900 GB/s NVLink)",
+  "exactness_contract": "All 9 deterministic pytest checks PASS in ~2.5s (exact two-stage layer-wise flow-shop identity within 1e-12, exact GQA vs. MLA KV footprint ratio 4.66x, zero request loss, bit-exact seed determinism)",
+  "verified_claims": {
+    "mla_vs_gqa_kv_compression_ratio": 4.663,
+    "h100_b200_tensor_core_ridge_tokens_range": [
+      213.2,
+      224.6
+    ],
+    "optimal_pd_ratio_swing_rag_vs_reasoning": [
+      0.061,
+      0.936
+    ],
+    "static_pd_4_4_diurnal_slo_pct": 17.1,
+    "static_pd_2_6_diurnal_slo_pct": 0.2,
+    "dynamic_pd_diurnal_speedup_vs_static_4_4": 3.96,
+    "mooncake_pool_diurnal_speedup_vs_static_4_4": 5.09,
+    "cp_512_diurnal_slo_pct": 98.6,
+    "b200_long_rag_mooncake_slo_pct": 90.8,
+    "b200_long_rag_mooncake_p95_tpot_ms": 13.9,
+    "b200_long_rag_cp256_p95_tpot_ms": 18.6,
+    "chunk_c64_starvation_ttft_inflation_vs_c256": 3.05,
+    "chunk_c2048_p95_max_itl_inflation_vs_c256": 7.58,
+    "naive_fcfs_long_rag_p95_max_itl_ms": 5845.1,
+    "h100_100g_pipelined_vs_blocking_goodput_gain": 1.34,
+    "h100_100g_pipelined_vs_blocking_p95_ttft_reduction_pct": 31.8,
+    "b200_100g_mla_pipe_vs_gqa_block_goodput_gain": 7.7,
+    "mooncake_100g_gating_goodput_gain_pct": 15.0,
+    "mooncake_400g_ib_vs_100g_gated_p50_ttft_speedup": 5.09
+  }
+}

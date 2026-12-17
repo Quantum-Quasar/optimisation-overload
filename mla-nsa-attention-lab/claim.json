@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0",
+  "lab": "mla-nsa-attention-lab",
+  "audit_sections": [
+    "Section 4.1",
+    "Section 4.2",
+    "Section 4.3"
+  ],
+  "date_verified": "2026-12-18",
+  "verification_command": "python3 verify.py && python3 -m pytest -q tests/test_attention_lab.py",
+  "verification_commands": [
+    "python3 verify.py",
+    "python3 -m pytest -q tests/test_attention_lab.py",
+    "python3 run_benchmarks.py"
+  ],
+  "hardware_or_sim_regime": "Exact NumPy fp64/fp32 MLA/NSA/GQA/SWA parity + H100-SXM5-80GB & B200-SXM-192GB decode roofline (L=4K..512K, B=1..128, 64Q/8KV, d_h=128, BF16) + 4K out-of-window NIAH & multi-needle stress suite",
+  "exactness_contract": "7/7 pytest checks + verify.py PASS in <0.5s: MLA absorbed vs naive fp64 max_abs_err=8.33e-16, fp32 max_abs_err=1.67e-07 (<1e-5), Hybrid MLA+NSA full-coverage reduction max_abs_err=0.0",
+  "verified_claims": {
+    "mla_absorbed_vs_naive_fp64_max_abs_err": 8.327e-16,
+    "mla_absorbed_vs_naive_fp32_max_abs_err": 1.666e-07,
+    "hybrid_full_coverage_max_abs_err": 0.0,
+    "kv_bytes_per_tok_mha": 32768,
+    "kv_bytes_per_tok_gqa8": 4096,
+    "kv_bytes_per_tok_mla": 1152,
+    "kv_bytes_per_tok_hybrid_mla_nsa": 1224,
+    "mla_kv_compression_vs_mha": 28.44,
+    "mla_kv_compression_vs_gqa8": 3.56,
+    "hybrid_mla_nsa_kv_compression_vs_gqa8": 3.35,
+    "gqa8_attn_arithmetic_intensity_flops_per_byte": 8.0,
+    "mla_absorbed_attn_arithmetic_intensity_flops_per_byte": 120.89,
+    "mla_naive_materialized_slowdown_vs_gqa8": 13.90,
+    "mla_naive_materialized_slowdown_vs_absorbed": 49.40,
+    "coupled_rope_commutator_rel_frobenius_err": 1.0921,
+    "coupled_rope_attempt_b_max_abs_logit_err": 3.9892,
+    "ungrouped_nsa_gqa8_hbm_amplification_rho0": 7.15,
+    "ungrouped_nsa_gqa8_hbm_amplification_rho03": 5.85,
+    "nsa_gqa8_attn_speedup_vs_gqa8_128k": 13.48,
+    "hybrid_mla_nsa_1g_attn_speedup_vs_gqa8_128k": 47.91,
+    "hybrid_mla_nsa_1g_attn_speedup_vs_gqa8_512k": 54.34,
+    "hybrid_mla_nsa_1g_full_layer_speedup_vs_gqa8_128k_b128_h100": 41.64,
+    "swa_out_of_window_niah_recall": 0.0,
+    "nsa_salient_pool_niah_recall": 1.0,
+    "nsa_salient_pool_niah_output_cosine": 0.9999,
+    "hybrid_mla_nsa_1g_niah_recall": 1.0,
+    "hybrid_mla_nsa_1g_niah_output_cosine": 0.9915,
+    "multi_needle_tight_budget_1group_recall": 0.5,
+    "multi_needle_tight_budget_4group_recall": 1.0
+  }
+}

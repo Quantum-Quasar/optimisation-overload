@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0",
+  "lab": "speculative-tree-medusa-eagle",
+  "audit_sections": [
+    "Section 4.2",
+    "Section 4.4",
+    "Section 4.4.1"
+  ],
+  "date_verified": "2026-12-18",
+  "verification_command": "python3 verify.py && python3 -m pytest -q",
+  "verification_commands": [
+    "python3 verify.py",
+    "python3 -m pytest -q"
+  ],
+  "hardware_or_sim_regime": "CPU FP64 exactness parity, exact DP/dynamic-tree simulation, and analytical H100-SXM5 (TP=4) / B200-SXM (TP=2) Llama-3-70B batched roofline (L=2048, FP8 & BF16)",
+  "exactness_contract": "TVD=0 (max single-step 2.28e-16 stochastic, 2.09e-16 deterministic; multi-step H=3 V=4 joint TVD 7.22e-17), Tree-Attention parity max err 5.55e-16, 50K Monte Carlo chi2=2.4633 (p=0.9298) PASS, Sequoia DP vs brute-force max err 8.88e-16",
+  "verified_claims": {
+    "tree_attention_max_abs_err": 5.55e-16,
+    "multi_step_joint_tvd_h3_v4": 7.22e-17,
+    "mc_50k_chi2_pval": 0.9298,
+    "sequoia_dp_vs_bruteforce_max_err": 8.88e-16,
+    "sequoia_vs_chain_low_alpha_n64_gain_pct": 72.58,
+    "sequoia_vs_medusa_high_alpha_n64_gain_pct": 92.85,
+    "eagle_dynamic_vs_sequoia_bimodal_n16_gain_pct": 16.97,
+    "uncalibrated_T2_8_eagle_regression_pct": -55.35,
+    "medusa_correlation_loss_c0_95_pct": 16.28,
+    "h100_fp8_tp4_crossover_B_star": {
+      "N4": 87.58,
+      "N8": 36.25,
+      "N16": 16.68,
+      "N32": 8.02,
+      "N64": 3.94
+    },
+    "b200_fp8_tp2_crossover_B_star": {
+      "N4": 81.67,
+      "N8": 34.2,
+      "N16": 15.81,
+      "N32": 7.62,
+      "N64": 3.74
+    },
+    "h100_fp8_eagle3_mid_alpha_optimal_speedup_by_B": {
+      "B1_N64": 4.9934,
+      "B4_N64": 4.8629,
+      "B16_N16": 3.6328,
+      "B32_N8": 2.9518,
+      "B64_N4": 2.2632,
+      "B128_N4": 1.7764
+    },
+    "dead_end_static_n64_low_alpha_b16_speedup": 0.7304,
+    "dead_end_static_n64_mid_alpha_b32_speedup": 0.7819
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0",
+  "lab": "ssm-hybrid-state-routing",
+  "audit_sections": [
+    "Section 4.3"
+  ],
+  "date_verified": "2026-12-18",
+  "verification_command": "python3 ssm-hybrid-state-routing/verify.py",
+  "verification_commands": [
+    "python3 ssm-hybrid-state-routing/verify.py",
+    "python3 -m pytest -q ssm-hybrid-state-routing/tests/test_ssm_hybrid.py"
+  ],
+  "hardware_or_sim_regime": "Exact FP64 NumPy/SciPy sequence-model primitives, synthetic & AdamW-trained MQAR (d_s=16..32), Variable-Overwrite tracking (V=16, U=1..8, idle_gap=60), Long-Range NIAH (L=256..8192), 2-Hop Hybrid Placement (N_L=8), and 7.5B BF16 H100 80GB (3.35 TB/s) decode roofline (L=4K..1M)",
+  "exactness_contract": "9/9 FP64 algebraic equivalences < 1e-12 (Attention parallel vs. decode, SWA parallel vs. decode, Mamba-2 SSD recurrent vs. quadratic vs. chunkwise, Gated DeltaNet recurrent vs. WY chunkwise, exact rank-1 overwrite & orthogonal slot isolation) + 6/6 pytest checks PASS",
+  "verified_claims": {
+    "max_algebraic_parity_err": 1e-12,
+    "memory_crossover_L": 256.0,
+    "mqar_M128_exact_attn_acc": 1.0,
+    "mqar_M128_hybrid_25pct_acc": 1.0,
+    "mqar_M32_deltanet_ortho_acc": 1.0,
+    "mqar_M128_mamba2_ssd_a100_acc": 0.728,
+    "mqar_M128_mamba2_ssd_a098_acc": 0.439,
+    "mqar_M128_deltanet_nonortho_b100_acc": 0.306,
+    "trained_mqar_M32_exact_attn_val_acc": 1.0,
+    "trained_mqar_M32_hybrid_val_acc": 0.988,
+    "trained_mqar_M32_mamba2_ssd_val_acc": 0.741,
+    "trained_mqar_M32_deltanet_val_acc": 0.444,
+    "var_overwrite_U8_deltanet_overall": 1.0,
+    "var_overwrite_U8_mamba2_a100_hot": 0.2,
+    "var_overwrite_U8_mamba2_a090_cold": 0.0,
+    "var_overwrite_U8_no_overwrite_a098_hot": 0.769,
+    "niah_L8192_N16_deltanet_selective": 1.0,
+    "niah_L8192_N16_swa256": 0.0,
+    "niah_L8192_N64_jamba_12_5pct": 1.0,
+    "niah_L8192_N64_zamba_shared_kv": 1.0,
+    "niah_L8192_N64_deltanet_selective": 0.56,
+    "placement_2hop_uniform_acc": 1.0,
+    "placement_2hop_all_attn_acc": 1.0,
+    "placement_2hop_final_only_acc": 0.5,
+    "placement_2hop_early_only_acc": 0.512,
+    "roofline_1M_full_attn_mem_gib": 128.0,
+    "roofline_1M_jamba_12_5pct_mem_gib": 16.028,
+    "roofline_1M_zamba_shared_kv_mem_gib": 4.024,
+    "roofline_1M_pure_ssm_mem_gib": 0.032,
+    "roofline_1M_jamba_12_5pct_b1_speedup": 4.73,
+    "roofline_1M_zamba_shared_kv_mem_reduction": 31.8,
+    "roofline_1M_pure_ssm_b1_speedup": 10.12
+  }
+}

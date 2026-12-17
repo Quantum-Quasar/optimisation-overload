@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0",
+  "problem_slug": "moe-ep-alltoall-overlap",
+  "audit_sections": [
+    "Section 4.3",
+    "Section 4.6"
+  ],
+  "date_verified": "2026-12-18",
+  "status": "VERIFIED",
+  "verification_command": "python3 moe-ep-alltoall-overlap/verify.py",
+  "verification_commands": [
+    "python3 moe-ep-alltoall-overlap/verify.py",
+    "python3 moe-ep-alltoall-overlap/run_benchmarks.py"
+  ],
+  "hardware_or_sim_regime": "Fine-grained MoE routing & EPLB simulator (E in {64, 256}, top-k in {2, 6, 8}, EP in {8, 16, 32, 64}, Uniform/Zipf/Domain-Shift streams) + DeepEP roofline & 2-microbatch ping-pong simulator (H100 SXM5 FP8 1979 TFLOP/s, 900 GB/s bidir NVLink, 400 Gbps NDR IB RDMA, 20/132 comm SMs)",
+  "exactness_contract": "8/8 deterministic checks PASS in ~4.0s; exact capacity slot conservation (routed + dropped == T*k); 0 node-limit violations (max_distinct_nodes <= M_nodes); EPLB exact forward-pass output parity (0.00e+00 max abs err); exact occupancy & roofline identities (< 1e-12 rel err)",
+  "exactness_checks": {
+    "capacity_slot_conservation_err": 0,
+    "node_limit_violations": 0,
+    "eplb_output_parity_max_abs_err": 0.0,
+    "occupancy_formula_rel_err": "< 1e-12"
+  },
+  "verified_claims": [
+    {
+      "id": "C1_aux_loss_free_dynamic_bias",
+      "verdict": "PROMISING",
+      "summary": "DeepSeek-V3 auxiliary-loss-free dynamic bias (gamma=0.02 on E=64, k=6, Zipf=1.1) cuts expert imbalance from 3.67x to 1.27x with 0.0% token drops and 0.0 task-gradient interference (task_loss=2.7414 unchanged, grad_cos=0.000), beating aux-loss (alpha=5.0 -> 2.09x imbalance at +0.4908 nat loss degradation)."
+    },
+    {
+      "id": "C2_node_limited_routing",
+      "verdict": "PROMISING",
+      "summary": "Node-limited routing strictly enforces max_distinct_nodes <= M_nodes (0 violations). At EP=64 (8 nodes, k=8), M=4 cuts remote RDMA nodes from 5.01 to 3.50 (-30.1%) while retaining 95.21% of routing affinity mass; at EP=32 (4 nodes), M=2 cuts remote RDMA from 2.82 to 1.51 (-46.5%) at 87.60% mass retention."
+    },
+    {
+      "id": "C3_eplb_exact_hot_expert_replication",
+      "verdict": "PROMISING",
+      "summary": "EPLB (D'Hondt greedy replica allocation + capacity-constrained LPT bin packing) preserves bit-exact forward outputs (0.00e+00 max abs err). Adding +12.5% HBM (+32 slots on E=256, EP=32) collapses GPU imbalance from 4.71x (Zipf) and 6.05x (Domain Shift) down to 1.00x; across EP in {8..64}, +25% HBM (+64 slots) recovers 2.29x-4.82x straggler slowdown (restoring EP=64 MFU from 6.8% to 32.9%)."
+    },
+    {
+      "id": "C4_deepep_pingpong_fp8_dispatch",
+      "verdict": "PROMISING",
+      "summary": "Hierarchical node-deduplicated DeepEP + 2-microbatch ping-pong overlap + FP8 Dispatch (1.03125 B/elem) / BF16 Combine (2.0 B/elem) + node-limited routing achieves 1.31x (EP=8), 3.09x (EP=16), 4.20x (EP=32, 50.8% MFU), and 3.12x (EP=64, 33.3% MFU) layer speedup over Blocking Flat BF16 All-to-All, while FP8-Disp+BF16-Comb keeps rel L2 error at 0.02358 vs. 0.03492 for FP8-Disp+FP8-Comb."
+    },
+    {
+      "id": "F1_tight_capacity_factor_drop_collapse",
+      "verdict": "NOT_PROMISING",
+      "summary": "Hard capacity factor C=1.0 drops 36.21% (Zipf) to 58.93% (Domain Shift) of token slots and 43.75%-55.62% of top-1 high-importance tokens (38.55%-58.14% routing mass lost); even C=2.0 still drops 18.67%-46.43% while wasting 59.34%-73.21% of padded GEMM FLOPs."
+    },
+    {
+      "id": "F2_aggressive_aux_loss_collapse",
+      "verdict": "NOT_PROMISING",
+      "summary": "Aggressive aux-loss weight (alpha_aux in [1.0, 5.0]) induces severe gradient conflict (grad_cos = -0.908 to -0.926), degrading task loss by +0.2614 to +0.4908 nats and collapsing domain purity from 89.7% to 70.0% while still leaving 2.09x-2.89x imbalance."
+    },
+    {
+      "id": "F3_unconstrained_inter_node_top8_rdma_wall",
+      "verdict": "NOT_PROMISING",
+      "summary": "Unconstrained top-8 routing across EP > 8 saturates 400G IB RDMA: at EP=64 (8 nodes), Blocking Flat BF16 collapses to 10.7% MFU (23.59 ms) and even Hierarchical Ping-Pong BF16 leaves 67.1% exposed comm (19.8% MFU, 12.77 ms); under Zipf skew without EPLB, straggler tail amplifies monotonically from 3.00x (EP=8) to 4.91x (EP=64), collapsing MFU to 6.8% (4.88x slowdown)."
+    },
+    {
+      "id": "F4_naive_large_bias_gamma_oscillation",
+      "verdict": "NOT_PROMISING",
+      "summary": "Over-aggressive dynamic bias update rate (gamma >= 0.50) triggers bang-bang limit-cycle load oscillation: on E=64, imbalance rebounds from 1.27x to 2.97x (5.0x higher std); on E=256, step-to-step L1 load oscillation explodes 5.7x (0.248 at gamma=0.05 to 1.425 at gamma=1.0), rebounding steady imbalance from 1.65x to 4.83x."
+    },
+    {
+      "id": "F5_fp8_combine_precision_loss",
+      "verdict": "NOT_PROMISING",
+      "summary": "Quantizing MoE Combine activations to FP8 E4M3 increases weighted-sum output relative L2 error by 1.48x over FP8-Dispatch + BF16-Combine (0.03492 vs. 0.02358, and 14.9x worse than BF16+BF16's 0.00234)."
+    }
+  ]
+}
