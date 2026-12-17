@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0",
+  "lab": "fused-topp-xgrammar",
+  "audit_sections": [
+    "Section 4.4",
+    "Section 8.2"
+  ],
+  "date_verified": "2026-12-18",
+  "verification_command": "python3 verify_and_bench.py && python3 verify_and_bench_loop2.py",
+  "verification_commands": [
+    "python3 verify_and_bench.py",
+    "python3 verify_and_bench_loop2.py"
+  ],
+  "hardware_or_sim_regime": "CPU exactness parity & analytical H100/RTX 4090 roofline (HAS_TRITON=False; Triton kernels included for GPU)",
+  "exactness_contract": "TVD=0 (max 2.72e-16 across 72 FP64 parity checks), 1,080/1,080 stochastic containment, 6/6 edge cases, 50K+30K+30K Monte Carlo chi2 PASS",
+  "verified_claims": {
+    "subtile128_hbm_cut_99pct_clustered": 30.82,
+    "subtile128_hbm_cut_99_9pct_clustered": 90.74,
+    "hist16_flat_1pass_exit_pct_range": [
+      76.0,
+      88.0
+    ],
+    "hist16_flat_hbm_cut_range": [
+      5.36,
+      5.93
+    ],
+    "spec_grammar_verify_1pass_pct": 99.53,
+    "spec_grammar_verify_hbm_cut_gamma8_range": [
+      19.51,
+      37.39
+    ]
+  },
+  "backfilled_by": "cross-problem-verifier"
+}

@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "lab": "gemmini-subarray-dequant",
+  "audit_sections": [
+    "Section 5.3",
+    "Section 8.3"
+  ],
+  "date_verified": "2026-12-18",
+  "verification_command": "python3 test_dequant_parity.py",
+  "verification_commands": [
+    "python3 test_dequant_parity.py"
+  ],
+  "hardware_or_sim_regime": "Cycle-level Gemmini systolic simulator + 22nm FO4/NAND2 RTL timing/area model + Chisel RTL spec",
+  "exactness_contract": "7/7 bit-exact software parity tests PASS (0-ULP integer partitions, NF4/MXFP4 LUT, XOR bank bijection, K-Split OS, 2:4 sparse)",
+  "verified_claims": {
+    "llama3_8b_t1_speedup_16x16": 3.99,
+    "llama3_8b_t1_speedup_32x32": 3.76,
+    "pipelined_clock_drop_pct": 0.0,
+    "xor_swizzle_bank_stall_pct": 0.0,
+    "unified_lut_tile_area_overhead_pct_range": [
+      3.14,
+      4.67
+    ],
+    "mxfp4_dequant_energy_pj": 0.11,
+    "ksplit_os_crossover_T": 2
+  },
+  "backfilled_by": "cross-problem-verifier"
+}

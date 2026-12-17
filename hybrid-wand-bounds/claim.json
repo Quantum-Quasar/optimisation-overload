@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "lab": "hybrid-wand-bounds",
+  "audit_sections": [
+    "Section 4.9",
+    "Section 8.4"
+  ],
+  "date_verified": "2026-12-18",
+  "verification_command": "python3 test_exactness.py",
+  "verification_commands": [
+    "python3 test_exactness.py"
+  ],
+  "hardware_or_sim_regime": "Python exactness verifier (30,240+ queries) + compiled C++20 AVX-512 Hybrid BMW benchmark (N=100K)",
+  "exactness_contract": "100.0% exact top-k recall, 0 bound violations, 0 false skips across adversarial + exhaustive grids",
+  "verified_claims": {
+    "cpp_avx512_p50_speedup_correlated_range": [
+      40.2,
+      115.8
+    ],
+    "cpp_avx512_p50_speedup_orthogonal_range": [
+      13.8,
+      70.7
+    ],
+    "subspace_int8_metadata_bytes_per_doc": 10.94,
+    "ball_meb_int8_metadata_bytes_per_doc": 2.12,
+    "warm_start_requirement": "W * B >= k"
+  },
+  "backfilled_by": "cross-problem-verifier"
+}

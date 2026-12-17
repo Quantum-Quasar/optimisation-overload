@@ -1,0 +1,572 @@
+{
+  "generated_at_utc": "2026-12-17T20:29:41.884717+00:00",
+  "date": "2026-12-18",
+  "repo_root": "/working_dir/c_5db3a23a09fe01d7/artifacts/file_generation/ttl=63d/output/optimisation-overload",
+  "timeout_sec_per_command": 120,
+  "total_runtime_sec": 300.566,
+  "pre_backfill_audit_findings": {
+    "missing_claim_json_before_backfill": 13,
+    "missing_ledgers_before_backfill": [
+      "engram-cpu-benchmark",
+      "fused-topp-xgrammar",
+      "gemmini-subarray-dequant"
+    ],
+    "note": "All 13 completed labs lacked claim.json contracts prior to Wave 4 verification; all 13 claim.json files and 3 Wave-1 ledgers were backfilled by cross-problem-verifier."
+  },
+  "summary": {
+    "total_labs": 13,
+    "passed": 12,
+    "failed_or_timeout": 1,
+    "missing_claim_json_count": 0,
+    "missing_claim_json_labs": [],
+    "missing_ledger_count": 0,
+    "missing_ledger_labs": []
+  },
+  "labs": [
+    {
+      "lab": "engram-cpu-benchmark",
+      "status": "PASS",
+      "commands": [
+        "make test"
+      ],
+      "per_command_runs": [
+        {
+          "cmd": "make test",
+          "exit_code": 0,
+          "runtime_sec": 0.828
+        }
+      ],
+      "discovery_source": "claim.json",
+      "runtime_sec": 0.828,
+      "exit_code": 0,
+      "claim_json_present": true,
+      "claim_json_backfilled": true,
+      "ledger_present": true,
+      "result_files": [
+        "results.csv",
+        "results_loop2.csv"
+      ],
+      "parsed_metrics": {
+        "pass_tag_count": 9,
+        "mismatches_reported": [
+          0
+        ]
+      },
+      "flags": [],
+      "output_tail": [
+        "=== Test 5: Full Matrix Parity (B={1,8,32} x Traces x W={64,128,256,512}) ===",
+        "  [PASS] All 36 (W x B x Trace) matrix configurations 100% bit-identical across V0..V4b",
+        "ALL PARITY GATES PASSED (0 failures).",
+        "./test_parity_loop2",
+        "=== Loop 2 Bit-Identical Parity Verification Suite ===",
+        "[PASS] Gate 1 (Pathway A Math): 497232 (x,P) pairs \u2014 IFMA: 0 err, AVX2: 0 err, batch parity: OK, approx bounds: OK",
+        "[PASS] Gate 2 (Pathway B Fused FP32 + Adaptive Gate): 0-ULP bit-identical across all 3 traces & masked tokens",
+        "[PASS] Gate 3 (Pathway C HugePages/LayerInterleaved/RadixSort/OpenMP-2T): 100% bit-identical",
+        "[PASS] Gate 4 (Pathway D CMS Hot-Row Cache): 0-ULP bit-identical (K=128 hit=44.2%, K=512 hit=60.6%)",
+        "ALL 4 LOOP 2 PARITY GATES PASSED (0 failures)."
+      ]
+    },
+    {
+      "lab": "fused-topp-xgrammar",
+      "status": "TIMEOUT",
+      "commands": [
+        "python3 verify_and_bench.py",
+        "python3 verify_and_bench_loop2.py"
+      ],
+      "per_command_runs": [
+        {
+          "cmd": "python3 verify_and_bench.py",
+          "exit_code": 0,
+          "runtime_sec": 73.834
+        },
+        {
+          "cmd": "python3 verify_and_bench_loop2.py",
+          "exit_code": null,
+          "timed_out": true,
+          "runtime_sec": 120.022
+        }
+      ],
+      "discovery_source": "claim.json",
+      "runtime_sec": 193.856,
+      "exit_code": null,
+      "claim_json_present": true,
+      "claim_json_backfilled": true,
+      "ledger_present": true,
+      "result_files": [
+        "benchmark_results.json",
+        "loop2_benchmark_results.json"
+      ],
+      "parsed_metrics": {
+        "pass_tag_count": 10,
+        "tvd_reported": [
+          0.00258,
+          2.72e-16,
+          0.00777,
+          0.0
+        ]
+      },
+      "flags": [
+        "exceeded_120s_timeout",
+        "cpu_only_env_triton_gpu_pending"
+      ],
+      "output_tail": [
+        "  repP |   T | topK | minP | topP | Exact |   MaxTVD | P2TileRd% | |S_p|",
+        "  --------------------------------------------------------------------",
+        "  1.15 | 0.8 |    0 | 0.05 | 0.90 |  PASS |  2.0e-16 |     1.79% |  18.6",
+        "  1.15 | 0.8 |    0 | 0.10 | 0.90 |  PASS |  2.2e-16 |     0.53% |   4.6",
+        "  1.20 | 1.0 |   50 | 0.00 | 0.90 |  PASS |  0.0e+00 |     5.53% |  24.6",
+        "  1.20 | 1.0 |   50 | 0.05 | 0.90 |  PASS |  0.0e+00 |     2.45% |  17.0",
+        "  1.00 | 0.7 |  100 | 0.02 | 0.95 |  PASS |  2.8e-16 |     2.55% |  26.2",
+        "  1.30 | 1.2 |   40 | 0.05 | 0.50 |  PASS |  0.0e+00 |     3.56% |   6.4",
+        "  [PASS] All Pathway C fused pipeline checks achieved exact TVD = 0 parity with FP64 reference.",
+        "=== PATHWAY D: Speculative Grammar-Constrained Verification Fusion ==="
+      ]
+    },
+    {
+      "lab": "gemmini-subarray-dequant",
+      "status": "PASS",
+      "commands": [
+        "python3 test_dequant_parity.py"
+      ],
+      "per_command_runs": [
+        {
+          "cmd": "python3 test_dequant_parity.py",
+          "exit_code": 0,
+          "runtime_sec": 0.678
+        }
+      ],
+      "discovery_source": "claim.json",
+      "runtime_sec": 0.678,
+      "exit_code": 0,
+      "claim_json_present": true,
+      "claim_json_backfilled": true,
+      "ledger_present": true,
+      "result_files": [
+        "loop2_results.json",
+        "rtl_timing_area.json",
+        "sim_results.json"
+      ],
+      "parsed_metrics": {},
+      "flags": [
+        "rtl_post_pnr_synthesis_pending"
+      ],
+      "output_tail": [
+        "test_non_multiple_dimensions_and_asymmetric_zp (__main__.TestGemminiSubArrayDequantParity.test_non_multiple_dimensions_and_asymmetric_zp) ... ok",
+        "test_pathway_c_os_ksplit_and_2_4_sparse_parity (__main__.TestGemminiSubArrayDequantParity.test_pathway_c_os_ksplit_and_2_4_sparse_parity)",
+        "Pathway C: Verify K-Split OS == WS Sub-Array and 2:4 Sparse+INT4 compressed parity. ... ok",
+        "test_unified_lut_mxfp4_and_nf4_bit_exact_parity (__main__.TestGemminiSubArrayDequantParity.test_unified_lut_mxfp4_and_nf4_bit_exact_parity)",
+        "Pathway A: Verify OCP MXFP4 (E2M1+E8M0, G=32) and NF4 (G=64) unified LUT parity. ... ok",
+        "test_xor_swizzle_bank_bijection (__main__.TestGemminiSubArrayDequantParity.test_xor_swizzle_bank_bijection)",
+        "Pathway B: Verify XOR-swizzled SRAM bank mapping is conflict-free across 8 banks. ... ok",
+        "----------------------------------------------------------------------",
+        "Ran 7 tests in 0.489s",
+        "OK"
+      ]
+    },
+    {
+      "lab": "hybrid-wand-bounds",
+      "status": "PASS",
+      "commands": [
+        "python3 test_exactness.py"
+      ],
+      "per_command_runs": [
+        {
+          "cmd": "python3 test_exactness.py",
+          "exit_code": 0,
+          "runtime_sec": 85.3
+        }
+      ],
+      "discovery_source": "claim.json",
+      "runtime_sec": 85.3,
+      "exit_code": 0,
+      "claim_json_present": true,
+      "claim_json_backfilled": true,
+      "ledger_present": true,
+      "result_files": [
+        "benchmark_results.json",
+        "loop2_python_results.json"
+      ],
+      "parsed_metrics": {
+        "pass_tag_count": 3
+      },
+      "flags": [
+        "heavy_python_grid_79_95s_on_2vcpu_kvm"
+      ],
+      "output_tail": [
+        "[PASS] test_bound_certification_adversarial (zero violations across unit, non-unit, antipodal, rank-0)",
+        "[PASS] test_exact_ties_and_zero_sparse_overlap (exact tie-breaking & empty-posting closure)",
+        "[PASS] test_exhaustive_grid_exactness (30,240 exact top-k query evaluations, 0 false skips)",
+        "ALL EXACTNESS & CERTIFICATION TESTS PASSED (100.0% EXACT RECALL, ZERO FALSE SKIPS)."
+      ]
+    },
+    {
+      "lab": "mxfp4-hadamard-training",
+      "status": "PASS",
+      "commands": [
+        "python3 test_mxfp4.py"
+      ],
+      "per_command_runs": [
+        {
+          "cmd": "python3 test_mxfp4.py",
+          "exit_code": 0,
+          "runtime_sec": 0.567
+        }
+      ],
+      "discovery_source": "claim.json",
+      "runtime_sec": 0.567,
+      "exit_code": 0,
+      "claim_json_present": true,
+      "claim_json_backfilled": true,
+      "ledger_present": true,
+      "result_files": [
+        "ablation_results.json",
+        "loop2_results.json"
+      ],
+      "parsed_metrics": {
+        "pass_tag_count": 6
+      },
+      "flags": [],
+      "output_tail": [
+        "[PASS] test_fp4_e2m1_rtne_exact_levels_and_ties",
+        "[PASS] test_fwht_orthogonality_and_sylvester_match",
+        "[PASS] test_dual_axis_hadamard_exact_identity",
+        "[PASS] test_stochastic_rounding_unbiasedness (max |z|=1.69, MXFP4_ceil=0.0068, NVFP4_ceil=0.0028, ocp_floor_clip=-1.20)",
+        "[PASS] test_triton_reference_bit_packing_roundtrip",
+        "[PASS] test_matmul_unbiased_and_mxfp8_precision (MXFP4_rel=0.0085, NVFP4_rel=0.0090, MXFP8_SQNR=28.5dB)",
+        "All unit tests passed!"
+      ]
+    },
+    {
+      "lab": "muon-vs-adamw-opt",
+      "status": "PASS",
+      "commands": [
+        "python3 -m pytest -q test_suite.py"
+      ],
+      "per_command_runs": [
+        {
+          "cmd": "python3 -m pytest -q test_suite.py",
+          "exit_code": 0,
+          "runtime_sec": 0.818
+        }
+      ],
+      "discovery_source": "claim.json",
+      "runtime_sec": 0.818,
+      "exit_code": 0,
+      "claim_json_present": true,
+      "claim_json_backfilled": true,
+      "ledger_present": true,
+      "result_files": [
+        "pathway_a_results.json",
+        "pathway_b_results.json",
+        "pathway_c_results.json",
+        "pathway_d_results.json"
+      ],
+      "parsed_metrics": {
+        "pytest_passed": 7,
+        "pytest_failed": 0
+      },
+      "flags": [],
+      "output_tail": [
+        ".......                                                                  [100%]",
+        "=============================== warnings summary ===============================",
+        "../../../../../../../../opt/spark/local/lib/python3.11/dist-packages/anyio/pytest_plugin.py:14",
+        "  /opt/spark/local/lib/python3.11/dist-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.",
+        "  The CallSpec2 alias will be removed in pytest 10.",
+        "  Update imports to use CallSpec instead.",
+        "  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed",
+        "    from _pytest.python import CallSpec2",
+        "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+        "7 passed, 1 warning in 0.19s"
+      ]
+    },
+    {
+      "lab": "kv-eviction-quant-lab",
+      "status": "PASS",
+      "commands": [
+        "python3 -m pytest -q tests/test_kv_lab.py"
+      ],
+      "per_command_runs": [
+        {
+          "cmd": "python3 -m pytest -q tests/test_kv_lab.py",
+          "exit_code": 0,
+          "runtime_sec": 1.993
+        }
+      ],
+      "discovery_source": "claim.json",
+      "runtime_sec": 1.993,
+      "exit_code": 0,
+      "claim_json_present": true,
+      "claim_json_backfilled": true,
+      "ledger_present": true,
+      "result_files": [
+        "results/benchmark_results.json"
+      ],
+      "parsed_metrics": {
+        "pytest_passed": 6,
+        "pytest_failed": 0
+      },
+      "flags": [],
+      "output_tail": [
+        "......                                                                   [100%]",
+        "=============================== warnings summary ===============================",
+        "../../../../../../../../opt/spark/local/lib/python3.11/dist-packages/anyio/pytest_plugin.py:14",
+        "  /opt/spark/local/lib/python3.11/dist-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.",
+        "  The CallSpec2 alias will be removed in pytest 10.",
+        "  Update imports to use CallSpec instead.",
+        "  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed",
+        "    from _pytest.python import CallSpec2",
+        "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+        "6 passed, 1 warning in 1.39s"
+      ]
+    },
+    {
+      "lab": "trellis-rate-distortion",
+      "status": "PASS",
+      "commands": [
+        "python3 -m pytest -q test_trellis.py"
+      ],
+      "per_command_runs": [
+        {
+          "cmd": "python3 -m pytest -q test_trellis.py",
+          "exit_code": 0,
+          "runtime_sec": 1.095
+        }
+      ],
+      "discovery_source": "claim.json",
+      "runtime_sec": 1.095,
+      "exit_code": 0,
+      "claim_json_present": true,
+      "claim_json_backfilled": true,
+      "ledger_present": true,
+      "result_files": [
+        "results.json"
+      ],
+      "parsed_metrics": {
+        "pytest_passed": 18,
+        "pytest_failed": 0
+      },
+      "flags": [],
+      "output_tail": [
+        "..................                                                       [100%]",
+        "=============================== warnings summary ===============================",
+        "../../../../../../../../opt/spark/local/lib/python3.11/dist-packages/anyio/pytest_plugin.py:14",
+        "  /opt/spark/local/lib/python3.11/dist-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.",
+        "  The CallSpec2 alias will be removed in pytest 10.",
+        "  Update imports to use CallSpec instead.",
+        "  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed",
+        "    from _pytest.python import CallSpec2",
+        "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+        "18 passed, 1 warning in 0.45s"
+      ]
+    },
+    {
+      "lab": "mpk-megakernel-sched",
+      "status": "PASS",
+      "commands": [
+        "python3 -m pytest -q test_mpk_sched.py"
+      ],
+      "per_command_runs": [
+        {
+          "cmd": "python3 -m pytest -q test_mpk_sched.py",
+          "exit_code": 0,
+          "runtime_sec": 2.228
+        }
+      ],
+      "discovery_source": "claim.json",
+      "runtime_sec": 2.228,
+      "exit_code": 0,
+      "claim_json_present": true,
+      "claim_json_backfilled": true,
+      "ledger_present": true,
+      "result_files": [
+        "results.json"
+      ],
+      "parsed_metrics": {
+        "pytest_passed": 6,
+        "pytest_failed": 0
+      },
+      "flags": [],
+      "output_tail": [
+        "......                                                                   [100%]",
+        "=============================== warnings summary ===============================",
+        "../../../../../../../../opt/spark/local/lib/python3.11/dist-packages/anyio/pytest_plugin.py:14",
+        "  /opt/spark/local/lib/python3.11/dist-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.",
+        "  The CallSpec2 alias will be removed in pytest 10.",
+        "  Update imports to use CallSpec instead.",
+        "  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed",
+        "    from _pytest.python import CallSpec2",
+        "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+        "6 passed, 1 warning in 1.64s"
+      ]
+    },
+    {
+      "lab": "agentic-cache-speculation",
+      "status": "PASS",
+      "commands": [
+        "python3 -m pytest -q test_suite.py"
+      ],
+      "per_command_runs": [
+        {
+          "cmd": "python3 -m pytest -q test_suite.py",
+          "exit_code": 0,
+          "runtime_sec": 0.773
+        }
+      ],
+      "discovery_source": "claim.json",
+      "runtime_sec": 0.773,
+      "exit_code": 0,
+      "claim_json_present": true,
+      "claim_json_backfilled": true,
+      "ledger_present": true,
+      "result_files": [
+        "results/all_results.json",
+        "results/pathway_a_breakeven.png",
+        "results/pathway_b_routing_hotspot.png",
+        "results/pathway_c_paste_pareto.png",
+        "results/pathway_d_unified.png"
+      ],
+      "parsed_metrics": {
+        "pytest_passed": 22,
+        "pytest_failed": 0
+      },
+      "flags": [],
+      "output_tail": [
+        "......................                                                   [100%]",
+        "=============================== warnings summary ===============================",
+        "../../../../../../../../opt/spark/local/lib/python3.11/dist-packages/anyio/pytest_plugin.py:14",
+        "  /opt/spark/local/lib/python3.11/dist-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.",
+        "  The CallSpec2 alias will be removed in pytest 10.",
+        "  Update imports to use CallSpec instead.",
+        "  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed",
+        "    from _pytest.python import CallSpec2",
+        "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+        "22 passed, 1 warning in 0.16s"
+      ]
+    },
+    {
+      "lab": "dualpipe-zbv-scheduler",
+      "status": "PASS",
+      "commands": [
+        "python3 -m pytest -q test_scheduler.py"
+      ],
+      "per_command_runs": [
+        {
+          "cmd": "python3 -m pytest -q test_scheduler.py",
+          "exit_code": 0,
+          "runtime_sec": 7.462
+        }
+      ],
+      "discovery_source": "claim.json",
+      "runtime_sec": 7.462,
+      "exit_code": 0,
+      "claim_json_present": true,
+      "claim_json_backfilled": true,
+      "ledger_present": true,
+      "result_files": [
+        "results.json"
+      ],
+      "parsed_metrics": {
+        "pytest_passed": 78,
+        "pytest_failed": 0
+      },
+      "flags": [],
+      "output_tail": [
+        "......                                                                   [100%]",
+        "=============================== warnings summary ===============================",
+        "../../../../../../../../opt/spark/local/lib/python3.11/dist-packages/anyio/pytest_plugin.py:14",
+        "  /opt/spark/local/lib/python3.11/dist-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.",
+        "  The CallSpec2 alias will be removed in pytest 10.",
+        "  Update imports to use CallSpec instead.",
+        "  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed",
+        "    from _pytest.python import CallSpec2",
+        "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+        "78 passed, 1 warning in 6.82s"
+      ]
+    },
+    {
+      "lab": "video-sparse-attn-lab",
+      "status": "PASS",
+      "commands": [
+        "python3 -m pytest -q tests/test_video_sparse_attn.py"
+      ],
+      "per_command_runs": [
+        {
+          "cmd": "python3 -m pytest -q tests/test_video_sparse_attn.py",
+          "exit_code": 0,
+          "runtime_sec": 2.355
+        }
+      ],
+      "discovery_source": "claim.json",
+      "runtime_sec": 2.355,
+      "exit_code": 0,
+      "claim_json_present": true,
+      "claim_json_backfilled": true,
+      "ledger_present": true,
+      "result_files": [
+        "results/benchmark_results.json",
+        "results/summary_table.csv"
+      ],
+      "parsed_metrics": {
+        "pytest_passed": 8,
+        "pytest_failed": 0
+      },
+      "flags": [],
+      "output_tail": [
+        "........                                                                 [100%]",
+        "=============================== warnings summary ===============================",
+        "../../../../../../../../opt/spark/local/lib/python3.11/dist-packages/anyio/pytest_plugin.py:14",
+        "  /opt/spark/local/lib/python3.11/dist-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.",
+        "  The CallSpec2 alias will be removed in pytest 10.",
+        "  Update imports to use CallSpec instead.",
+        "  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed",
+        "    from _pytest.python import CallSpec2",
+        "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+        "8 passed, 1 warning in 1.72s"
+      ]
+    },
+    {
+      "lab": "rlvr-rollout-scheduling",
+      "status": "PASS",
+      "commands": [
+        "python3 -m pytest -q test_suite.py"
+      ],
+      "per_command_runs": [
+        {
+          "cmd": "python3 -m pytest -q test_suite.py",
+          "exit_code": 0,
+          "runtime_sec": 2.605
+        }
+      ],
+      "discovery_source": "claim.json",
+      "runtime_sec": 2.605,
+      "exit_code": 0,
+      "claim_json_present": true,
+      "claim_json_backfilled": true,
+      "ledger_present": true,
+      "result_files": [
+        "results/all_results.json",
+        "results/pathway_a_cluster_scaling.png",
+        "results/pathway_b_stragglers.png",
+        "results/pathway_c_staleness_grpo.png",
+        "results/pathway_d_hetero_pareto.png"
+      ],
+      "parsed_metrics": {
+        "pytest_passed": 6,
+        "pytest_failed": 0
+      },
+      "flags": [],
+      "output_tail": [
+        "......                                                                   [100%]",
+        "=============================== warnings summary ===============================",
+        "../../../../../../../../opt/spark/local/lib/python3.11/dist-packages/anyio/pytest_plugin.py:14",
+        "  /opt/spark/local/lib/python3.11/dist-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.",
+        "  The CallSpec2 alias will be removed in pytest 10.",
+        "  Update imports to use CallSpec instead.",
+        "  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed",
+        "    from _pytest.python import CallSpec2",
+        "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+        "6 passed, 1 warning in 1.91s"
+      ]
+    }
+  ]
+}

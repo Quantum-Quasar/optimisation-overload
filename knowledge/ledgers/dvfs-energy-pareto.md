@@ -1,0 +1,53 @@
+# Ledger: SLO-Aware DVFS & Speculative-Decoding Energy Accounting
+- **Directory:** `dvfs-energy-pareto/`
+- **Audit Section(s):** `Section 5.3.1`
+- **Verification Contract:** `python3 dvfs-energy-pareto/verify.py` (`PASS`)
+- **Last Updated:** Loop 1 (2026-12-18)
+
+## Pathway Verdict Summary
+| Pathway | Verdict | Key Quantitative Result | Exact? | Why / Regime Limit |
+| :--- | :--- | :--- | :--- | :--- |
+| **Pathway A: Roofline-Coupled GPU V-f / Power Model (`H100` 700W & `B200` 1000W)** | `[PROMISING]` | Calibrated to `700.0 W` / `1000.0 W` TDP; memory-bound decode ($B=8$, 70B-FP8) saves **40.94% (H100)** and **37.91% (B200)** energy at **0.00%** roofline latency penalty | Exact (bitwise) | Requires keeping HBM clock fixed at max while scaling SM clock down to $f_{\text{ridge}}(I)$ |
+| **Pathway B1: Phase-Aware SM DVFS (`phase_aware_dvfs`)** | `[PROMISING]` | Cuts bursty serving energy by **25.09% (H100)** (`2.9281 -> 2.1933 J/out_tok`) and **25.03% (B200)** with **0.0% SLO loss** (`93.9%` H100 / `99.4%` B200 joint SLO) | Exact (bitwise) | Driver PLL switch latency ($0.75\text{ ms}$) adds $<1.5\%$ p99 TPOT overhead when guarded by dwell hysteresis |
+| **Pathway B2: Dual-Slack SLO-Aware DVFS (`slo_aware_dvfs`)** | `[PROMISING]` | Cuts serving energy by **28.16% (H100)** (`2.1036 J/out_tok`, `93.9%` joint SLO, `p99 TTFT = 596.7 ms`) and **29.19% (B200)** (`1.2817 J/out_tok`, `99.4%` joint SLO) | Exact (bitwise) | Must constrain prefill chunk frequency by **both** waiting TTFT slack and active-decode TPOT slack; omitting active-decode coupling inflates p99 TPOT by +36% |
+| **Pathway B3: Naive Static Power Cap (`nvidia-smi -pl`)** | `[NOT PROMISING]` | Strictly Pareto-dominated at every cap (`550W..300W` H100, `650W..500W` B200); `static_pl_350W` collapses H100 joint SLO **`93.9% -> 9.4%`** while burning *more* J/tok than phase/SLO DVFS | Exact (bitwise) | Throttles the *wrong* phase: crushes compute-bound prefill SM clock (`1256 MHz`) while leaving memory-bound decode nearly unthrottled (`1876 MHz`) |
+| **Pathway B4: Underclocking SM Past Roofline Ridge into Compute-Bound Decode** | `[NOT PROMISING]` | Below $f_{\text{ridge}} = 419.0\text{ MHz}$ ($B=64$, H100 70B-FP8), latency jumps **+21.1%** (`30.99 -> 37.54 ms`) and J/tok **inverts upward +8.44%** (`0.12386 -> 0.13431 J/tok`) | Exact (bitwise) | Static + HBM energy $(P_{\text{static}} + P_{\text{HBM}})/f$ rises faster than $V(f)^2 f$ falls once decode turns compute-bound |
+| **Pathway C1: Exact SpecDec Energy-Inversion Threshold $\alpha^*(B, K)$** | `[PROMISING]` | Closed-form/exact polynomial root $\sum_{j=0}^K (\alpha^*)^j = R_E(B, K)$ verified to `< 1e-12`; proves $\alpha^*_{\text{energy}} > \alpha^*_{\text{latency}}$ for all $B \ge 4$ | Exact (lossless SD) | Reveals a "Speedup-Without-Energy-Savings" dead zone (e.g., $B=32, K=5$: $\alpha \in (0.434, 0.562)$ gives up to `1.23x` speedup at negative energy savings) |
+| **Pathway C2: High-$B$, High-$K$ SpecDec & Honest DVFS+SpecDec Interaction** | `[NOT PROMISING]` | At $B=64, K=8$ (70B-FP8/8B-FP8, H100), $R_E = 4.14\times$ pushes $\alpha^*_{\text{energy}} = 0.786$ (max clock) and **`0.838`** vs. DVFS-optimized AR; at $B=64, K=4$, DVFS shifts $\alpha^*$ upward by **`+0.105`** (`0.605 -> 0.709`) | Exact (lossless SD) | Speculative verification raises arithmetic intensity $(K+1)\times$, eliminating the memory-bound DVFS headroom that standard AR decode still exploits |
+
+## Reusable Verified Primitives (For Other Problems)
+- **Exact Roofline Ridge Frequency (`GPUSpec.ridge_frequency` in `dvfs-energy-pareto/gpu_power_model.py`)**:
+  $$f_{\text{ridge}}(I) = \operatorname{clip}\!\left(f_{\max} \cdot \frac{I}{I^*_{\text{eff}}},\; f_{\min},\; f_{\max}\right), \quad I^*_{\text{eff}} = \frac{\eta_{\text{comp}} \cdot \text{PeakFLOPS}(f_{\max})}{\eta_{\text{mem}} \cdot \text{BW}_{\text{HBM}}}$$
+  Provides the exact zero-latency-penalty SM frequency floor for any kernel or serving step of arithmetic intensity $I$, preventing compute-bound decode energy inversion.
+- **Dual-Slack Chunked-Prefill Frequency Bound (`dvfs-energy-pareto/dvfs_simulator.py`)**:
+  In continuous batching with interleaved chunked prefill, any DVFS controller must bound prefill chunk duration by $\min(\text{TTFT\_slack\_budget},\; \text{SLO}_{\text{TPOT}} - t_{\text{since\_last\_tok}} - t_{\text{next\_decode}} - 2\tau_{\text{switch}})$ so slowed prefill chunks never induce TPOT SLO violations on co-scheduled decode sequences.
+- **Exact Speculative-Decoding Energy-Inversion Root (`solve_inversion_alpha` in `dvfs-energy-pareto/specdec_energy.py`)**:
+  Given step energy inflation ratio $R_E(B, K) = (E_{\text{draft}} + E_{\text{verify}}) / E_{\text{AR}}$, speculative decoding saves Joules per *accepted* token iff $\alpha > \alpha^*(B, K)$, the unique root in $(0, 1)$ of $\sum_{j=0}^{K} \alpha^j = R_E(B, K)$ (unconditional inversion whenever $R_E \ge K+1$). Reusable for any speculative-decoding / EAGLE / draft-verify energy-cost model.
+
+## Structured Graveyard / Failure Reports (Do Not Repeat Without Changing `breaks_at`)
+- **`kind`:** `regime_inversion`
+  - **`strategy`:** Apply a static GPU power cap (`nvidia-smi -pl P_cap`) to save LLM serving energy under bursty traffic.
+  - **`breaks_at`:** H100 `P_cap <= 350 W` (and B200 `P_cap <= 500 W`): because compute-bound prefill draws near-TDP power while memory-bound decode draws `< 385 W`, static capping throttles prefill SM clock down to `1256.6 MHz` (`350W`) / `913.2 MHz` (`300W`) while leaving decode at `1876.4 MHz` / `1617.8 MHz`. H100 joint SLO collapses from `93.9% -> 9.4%` (`p99 TTFT: 601.7 -> 855.7 ms`, `p99 TPOT: 54.84 -> 71.09 ms`) and B200 joint SLO collapses `100.0% -> 15.6%`; all static caps are strictly Pareto-dominated on both TTFT and TPOT frontiers.
+  - **`salvage`:** The fixed-point power-cap solver (`max_freq_under_power_cap`) accurately models hardware thermal/power throttling and remains valid as a safety guardrail in power-constrained racks.
+  - **`closeness`:** Only avoids catastrophic TTFT collapse in strictly **decode-only disaggregated instances** (zero co-located prefill) where power caps cannot throttle prefill chunks.
+
+- **`kind`:** `hardware_wall`
+  - **`strategy`:** Aggressively underclock SM frequency to $f_{\min}$ (`345 MHz`) during high-batch decode to maximize $V^2 f$ dynamic power reduction.
+  - **`breaks_at`:** Crossing below the exact roofline ridge frequency $f_{\text{ridge}}(I) = 419.0\text{ MHz}$ at $B=64$ (H100, Llama-3-70B-FP8): at `345 MHz`, decode flips from memory-bound to compute-bound, inflating step latency by `+21.1%` (`30.99 -> 37.54 ms`) and **inverting Joules/token upward by `+8.44%`** (`0.12386 -> 0.13431 J/tok`) because $(P_{\text{static}} + P_{\text{HBM}}) \cdot t_{\text{step}}$ grows as $1/f$.
+  - **`salvage`:** Monotone energy savings hold strictly for all $f \in [f_{\text{ridge}}(I), f_{\max}]$ (up to `-42.7%` J/tok at `500 MHz` with `0.0%` roofline latency overhead).
+  - **`closeness`:** Pushing below $419\text{ MHz}$ only wins at small batch sizes ($B \le 32$ in FP8) where $f_{\text{ridge}}(I) \le 345\text{ MHz}$, or on future GPUs with much lower static + HBM idle power floor.
+
+- **`kind`:** `overhead_exceeds_gain`
+  - **`strategy`:** Deploy high-$K$ speculative decoding ($K \in \{4..8\}$) at high batch size ($B \in \{32, 64\}$) assuming wall-clock speedup implies Joules/token savings, or assuming DVFS lowers the energy breakeven threshold $\alpha^*$ against a strong baseline.
+  - **`breaks_at`:** At $B=32, K=5$ (H100, 70B-FP8/8B-FP8), $\alpha^*_{\text{lat}} = 0.434 < \alpha^*_{\text{energy}} = 0.562$: at $\alpha=0.45$, SD achieves `1.028x` speedup while wasting `+22.54%` more J/accepted-token. At $B=64, K=8$, $R_E = 4.14\times$ pushes $\alpha^*_{\text{energy}} = 0.786$ (max clock) and **`0.838`** when compared against DVFS-optimized AR (and `+0.105` upward shift at $B=64, K=4$: `0.605 -> 0.709`) because SD verification eliminates the memory-bound DVFS headroom AR retains.
+  - **`salvage`:** Exact polynomial root $\alpha^*(B, K)$ and `evaluate_specdec_point` cleanly identify the winning low-batch / high-$\alpha$ regime ($B \le 16$, lightweight draft model $r_m \le 0.05$, $\alpha \ge 0.70$) where SD saves both latency and energy.
+  - **`closeness`:** Revives at high batch sizes only if draft cost is near-zero (e.g., sub-1% EAGLE/Medusa single-layer heads) AND $K$ is capped adaptively so $B(K+1) \ll I^*_{\text{eff}} \cdot \text{weight\_bytes}/2$ stays well below the compute ridge.
+
+## Open Frontier (Reductions & Next Subgoals)
+- [ ] Extend `dvfs_simulator.py` to **prefill-decode disaggregated pools** (DynamoLLM-style) to quantify additional cluster-level energy savings when prefill and decode instances maintain independent steady-state frequencies with zero PLL switching overhead.
+- [ ] Incorporate **temperature-coupled leakage feedback** ($P_{\text{leak}}(V, T)$ with transient RC thermal model) to quantify secondary cooling/leakage compounding from sustained decode SM underclocking.
+- [ ] Integrate **adaptive batch-aware $K^*(B, \alpha)$ control** that dynamically shrinks speculative draft length $K \to 0$ whenever online measured $\hat{\alpha} < \alpha^*(B, K)$ under DVFS-optimized AR.
+
+## Proposed Master-Audit Annotations (for `docs/AI Compute Optimization Audit.md`)
+- **Section 5.3.1:** `[Empirical Note — Promising]` Physics-grounded H100 (700W) and B200 (1000W) simulation (`dvfs-energy-pareto/`, `verify.py` PASS) confirms phase-aware and dual-slack SLO-aware SM DVFS cut bursty serving energy by **25.1%–28.2% on H100** and **25.0%–29.2% on B200** while preserving baseline joint TTFT+TPOT SLO attainment (`93.9%` H100 / `99.4%` B200) and bitwise exactness; in chunked-prefill serving, prefill DVFS must bound chunk latency by active-decode TPOT slack as well as waiting TTFT slack.
+- **Section 5.3.1:** `[Empirical Note — Not Promising / Regime Limit]` Static GPU power caps (`nvidia-smi -pl`) are strictly Pareto-dominated on both TTFT and TPOT frontiers—collapsing H100 joint SLO from `93.9% -> 9.4%` at `350W` (and B200 `100% -> 15.6%` at `500W`) by throttling compute-bound prefill while leaving memory-bound decode nearly unthrottled. Underclocking SM below $f_{\text{ridge}}(I)$ (`419 MHz` at $B=64$, H100 70B-FP8) inverts Joules/token upward (`+8.4%` at `345 MHz`). Under "Only Accepted Tokens Count" speculative-decoding accounting, $\alpha^*_{\text{energy}} > \alpha^*_{\text{latency}}$ creates a speedup-without-energy-savings dead zone (`B=32, K=5`: $\alpha \in (0.434, 0.562)$), and comparing honestly against DVFS-optimized AR shifts $\alpha^*_{\text{energy}}$ **upward** (`0.605 -> 0.709` at $B=64, K=4$; `0.786 -> 0.838` at $B=64, K=8$).

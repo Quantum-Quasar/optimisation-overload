@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "lab": "rlvr-rollout-scheduling",
+  "audit_sections": [
+    "Section 4.11"
+  ],
+  "date_verified": "2026-12-18",
+  "verification_command": "python3 -m pytest -q test_suite.py",
+  "verification_commands": [
+    "python3 -m pytest -q test_suite.py"
+  ],
+  "hardware_or_sim_regime": "64-256 GPU (H100/H200/H20/MI300X/B200) RLVR cluster simulator + off-policy IS staleness & GRPO zero-advantage model",
+  "exactness_contract": "All pytest checks PASS (lossless EAGLE-3 rejection sampling, token-conserving StreamRL, exact ESS & staleness bounds)",
+  "verified_claims": {
+    "streamrl_tau2_speedup_vs_verl_range": [
+      2.07,
+      2.41
+    ],
+    "eagle3_exact_onpolicy_speedup_range": [
+      2.44,
+      2.51
+    ],
+    "elastic_tp4_to_tp8_exact_speedup": 1.48,
+    "staleness_cliff_tau_range": [
+      4,
+      8
+    ],
+    "b200_streamrl_cost_reduction_vs_h100_verl_pct": 82.6
+  },
+  "backfilled_by": "cross-problem-verifier"
+}

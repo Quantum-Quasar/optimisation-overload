@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "lab": "dualpipe-zbv-scheduler",
+  "audit_sections": [
+    "Section 4.6.1"
+  ],
+  "date_verified": "2026-12-18",
+  "verification_command": "python3 -m pytest -q test_scheduler.py",
+  "verification_commands": [
+    "python3 -m pytest -q test_scheduler.py"
+  ],
+  "hardware_or_sim_regime": "Exact pipeline DAG simulator + HiGHS MILP oracle + constrained beam/local-search auto-scheduler",
+  "exactness_contract": "All pytest checks PASS (0 DAG dependency violations across 144/144 configs, exact activation/weight memory accounting)",
+  "verified_claims": {
+    "zbv_dense_bubble_pct": 4.95,
+    "1f1b_dense_bubble_pct": 17.95,
+    "dualpipev_moe_speedup_vs_zbv_rho075": 1.33,
+    "dualpipev_moe_speedup_vs_zbv_rho100": 1.439,
+    "dualpipev_weight_multiplier": 1.0,
+    "original_dualpipe_weight_multiplier": 2.0,
+    "original_dualpipe_dense_ratio_vs_zbv": 0.95
+  },
+  "backfilled_by": "cross-problem-verifier"
+}

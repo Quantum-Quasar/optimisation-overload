@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "lab": "mxfp4-hadamard-training",
+  "audit_sections": [
+    "Section 4.5",
+    "Section 5.2.1",
+    "Section 8.5"
+  ],
+  "date_verified": "2026-12-18",
+  "verification_command": "python3 test_mxfp4.py",
+  "verification_commands": [
+    "python3 test_mxfp4.py"
+  ],
+  "hardware_or_sim_regime": "CPU/NumPy+PyTorch MXFP4/NVFP4/MXFP8 training simulator + Triton kernel reference bit-packing tests",
+  "exactness_contract": "6/6 unit & mathematical identity tests PASS (FP4 E2M1 ties, FWHT orthogonality, dual-axis identity, SR unbiasedness, bit-pack roundtrip, matmul unbiasedness)",
+  "verified_claims": {
+    "nvfp4_600step_val_loss_delta_vs_bf16_pct": 0.35,
+    "dual_axis_2d_block32_val_loss_delta_vs_bf16_pct": 0.34,
+    "dual_axis_2d_fprop_dgrad_mismatch": 0.0,
+    "mxfp4_fprop_rtne_bwd_sr_val_loss_delta_vs_bf16_pct": 0.54
+  },
+  "backfilled_by": "cross-problem-verifier"
+}

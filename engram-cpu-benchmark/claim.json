@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "lab": "engram-cpu-benchmark",
+  "audit_sections": [
+    "Section 6",
+    "Section 8.1"
+  ],
+  "date_verified": "2026-12-18",
+  "verification_command": "make test",
+  "verification_commands": [
+    "make test"
+  ],
+  "hardware_or_sim_regime": "CPU bare/KVM Sapphire Rapids Xeon Platinum 8481C, C++20 -O3 -march=native, AVX-512 IFMA",
+  "exactness_contract": "0 mismatches across 496,752 (Loop 1) + 497,232 (Loop 2) (x, P) pairs; 0-ULP FP32 parity (memcmp == 0)",
+  "verified_claims": {
+    "avx512_ifma_id_ns_per_tok": 57.93,
+    "avx512_ifma_speedup_vs_divq": 7.29,
+    "fused_adaptive_gate_speedup_range": [
+      1.15,
+      1.47
+    ],
+    "v5_zerocopy_repeated_turn_speedup": 1.6,
+    "parity_gates_passed": "9/9 (5 Loop 1 + 4 Loop 2)"
+  },
+  "backfilled_by": "cross-problem-verifier"
+}

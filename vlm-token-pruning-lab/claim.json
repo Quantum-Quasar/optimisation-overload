@@ -1,0 +1,78 @@
+{
+  "problem_slug": "vlm-token-pruning-lab",
+  "audit_sections": ["Section 4.10.3"],
+  "date": "2026-12-18",
+  "status": "PASS",
+  "regime": {
+    "vlm_cost_model": "7B-class GQA VLM (L=32, d=4096, d_ff=11008, H_q=32, H_kv=8, d_h=128, ViT L=24 d=1024, BF16, PCIe Gen5 50 GB/s, 400 TFLOPS FP16)",
+    "patch_grids": ["24x24 (576 patches)", "48x48 (2304 patches)"],
+    "retention_ratios": [0.10, 0.25, 0.50, 0.75],
+    "workloads": ["dense_ocr", "multiturn_bg", "natural_salient"],
+    "seeds": 5,
+    "base_seed": 2026
+  },
+  "reproduction_commands": {
+    "benchmark": "cd vlm-token-pruning-lab && python3 -m src.benchmark",
+    "tests": "cd vlm-token-pruning-lab && pytest -v"
+  },
+  "verified_claims": [
+    {
+      "id": "exact_full_baseline_parity",
+      "verdict": "VERIFIED",
+      "statement": "Unpruned baseline (R=100%) achieves 0.000000 attention relative L2 error and 100.0% attention-mass retention and needle survival across all 6 (grid_size, workload) pairs.",
+      "exact": true
+    },
+    {
+      "id": "hf_reversible_hybrid_breakthrough",
+      "verdict": "PROMISING",
+      "statement": "Combining 5x5 Window-Novelty High-Frequency Anchors + Spatial Coverage + SIEVE with Pre-LLM ViT-Embedding Offload + Selective Turn-2 Re-Prefill achieves 100.0% Turn-1 OCR needle survival and 100.0% Turn-2 background needle survival across all retention ratios (10%, 25%, 50%, 75%) on both 24x24 and 48x48 grids, while cutting 48x48 LLM prefill FLOPs by 88.1% (8.40x speedup) and HBM KV cache by 89.8% (9.8x compression) at R=10% (74.0% FLOPs / 74.8% KV cut at R=25%).",
+      "exact": false,
+      "metrics_48x48_r10": {
+        "llm_flops_reduction_pct": 88.1,
+        "kv_mem_reduction_pct": 89.8,
+        "ocr_needle_survival_pct": 100.0,
+        "turn2_bg_survival_pct": 100.0,
+        "turn2_rel_l2": 0.877,
+        "turn2_rehydrate_ms": 5.25
+      },
+      "metrics_48x48_r25": {
+        "llm_flops_reduction_pct": 74.0,
+        "kv_mem_reduction_pct": 74.8,
+        "ocr_needle_survival_pct": 100.0,
+        "turn2_bg_survival_pct": 100.0,
+        "turn2_rel_l2": 0.765,
+        "natural_attn_mass_retention_pct": 93.3
+      }
+    },
+    {
+      "id": "vit_embedding_offload_64x_cpu_ram",
+      "verdict": "PROMISING",
+      "statement": "Offloading pruned pre-LLM ViT patch embeddings (d_vit=1024, FP16) instead of full 32-layer GQA LLM KV states reduces CPU host-RAM footprint by exactly 64.0x (4.05 MB vs 259.25 MB at 48x48, R=10%), preserves 100% of Turn-1 prefill FLOPs savings, and rehydrates top-8% Turn-2 tokens in 1.31 ms (24x24) / 5.25 ms (48x48) with <0.3% HBM routing-key overhead.",
+      "exact": true
+    },
+    {
+      "id": "dead_end_visionzip_ocr_collapse",
+      "verdict": "NOT_PROMISING",
+      "statement": "Pure CLS-attention pre-LLM pruning (VisionZip) collapses on low-saliency tiny OCR needles (1.0% survival at R=10%, 2.0% at R=25%, 12.0% even at R=75% on 48x48) and on Turn-2 background needles (0.0% at R<=50%).",
+      "exact": false
+    },
+    {
+      "id": "dead_end_irreversible_turn1_eviction",
+      "verdict": "NOT_PROMISING",
+      "statement": "Irreversible Turn-1 query-aware pruning (SIEVE, FastV) collapses Turn-2 background needle survival at aggressive compression on 48x48: FastV gets 0.0% (R=10%-25%) and 5.0% (R=50%-75%); SIEVE gets 0.0% (R=10%, T2_L2=1.873) and 35.0% (R=25%, T2_L2=1.213). FastV also forfeits 5.6% FLOPs and 5.6% KV savings at R=10% due to unpruned layers 1..K=2 and FlashAttention score-extraction overhead.",
+      "exact": false
+    },
+    {
+      "id": "dead_end_aggressive_tome_digit_collision",
+      "verdict": "NOT_PROMISING",
+      "statement": "Aggressive bipartite Token Merging (ToMe) at R=10% on 48x48 dense OCR collapses 55.0% of distinct adjacent digit needles (OCR_Surv=45.0%) because distinct digits share a high-similarity font-stroke subspace.",
+      "exact": false
+    },
+    {
+      "id": "dead_end_naive_4neighbor_laplacian_hf",
+      "verdict": "NOT_PROMISING",
+      "statement": "Naive 4-neighbor Laplacian contrast anchors collapse to 0.0% (R=10%) and 3.0% (R=25%) OCR needle survival on 48x48 documents because repetitive dense body text and panel borders saturate 4-neighbor contrast and starve the anchor budget; replacing it with 5x5 Window-Novelty Contrast restores 100.0% OCR survival.",
+      "exact": false
+    }
+  ]
+}

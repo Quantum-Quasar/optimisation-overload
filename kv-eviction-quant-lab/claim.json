@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "lab": "kv-eviction-quant-lab",
+  "audit_sections": [
+    "Section 4.2.1",
+    "Section 4.2.2",
+    "Section 4.2.3"
+  ],
+  "date_verified": "2026-12-18",
+  "verification_command": "python3 -m pytest -q tests/test_kv_lab.py",
+  "verification_commands": [
+    "python3 -m pytest -q tests/test_kv_lab.py"
+  ],
+  "hardware_or_sim_regime": "Synthetic long-context (32K) NIAH, topic-shift & dense-vocab passkey attention simulator",
+  "exactness_contract": "6/6 pytest checks PASS (exact KIVI/Quest/xKV accounting, zero-extra-metadata G=P fusion, NIAH/eviction invariants)",
+  "verified_claims": {
+    "kivi2b_quest_compression_ratio": 5.71,
+    "kivi2b_quest_capacity_saved_pct": 82.48,
+    "kivi2b_quest_bw_saved_pct": 96.11,
+    "kivi2b_quest_niah_recall": 1.0,
+    "kivi3b_quest_compression_ratio": 4.21,
+    "kivi3b_quest_bw_saved_pct": 95.95,
+    "permanent_eviction_niah_recall": 0.0
+  },
+  "backfilled_by": "cross-problem-verifier"
+}

@@ -1,5 +1,5 @@
 {
-  "elapsed_sec": 54.16954183499911,
+  "elapsed_sec": 73.60148064200075,
   "monte_carlo": {
     "n_draws": 50000,
     "nucleus_size": 7,

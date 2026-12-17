@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "lab": "agentic-cache-speculation",
+  "audit_sections": [
+    "Section 4.13"
+  ],
+  "date_verified": "2026-12-18",
+  "verification_command": "python3 -m pytest -q test_suite.py",
+  "verification_commands": [
+    "python3 -m pytest -q test_suite.py"
+  ],
+  "hardware_or_sim_regime": "Discrete-event multi-replica serving simulator + analytical KV-invalidation & PASTE economic threshold verifier",
+  "exactness_contract": "All pytest checks PASS (exact R* break-even formula, bounded-P2C spillover theorem, PASTE economic threshold)",
+  "verified_claims": {
+    "compaction_r_star_h100_bf16_rho05": 5.19,
+    "compaction_r_star_h200_fp8_rho05": 11.61,
+    "bounded_p2c_p99_ttft_vs_parrot_strict_speedup": 6.17,
+    "unified_controller_p99_completion_speedup": 1.48,
+    "unified_controller_p99_ttft_speedup": 3.04,
+    "naive_stacking_p99_regression": 1.79
+  },
+  "backfilled_by": "cross-problem-verifier"
+}

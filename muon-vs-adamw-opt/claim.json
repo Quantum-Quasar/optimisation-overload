@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "lab": "muon-vs-adamw-opt",
+  "audit_sections": [
+    "Section 4.5.1"
+  ],
+  "date_verified": "2026-12-18",
+  "verification_command": "python3 -m pytest -q test_suite.py",
+  "verification_commands": [
+    "python3 -m pytest -q test_suite.py"
+  ],
+  "hardware_or_sim_regime": "PyTorch CPU/BF16-simulated Transformer LM training & spectral polar-factor verification",
+  "exactness_contract": "All pytest unit & spectral parity checks PASS (Polar-Express BF16 safety, Moonlight RMS=0.20000, Int8 momentum quantization)",
+  "verified_claims": {
+    "muon_pe3_wallclock_speedup_vs_adamw_large_batch": 2.1,
+    "muon_pe3_flop_efficiency_vs_adamw": 1.78,
+    "int8_muon_bytes_per_2d_param": 1.06,
+    "int8_muon_memory_reduction_vs_fp32_adamw": 7.53,
+    "int8_muon_val_loss_delta_nats": 0.0001,
+    "split_qkv_gain_nats": -0.0246,
+    "tiny_batch_b8_muon_wallclock_ratio": 0.75
+  },
+  "backfilled_by": "cross-problem-verifier"
+}

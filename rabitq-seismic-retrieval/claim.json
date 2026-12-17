@@ -1,0 +1,67 @@
+{
+  "problem_slug": "rabitq-seismic-retrieval",
+  "audit_sections": ["4.9.1", "4.9.2", "4.9.3", "4.9.4"],
+  "date": "2026-12-18",
+  "hardware_regime": "Intel Xeon Platinum 8481C (2 vCPU, AVX-512), Python 3.11.2, NumPy 2.1.3, SciPy 1.15.2",
+  "verification_commands": {
+    "unit_and_parity_tests": "pytest -v rabitq-seismic-retrieval/test_verification.py",
+    "full_benchmark": "python3 rabitq-seismic-retrieval/benchmark.py"
+  },
+  "verification_status": "PASS",
+  "verified_claims": {
+    "rabitq_unbiasedness_and_bounds": {
+      "workload": "Anisotropic clustered D=768 (mean pairwise cosine 0.6712), N=10000, 500000 query-doc pairs audited",
+      "mean_signed_bias": {
+        "1bit": -1.29e-5,
+        "2bit": -1.85e-5,
+        "4bit": -1.20e-5
+      },
+      "rmse_scaling": {
+        "1bit": 0.009325,
+        "2bit": 0.004540,
+        "4bit": 0.001305,
+        "4bit_vs_1bit_reduction": "7.14x"
+      },
+      "levy_bound_coverage": {
+        "c0_1.9_theo_32.89pct": {"1bit_viol": 0.0548, "2bit_viol": 0.0556, "4bit_viol": 0.0531, "all_within_bound": true},
+        "c0_3.0_theo_2.22pct": {"1bit_viol": 0.00232, "2bit_viol": 0.00246, "4bit_viol": 0.00226, "all_within_bound": true},
+        "c0_4.0_theo_0.0671pct": {"1bit_viol": 0.000032, "2bit_viol": 0.000052, "4bit_viol": 0.000060, "all_within_bound": true}
+      }
+    },
+    "rabitq_vs_ivfpq_and_bq": {
+      "rabitq_1bit_pure": {"recall_at_10": 0.690, "bytes_per_doc": 108.0, "compression_vs_fp32": "28.44x"},
+      "rabitq_1bit_fastscan_u8": {"recall_at_10": 0.690, "bytes_per_doc": 108.0},
+      "rabitq_1bit_fastscan_rerank100_fp32": {"recall_at_10": 1.000, "bytes_per_doc": 108.0},
+      "rabitq_2bit_msb_progressive_r150_no_fp32": {"recall_at_10": 0.815, "bytes_per_doc": 210.0, "compression_vs_fp32": "14.63x"},
+      "rabitq_4bit_msb_progressive_r150_no_fp32": {"recall_at_10": 0.936, "bytes_per_doc": 402.0, "compression_vs_fp32": "7.64x"},
+      "rabitq_4bit_hadamard_msb_r150_no_fp32": {"recall_at_10": 0.935, "bytes_per_doc": 530.0},
+      "ivfpq_4bit_M96_nprobe12": {"recall_at_10": 0.144, "bytes_per_doc": 52.0},
+      "ivfpq_8bit_M96_nprobe12": {"recall_at_10": 0.263, "bytes_per_doc": 100.0},
+      "unrotated_1bit_bq_raw_deadend": {"recall_at_10": 0.207, "sign_collision_rate": 0.8235, "bytes_per_doc": 96.0},
+      "unrotated_1bit_bq_centered_deadend": {"recall_at_10": 0.225, "sign_collision_rate": 0.5176, "bytes_per_doc": 96.0}
+    },
+    "mrl_nested_rescoring": {
+      "mrl_d128_naive_no_rescore": {"head_recall_at_10": 0.342, "tail_recall_at_10": 0.030, "bytes_per_doc": 512.0},
+      "mrl_d128_binary_rescore_r150": {"head_recall_at_10": 0.769, "tail_recall_at_10": 0.369, "bytes_per_doc": 608.0, "p50_ms": 0.243, "qps": 706.9},
+      "mrl_d128_fp32_rescore_r150": {"head_recall_at_10": 1.000, "tail_recall_at_10": 0.441, "bytes_per_doc": 3072.0},
+      "mrl_d128_fp32_rescore_r500": {"head_recall_at_10": 1.000, "tail_recall_at_10": 1.000, "bytes_per_doc": 3072.0},
+      "mrl_d256_naive_no_rescore": {"head_recall_at_10": 0.967, "tail_recall_at_10": 0.894, "bytes_per_doc": 1024.0}
+    },
+    "seismic_vs_wand_sparse": {
+      "workload": "Zipfian SPLADE-like N=8000, V=8192, 80.0 avg nnz/doc",
+      "wand_exact_parity": {"head_recall_at_10": 1.000, "tail_recall_at_10": 1.000, "mismatches_vs_bf": 0, "avg_docs_scored": 219.4, "bytes_per_doc": 644.0},
+      "seismic_balanced_L600_a045": {"head_recall_at_10": 0.999, "tail_recall_at_10": 0.980, "block_skip_rate": 0.7042, "avg_docs_scored": 138.9, "bytes_per_doc": 2890.9},
+      "seismic_fast_L300_a040": {"head_recall_at_10": 0.938, "tail_recall_at_10": 0.948, "block_skip_rate": 0.7940, "avg_docs_scored": 87.9, "bytes_per_doc": 2335.1, "p50_ms_vs_wand": "4.09ms vs 5.34ms (1.31x faster)"},
+      "seismic_overpruned_L40_a010_deadend": {"head_recall_at_10": 0.406, "tail_recall_at_10": 0.576, "block_skip_rate": 0.8167, "avg_docs_scored": 22.1, "bytes_per_doc": 709.4}
+    },
+    "muvera_vs_exact_maxsim": {
+      "workload": "ColBERT-style N=2000, Ld=48, Lq=16, D=128 (24576 B/doc raw)",
+      "exact_maxsim_bf": {"recall_at_10": 1.000, "p50_ms": 28.34, "qps": 35.3, "bytes_per_doc": 24576.0},
+      "muvera_d1024_rerank50": {"recall_at_10": 0.955, "pearson_r": 0.7769, "p50_ms": 4.98, "qps": 211.7, "speedup_p50_vs_exact": "5.69x", "fde_bytes_fp32": 4096.0},
+      "muvera_d1024_rerank100": {"recall_at_10": 1.000, "pearson_r": 0.7769, "p50_ms": 7.09, "qps": 125.0, "speedup_p50_vs_exact": "4.00x"},
+      "muvera_d4096_rerank50": {"recall_at_10": 0.9575, "pearson_r": 0.8805, "p50_ms": 6.75, "qps": 144.5, "fde_bytes_fp32": 16384.0},
+      "muvera_lowdim_d32_no_rerank_deadend": {"recall_at_10": 0.190, "pearson_r": 0.3417, "fde_bytes_fp32": 128.0},
+      "muvera_lowdim_d32_rerank50_deadend": {"recall_at_10": 0.5375, "pearson_r": 0.3417}
+    }
+  }
+}

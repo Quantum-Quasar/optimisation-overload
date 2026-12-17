@@ -1,0 +1,40 @@
+{
+  "problem_slug": "dvfs-energy-pareto",
+  "title": "SLO-Aware DVFS & Speculative-Decoding Energy Accounting",
+  "audit_sections": ["Section 5.3.1"],
+  "date": "2026-12-18",
+  "verification_command": "python3 dvfs-energy-pareto/verify.py",
+  "regime": {
+    "gpus": ["H100-SXM5-80GB (700W TDP, 3.35 TB/s HBM3)", "B200-SXM-192GB (1000W TDP, 8.0 TB/s HBM3e)"],
+    "models": ["Llama-3-70B-FP8", "Llama-3-70B-BF16", "Llama-3-8B-FP8", "Llama-3-1B-FP8"],
+    "exactness": "Bitwise exact (SM DVFS preserves identical arithmetic and token outputs; speculative decoding is lossless exact-distribution rejection sampling)",
+    "simulation_seed": 42
+  },
+  "verified_metrics": {
+    "h100_calibrated_tdp_w": 700.0,
+    "b200_calibrated_tdp_w": 1000.0,
+    "h100_decode_b8_zero_latency_energy_savings_pct": 40.94,
+    "b200_decode_b8_zero_latency_energy_savings_pct": 37.91,
+    "h100_phase_aware_dvfs_energy_savings_pct": 25.09,
+    "h100_slo_aware_kernel_dvfs_energy_savings_pct": 28.16,
+    "h100_slo_aware_kernel_dvfs_joint_slo_pct": 93.9,
+    "h100_static_pl_350w_joint_slo_pct": 9.4,
+    "h100_static_pl_300w_p99_ttft_slowdown_x": 2.09,
+    "b200_slo_aware_dvfs_energy_savings_pct": 29.19,
+    "b200_slo_aware_dvfs_joint_slo_pct": 99.4,
+    "b200_static_pl_500w_joint_slo_pct": 15.6,
+    "h100_b64_underclock_ridge_freq_mhz": 419.0,
+    "h100_b64_underclock_345mhz_energy_inversion_pct": 8.44,
+    "specdec_h100_b32_k5_alpha_star_latency": 0.4339,
+    "specdec_h100_b32_k5_alpha_star_energy": 0.5616,
+    "specdec_h100_b64_k4_alpha_star_energy_max_clock": 0.604593,
+    "specdec_h100_b64_k4_alpha_star_energy_both_dvfs": 0.709337,
+    "specdec_h100_b64_k8_alpha_star_energy_max_clock": 0.78632,
+    "specdec_h100_b64_k8_alpha_star_energy_both_dvfs": 0.838022
+  },
+  "pareto_dominance_claims": [
+    "All static power caps (550W, 450W, 350W, 300W on H100; 650W, 500W on B200) are strictly Pareto-dominated on both (J/out_tok, p99 TTFT) and (J/out_tok, p99 TPOT) frontiers.",
+    "For B >= 4 speculative decoding, alpha*_energy > alpha*_latency strictly, creating a speedup-without-energy-savings dead zone.",
+    "Comparing SD+DVFS against a DVFS-optimized AR baseline shifts alpha*_energy UPWARD at B >= 32 (e.g., +0.1047 at B=64, K=4; +0.0517 at B=64, K=8) because AR decode retains deep memory-bound DVFS headroom while SD verification pushes toward the compute roofline."
+  ]
+}

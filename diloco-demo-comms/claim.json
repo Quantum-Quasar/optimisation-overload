@@ -1,0 +1,68 @@
+{
+  "problem_slug": "diloco-demo-comms",
+  "audit_section": "Section 4.6.3",
+  "date": "2026-12-18",
+  "status": "VERIFIED",
+  "reproduce_verify_command": "python3 diloco-demo-comms/verify.py",
+  "reproduce_full_benchmark_command": "python3 diloco-demo-comms/run_benchmarks.py",
+  "environment": {
+    "model": "CausalTransformerLM (2L, d=32, H=4, d_ff=96, V=32, T=24, 23,456 params, exact analytic backprop)",
+    "dataset": "StructuredSequenceDataset (Markov + in-context associative recall, B_global=16, 2000 steps, 768k tokens)",
+    "analytical_cluster": "7B LLM on 32x H100/island (45% MFU, 14,240 TFLOP/s, 262,144 tok/step/island, M=4 islands)"
+  },
+  "exactness_checks": {
+    "analytic_grad_max_rel_err": 1.71e-08,
+    "sync_ddp_M2_M4_M8_parity_max_diff": 0.0,
+    "dct_roundtrip_max_abs_err": "< 1e-12",
+    "demo_ef_conservation_max_abs_err": "< 1e-12",
+    "powersgd_exact_rank_r_rel_err": "< 1e-12",
+    "breakeven_B_star_identity_rel_err": "< 1e-12"
+  },
+  "verified_claims": [
+    {
+      "id": "C1_demo_dct_ef",
+      "verdict": "PROMISING",
+      "summary": "DeMo (1D/2D ortho DCT top-k + built-in error feedback) beats SyncDDP-M4 by -0.0896 to -0.1032 nats (2.6630-2.6765 vs. 2.7662) while cutting communication 5.1x-20.4x (14.78x simulated speedup on 10 Gbps WAN, 2.40x on 100 Gbps RoCEv2)."
+    },
+    {
+      "id": "C2_diloco_int8_int4_ef",
+      "verdict": "PROMISING",
+      "summary": "DiLoCo (H=200) with blockwise INT8 or INT4+EF outer pseudo-gradient quantization matches/beats BF16 DiLoCo (2.8826 / 2.8822 vs. 2.8826) while cutting communication 387.8x-711.1x vs. SyncDDP (21.12x wall-clock speedup on 10 Gbps WAN; B*_WAN drops from INF to 2.25 Gbps at H=500 INT8)."
+    },
+    {
+      "id": "C3_hierarchical_demo_diloco",
+      "verdict": "PROMISING",
+      "summary": "Hierarchical DeMo (intra-island) + DiLoCo-INT8 (inter-island WAN, H=200) matches SyncDDP within +0.0051 nats (2.7713 vs. 2.7662; 553.5 vs. 549.3 steps to 2.95) while cutting total bytes 29.0x and WAN bytes ~580x, beating pure DiLoCo-M4-H200 by -0.1113 nats."
+    },
+    {
+      "id": "C4_powersgd_bypass_ef",
+      "verdict": "MIXED",
+      "summary": "PowerSGD (r=1,2,4) with 1D/embedding bypass and error feedback stays within +0.0164 to +0.0381 nats of SyncDDP (3.3x-5.9x comm reduction on compact model; ~16x on 7B LLM -> 10.14x on 10 Gbps WAN), but hits the 40 ms WAN latency wall (B*_WAN = INF) due to H=1 per-step barriers."
+    },
+    {
+      "id": "F1_demo_no_ef",
+      "verdict": "NOT_PROMISING",
+      "summary": "DeMo without error feedback collapses by +0.3849 to +0.4129 nats (3.0603/3.0894 vs. 2.6754/2.6765), failing to reach 2.95 target loss."
+    },
+    {
+      "id": "F2_powersgd_rank_collapse",
+      "verdict": "NOT_PROMISING",
+      "summary": "PowerSGD without 1D/embedding bypass degrades +0.0523 nats (2.8565 vs. 2.8042); without error feedback degrades +0.1038 nats (2.8963 vs. 2.7925); removing both collapses +0.2910 nats vs. SyncDDP (3.0572)."
+    },
+    {
+      "id": "F3_diloco_outer_nesterov_limits",
+      "verdict": "NOT_PROMISING",
+      "summary": "Outer Nesterov (lr=0.7, mu=0.9) beats FedAvg at H=50 (-0.0454 nats) and H=200 (-0.0257 nats) when inner_lr is well-conditioned, but breaks at H>=500 with <=4 outer steps (+0.0884 nats worse than FedAvg at H=1000) and overshoots by +0.1070 nats when inner_lr is already near ceiling (3e-3)."
+    },
+    {
+      "id": "F4_diloco_sparse_outer_and_naive_stale1",
+      "verdict": "NOT_PROMISING",
+      "summary": "Aggressive sparse outer compression (TopK-10% / DCT-TopK on H=200 pseudo-grads) degrades +0.1274 to +0.1540 nats (3.0100/3.0366 vs. 2.8826); naive whole-model 1-round stale Streaming-DiLoCo diverges by +0.4207 nats (3.3033)."
+    },
+    {
+      "id": "F5_400g_ib_regime_inversion",
+      "verdict": "NOT_PROMISING",
+      "summary": "On 400 Gbps InfiniBand NDR (7B LLM, M=4), SyncDDP already achieves 100% backward-pass overlap (0.0% exposed comm, 99.1% eff MFU), causing PowerSGD (0.95x) and DeMo (0.96x) to regress in wall-clock due to 4.0-5.5% codec overhead."
+    }
+  ]
+}

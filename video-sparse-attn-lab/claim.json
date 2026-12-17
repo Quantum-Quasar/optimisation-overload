@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "lab": "video-sparse-attn-lab",
+  "audit_sections": [
+    "Section 4.10.1",
+    "Section 4.10.2"
+  ],
+  "date_verified": "2026-12-18",
+  "verification_command": "python3 -m pytest -q tests/test_video_sparse_attn.py",
+  "verification_commands": [
+    "python3 -m pytest -q tests/test_video_sparse_attn.py"
+  ],
+  "hardware_or_sim_regime": "3D Video DiT spatiotemporal attention simulator (smooth, hard-cut, object re-entry) + SageAttention2 INT4/FP8 quantization",
+  "exactness_contract": "8/8 pytest checks PASS (tile-alignment waste accounting, shift-invariant smoothing, DualRep anchor bounds)",
+  "verified_claims": {
+    "hybrid_sta_5pct_dualrep_reentry_l2_cut": 16.9,
+    "hybrid_sta_5pct_dualrep_hardcut_l2_cut": 7.8,
+    "hybrid_sta_5pct_dualrep_flop_reduction": 3.81,
+    "hybrid_sta_dualrep_sage2_h100_speedup_range": [
+      6.43,
+      7.27
+    ],
+    "sage2_smoothed_rel_l2_range": [
+      0.0068,
+      0.0199
+    ],
+    "token_sliding_window_wasted_macs_b64_pct_range": [
+      62.5,
+      68.4
+    ]
+  },
+  "backfilled_by": "cross-problem-verifier"
+}

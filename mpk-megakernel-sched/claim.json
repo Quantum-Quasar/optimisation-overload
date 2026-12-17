@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "lab": "mpk-megakernel-sched",
+  "audit_sections": [
+    "Section 5.2.2"
+  ],
+  "date_verified": "2026-12-18",
+  "verification_command": "python3 -m pytest -q test_mpk_sched.py",
+  "verification_commands": [
+    "python3 -m pytest -q test_mpk_sched.py"
+  ],
+  "hardware_or_sim_regime": "Cycle/occupancy/spill hardware simulator (H100 SXM5 & B200 TMEM) + exact O(KM log M) D&C DP bucketizer",
+  "exactness_contract": "All pytest checks PASS (DP partition exact to <1e-10 vs O(KM^2) DP, H100/B200 register-spill & hybrid-partition invariants)",
+  "verified_claims": {
+    "h100_register_cliff_r_star": 184,
+    "h100_warp_group_cliff_regs": 168,
+    "b200_register_cliff_range": [
+      240,
+      312
+    ],
+    "dp_optimal_k16_padding_waste_pct": 11.21,
+    "h100_4way_hybrid_mpk_gain_capture_pct_range": [
+      73.3,
+      81.0
+    ],
+    "h100_4way_hybrid_max_regs": 160,
+    "b200_2way_hybrid_mpk_gain_capture_pct_range": [
+      85.6,
+      87.9
+    ]
+  },
+  "backfilled_by": "cross-problem-verifier"
+}
