@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0",
+  "problem_slug": "context-parallel-ring-attn",
+  "audit_sections": [
+    "Section 4.1",
+    "Section 4.6.2"
+  ],
+  "date_verified": "2026-12-18",
+  "status": "VERIFIED",
+  "verification_command": "python3 context-parallel-ring-attn/verify.py",
+  "verification_commands": [
+    "python3 context-parallel-ring-attn/verify.py",
+    "pytest -q context-parallel-ring-attn/tests/test_context_parallel.py",
+    "python3 context-parallel-ring-attn/run_benchmarks.py"
+  ],
+  "hardware_or_sim_regime": "Exact NumPy distributed online-softmax attention (float64 & float32, GQA/MHA & varlen packed docs) + H100 SXM5 roofline simulator (989 TFLOP/s BF16 peak, 70% FA3 efficiency = 692.3 TFLOP/s, 900 GB/s bidir / 450 GB/s uni NVLink, 400 Gbps / 50 GB/s uni IB/RoCE RDMA) across L in {32K, 128K, 512K, 1M}, CP in {4, 8, 16, 32, 64}, and MHA-64 / GQA-8 / MLA-DSV3.",
+  "exactness_contract": "8/8 deterministic checks PASS in ~0.22s; exact numerical parity across all 8 distributed variants (max abs err <= 1.11e-15 in float64, <= 4.77e-07 in float32, well below 1e-6 threshold); exact closed-form load-imbalance & overlap-threshold identities (< 1e-12 rel err).",
+  "exactness_checks": {
+    "max_abs_err_float64": 1.11e-15,
+    "max_abs_err_float32": 4.77e-07,
+    "zigzag_max_over_mean_imbalance": 1.0,
+    "zigzag_step_sync_bubble_pct": 0.0,
+    "varlen_per_doc_zigzag_imbalance": 1.0,
+    "analytical_threshold_identity_rel_err": "< 1e-12"
+  },
+  "verified_claims": [
+    {
+      "id": "C1_zigzag_ring_exact_balance_and_parity",
+      "verdict": "PROMISING",
+      "summary": "Zig-Zag (Dual-Chunk) Ring Attention preserves exact numerical parity (1.11e-15 fp64, 4.77e-07 fp32) and achieves exact 1.000000x total AND per-step causal load balance (0.0000% step-sync bubble) across CP in {4..64}, delivering 1.87x-1.98x speedup over Naive Contiguous Ring whenever compute-bound."
+    },
+    {
+      "id": "C2_usp_2d_hybrid_multi_node_gqa8",
+      "verdict": "PROMISING",
+      "summary": "USP 2D Hybrid (U=8 intra-node NVLink Ulysses x R=CP/8 inter-node RDMA Zig-Zag Ring) preserves exact parity (1.11e-15 fp64, 4.77e-07 fp32), keeps KV replication strictly at 1x on GQA-8, and slashes the inter-node 400G RDMA overlap threshold (L/CP)* by an exact factor of U=8 (3,462 -> 433 tokens for GQA-8; 27,692 -> 3,462 for MHA-64), achieving 6.11x speedup over Pure Zig-Zag Ring and 2.25x over Ulysses at GQA-8 L=32K, CP=64 (64.1% vs 10.5% / 28.5% MFU)."
+    },
+    {
+      "id": "C3_varlen_per_doc_zigzag_load_balancing",
+      "verdict": "PROMISING",
+      "summary": "Per-Document Zig-Zag Ring Attention (splitting each packed document independently into 2*CP symmetric chunks) preserves exact block-diagonal causal parity (8.88e-16 fp64, 4.77e-07 fp32) and restores exact 1.000000x load balance (0.0% bubble) on skewed variable-length packed batches where Naive Global Zig-Zag degrades to 1.85x-3.37x imbalance (45.9%-70.3% sync bubble)."
+    },
+    {
+      "id": "C4_mla_latent_ring_rdma_regime_inversion",
+      "verdict": "PROMISING",
+      "summary": "MLA (DeepSeek-V3 576-dim compressed KV latent, 1,152 B/tok) cuts the 400G RDMA Ring overlap threshold (L/CP)* to 389 tokens (8.9x lower than GQA-8's 3,462 and 71.1x lower than MHA-64's 27,692), enabling Pure Zig-Zag Ring (USP U=1) to achieve 70.0% peak FA3 MFU (0.0% exposed comm) across the entire L in {32K..1M}, CP in {4..64} grid, outperforming Ulysses by 2.53x at 32K/CP=64."
+    },
+    {
+      "id": "F1_naive_contiguous_ring_2x_causal_bubble",
+      "verdict": "NOT_PROMISING",
+      "summary": "Naive Contiguous Ring Attention suffers exact (2 - 1/CP)x causal load imbalance (1.750x at CP=4 to 1.984x at CP=64; max/min ratio 2*CP-1 = 127x at CP=64) and (CP-1)/(2*CP-1) step-synchronized idle bubble (42.9% to 49.6%), capping effective MFU at 35.1%-37.3% even when 100% compute-bound."
+    },
+    {
+      "id": "F2_ulysses_gqa8_ceiling_kv_replication",
+      "verdict": "NOT_PROMISING",
+      "summary": "DeepSpeed-Ulysses on GQA-8 (H_kv=8) hits a hard ceiling at CP > 8, forcing R = CP/8 KV-head replication (2x/4x/8x at CP=16/32/64) and pushing (N-1)/N of blocking All-to-All traffic over 400G RDMA, collapsing GQA-8 L=32K/CP=64 MFU to 28.5% (2.25x slower than USP) and MLA L=32K/CP=64 MFU to 27.7% (2.53x slower than Pure Zig-Zag Ring)."
+    },
+    {
+      "id": "F3_pure_ring_short_seq_400g_rdma_wall",
+      "verdict": "NOT_PROMISING",
+      "summary": "Pure Zig-Zag Ring Attention over 400G RDMA becomes severely comm-bound whenever L/CP < (L/CP)* (3,462 tokens for GQA-8; 27,692 for MHA-64): at L=32K, CP=64 (L/CP=512), GQA-8 exposes 85.0% comm (10.5% MFU, 6.11x slower than USP) and MHA-64 exposes 98.1% comm (1.3% MFU); even at L=1M, CP=64, MHA-64 still exposes 40.5% comm (41.7% MFU)."
+    },
+    {
+      "id": "F4_naive_global_zigzag_varlen_skew_collapse",
+      "verdict": "NOT_PROMISING",
+      "summary": "Applying Naive Global Zig-Zag sharding across variable-length packed documents breaks causal load balance whenever document lengths are skewed: across L=16K, CP in {8, 16, 32}, imbalance spikes to 1.85x-1.94x (front-half 8K doc), 2.14x (power-law docs), and 3.05x-3.37x (front-quarter 4K doc), creating 45.9%-70.3% synchronous bubbles."
+    }
+  ]
+}

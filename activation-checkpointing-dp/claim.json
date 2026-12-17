@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "lab": "activation-checkpointing-dp",
+  "audit_sections": [
+    "Section 4.5"
+  ],
+  "date_verified": "2026-12-18",
+  "verification_command": "python3 -m pytest -q verify.py",
+  "verification_commands": [
+    "python3 -m pytest -q verify.py"
+  ],
+  "hardware_or_sim_regime": "Exact fine-grained Transformer operator DAG (Llama-7B/70B, L in {4K,16K,64K,128K}, FlashAttention-2/3 O(L) vs Eager O(L^2)) + exact Treewidth-1 & Pareto-pruned multi-layer DP + 3-stream discrete-event async/sync offload simulator on H100-80GB (PCIe Gen5 64 GB/s) and B200-192GB (NVLink-C2C 450 GB/s)",
+  "exactness_contract": "25/25 pytest checks PASS (<8s): 0-gap exact optimality vs 2^K intra-layer brute force (16/16 configs) and (2^K)^N multi-layer brute force (16/16 cap-objective configs); strict peak_hbm <= hbm_cap enforcement; 0.0s stall parity between closed-form zero-stall DMA bound and 3-stream simulator",
+  "verified_claims": {
+    "intra_layer_dp_vs_bruteforce_mismatches": 0,
+    "multi_layer_dp_vs_bruteforce_mismatches": 0,
+    "7b_16k_15pct_over_full_ckpt_flop_oh_pct": 32.01,
+    "7b_16k_15pct_over_selective_dp_flop_oh_pct": 0.0037,
+    "7b_16k_15pct_over_selective_dp_time_oh_pct": 0.82,
+    "7b_16k_15pct_over_hybrid_dp_oh_pct": 0.0,
+    "7b_16k_20gb_h100_full_ckpt_time_oh_pct": 32.49,
+    "7b_16k_20gb_h100_selective_dp_time_oh_pct": 16.0,
+    "7b_16k_20gb_h100_hybrid_dp_oh_pct": 4.3,
+    "7b_4k_h100_sync_pcie5_offload_slowdown_x": 2.93,
+    "7b_16k_h100_sync_pcie5_offload_slowdown_x": 2.54,
+    "7b_4k_h100_async_full_offload_slowdown_x": 1.96,
+    "7b_128k_flash_attn_flop_share_pct": 72.8,
+    "7b_128k_flash_attn_byte_share_pct": 5.9,
+    "7b_128k_norm_to_flash_bytes_per_flop_ratio": 65190,
+    "7b_128k_swiglu_to_flash_bytes_per_flop_ratio": 43439,
+    "7b_128k_60gb_h100_hybrid_dp_oh_pct": 0.3,
+    "7b_128k_85gb_selective_dp_flop_oh_pct": 7.3,
+    "70b_tp8_128k_140gb_b200_c2c_hybrid_dp_oh_pct": 0.0,
+    "70b_tp8_128k_140gb_b200_c2c_selective_dp_time_oh_pct": 6.1,
+    "7b_16k_eager_75gb_selective_dp_flop_oh_pct": 4.09
+  }
+}

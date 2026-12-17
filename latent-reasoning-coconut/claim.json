@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0",
+  "lab": "latent-reasoning-coconut",
+  "audit_sections": [
+    "Section 4.4",
+    "Section 4.4.4"
+  ],
+  "date_verified": "2026-12-18",
+  "verification_command": "python3 verify.py && python3 -m pytest -q",
+  "verification_commands": [
+    "python3 verify.py",
+    "python3 -m pytest -q"
+  ],
+  "hardware_or_sim_regime": "CPU FP64 deterministic training & analytical BPTT (ProsQA DAG N=16 D=4 b=3; Modular Arithmetic Carry-Chain M=16 K=1..32; Lyapunov stability sweep d=64 K=1..32) + analytical H100-SXM5 (BF16 & FP8) Llama-3 1B/3B/8B/70B decode roofline (V=128,256)",
+  "exactness_contract": "BPTT gradient parity max rel err 2.79e-10; deterministic 100% ProsQA ground-truth reachability & modular bijectivity; exact closed-form EAGLE-3 crossover identity verified",
+  "verified_claims": {
+    "bptt_gradcheck_max_rel_err": 2.79e-10,
+    "prosqa_coconut_curriculum_acc": 1.0,
+    "prosqa_coconut_direct_scratch_acc": 0.535,
+    "prosqa_explicit_cot_greedy_acc": 0.6,
+    "prosqa_explicit_cot_backtracking_acc": 1.0,
+    "prosqa_step_compression_vs_backtracking": 2.05,
+    "prosqa_lm_head_reduction_vs_backtracking": 8.2,
+    "superposition_d128_k16_acc": 0.9933,
+    "superposition_d16_k16_acc": 0.73,
+    "stability_unnormalized_k32_norm_ratio": 18.9166,
+    "stability_unnormalized_k32_lyapunov_exp": 0.08622,
+    "stability_unnormalized_k32_effective_rank": 1.11,
+    "stability_rmsnorm_only_k32_norm_ratio": 1.0,
+    "stability_rmsnorm_only_k32_effective_rank": 1.6,
+    "stability_rmsnorm_residual_k32_norm_ratio": 1.0,
+    "stability_rmsnorm_residual_k32_effective_rank": 49.56,
+    "carry_k16_pure_latent_acc": 0.195,
+    "carry_k32_pure_latent_acc": 0.085,
+    "carry_k32_explicit_cot_acc": 1.0,
+    "carry_k32_hybrid_p2_acc": 1.0,
+    "carry_k32_hybrid_p2_lm_head_savings_pct": 50.0,
+    "carry_k32_hybrid_p4_acc": 0.66,
+    "h100_fp8_lm_head_per_step_speedup_1b": 1.7343,
+    "h100_fp8_lm_head_per_step_speedup_8b": 1.1777,
+    "h100_fp8_lm_head_per_step_speedup_70b": 1.0423,
+    "h100_8b_bf16_planning_R8_e2e_speedup": 7.6688,
+    "h100_8b_bf16_planning_R8_kv_savings_coconut": 7.1111,
+    "h100_8b_bf16_planning_R8_kv_savings_looped": 32.0,
+    "h100_8b_bf16_R3_vs_eagle3_4x_speedup": 0.7188,
+    "h100_8b_bf16_eagle3_4x_crossover_R_star": 4.1734,
+    "h100_70b_fp8_R3_vs_eagle3_5x_speedup": 0.5544,
+    "h100_70b_fp8_eagle3_5x_crossover_R_star": 5.4114
+  }
+}

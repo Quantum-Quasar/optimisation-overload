@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0",
+  "lab": "ttc-budget-forcing-lab",
+  "audit_sections": [
+    "Section 4.4",
+    "Section 4.4.4"
+  ],
+  "date_verified": "2026-12-18",
+  "verification_command": "python3 verify.py && python3 -m pytest -q",
+  "verification_commands": [
+    "python3 verify.py",
+    "python3 -m pytest -q"
+  ],
+  "hardware_or_sim_regime": "Calibrated 6-step reasoning-tree benchmark (Easy p0=0.85, Medium p0=0.40, Hard p0=0.08 with mid-chain bottleneck and Zipf distractors; Mixed 50/30/20 workload) + 7B PRM (calibrated AUC=0.8906 vs noisy reward-hacking AUC=0.7068) + H100-SXM5 FP8 32B roofline (batch ridge B*=177.22)",
+  "exactness_contract": "Step product calibration err 1.11e-16; PRM analytical vs 50K-sample empirical AUC err 0.0016; s1 Markov vs 50K-trial MC max err 0.0042; analytical PRM-Max BoN quadrature vs 25K-trial MC err 0.0021; discrete Compute-Optimal Allocator vs brute-force enumeration err 0.00e+00",
+  "verified_claims": {
+    "step_calibration_max_err": 1.11e-16,
+    "prm_auc_analytical_vs_mc_err": 0.0016,
+    "s1_markov_vs_50k_mc_max_err": 0.0042,
+    "bon_quadrature_vs_25k_mc_err": 0.0021,
+    "adaptive_allocator_vs_bruteforce_err": 0.0,
+    "h100_fp8_32b_batch_ridge_point": 177.22,
+    "calibrated_prm_step_auc": 0.8906,
+    "adaptive_vs_uniform_maj16_flop_reduction_x": 6.1532,
+    "adaptive_at_maj4_budget_acc": 0.8783,
+    "uniform_maj4_acc": 0.7121,
+    "adaptive_at_maj8_budget_acc": 0.9826,
+    "uniform_maj8_acc": 0.7202,
+    "adaptive_vs_uniform_prm_wt32_flop_reduction_x": 10.1736,
+    "hard_tier_prm_beam4x4_acc": 0.9876,
+    "hard_tier_prm_beam4x4_kv_savings_x": 2.552,
+    "hard_tier_prm_wt16_acc": 0.3564,
+    "hard_tier_maj16_acc": 0.0072,
+    "iso_latency_parallel_bon8_vs_s1_r3_speedup_x": 1.9835,
+    "dead_end_s1_easy_r_star": 0,
+    "dead_end_s1_easy_overforcing_r8_drop": -0.6043,
+    "dead_end_s1_medium_r_star": 2,
+    "dead_end_s1_medium_overforcing_r8_drop": -0.2990,
+    "dead_end_s1_hard_r_star": 4,
+    "dead_end_s1_hard_overforcing_r8_drop": -0.1107,
+    "dead_end_noisy_prm_sigma2_6_beam_vs_maj_delta": -0.0996,
+    "dead_end_noisy_prm_sigma2_6_prm_max_vs_maj_delta": -0.1800,
+    "dead_end_uniform_maj16_easy_flop_waste_pct": 91.24,
+    "dead_end_mcts24_hard_latency_s": 69.1,
+    "dead_end_mcts48_hard_latency_s": 135.294,
+    "dead_end_mcts24_vs_beam4x4_latency_slowdown_x": 12.18
+  }
+}

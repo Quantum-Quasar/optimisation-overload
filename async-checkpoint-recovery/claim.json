@@ -1,0 +1,71 @@
+{
+  "problem_slug": "async-checkpoint-recovery",
+  "audit_section": "Section 4.12",
+  "date": "2026-12-18",
+  "status": "VERIFIED",
+  "reproduce_verify_command": "python3 async-checkpoint-recovery/verify.py",
+  "reproduce_full_benchmark_command": "python3 async-checkpoint-recovery/run_benchmarks.py",
+  "environment": {
+    "cluster_scale_sweep": "N_GPU in {1K, 8K, 16K, 32K, 100K}, per-GPU MTBF = 50,000 h (3.125 h cluster MTBF @ 16K, 30.0 min @ 100K)",
+    "model_checkpoint_state": "12 TB deduplicated frontier LLM AdamW state (40 GB/GPU shard), 80 GB/s base PFS with log2 contention >8K GPUs, 40 GB/s PCIe Gen5 D2H & 400G RDMA P2P",
+    "fault_taxonomy": "30-day discrete-event Monte-Carlo (8 seeds/point): independent HBM ECC/NVLink node faults, 7% rail-switch flaps (4 nodes), 3% correlated rack/power outages, 0.65x soft thermal/ECC-retry stragglers (1.45x slowdown), Weibull beta in {0.7, 1.0, 1.3}"
+  },
+  "exactness_checks": {
+    "lambert_w_tau_star_ettr_optimality_err": "< 1e-12",
+    "renewal_reward_vs_poisson_mc_abs_err_32k": "< 0.01",
+    "cow_double_buffer_weight_tearing_max_abs_err": 0.0,
+    "naive_async_d2h_torn_layers": "24/32 (75%, max_abs_err=0.2688)"
+  },
+  "verified_claims": [
+    {
+      "id": "C1_exact_renewal_lambert_w",
+      "verdict": "PROMISING",
+      "summary": "Exact Renewal-Reward ETTR with nested recovery failures (ETTR = lam*tau / (exp(lam*R)*(exp(lam*(tau+delta))-1))) and closed-form Lambert-W tau* = (1/lam)*(1 + W_0(-exp(-(1+lam*delta)))) match numerical optimization to <1e-12 and Poisson MC to <1pp; first-order Young-Daly overestimates Sync PFS ETTR by +6.35 pp at 100K GPUs (45.12% vs 38.77%)."
+    },
+    {
+      "id": "C2_async_2stage_vs_sync_pfs",
+      "verdict": "PROMISING",
+      "summary": "Asynchronous 2-stage D2H + background PFS flush (CheckFreq/TorchSnapshot style, throttled to tau >= t_flush) lifts 30-day Goodput from 77.66% -> 90.89% at 16K GPUs (+13.23 pp), 65.49% -> 81.75% at 32K (+16.26 pp), and 32.43% -> 46.69% at 100K (+14.26 pp), but remains bottlenecked by cold NCCL restarts and PFS load times at 100K GPUs."
+    },
+    {
+      "id": "C3_inmem_p2p_two_tier",
+      "verdict": "PROMISING",
+      "summary": "Rack-aware In-Memory P2P RDMA checkpointing (Gemini/ByteCheckpoint) paired with a cold PFS tier reaches 99.38% (1K), 96.65% (8K), 93.32% (16K), 87.22% (32K), and 61.81% (100K) 30-day ETTR, cutting local checkpoint load to ~2.5s while capping correlated rack-outage rollback to the cold PFS cadence."
+    },
+    {
+      "id": "C4_elastic_hot_spare_straggler_eviction",
+      "verdict": "PROMISING",
+      "summary": "Combining In-Memory P2P + 0.50%-0.75% hot-spare pool + in-situ NCCL communicator rebinding (AccelPact/ElasWave) + proactive 3-step straggler eviction sustains 98.00% ETTR at 16K GPUs, 96.93% at 32K, and 92.66% at 100K (2.86x Sync PFS, +30.85 pp over InMem P2P) while remaining Weibull-invariant (<0.30 pp spread across beta in {0.7, 1.0, 1.3})."
+    },
+    {
+      "id": "F1_sync_pfs_collapse",
+      "verdict": "NOT_PROMISING",
+      "summary": "Synchronous PFS checkpointing collapses to 65.49% at 32K GPUs and 32.43% at 100K GPUs (29.10% under Weibull wear-out beta=1.3) due to O(N) cluster fault frequency colliding with 245s PFS stalls and 420s cold NCCL restarts."
+    },
+    {
+      "id": "F2_every_step_pfs_backpressure",
+      "verdict": "NOT_PROMISING",
+      "summary": "Checkpointing every step (tau = 4s < t_flush) saturates PCIe/host-RAM/PFS drain, collapsing 30-day ETTR to 2.16% at 16K GPUs (93.45% backpressure stall, 42.4x slower than throttled Async 2-stage) and 1.03% at 100K GPUs (45.6x slower)."
+    },
+    {
+      "id": "F3_naive_async_weight_tearing",
+      "verdict": "NOT_PROMISING",
+      "summary": "Naive async D2H without double-buffering / copy-on-write allows in-place optimizer steps to mutate weights mid-DMA, tearing 24/32 layers (75%, max_abs_err=0.2688) vs exact 0.0 error for atomic CoW snapshots."
+    },
+    {
+      "id": "F4_inmem_p2p_no_cold_pfs",
+      "verdict": "NOT_PROMISING",
+      "summary": "In-Memory P2P without a periodic cold PFS tier collapses to 7.42% (16K), 6.12% (32K, 12.5 catastrophic resets/30d), and 1.44% (100K, 33.8 resets/30d) under 3% correlated rack/power failures."
+    },
+    {
+      "id": "F5_zero_spare_naive_elastic_shrink",
+      "verdict": "NOT_PROMISING",
+      "summary": "Zero hot-spare elastic shrinking without LR/batch rescaling increases steady-state excess loss by 2.67x (0.0160 vs 0.0060 exact batch; restored to 0.0051 with proportional LR rescaling) and forfeits -9.52 pp (32K) to -30.43 pp (100K) ETTR from cold-restart fallback."
+    },
+    {
+      "id": "F6_small_cluster_hot_spare_inversion",
+      "verdict": "MIXED",
+      "summary": "At 1K GPUs (cluster MTBF = 50 h), reserving 0.50% hot spares costs more cluster-GPU-hours than rare cold restarts, causing Elastic+Hot (99.17%) to slightly trail bare InMem P2P (99.38%, -0.21 pp); hot spares become strictly net-positive at >= 8K GPUs."
+    }
+  ]
+}
