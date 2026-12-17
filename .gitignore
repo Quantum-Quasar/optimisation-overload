@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+engram-cpu-benchmark/test_parity
+engram-cpu-benchmark/benchmark
