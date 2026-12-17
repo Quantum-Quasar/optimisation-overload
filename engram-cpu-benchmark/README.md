@@ -136,3 +136,89 @@ All **5 parity gates passed with 0 mismatches**:
 2. **2 MiB HugePages (`MADV_HUGEPAGE`) + Multi-Threaded Batch Parallelism**: On 1–4 GiB tables, random 48-head gathers thrash the 4 KiB dTLB (up to 48 TLB misses per token). Allocating tables with 2 MiB HugePages and parallelizing across batch tokens/layers with OpenMP + pinned NUMA placement should unlock substantially higher DRAM MLP on multi-core servers.
 3. **AVX-512 IFMA (`vpmadd52huq`) or 32-Bit Folded Lemire Fastmod**: Sapphire Rapids supports `avx512ifma`; replacing 64-bit emulated `vpmuludq` Barrett with 52-bit IFMA or folding the 64-bit hash into 32-bit Lemire fastmod (`(uint64_t)h * P >> 32` when hash semantics allow, or 2-instruction `vpmadd52` exact modulo) can push SIMD ID calculation past scalar `V1`'s `3.09×`.
 4. **Real-Corpus BPE Traces & Bare-Metal `perf` Validation**: Replace synthetic Zipfian/repeated-turn traces with real tokenized corpora (e.g., ShareGPT multi-turn, The Stack code, WikiText-103) and profile L3 misses, dTLB walk cycles, and LFB stalls via `perf stat` on bare metal (eliminating KVM noise).
+
+---
+
+## 8. Loop 2 — Deep Long-Horizon Research (4 Competing Pathways)
+
+Loop 2 explores four orthogonal optimization pathways in `engram_loop2.hpp`, `test_parity_loop2.cpp`, and `benchmark_loop2.cpp` (`results_loop2.csv`). Exact methods maintain **100% bit-exact parity (0 ULP on FP32)**; hash-changing pathways are explicitly separated.
+
+### Build & Run Loop 2
+```bash
+make test          # Runs Loop 1 (5 gates) + Loop 2 (4 gates) parity suites
+make bench-loop2   # Runs Pathways A–D and writes results_loop2.csv
+```
+
+### Loop 2 Parity Verification (`./test_parity_loop2`)
+All **4 Loop 2 parity gates passed (0 failures)**:
+1. **Pathway A Exact Math**: `497,232` `(x, P)` pairs verified with **0 mismatches** for both `A1_AVX512_IFMA` (`vpmadd52`) and `A2_AVX2_Barrett`; full-batch ID parity vs. `V0` passed; hash-changing `A3_Lemire32_Fold` / `A4_Pow2_Mixer` bounds & mask behavior verified.
+2. **Pathway B Fused FP32 + Adaptive Gate**: `B0_Unfused_V0`, `B2_Fused_Direct`, `B3_Fused_V5`, and `B4_Adaptive_Gate` are **0-ULP bit-identical (`memcmp == 0`)** across all 3 traces and masked tokens by preserving exact `(ord, h)` accumulation order.
+3. **Pathway C Memory-Hierarchy & Parallelism**: `C1_HugePages`, `C2_LayerInterleaved`, `C3_RadixSort_Gather`, and `C4_OpenMP` (2T) verified **100% bit-identical** to `V0`/`B0`.
+4. **Pathway D CMS Hot-Row Software Cache**: `D1_CMS_Cache_K128` (`32 KiB`, `44.2%` hit) and `D2_CMS_Cache_K512` (`128 KiB`, `60.6%` hit) verified **0-ULP bit-identical** to `B0` over 64 multi-turn steps.
+
+---
+
+### Pathway A: Arithmetic / Bit-Level Hashing (AVX-512 IFMA, AVX2, Lemire32, Pow2)
+
+**Exact AVX-512 IFMA Derivation (`A1_AVX512_IFMA`, 100% Bit-Exact for $P < 2^{20}$, tables up to 12 GiB):**
+Split 64-bit hash $x = x_{\text{hi}} \cdot 2^{32} + x_{\text{lo}}$ and precompute $R = 2^{32} \bmod P < P$ and $M_{52} = \lfloor 2^{52} / P \rfloor$:
+$$y = x_{\text{hi}} \cdot R + x_{\text{lo}} \le (2^{32} - 1)P < 2^{52}, \qquad q = \left\lfloor \frac{y \cdot M_{52}}{2^{52}} \right\rfloor, \qquad r = y - q \cdot P \in [0, 2P-1]$$
+Because $y, M_{52}, q \cdot P < 2^{52}$, all three products execute without truncation in **3 single-cycle-throughput AVX-512 IFMA instructions** (`vpmadd52luq`, `vpmadd52huq`, `vpmadd52luq`) + 1 sub + 1 masked sub across **8 heads in parallel**, and 32-bit × 64-bit hash multiplies use 2× `vpmuludq` instead of 3-uop `vpmullq`.
+
+**Measured Pure ID-Calculation Microbenchmark (48 IDs/tok, 131,072 tokens, median of 11 trials):**
+
+| Variant | Exactness | Latency (ns/tok) | Per-Head (ns) | Speedup vs. V0 | Notes |
+|---|---|---:|---:|---:|---|
+| `V0_Baseline_Div` | **EXACT** | 422.32 | 8.80 | 1.00× | 64-by-32 `divq` |
+| `V1_Scalar_Barrett` | **EXACT** | 168.52 | 3.51 | 2.51× | Scalar `mulq` |
+| `V2_AVX512_Barrett` | **EXACT** | 142.91 | 2.98 | 2.96× | 4-`vpmuludq` `mulhi` |
+| `A2_AVX2_Barrett` | **EXACT** | 187.10 | 3.90 | 2.26× | Portable 4-lane AVX2 |
+| **`A1_AVX512_IFMA`** | **EXACT** | **57.93** | **1.21** | **7.29×** | **`vpmadd52` ($P < 2^{20}$); beats V1 by 2.91×** |
+| `A3_Lemire32_Fold` | *HASH-CHANGING* | **26.72** | **0.56** | **15.81×** | `(h32 * P) >> 32` (1 `vpmuludq` + shift) |
+| `A4_Pow2_Mixer` | *HASH-CHANGING* | 27.13 | 0.57 | 15.57× | Power-of-2 bitmask + mixer |
+
+**Key Finding**: Exact `A1_AVX512_IFMA` breaks the `< 60 ns/tok` barrier (`57.93 ns/tok`, **7.29×** over `divq`, **2.91×** over scalar Barrett) with 0 mismatches. Among hash-changing schemes (requiring training from scratch), 32-bit folded Lemire (`26.72 ns/tok`) matches power-of-two bitmasking (`27.13 ns/tok`) while preserving prime table sizes.
+
+---
+
+### Pathway B: Fused Downstream FP32 Projection + Adaptive Locality Gate
+
+Models DeepSeek V4.1's downstream per-head gated aggregation $Y[t, l, d] = \sum_{o,h} g_{t,l,o,h} E_{l,o,h}[\text{id}, d]$ (`W = 256 B = 64` FP32), collapsing output writes from `12,288 B/tok` (`[B, 48, W]`) to `512 B/tok` (`[B, 2, 64]`, **24× write-traffic cut**). All variants are **0-ULP bit-exact** (1024 MiB DRAM-cold):
+
+| Trace | `B` | `B0_Unfused` (µs) | `B2_FusedDir` (µs) | `B3_FusedV5` (µs) | `B4_Adaptive` (µs) | Gate Split (`v5 / dir`) | Best Speedup |
+|---|---:|---:|---:|---:|---:|---|---:|
+| `repeated_turn` | 8 | 6.032 | **5.267** (1.15×) | 5.515 (1.09×) | 5.408 (1.12×) | `169 / 87` | **1.15×** |
+| `repeated_turn` | 32 | 5.920 | 4.226 (1.40×) | 4.487 (1.32×) | **4.223** (1.40×) | `93 / 35` | **1.40×** |
+| `zipf_prose` | 8 | 9.236 | 7.156 (1.29×) | 6.408 (1.44×) | **6.271** (1.47×) | `20 / 236` | **1.47×** |
+| `zipf_prose` | 32 | 8.770 | **7.192** (1.22×) | 7.394 (1.19×) | 7.245 (1.21×) | `13 / 115` | **1.22×** |
+| `uniform_ctrl` | 8 | 11.806 | **9.175** (1.29×) | 11.615 (1.02×) | 9.460 (1.25×) | `20 / 236` | **1.29×** |
+| `uniform_ctrl` | 32 | 11.877 | 10.292 (1.15×) | 11.507 (1.03×) | **8.554** (1.39×) | `12 / 116` | **1.39×** |
+
+**Key Finding**: Fusing gather directly into 4 AVX-512 ZMM FMA accumulators (`B2_FusedDir`) eliminates `[B, 48, W]` write traffic completely, outperforming `B3_FusedV5` (which still writes a compact `[U, W]` staging buffer). `B4_Adaptive_Gate` automatically routes `90–92%` of low-locality steps to `B2_FusedDir` — achieving **zero regression on `uniform_ctrl`** (`1.25×–1.39×` vs. `B0`).
+
+---
+
+### Pathway C: Memory-Hierarchy & Parallelism (1024 MiB DRAM-Cold, `W = 256 B`, `B = 32`)
+
+| Sub-Pathway | Trace | Baseline (µs) | Variant (µs) | Speedup | Verdict & Root Cause |
+|---|---|---:|---:|---:|---|
+| `C1_2MB_HugePages` (`1,028 MiB` `AnonHugePages`) | `uniform_ctrl` | 10.227 (4 KiB) | **9.363** (2 MiB) | **1.09×** | **WIN**: cuts 4 KiB dTLB misses on 1 GiB random access |
+| `C1_2MB_HugePages` (`1,028 MiB` `AnonHugePages`) | `repeated_turn` | 4.335 (4 KiB) | 4.952 (2 MiB) | 0.88× | Neutral/noise: small hot working set already fits in dTLB |
+| `C2_LayerInterleaved` (L0↔L1 prefetch) | `uniform_ctrl` | 10.491 (`V3`) | **9.802** | **1.07×** | **WIN**: hides L1/L0 latency across 2-layer depth |
+| `C2_LayerInterleaved` (L0↔L1 prefetch) | `repeated_turn` | 4.406 (`V3`) | **4.227** | **1.04×** | **WIN**: modest consistent improvement |
+| `C3_RadixSort_Gather` (2-pass LSD sort) | `uniform_ctrl` | 10.491 (`V3`) | 10.834 (`sort=1.24`) | **0.97×** | **FALSIFIED**: ascending reads create random scattered writes |
+| `C3_RadixSort_Gather` (2-pass LSD sort) | `repeated_turn` | 4.406 (`V3`) | 4.882 (`sort=1.25`) | **0.90×** | **FALSIFIED**: sort + scattered writes outweigh row-buffer gain |
+| `C4a_OpenMP_2T_PerStep` (`OMP_WAIT_POLICY=ACTIVE`) | `uniform_ctrl` | 12.308 (1T) | 37.040 (2T) | **0.33×** | **FALSIFIED (VM)**: per-step barrier + KVM vCPU contention |
+| `C4b_OpenMP_2T_Persist` (hoisted parallel team) | `uniform_ctrl` | 12.308 (1T) | 33.592 (2T) | **0.37×** | **FALSIFIED (VM)**: 2-vCPU KVM spin-barrier > `B=32` work |
+
+---
+
+### Pathway D: Count-Min Sketch + Tiny L1/L2 Exact Hot-Row Software Cache (1024 MiB DRAM-Cold, `B = 32`)
+
+| Trace | `B2_HW_L3_Ref` (µs) | `D1_CMS_K128` (32 KiB) | `D2_CMS_K512` (128 KiB) | Verdict |
+|---|---:|---|---|---|
+| `zipf_prose` | 7.692 | 15.102 µs (`0.51×`, hit `0.2%`) | 7.672 µs (`1.00×`, hit `0.9%`) | **FALSIFIED**: heavy 4-gram tail → <1% hit rate |
+| `repeated_turn` | **3.623** | 4.191 µs (`0.86×`, hit `28.2%`) | 4.743 µs (`0.76×`, hit `40.4%`) | **FALSIFIED**: 105 MiB HW L3 beats SW tag/CMS overhead |
+| `uniform_ctrl` | 10.809 | 9.744 µs (`1.11×`, hit `0.0%`) | 10.737 µs (`1.01×`, hit `0.0%`) | Noise; 0% hit rate |
+
+**Key Finding**: On local DRAM with a 105 MiB hardware L3, an explicit CMS-admitted software cache cannot beat hardware caching because tag checks, CMS counter updates, and admission copies add overhead on all 48 heads/token. A software hot-row cache is only viable when backing tables sit behind a **high-latency remote link** (e.g., PCIe/CXL/NVMe at `>500 ns`/miss).

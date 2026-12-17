@@ -1,0 +1,57 @@
+pathway,exactness,regime,trace,batch_size,variant,us_per_tok,speedup,note
+Pathway_A,EXACT,ID-Microbench,zipf_prose,1,V0_Baseline_Div,0.422319,1,64-by-32 divq
+Pathway_A,EXACT,ID-Microbench,zipf_prose,1,V1_Scalar_Barrett,0.16852,2.50604,scalar mulq
+Pathway_A,EXACT,ID-Microbench,zipf_prose,1,V2_AVX512_Barrett,0.142905,2.95524,4-vpmuludq mulhi
+Pathway_A,EXACT,ID-Microbench,zipf_prose,1,A1_AVX512_IFMA,0.0579313,7.29,vpmadd52 P<2^20
+Pathway_A,EXACT,ID-Microbench,zipf_prose,1,A2_AVX2_Barrett,0.187097,2.25722,4-lane AVX2
+Pathway_A,HASH_CHANGING,ID-Microbench,zipf_prose,1,A3_Lemire32_Fold,0.0267199,15.8054,32b folded Lemire
+Pathway_A,HASH_CHANGING,ID-Microbench,zipf_prose,1,A4_Pow2_Mixer,0.027127,15.5682,pow2 bitmask
+Pathway_B,EXACT,DRAM-cold-1024M,repeated_turn,8,B0_Unfused_V0,6.03153,1,materialize+FMA
+Pathway_B,EXACT,DRAM-cold-1024M,repeated_turn,8,B2_Fused_Direct,5.2667,1.14522,IFMA+direct FMA
+Pathway_B,EXACT,DRAM-cold-1024M,repeated_turn,8,B3_Fused_V5,5.51467,1.09372,IFMA+V5+FMA
+Pathway_B,EXACT,DRAM-cold-1024M,repeated_turn,8,B4_Adaptive_Gate,5.40763,1.11537,v5=169/dir=87
+Pathway_B,EXACT,DRAM-cold-1024M,repeated_turn,32,B0_Unfused_V0,5.92025,1,materialize+FMA
+Pathway_B,EXACT,DRAM-cold-1024M,repeated_turn,32,B2_Fused_Direct,4.22577,1.40099,IFMA+direct FMA
+Pathway_B,EXACT,DRAM-cold-1024M,repeated_turn,32,B3_Fused_V5,4.48692,1.31945,IFMA+V5+FMA
+Pathway_B,EXACT,DRAM-cold-1024M,repeated_turn,32,B4_Adaptive_Gate,4.2234,1.40178,v5=93/dir=35
+Pathway_B,EXACT,DRAM-cold-1024M,zipf_prose,8,B0_Unfused_V0,9.23561,1,materialize+FMA
+Pathway_B,EXACT,DRAM-cold-1024M,zipf_prose,8,B2_Fused_Direct,7.15626,1.29056,IFMA+direct FMA
+Pathway_B,EXACT,DRAM-cold-1024M,zipf_prose,8,B3_Fused_V5,6.40783,1.4413,IFMA+V5+FMA
+Pathway_B,EXACT,DRAM-cold-1024M,zipf_prose,8,B4_Adaptive_Gate,6.27096,1.47276,v5=20/dir=236
+Pathway_B,EXACT,DRAM-cold-1024M,zipf_prose,32,B0_Unfused_V0,8.76959,1,materialize+FMA
+Pathway_B,EXACT,DRAM-cold-1024M,zipf_prose,32,B2_Fused_Direct,7.19151,1.21944,IFMA+direct FMA
+Pathway_B,EXACT,DRAM-cold-1024M,zipf_prose,32,B3_Fused_V5,7.39439,1.18598,IFMA+V5+FMA
+Pathway_B,EXACT,DRAM-cold-1024M,zipf_prose,32,B4_Adaptive_Gate,7.24529,1.21038,v5=13/dir=115
+Pathway_B,EXACT,DRAM-cold-1024M,uniform_ctrl,8,B0_Unfused_V0,11.8058,1,materialize+FMA
+Pathway_B,EXACT,DRAM-cold-1024M,uniform_ctrl,8,B2_Fused_Direct,9.1751,1.28672,IFMA+direct FMA
+Pathway_B,EXACT,DRAM-cold-1024M,uniform_ctrl,8,B3_Fused_V5,11.6145,1.01646,IFMA+V5+FMA
+Pathway_B,EXACT,DRAM-cold-1024M,uniform_ctrl,8,B4_Adaptive_Gate,9.45976,1.248,v5=20/dir=236
+Pathway_B,EXACT,DRAM-cold-1024M,uniform_ctrl,32,B0_Unfused_V0,11.8771,1,materialize+FMA
+Pathway_B,EXACT,DRAM-cold-1024M,uniform_ctrl,32,B2_Fused_Direct,10.2918,1.15403,IFMA+direct FMA
+Pathway_B,EXACT,DRAM-cold-1024M,uniform_ctrl,32,B3_Fused_V5,11.5074,1.03213,IFMA+V5+FMA
+Pathway_B,EXACT,DRAM-cold-1024M,uniform_ctrl,32,B4_Adaptive_Gate,8.55383,1.38851,v5=12/dir=116
+Pathway_C1,EXACT,DRAM-cold-1024M,uniform_ctrl,32,C1_4KB_NoHugePage,10.2267,1,AnonHP=0kB
+Pathway_C1,EXACT,DRAM-cold-1024M,uniform_ctrl,32,C1_2MB_HugePages,9.36284,1.09227,AnonHP=1052672kB
+Pathway_C1,EXACT,DRAM-cold-1024M,repeated_turn,32,C1_4KB_NoHugePage,4.33461,1,AnonHP=0kB
+Pathway_C1,EXACT,DRAM-cold-1024M,repeated_turn,32,C1_2MB_HugePages,4.95217,0.875296,AnonHP=1052672kB
+Pathway_C23,EXACT,DRAM-cold-1024M-HP,uniform_ctrl,32,V3_Prefetch_Ref,10.4912,1,materialized ref
+Pathway_C23,EXACT,DRAM-cold-1024M-HP,uniform_ctrl,32,C2_LayerInterleaved,9.80192,1.07032,L0<->L1 prefetch
+Pathway_C23,EXACT,DRAM-cold-1024M-HP,uniform_ctrl,32,C3_RadixSort_Gather,10.8341,0.96835,sort_us=1.239
+Pathway_C23,EXACT,DRAM-cold-1024M-HP,repeated_turn,32,V3_Prefetch_Ref,4.40593,1,materialized ref
+Pathway_C23,EXACT,DRAM-cold-1024M-HP,repeated_turn,32,C2_LayerInterleaved,4.22729,1.04226,L0<->L1 prefetch
+Pathway_C23,EXACT,DRAM-cold-1024M-HP,repeated_turn,32,C3_RadixSort_Gather,4.88169,0.902541,sort_us=1.246
+Pathway_C4,EXACT,DRAM-cold-1024M-HP,uniform_ctrl,32,C4_OpenMP_1T,12.3084,1,1 thread
+Pathway_C4,EXACT,DRAM-cold-1024M-HP,uniform_ctrl,32,C4a_OpenMP_2T_PerStep,37.0403,0.332298,per-step barrier
+Pathway_C4,EXACT,DRAM-cold-1024M-HP,uniform_ctrl,32,C4b_OpenMP_2T_Persist,33.5916,0.366414,hoisted team
+Pathway_C4,EXACT,DRAM-cold-1024M-HP,repeated_turn,32,C4_OpenMP_1T,5.02675,1,1 thread
+Pathway_C4,EXACT,DRAM-cold-1024M-HP,repeated_turn,32,C4a_OpenMP_2T_PerStep,17.1397,0.293281,per-step barrier
+Pathway_C4,EXACT,DRAM-cold-1024M-HP,repeated_turn,32,C4b_OpenMP_2T_Persist,16.1129,0.311971,hoisted team
+Pathway_D,EXACT,DRAM-cold-1024M-HP,zipf_prose,32,B2_HW_L3_Ref,7.69233,1,HW L1/L2/L3 only
+Pathway_D,EXACT,DRAM-cold-1024M-HP,zipf_prose,32,D1_CMS_Cache_K128,15.1018,0.509365,hit_pct=0.17
+Pathway_D,EXACT,DRAM-cold-1024M-HP,zipf_prose,32,D2_CMS_Cache_K512,7.67219,1.00263,hit_pct=0.89
+Pathway_D,EXACT,DRAM-cold-1024M-HP,repeated_turn,32,B2_HW_L3_Ref,3.62275,1,HW L1/L2/L3 only
+Pathway_D,EXACT,DRAM-cold-1024M-HP,repeated_turn,32,D1_CMS_Cache_K128,4.19094,0.864424,hit_pct=28.1
+Pathway_D,EXACT,DRAM-cold-1024M-HP,repeated_turn,32,D2_CMS_Cache_K512,4.74276,0.763848,hit_pct=40.3
+Pathway_D,EXACT,DRAM-cold-1024M-HP,uniform_ctrl,32,B2_HW_L3_Ref,10.8086,1,HW L1/L2/L3 only
+Pathway_D,EXACT,DRAM-cold-1024M-HP,uniform_ctrl,32,D1_CMS_Cache_K128,9.74371,1.10929,hit_pct=0.00
+Pathway_D,EXACT,DRAM-cold-1024M-HP,uniform_ctrl,32,D2_CMS_Cache_K512,10.7365,1.00672,hit_pct=0.00
