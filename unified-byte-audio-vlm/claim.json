@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "unified-byte-audio-vlm",
+  "audit_section": "Sec 4.10.5 (Frontier #10: Unified Byte-Audio-VLM)",
+  "verify_command": "python3 unified-byte-audio-vlm/verify.py",
+  "exactness_contract": "0 lossless byte round-trip mismatches across all 3 workloads x 6 methods; exact 64x ViT-offload & >=576x GOP-16 INT8 Rev-Delta-Paging host-RAM bounds, hard <200 ms duplex audio latency SLA invariant, monotonic guarded patch-length bound, cross-modal FLOP/KV conservation, 50 Hz unsplit RVQ 32x blowup, HBM modality floor non-starvation, and 100% OCR/Turn-2 retention machine-checked in pure Lean 4.36.0 core (proofs.lean, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "OmniPatch-Router + Causal-CrossModal-Paging (`omni_patch_router`)",
+      "verdict": "PROMISING",
+      "metric": "Cuts shared-backbone FLOPs/s by 7.54x-8.26x (2.07-2.14 vs 16.15-17.65 TFLOP/s) and KV-cache growth by 8.10x-8.94x (1,036-1,068 vs 8,653-9,457 MiB/min; peak HBM capped at 256.0 MiB vs 2,884.3 MiB = 11.27x on 20s session) vs Static BPE+FixedViT+50Hz, while maintaining duplex p95 = 174.0-175.3 ms (<200 ms SLA, 0.0% violations, max_tick_tokens <= 40), 100.0% Turn-1 transient OCR recall, 100.0% Turn-2 background recall (0.75 ms PCIe Gen5 rehydration, 509x-525x host DRAM reduction vs full visual KV), and 0.840 bpb (ppl 1.790 vs 0.940 bpb / ppl 1.919 static BPE).",
+      "regime": "7B-class GQA BF16 Temporal Backbone + 180M Depth Transformer + 120M BLT local encoder on H100-SXM5, 80 ms (12.5 Hz) causal duplex ticks, 3 multimodal streaming workloads (voice + 1 FPS 24x24 screen-share OCR + code/high-entropy bursts), seed=2026"
+    },
+    {
+      "id": "C2",
+      "pathway": "Dead End: Static BPE-128K + Fixed Unpruned ViT + 50 Hz Unsplit Audio RVQ (`static_bpe_fixed_vit_50hz`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "50 Hz x 8 unsplit audio (32 tok/tick = 32x Mimi 12.5 Hz) + 576-patch ViT drives 16.15-17.65 TFLOP/s, 8,653-9,457 MiB/min KV, max 620-654 tok/tick, and catastrophic duplex SLA failure (p95 = 562.9-1,103.4 ms, 70.4%-85.2% SLA violations) alongside worse byte-level perplexity (0.940 bpb).",
+      "regime": "Shared 7B GQA causal backbone under 200 ms duplex audio SLA across all 3 multimodal streaming workloads"
+    },
+    {
+      "id": "C3",
+      "pathway": "Dead End: Uniform Global Token Budget Across Modalities (`unguarded_global_pruning`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Without modality-protected floors, visual frames crowd out high-entropy code bytes and uniform spatial pruning drops transient OCR: Turn-1 OCR recall collapses to 10.0%, Turn-2 BG recall collapses to 0.0%, and byte-level text perplexity degrades severely to 1.448-1.520 bpb (ppl 2.73-2.87 vs 0.840 bpb / ppl 1.79).",
+      "regime": "Uniform global 30-tok/tick multimodal budget without modality floors or OCR pinning"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End: Unguarded Global-Entropy BLT Patching under Duplex SLA (`unguarded_blt_duplex`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "On high-entropy base64/hex/JSON bursts, unguarded BLT collapses to 1.49 B/patch (emitting up to 121 tokens in one 80 ms tick), spiking duplex p95 latency to 211.5 ms (max 239.4 ms, 11.2% SLA violations) and inflating FLOPs/s by 2.74x (5.859 vs 2.136 TFLOP/s) and KV growth by 2.88x (3,052.5 vs 1,058.2 MiB/min) vs OmniPatch-Router.",
+      "regime": "High-entropy burst + duplex voice + OCR workload (76-96 B/tick base64/hex bursts, H = 5.6-7.6 bits/byte)"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End: Non-Causal Batch-Pooled Multimodal Fusion (`noncausal_batch_pooled`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "4-tick / 320 ms cross-modal lookahead pooling window pushes duplex audio p95 latency to 494.2-495.3 ms across all 3 workloads (100% SLA violation) despite identical 2.07-2.14 TFLOP/s compute to OmniPatch-Router.",
+      "regime": "Any duplex conversational audio workload with <200 ms mouth-to-ear SLA"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End: Irreversible Visual Token Dropping (`irreversible_visual_drop`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Matches OmniPatch-Router on Turn-1 OCR (100.0%) and duplex p95 latency (174.2-175.3 ms), but permanently discards unkept screen-share patches, collapsing Turn-2 multi-turn background query recall to 0.0% across all 3 workloads.",
+      "regime": "Multi-turn screen-share VQA requiring background UI recall after 95% visual pruning (R=5%)"
+    }
+  ]
+}

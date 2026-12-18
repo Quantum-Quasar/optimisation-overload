@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "cxl3-learned-kv-fabric",
+  "audit_section": "Sec 4.2 (2027+ Frontier #6)",
+  "verify_command": "python3 cxl3-learned-kv-fabric/verify.py",
+  "exactness_contract": "Bitwise-exact lossless KV-cache fabric (0 token/logit approximation errors); strict 4-tier disjointness and capacity conservation verified every turn; exact closed-form break-even threshold p*_pref = C_false / (C_stall + C_false), dynamic bandwidth cap lambda_p <= max(0, rho_max * B - lambda_d), and zero Back-Invalidation traffic (BI = 0) for immutable RO CXL 3.1 prefix pages; 9 core theorems (10 Lean declarations) machine-checked in pure Lean 4.36.0 core (`proofs.lean`, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "HazardPrefetch-CXL + CoherentPool-KV (Composed Learned Survival Prefetch + Zero-Copy RO CXL 3.1 Shared-Prefix Fabric)",
+      "verdict": "PROMISING",
+      "metric": "Cuts 1M-context mean TTFT -59.8% on 8-node Agentic (17200.2 -> 6922.6 ms vs LRU / 17201.2 ms Lookahead-CN-Belady; 6895.1 ms on 128 GB/s CXL 3.1) and -65.9% on 8-node RAG (36343.5 -> 12406.1 ms); cuts p99 fabric stall -88.0% on Agentic (5.641 -> 0.677 ms, 100.0% sub-ms attainment; 0.010 ms on 128 GB/s) and -88.1% on RAG (6.909 -> 0.819 ms, 100.0% sub-ms attainment), reducing p99 ITL -28.1% (17.64 -> 12.68 ms) and -32.2% (18.91 -> 12.82 ms); eliminates CXL 3.1 BI coherency traffic (0.00 GB) while saving 655.5 GB (Agentic) to 1521.5 GB (RAG) via zero-copy prefix deduplication",
+      "regime": "8-node 2027+ cluster (HBM3e + 900 GB/s NVLink-C2C + 64-128 GB/s CXL 3.1 pooled switch + Gen5 NVMe), 512K-1M+ token multi-turn Agentic (seed=42) & Shared-Corpus RAG (seed=101), coalesced 32 KB CXL pages"
+    },
+    {
+      "id": "C2",
+      "pathway": "HazardPrefetch-CXL (Causal Online Survival Hazard Predictor with Calibrated Bandwidth Budget)",
+      "verdict": "PROMISING",
+      "metric": "Boosts 1M-context RAG HBM hit rate 2.43x over Lookahead-CN-Belady (8.6% -> 20.9% standalone; 28.7% composed with CoherentPool-KV, 3.38x over LRU) and cuts standalone RAG p99 fabric stall -61.1% vs Lookahead-CN-Belady (0.669 -> 0.260 ms) and -96.2% vs LRU (6.909 -> 0.260 ms); on adversarial 85%-unseen random-walk traffic (seed=202), dynamic rho_max <= 0.72 cap holds p99 CXL utilization at 0.411 and p99 fabric stall at 0.321 ms (100.0% sub-ms attainment)",
+      "regime": "Strictly causal online discrete-time hazard estimator with break-even p*_pref = C_false/(C_stall+C_false) and dynamic CXL 3.1 utilization ceiling rho_max = 0.72"
+    },
+    {
+      "id": "C3",
+      "pathway": "Unbudgeted Aggressive Prefetching over CXL 3.1",
+      "verdict": "NOT_PROMISING",
+      "metric": "Saturates 64 GB/s CXL 3.1 link (p99 rho = 0.975-0.992), blowing up p99 fabric stall 10.62x on Agentic (0.677 -> 7.189 ms, p99 ITL 19.19 ms), 26.19x on RAG (0.819 -> 21.450 ms, p99 ITL 33.45 ms), and 65.68x on adversarial traffic (0.321 -> 21.083 ms), collapsing sub-ms fabric stall attainment from 100.0% to 0.0% and polluting RAG HBM hit rate (28.7% -> 10.3%)",
+      "regime": "Uncapped CXL 3.1 prefetching without rho_max queueing guardrail or calibrated false-prefetch budget"
+    },
+    {
+      "id": "C4",
+      "pathway": "Fine-Grained 64B Cacheline Random Reads over CXL 3.1",
+      "verdict": "NOT_PROMISING",
+      "metric": "Little's Law concurrency ceiling + flit header overhead collapse effective CXL 3.1 bandwidth 6.25x on 64 GB/s (64.0 -> 10.24 GB/s) and 10.16x on 128 GB/s (128.0 -> 12.60 GB/s), blowing up p99 fabric stall 180.0x on Agentic (0.677 -> 121.881 ms, p99 ITL 133.88 ms) and 151.4x on RAG (0.819 -> 124.032 ms, p99 ITL 136.03 ms) while inflating RAG TTFT +79.2% (12406.1 -> 22230.2 ms)",
+      "regime": "64B cacheline random CXL.mem loads (QD=64, 260-320 ns RTT) vs coalesced 16-64 KB DMA pages (63.94-63.98 GB/s)"
+    },
+    {
+      "id": "C5",
+      "pathway": "Mutable In-Place KV Writes on Shared CXL 3.1 Pages (MESI/BI Storms)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Triggers 47.18 GB (Agentic) to 105.78 GB (RAG) of CXL 3.1 Back-Invalidation (BI-Inv) coherency storm traffic across 8 sharing nodes (vs 0.00 GB for CoherentPool-KV), collapsing sub-ms attainment from 100.0% to 0.0%, blowing up p99 fabric stall 6.38x on Agentic (0.677 -> 4.322 ms) and 5.33x on RAG (0.819 -> 4.364 ms), and inflating TTFT +51.1% (Agentic) to +92.3% (RAG)",
+      "regime": "Shared read-write KV pages on 8-node CXL 3.1 switch with in-place appends/metadata updates vs immutable RO sealed prefixes + private mutable tail buffers"
+    },
+    {
+      "id": "C6",
+      "pathway": "Flat Remote Tier Ignoring NVLink-C2C vs CXL 3.1 Latency/Bandwidth Asymmetry",
+      "verdict": "NOT_PROMISING",
+      "metric": "Cuts NVLink-C2C hit rate 3.37x on Agentic (13.8% -> 4.1%) and 1.96x on RAG (20.2% -> 10.3%) by spilling hot active KV onto 64 GB/s CXL 3.1, blowing up p99 fabric stall 4.91x on Agentic (0.677 -> 3.321 ms, sub-ms attainment 100.0% -> 70.0%) and 4.26x on RAG (0.819 -> 3.493 ms, sub-ms attainment 100.0% -> 17.5%)",
+      "regime": "Uniform placement across 900 GB/s (150 ns) NVLink-C2C and 64 GB/s (320 ns) CXL 3.1 vs tier-asymmetry-aware placement"
+    }
+  ]
+}

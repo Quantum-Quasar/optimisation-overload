@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0",
+  "lab": "soap-ddt24-codesign",
+  "audit_section": "Sec 3, 4.5, 5.2, 5.4 (2027+ Frontier #4)",
+  "verify_command": "python3 soap-ddt24-codesign/verify.py",
+  "exactness_contract": "Exact O(d^2) off-diagonal drift parity (<1e-14), exact doubly-stochastic orthogonal variance conservation (<1e-12), 100% hardware-valid 4x4 transposable 2:4 steps (0% deadlocks, 0.000% late-stage flips), and 15 machine-checked declarations / 12 core theorems in pure Lean 4.36.0 core (`proofs.lean`, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: SparsityAware-AdaSOAP-T24 (Subspace-Projected Masked Kronecker + Doubly-Stochastic Variance Transport + Phase-Synchronized Drift Gate)",
+      "verdict": "PROMISING",
+      "metric": "Eliminates pruned-coordinate gradient leakage through Q_L/Q_R and beats AdamW-T24, StaleSOAP-T24, and NaiveSOAP-T24 on all 3 ill-conditioned workloads: kappa=1e5 transition-shift Quadratic 0.015245 vs AdamW-T24 0.027372 (1.80x lower), Stale 0.020695 (1.36x lower), Naive 0.355921 (23.35x lower, 28.0x fewer mask flips); kappa=1e4 3-layer MLP 0.282490 vs AdamW-T24 0.451314 (1.60x lower), Stale 0.415159 (1.47x lower), Naive 1.486167 (5.26x lower, 8.1x fewer eigh); kappa=1e3 Pre-RMSNorm Transformer 0.004577 vs AdamW-T24 0.009375 (2.05x lower), Stale 0.005603 (1.22x lower), Naive 0.084254 (18.41x lower, 5.9x fewer eigh); 100% valid T24 and 0.000% late-stage flips across all runs",
+      "regime": "Ill-conditioned Quadratic (kappa=1e5 with dense->sparse curvature rotation), 3-layer MLP (kappa=1e4), Pre-RMSNorm Transformer Block (kappa=1e3), all linear dims divisible by 4"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: Block1024-CoDesign-70B (Block-1024 SparsityAware-AdaSOAP-T24 + DD-T24 70B+ Horizon Roofline)",
+      "verdict": "PROMISING",
+      "metric": "On Llama-3-70B (64 GPUs, 4M tok/step), Block-1024 slashes Kronecker state 18.54x (1966.29 GB -> 106.03 GB, 17.30 GB/GPU vs 46.36 GB/GPU unblocked) and eigh FLOPs 445.99x (amortized eigh overhead 0.0039% on H100-SXM5, 0.0065% on B200-SXM), preserving 1.2713x H100 / 1.2711x B200 per-step hardware speedup and achieving 2.5427x H100 / 2.5422x B200 multiplicative time-to-quality speedup over AdamW-Dense (1.9999x over AdamW-T24 at S_opt=2.0x)",
+      "regime": "Llama-3-70B (L=80, d=8192, d_ff=28672, GQA 64/8), 8B & 405B horizons on H100-SXM5 (80 GB) and B200-SXM (192 GB)"
+    },
+    {
+      "id": "C3",
+      "pathway": "Falsification F1: Naive Uncoordinated SOAP + Un-damped STE + Unmasked Curvature",
+      "verdict": "NOT_PROMISING",
+      "metric": "Pruned-coordinate gradient leakage through Q_L/Q_R + second-order amplification of boundary weights causes severe curvature-flip oscillation: 15.515% mean / 20.830% late flips on kappa=1e5 Quadratic (final loss 0.355921, 23.35x worse), 3.921% flips + 154 eigh refreshes on MLP (1.486167, 5.26x worse), and 4.364% flips + 230 eigh refreshes on Transformer (0.084254, 18.41x worse)",
+      "regime": "Uncoordinated SOAP + exact T24 STE without subspace projection, hysteresis, or damped pruned STE"
+    },
+    {
+      "id": "C4",
+      "pathway": "Falsification F2: Applying 2:4 Mask Inside Rotated Kronecker Eigenbasis (Q_L^T W Q_R)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Rotating a 100%-valid T24 matrix from the Kronecker eigenbasis back to standard coordinates (Q_L W_rot Q_R^T) destroys physical 2:4 layout: 0.0% valid 4x4 T24 blocks (100.0% dense nonzeros on 32x32 Gaussian test; constructive 4x4 Walsh-Hadamard counterexample machine-checked in Lean 4 with 4 nonzeros in row 0)",
+      "regime": "Any non-monomial orthogonal Kronecker eigenbasis Q_L, Q_R targeting 2:4 Sparse Tensor Cores"
+    },
+    {
+      "id": "C5",
+      "pathway": "Falsification F3: BF16 Coupled Newton-Schulz p=4 on Masked Ill-Conditioned Curvature Blocks",
+      "verdict": "NOT_PROMISING",
+      "metric": "Catastrophically diverges on 2:4 masked curvature blocks at kappa >= 1e4 (eps=1e-6): BF16 rel_err = 1.618e+06 at kappa=1e4 and 6.867e+12 at kappa=1e5, whereas FP32 Coupled Newton converges cleanly to 6.14e-06 (13 iters) and 6.93e-05 (15 iters)",
+      "regime": "IEEE-754 BF16 Coupled Newton-Schulz inverse 4th-root on masked Kronecker blocks, kappa >= 1e4"
+    },
+    {
+      "id": "C6",
+      "pathway": "Falsification F4: Stale Dense-Phase Eigenbasis Reused Blindly After Sparse Transition",
+      "verdict": "NOT_PROMISING",
+      "metric": "Freezing dense-phase Q_L/Q_R across the warmup->sparse transition degrades final loss across all 3 workloads: 1.36x worse on kappa=1e5 shift Quadratic (0.020695 vs 0.015245), 1.47x worse on kappa=1e4 MLP (0.415159 vs 0.282490), and 1.22x worse on kappa=1e3 Transformer (0.005603 vs 0.004577)",
+      "regime": "DD-T24 dense->sparse transition without phase-synchronized masked-curvature eigh refresh"
+    }
+  ],
+  "verified_metrics": {
+    "drift_parity_err": 0.0,
+    "quad_k1e5_ours_loss": 0.015245,
+    "quad_k1e5_adamw_t24_loss": 0.027372,
+    "quad_k1e5_stale_loss": 0.020695,
+    "quad_k1e5_naive_loss": 0.355921,
+    "mlp_k1e4_ours_loss": 0.28249,
+    "mlp_k1e4_adamw_t24_loss": 0.451314,
+    "mlp_k1e4_stale_loss": 0.415159,
+    "mlp_k1e4_naive_loss": 1.486167,
+    "tf_k1e3_ours_loss": 0.004577,
+    "tf_k1e3_adamw_t24_loss": 0.009375,
+    "tf_k1e3_stale_loss": 0.005603,
+    "tf_k1e3_naive_loss": 0.084254,
+    "f2_physical_valid_frac": 0.0,
+    "f3_bf16_k1e4_rel_err": 1618000.0,
+    "f3_fp32_k1e4_rel_err": 6.14e-06,
+    "llama70b_kronecker_mem_reduction_x": 18.54,
+    "llama70b_eigh_flop_reduction_x": 445.99,
+    "llama70b_h100_hw_speedup_x": 1.2713,
+    "llama70b_h100_ttq_speedup_vs_dense_x": 2.5427,
+    "llama70b_b200_ttq_speedup_vs_dense_x": 2.5422,
+    "lean4_theorems_proved": 15,
+    "lean4_sorry_count": 0
+  }
+}

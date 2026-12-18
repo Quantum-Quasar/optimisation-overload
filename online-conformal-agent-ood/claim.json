@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "lab": "online-conformal-agent-ood",
+  "audit_section": "Wave 16 Frontier #8 (Sec 4.13 + Cross-Cutting Agentic Risk Control)",
+  "verify_command": "python3 online-conformal-agent-ood/verify.py",
+  "exactness_contract": "KKT dual-bisection residual <= 1.36e-13 and closed-form beta=1 parity <= 9.19e-14; deterministic finite-horizon tracking bound mean_risk <= alpha + (lam_safe + gamma*(1-alpha) - lam_0)/(gamma*T) = 0.05976 verified across all 4 non-stationary streams (T=2000, seed=20261218, alpha=0.05); 8 pure Lean 4.36.0 core theorems machine-checked in proofs.lean with 0 sorry, 0 custom axioms, and 0 Mathlib imports.",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: OnlineCRC-KKT-Agent (Coupled Online CRC + Dynamic KKT Stage Re-Allocation)",
+      "verdict": "PROMISING",
+      "metric": "Holds long-run risk 0.0535-0.0565 (<= exact finite-horizon bound 0.05976) across all 4 non-stationary streams while cutting cost -18.2% to -33.1% vs Naive ACI (No KKT) ($2.377 vs $2.906 abrupt, $2.465 vs $3.279 gradual, $1.348 vs $2.016 bursty, $2.535 vs $3.530 periodic) and 3.42x-6.43x vs Always-400B ($8.666/1K); analytical KKT cost savings -36.16% (KKT_res=1.36e-13).",
+      "regime": "3-stage agentic pipeline (Hybrid Retrieval + SemCache + 8B/70B/400B Cascade) under 4 non-stationary OOD streams (T=2000, alpha=0.05)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: Discounted-AdaCRC-KKT (F_{t-1}-Predictable Shift-Gated Adaptive-gamma + Discounted Quantiles + Dynamic KKT)",
+      "verdict": "PROMISING",
+      "metric": "Cuts peak 200-step rolling risk -9.5% to -26.9% vs fixed-gamma OnlineCRC-KKT-Agent across all 4 streams (0.0950 vs 0.1300 abrupt, 0.0950 vs 0.1050 gradual, 0.1000 vs 0.1350 bursty, 0.0900 vs 0.1050 periodic) and achieves tighter long-run risk (0.0470-0.0540) while still beating Naive ACI (No KKT) on cost across all 4 streams (-5.2% to -7.0%).",
+      "regime": "Abrupt regime shifts and adversarial OOD bursts where transient peak rolling risk matters alongside long-run risk and cost"
+    },
+    {
+      "id": "C3",
+      "pathway": "Machine-Checked Lean 4.36.0 Core Proofs (proofs.lean)",
+      "verdict": "PROMISING",
+      "metric": "8 core theorems verified by /usr/bin/lean v4.36.0 in 0.95s with 0 sorry, 0 custom axioms, and 0 Mathlib imports: telescoping online risk-control tracking identity/bound, all-time bounded threshold invariance, finite-horizon O(1/sqrt(T)) rate witness, multi-stage union-bound preservation, uncoupled 3-stage ACI violation, 3-stage Cauchy-Schwarz KKT dominance, slow-gamma recovery lower bound, and excessive-gamma oscillation cost penalty.",
+      "regime": "Pure Lean 4.36.0 core (Init), deterministic compile < 2s"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End 1: Static Offline Split-CRC Under Non-Stationary OOD Drift",
+      "verdict": "NOT_PROMISING",
+      "metric": "Calibrated on ID data (5% OOD), suffers sustained risk violation 0.0890-0.1135 (1.78x-2.27x target alpha=0.05) and Peak200 rolling risk 0.2050-0.2600 (4.1x-5.2x alpha) across all 4 non-stationary streams (Uncalibrated Cascade collapses further to 0.1240-0.1665 risk, Peak200 0.2300-0.3500).",
+      "regime": "Any non-exchangeable production stream where OOD fraction exceeds offline calibration distribution"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End 2: Tiny Learning Rate Online CRC (gamma = 0.0005)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Fails to track abrupt shifts and OOD bursts (theoretical recovery lag >= 1,053 steps for delta_lam=0.50), suffering sustained risk 0.0880-0.1145 (1.76x-2.29x alpha) and Peak200 rolling risk 0.1850-0.2300 across all 4 streams.",
+      "regime": "Non-stationary streams with regime duration < delta_lam / (gamma * (1 - alpha))"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End 3: Excessive Learning Rate Online CRC (gamma = 0.35)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Triggers severe bang-bang threshold oscillation (0.0293-0.0328, 8.4x-9.4x higher than OnlineCRC-KKT-Agent's 0.0034-0.0035), inflating 400B fallback rate to 22.9%-39.1% and blowing up cost +44.6% to +62.5% ($2.191-$3.691/1K vs $1.348-$2.535/1K).",
+      "regime": "Online CRC with large step size gamma >= 0.25 over convex multi-tier escalation costs"
+    },
+    {
+      "id": "C7",
+      "pathway": "Dead End 4: Uncoupled Per-Stage ACI (Independent alpha=0.05 Per Stage)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Violates end-to-end union-bound risk by 2.59x-2.87x across all 4 streams (mean risk 0.1295-0.1435, Peak200 0.2100-0.3300 vs alpha=0.05), matching the Lean-checked 3-stage independent inflation 1 - (1 - 0.05)^3 = 14.2625%.",
+      "regime": "Multi-stage pipelines (M >= 2) running independent per-stage conformal controllers without global coupling"
+    }
+  ]
+}

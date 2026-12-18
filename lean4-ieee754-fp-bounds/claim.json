@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "lean4-ieee754-fp-bounds",
+  "audit_section": "Wave 16 Frontier #7 (Sec 4.5 / Sec 5.2 / Formal Verification)",
+  "verify_command": "python3 lean4-ieee754-fp-bounds/verify.py",
+  "exactness_contract": "18 machine-checked theorems in pure Lean 4.36.0 core (lean4-ieee754-fp-bounds/proofs.lean, Init only, 0 Mathlib, 0 sorry, 0 custom axioms); 0 bit-level mismatches across all 528 exhaustive FP8-E4M3FN (256), FP8-E5M2 (256), and FP4-E2M1 (16) codes plus exact BF16 dyadic extrema and subnormal-normal continuity; SR Monte Carlo bias < 1e-4 and empirical variance matching exact (x-q0)(q1-x) <= Delta^2/4.",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Pure Lean 4.36.0 Core IEEE-754/OCP Dyadic Formalization Suite (18 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "18 theorems compiled cleanly via /usr/bin/lean in ~1.7-2.6s (Init only, 0 Mathlib, 0 sorry, 0 custom axioms), proving exact format precisions/unit roundoffs (FP32 2^-24, BF16 2^-8, E4M3 2^-4, E5M2 2^-3, FP4 2^-2), universal subnormal-normal continuity, RTNE relative bound |fl(x)-x| <= u|x|, SR unbiasedness + exact variance identity + Delta^2/4 bound + strict optimality, Higham dot-product accumulation bounds, Hadamard inner-product invariance, and 16,384x E5M2/E4M3 dynamic-range separation",
+      "regime": "Exact dyadic/scaled-integer arithmetic over IEEE-754 and OCP microscaling formats (FP32, BF16, FP8-E4M3FN, FP8-E5M2, FP4-E2M1)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Exhaustive 528-Code Bit-Level Cross-Check & Stochastic Rounding Monte Carlo Verification",
+      "verdict": "PROMISING",
+      "metric": "0/528 bit-pattern mismatches across all 256 E4M3FN (254 finite, max_norm_rel=0.058824 <= 0.0625), 256 E5M2 (248 finite, max_norm_rel=0.111111 <= 0.125), and 16 FP4-E2M1 (16 finite, max_norm_rel=0.200000 <= 0.25) codes; 200k-sample SR MC confirms bias <= 8.7e-5 and empirical variance within 2e-5 of exact (x-q0)(q1-x) <= Delta^2/4",
+      "regime": "Deterministic CPU verification (seed=42, total runtime <3s)"
+    },
+    {
+      "id": "C3",
+      "pathway": "FP32 Accumulation vs BF16 Accumulation on Long Inner Products (K >= 1024)",
+      "verdict": "PROMISING",
+      "metric": "FP32 accumulation maintains 0.00% error on positive sums and 2.50e-7 conditioned relative error at K=4096 (strictly below Higham gamma_4096 = 2.44e-4, 37,880x tighter than BF16's 9.47e-3), backed by Lean Theorem 14 (65,536x smaller unit roundoff)",
+      "regime": "Long GEMM/attention reduction dimensions K >= 1024 (up to K=4096+)"
+    },
+    {
+      "id": "C4",
+      "pathway": "BF16 Sequential Accumulation on Long Inner Products (K = 1024, 4096)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Catastrophic accumulation drift/swamping once running sum hits 256 (K = U_BF16 = 256): 75.00% error at K=1024 (256.0 vs 1024.0) and 93.75% error at K=4096 (256.0 vs 4096.0); Higham's gamma_K bound ceases to exist for K >= 256 (Lean Theorem 14)",
+      "regime": "Sequential BF16 accumulation with inner-product length K >= 256"
+    },
+    {
+      "id": "C5",
+      "pathway": "Deterministic Round-to-Nearest (RTNE) Weight Updates Under Small Steps (|eta * g| < Delta / 2)",
+      "verdict": "NOT_PROMISING",
+      "metric": "100.00% update annihilation (0.0000 total weight movement over 1,000 steps of 0.001 at w0=1.0 in BF16 where Delta/2 = 0.00390625), formally proven in Lean Theorem 7; Stochastic Rounding escapes stagnation and reaches 2.0469 vs target 2.0000 (Lean Theorem 12)",
+      "regime": "Low-precision master weights or small learning rates where |eta * g| <= ULP(w)/2"
+    },
+    {
+      "id": "C6",
+      "pathway": "Naive Global Fixed-Point INT8 Scaling Without Exponent Range on Wide-Dynamic-Range Tensors",
+      "verdict": "NOT_PROMISING",
+      "metric": "52.17% overall underflow-to-zero and 100.00% annihilation on the small tail (|x| < 0.1) for a 5-decade (10^-3..10^2) tensor (vs 0.00% underflow for both FP8-E4M3FN and FP8-E5M2); impossibility proven for ANY global scale c > 0 whenever xMax/xMin > 127 (Lean Theorem 17)",
+      "regime": "Any tensor with dynamic range > 127x (2.10 decades), >1,806x narrower than E4M3 and >2.95e7x narrower than E5M2"
+    }
+  ]
+}
