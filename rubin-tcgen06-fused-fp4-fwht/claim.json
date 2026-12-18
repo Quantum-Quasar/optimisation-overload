@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "rubin-tcgen06-fused-fp4-fwht",
+  "audit_section": "Wave 25 — 2028+ Frontier #2 (Sec 4.5 / Sec 5.2 / Sec 5.2.1 / Guardrail C9)",
+  "verify_command": "python3 rubin-tcgen06-fused-fp4-fwht/verify.py",
+  "exactness_contract": "0 bit-level pack/unpack mismatches across all 16 FP4-E2M1 codes, 64 FP6-E3M2 SplitPlane (4+2) codes, and 251 disjoint SignBit-HyScale codes (127 UE4M3 + 124 UE5M2); exact integer 5-stage FWHT-32 involution (0 error, H_32^2 = 32*I_32) and FP64 matrix parity max_err 4.44e-16 (80 butterflies = 160 add/sub, 0 multipliers); 10 theorems machine-checked in pure Lean 4.36.0 core (rubin-tcgen06-fused-fp4-fwht/proofs.lean, Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Micro-Architecture: `TCGen06-FusedHad-Datapath` (5-Stage FWHT-32 + Native Asymmetric FP4/FP6 + SignBit-HyScale + VO-SR + Dynamic Bypass Mux)",
+      "verdict": "PROMISING",
+      "metric": "1.278% SM area overhead (53,696 um^2 / 4.20 mm^2 SM = 128 bps < 2% budget; 0.997% power overhead), 100% SIMT rotation/dequant ALU offload (224->0 ops/blk W4A4, 256->0 ops/blk W6A4), 3.765x (FP4-HyScale) & 2.667x (FP6-SplitPlane) TMEM bandwidth multiplication vs FP16; W4A4 training GEMM (4096x8192x8192) achieves 1.182x iso-SM speedup (+16.78% TFLOPS/mm^2: 11.019 vs 9.435) and 1.950x Rubin SM110 speedup (17.600 TFLOPS/mm^2, +86.53%); W6A4 eliminates Blackwell's B*=104 FP6 crossover cliff completely (beats B200-FP8 at every B in [1, 1024]: 1.48x iso / 2.39x Rubin at B=1024, and 2.35x-3.25x vs SM100 software FP6 at B in [256, 1024])",
+      "regime": "Next-gen Rubin-class SM110 (`tcgen06`: 4 TCs/SM, 384 KB TMEM, HBM4) and Iso-SM100 ablation vs Blackwell B200 SM100 (`tcgen05`) software-FWHT across W4A4 training and W6A4/W6A6 asymmetric inference (B in [1, 4096])"
+    },
+    {
+      "id": "C2",
+      "pathway": "Machine-Checked Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems on Butterfly Gate Count, <2% Area Budget, Zero-SIMT-Stall Overlap, TMEM BW, Cliff Elimination, & C9 Guardrail)",
+      "verdict": "PROMISING",
+      "metric": "10 core theorems (11 declarations) verified cleanly by /usr/bin/lean (Lean 4.36.0 core Init only, 0 Mathlib, 0 sorry, 0 custom axioms), proving exact 5*16=80 butterflies, 53,696 < 84,000 um^2 (<2% SM area) vs N=256 >14x budget blowup, II=1 zero-stall overlap, >3.76x / exact 8/3x TMEM BW multiplication, exact integer butterfly involution, and complete B*=104 crossover elimination",
+      "regime": "Exact integer/natural micro-architectural and OCP FP4/FP6/HyScale format arithmetic"
+    },
+    {
+      "id": "C3",
+      "pathway": "Dead End D1: Fusing Full N=256 Hadamard Inside TC Operand Path",
+      "verdict": "NOT_PROMISING",
+      "metric": "Butterfly gate count explodes 12.8x (8*128=1,024 vs 80 butterflies) and Rent/Thompson shuffle-exchange wire congestion drives SM area overhead to 28.977% (1,217,024 um^2 = 14.5x over the 2% budget; N=64 already violates at 3.066%), inflating power overhead to 34.772% and cutting effective TFLOPS/mm^2 by -21.5% (13.820 vs 17.600)",
+      "regime": "Any hardware-fused Hadamard size N >= 64 spanning beyond a single 32-lane TC operand slice"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D2: Dropping Stochastic Rounding (VO-SR) on Backward FP4-MMA",
+      "verdict": "NOT_PROMISING",
+      "metric": "Round-to-nearest-even (RTNE) deterministically zeroes sub-LSB backward gradients (|g| < 0.25*s_block), causing 27.51x worse small-subspace MSE stagnation (0.013746 vs 0.000500 for TCGen06 VO-SR and 0.000297 for BF16) under noisy mini-batch SGD with mixed-scale channels",
+      "regime": "Backward FP4-E2M1 training tiles where persistent high-variance channels keep block scale above small-subspace gradient magnitudes"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D3: Hardwiring Only UE4M3 Micro-Exponents Without UE5M2 Backward Mode",
+      "verdict": "NOT_PROMISING",
+      "metric": "Re-triggers Guardrail C9 immediately on 9-decade (10^-7..10^2) backward gradients: 42.48% block-scale underflow and 0.00 dB small-row SQNR vs 0.00% underflow, 0.00% overflow, and 16.52 dB small-row SQNR for full SignBit-HyScale (UE4M3 + UE5M2)",
+      "regime": "Any backward gradient tensor exceeding UE4M3's 5.36-decade (229,376x) dynamic-range window"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D4: Omitting Dynamic `bypass_en` Mux for Small-Dimension / Non-Power-of-2 Layers",
+      "verdict": "NOT_PROMISING",
+      "metric": "Forces a lose-lose on K in {8, 16, 24} (MoE routers, vision patch projections, tail blocks): zero-padding K->32 wastes 75% / 50% / 25% of MMA compute and bloats TMEM 4.0x / 2.0x / 1.33x, while packed in-place FWHT-32 corrupts cross-row outputs to -2.80..-3.01 dB SQNR (vs 17.30..17.67 dB with 1-bit bypass mux at 0.037% SM area)",
+      "regime": "Layers with K < 32 or K mod 32 != 0 (MoE routers, vision patch embeddings, residual tail tiles)"
+    }
+  ]
+}

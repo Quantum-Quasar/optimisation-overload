@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "ten-million-ctx-memory-fabric",
+  "audit_section": "Sec 4.2 / Sec 5.3 (Wave 25 — 2028+ Frontier #4)",
+  "verify_command": "python3 ten-million-ctx-memory-fabric/verify.py",
+  "exactness_contract": "Exact HBM4-PIM Quest min/max upper-bound admissibility (0 violations across +/-12 sigma outlier needles) and FP64 4-tier streaming sparse-gather attention parity (1.665e-16 < 1e-13 max abs error, 6.485e-16 rel L2); 0 capacity-conservation, disjointness, or NAND byte-conservation violations every step; exact WAF = 1.0000 and BI = 0.00 GB; 10 core theorems + 1 calibrated witness machine-checked in pure Lean 4.36.0 core (`proofs.lean`, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "OmniTier-10M-Fabric + HysteresisGate-4T (Unified HBM4-PIM x CXL 3.1 RO-BuddySlab x ZNS ZoneSeg 4-Tier KV Fabric)",
+      "verdict": "PROMISING",
+      "metric": "Serves 10M-token context with sub-ms p99 ITL fabric overhead: 0.314-0.316 ms on DeepSeek-671B-MoE-MLA (1-GPU slice, 100.0% sub-ms, 0.810 ms even on AdversarialDrift-10M) and 0.669-0.726 ms on Llama-3-70B-GQA8 (2-GPU slice, 9x fewer GPUs than 18-GPU HBM-only, 100.0% sub-ms on RepoAgent/EnterpriseRAG); holds exact WAF = 1.000 (5.00 yr SSD endurance vs 1.41 yr FTL), 0.00 GB CXL BI traffic, open_zones <= 14 (0 rejections), p99 CXL rho <= 0.72, and cuts serving cost 6.10x on 70B-GQA8 ($35.75 -> $5.86/1M tokens) and 2.40x on 671B-MoE ($12.99 -> $5.42/1M tokens) vs HBM-Only",
+      "regime": "2028+ 4-tier fabric (Rubin-HBM4-PIM 288 GB / 64 TB/s thermally-gated PIM + 900 GB/s NVLink-C2C + 4 TB 128 GB/s CXL 3.1 RO switch + 30.72 TB Gen5 ZNS NVMe), 1M-10M context, Llama-3-70B-GQA8 (3.28 TB KV/req) & DeepSeek-671B-MoE-MLA (0.70 TB KV/req), seeds 42/101/202"
+    },
+    {
+      "id": "C2",
+      "pathway": "HysteresisGate-4T (Dwell-Time Anti-Thrashing Hysteresis + Direct-Bypass Zero-Eviction Cold Streaming)",
+      "verdict": "PROMISING",
+      "metric": "Cuts cross-tier migration amplification 3.25x-3.50x vs OmniTier-NoHysteresis ablation (4.45x-4.59x -> 1.31x-1.37x on 70B-GQA8; 3.65x-3.74x -> 1.31x-1.37x on 671B-MoE), slashing 70B-GQA8 10M p99 fabric overhead 3.25x on RepoAgent (2.361 -> 0.726 ms), 3.76x on EnterpriseRAG (2.518 -> 0.669 ms), and 67.5x on AdversarialDrift (167.039 -> 2.474 ms, holding p99 CXL rho at 0.516 vs 0.985 saturation) while cutting AdversarialDrift 671B-MoE p99 2.02x (1.638 -> 0.810 ms, sub-ms attainment 0.7% -> 100.0%)",
+      "regime": "Dual-threshold reuse hysteresis (tau_HBM=2.6, tau_C2C=1.7) + dwell cooldown D_min=8 steps + Direct-Bypass for one-shot cold ZNS scans"
+    },
+    {
+      "id": "C3",
+      "pathway": "HBM-Only-10M (Pure HBM4 10M-Token KV Serving)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Requires 18 Rubin-HBM4 GPUs (>16 GPUs; strict OOM on 1-16 GPUs) to hold a single 10M-token Llama-3-70B-GQA8 request (3,276.8 GB KV vs 192 GB/GPU usable KV), inflating serving cost 6.10x vs OmniTier-10M-Fabric ($35.75 vs $5.86/1M tokens; 2.40x on 671B-MoE: $12.99 vs $5.42/1M tokens)",
+      "regime": "Single-request 10M context on 288 GB HBM4 GPUs (192 GB usable KV/GPU) without CXL 3.1 / ZNS tiering; crossover favors OmniTier above ~1.5M tokens on 70B-GQA8"
+    },
+    {
+      "id": "C4",
+      "pathway": "Naive-2Tier-HBM-ConvNVMe (2-Tier HBM4 + Conventional 14%-OP FTL NVMe)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suffers 384.1-1,172.4 ms p99 ITL fabric overhead on 70B-GQA8 (552.1 ms EnterpriseRAG, 1,172.4 ms AdversarialDrift; >400 ms) and 93.4-248.0 ms on 671B-MoE, with FTL GC WAF = 3.550 (>3.2), collapsing SSD endurance 3.55x (5.00 -> 1.41 yr) and inflating 70B-GQA8 serving cost 29.7x-115.2x ($174.37-$860.68 vs $5.86-$7.47/1M tokens)",
+      "regime": "Direct HBM4-to-Conventional-FTL-NVMe eviction without CXL 3.1 tier, PIM sparse filtering, or ZNS lifetime segregation"
+    },
+    {
+      "id": "C5",
+      "pathway": "Uncoordinated-4Tier-LRU (Uncoordinated Per-Tier LRU with Mutable CXL & Mixed-Stream ZNS)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Triggers cross-tier promotion/demotion ping-pong thrashing (4.45x-4.59x migration amp on 70B-GQA8), 1.07-5.75 GB CXL 3.1 BI coherency storms, mixed-stream ZNS WAF = 2.750 with open-zone rejections, and blows up 70B-GQA8 p99 fabric overhead 22.9x-203.4x (16.659 ms RepoAgent, 16.541 ms EnterpriseRAG, 503.153 ms AdversarialDrift with CXL rho = 0.985) and 671B-MoE p99 20.7x-29.7x (9.321-16.742 ms)",
+      "regime": "All 4 hardware tiers present but managed via uncoordinated LRU promotion, mutable shared CXL pages, and mixed-stream ZNS"
+    },
+    {
+      "id": "C6",
+      "pathway": "Full-10M-CXL-NoPIM (Streaming Full 10M KV Over CXL 3.1 Without HBM4-PIM Sparse Pre-Filtering)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Saturates CXL 3.1 (rho = 0.995) and blows up p99 ITL fabric overhead to 4,189.5 ms on 671B-MoE (13,258x slower than OmniTier) and 11,865.0 ms (2-GPU) / 25,305.0 ms (1-GPU) on 70B-GQA8 (16,343x slower than OmniTier), inflating cost to $2,596-$15,652/1M tokens",
+      "regime": "Dense 10M-token KV streaming across 128 GB/s/GPU CXL 3.1 without in-stack HBM4-PIM/Quest sparse sketch filtering"
+    }
+  ]
+}

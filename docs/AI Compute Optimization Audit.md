@@ -1130,3 +1130,14 @@ Grounded directly in the residual `breaks_at` boundaries and hardware walls unco
 8. **Closed-Loop Real-Time Embodied World-Model-in-the-Loop VLA Control at 200+ Hz:** Unifying `AsyncRTC-FlowVLA` (`1.42 ms` p95 control), `AnchorLoop-WorldKV` (`2 GiB` O(1) topological memory), `SpatioTemp-Tile4DGS` (`4K` neural rendering), and `DualStream-BargeGuard` into a single multi-sensory robot foundation stack with hard real-time safety certificates.
 9. **Autonomous Grid-Interactive & Liquid-Cooled Exascale AI Datacenters:** Coupling `ThermoMPC-NVL72` (rack-level 2-node RC thermal MPC), `CarbonShift-HystOpt` (geo-temporal carbon migration), `CorrelatedSpot-MDP-Elastic` (Hawkes spot MDP), and `RandProj-FP32-ABFT` (0.15% SDC protection) into a unified fleet-wide energy-reliability-carbon control plane.
 10. **Scaling Verifier-Free Self-Play & Formal-Proof Co-Evolution to Open-Ended Scientific Discovery:** Composing `ZoneOpt-SelfPlay-RLVR`, `VTrace-KLTrust-RLVR` ($\tau \in \{4..8\}$), `AsyncProof-PUCT-RAG`, `FlashTri-DP-Chunk`, and `HubSplit-BSR-GraphTC` to drive autonomous hypothesis generation, formal proof verification, and biomolecular/materials simulation at exascale.
+
+---
+
+## Wave 25 Execution Update (15-Loop Extension 1/15 — 2028+ Frontiers #1–#5 Verified)
+
+Five new 2028+ frontier research labs (`118` total labs; `80` pure Lean 4.36.0 core modules, `966` machine-checked theorems, `0 sorry`, `0` custom axioms) have been implemented and verified:
+1. **`sub100us-cpo-moe-pd/`** (`11` Lean 4 thms, `7/7` pytest) — Sub-100µs Co-Packaged Optics & Fast-OCS for dynamic MoE All-to-All and layer-wise disaggregated PD KV transfer.
+2. **`rubin-tcgen06-fused-fp4-fwht/`** (`11` Lean 4 thms, `10/10` pytest) — Hardware-native fused Block-32 FWHT + asymmetric FP4/FP6 (`tcgen06`/Rubin Tensor Core pipeline) eliminating dequant/rotation bottlenecks.
+3. **`verified-mlir-kernel-rewrites/`** (`12` Lean 4 thms, `11/11` pytest) — Formally verified MLIR/Triton schedule rewrites emitting machine-checked numerical error and memory-safety certificates.
+4. **`ten-million-ctx-memory-fabric/`** (`11` Lean 4 thms, `8/8` pytest) — Unified 10M+ context hierarchical memory fabric co-designing HBM4-PIM, CXL 3.1, and ZNS NVMe with sub-millisecond p99 tail guarantees.
+5. **`hybrid-diff-ar-spec-decoder/`** (`9` Lean 4 thms, `9/9` pytest) — Span-adaptive diffusion-autoregressive hybrid speculative decoder switching dynamically between parallel block unmasking and entropy-morphed speculative trees.

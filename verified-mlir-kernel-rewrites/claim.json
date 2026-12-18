@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "verified-mlir-kernel-rewrites",
+  "audit_section": "Sec 5.3 / Wave 25 (2028+ Frontier #3: Verified MLIR/Triton Rewrites & Numerical Certificates)",
+  "verify_command": "python3 verified-mlir-kernel-rewrites/verify.py",
+  "exactness_contract": "12 machine-checked theorems in pure Lean 4.36.0 core (`verified-mlir-kernel-rewrites/proofs.lean`, Init only, 0 Mathlib, 0 sorry, 0 custom axioms); 100% classification accuracy on 24-schedule corpus (12/12 valid CERTIFIED, 12/12 buggy REJECTED, 0 FP, 0 FN); 956/956 exhaustive L2 swizzle PID bijection checks (0 collisions, 0 OOB); 100% Higham bound soundness (empirical_rel <= certified_bound across all certified GEMM & online-softmax runs).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm: `CertMLIR-RewriteEngine` (Sound Symbolic MLIR/Triton Schedule Rewrite Verifier)",
+      "verdict": "PROMISING",
+      "metric": "Certifies 12/12 valid schedules and rejects 12/12 buggy/adversarial schedules (100% precision, 100% recall, 0 FP, 0 FN) in ~0.044 ms mean / ~0.062 ms max warm CPU latency (<2 ms target), backed by 12 pure Lean 4.36.0 core theorems and deterministic SHA-256 certificates",
+      "regime": "MLIR/Triton GPU schedules spanning loop tiling, L2 CTA swizzling, split-K reduction, H100/B200 228 KB TMA async ring buffers, and FlashAttention online-softmax fusion"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm: `HighamTreeCert` (Compositional Two-Tier Split-K & Online-Softmax Error Certificate Emitter)",
+      "verdict": "PROMISING",
+      "metric": "100% empirical soundness across FP32 GEMM (k=256 seq: 8.27e-7 <= 1.53e-5; split_k=4 tree: 2.35e-7 <= 3.93e-6, 3.88x tighter bound; non-divisible k=300 split_k=8: 2.14e-7 <= 2.68e-6) and causal online-softmax (1.53e-7 <= 6.89e-5, max_exp_arg=0.00 <= 0)",
+      "regime": "Mixed-precision FP8/FP16/BF16/FP32 tensor-core MMA inner loops with sequential or pairwise-tree split-K epilogues and online-softmax rescaling"
+    },
+    {
+      "id": "C3",
+      "pathway": "Dead End D1: Unguarded Split-K Accumulation in BF16 Without FP32 Partial-Sum Buffer",
+      "verdict": "NOT_PROMISING",
+      "metric": "Higham gamma_d diverges at d >= 256 in BF16 (Lean Thm 10); causes 50.00% unit-sum swamping error at K=4096, split_k=8 (2048 vs 4096) and 100.00% catastrophic cancellation on [+16384, +1, -16384] vs 0.00% error in certified FP32 split-K",
+      "regime": "Split-K GEMM/attention reductions with K >= 256 or high condition number using BF16 inner accumulators or BF16 partial-sum buffers"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D2: Off-by-One Non-Divisible Tile Boundary Without Predicated Masking",
+      "verdict": "NOT_PROMISING",
+      "metric": "On M=N=K=100 tiled by (64,64,32), unmasked tiling executes 28,672 OOB HBM reads and 6,384 OOB HBM writes, corrupts adjacent canary memory (max_abs_err=2.80e13), vs 0 OOB accesses and 1.20e-3 rel_err with predicated masking + K zero-padding (Lean Thms 2-3)",
+      "regime": "Any non-divisible tensor dimension (M % BM != 0, N % BN != 0, or K % BK != 0)"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D3: Barrier-Omitted Producer-Consumer TMA Async Pipelining (RAW/WAR Races)",
+      "verdict": "NOT_PROMISING",
+      "metric": "On a 3-stage, 32-iteration TMA ring buffer, omitting mbarrier.wait causes 1 RAW hazard (max_abs_err=1.951) and omitting consumer-release mbarrier.arrive causes 29 WAR slot-clobber hazards (max_abs_err=2.682) vs 0 hazards and 0.00e0 error with both barriers (Lean Thm 6)",
+      "regime": "Multi-stage (P >= 2) circular SMEM TMA async producer-consumer pipelines on Hopper/Blackwell"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D4: Naive Algebraic Reassociation & Unshifted FP16 Softmax Assuming Exact FP Arithmetic",
+      "verdict": "NOT_PROMISING",
+      "metric": "Unshifted FP16 online-softmax overflows exp(s) > 65,504 for logits > 11.09, producing Inf/NaN corruption (has_nan_inf=True), and naive FP associativity flags violate error budgets; certified FP32 max-shift online-softmax achieves 1.53e-7 rel_err with max_exp_arg=0.00 <= 0 (Lean Thm 12)",
+      "regime": "Fused attention with logit magnitudes > 11.1 in FP16 or ill-conditioned split-K reassociation without Higham error budgeting"
+    }
+  ]
+}

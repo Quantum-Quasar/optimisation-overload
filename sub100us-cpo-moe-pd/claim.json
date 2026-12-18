@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0",
+  "lab": "sub100us-cpo-moe-pd",
+  "audit_section": "Wave 25 — 2028+ Frontier #1 (Sub-100us CPO & Fast-OCS for MoE All-to-All & Disaggregated PD)",
+  "verify_command": "python3 sub100us-cpo-moe-pd/verify.py",
+  "exactness_contract": "Exact FP64 analytical parity (<1e-12) on guard-band efficiency, 2-tier/3-tier Clos vs CPO energy-per-bit, switch counts, and OptiPipe-PD layer-wise hiding; exact zero-collision Birkhoff-von Neumann permutation decomposition (0 collisions, <=1e-6 MB demand deficit and R_max conservation on P=8..64 pod Zipfian matrices); Monte Carlo OBS drop parity within <1.0 pp of closed-form Poisson model; 11 theorems (10 core + 1 concrete 14x corollary) machine-checked in pure Lean 4.36.0 core (`sub100us-cpo-moe-pd/proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: SlotSync-CPO-MoE (Demand-Aware Birkhoff-von Neumann / Quantized-Slot Fast-OCS Scheduler with Guard-Band Amortization)",
+      "verdict": "PROMISING",
+      "metric": "Eliminates all electrical spine switches (0 vs 5,120 51.2T electrical switches at 64K GPUs) and cuts fabric energy 7.88x (1K: 4.0 vs 31.5 pJ/bit) to 14.13x (4K-64K: 4.0 vs 56.5 pJ/bit; 0.42 MW vs 5.92 MW full-bisection at 64K GPUs); delivers 0.0% optical collisions across exact P=64 BvN schedules, 90.9%-98.0% optical link goodput at 10-50 us slots (175.0-176.0 us MoE All-to-All makespan across 1K-64K GPUs), beating 800G IB Clos by 2.21x-2.49x, 10 ms MEMS-OCS by 57.7x-58.1x, Unsync OBS by 12.14x goodput, and skew-blind Uniform TDMA by 17.14x (P=64, alpha=1.2) to 220.0x (64K GPUs)",
+      "regime": "1,024-65,536 GPUs (64-GPU NVLink pods, 1.6-3.2 Tbps/GPU CPO, t_g = 1.0 us SiPh fast-OCS), Zipfian MoE skew alpha in {0.0, 0.8, 1.2, 1.5}, slot size t_slot >= 10 us"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: OptiPipe-PD (Direct Sub-100us Optical Circuit Layer-Wise Disaggregated Prefill-to-Decode KV Pipeline)",
+      "verdict": "PROMISING",
+      "metric": "Hides all L-1 = 63 intermediate layer KV transfers behind prefill compute across 8K-128K contexts (L=64 layers, 70B GQA-8 TP=8), cutting exposed KV transfer stall at 32K context to 81.0 us (1.6T CPO) and 41.0 us (3.2T CPO) vs 5,121.0 us Bulk CPO (63.2x faster), 12,806.0 us 3-tier 800G IB Clos (158.1x faster), and 15,120.0 us 10 ms MEMS-OCS (186.7x faster), while reducing KV transfer energy 14.13x; exact breaks_at verified at t_comp < t_kv (prefix-cache migration: 47.67x exposed stall rise at t_comp=20 us vs t_kv=80 us)",
+      "regime": "Disaggregated PD inference, L=64 layers, 8K-128K context, 1.6-3.2 Tbps/GPU CPO + fast-OCS (t_g = 1.0 us), requires t_kv <= t_comp for full L-1 hiding"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: Per-Token Sub-1us Optical Circuit Switching (t_slot < t_g)",
+      "verdict": "NOT_PROMISING",
+      "metric": "At t_slot in {0.2, 0.5, 0.8} us with t_g = 1.0 us, guard-band overhead t_g / (t_g + t_slot) reaches 83.3%, 66.7%, and 55.6% (>50%), collapsing useful optical goodput to 16.7%-44.4% vs 95.2%-98.0% for SlotSync-CPO-MoE at 20-50 us slots",
+      "regime": "Fast SiPh-MZI OCS (t_g = 1.0 us) switched per token without microbatch/layer-tile aggregation (breaks_at: t_slot < t_g)"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: Unsynchronized Contention-Prone Optical Burst Switching (OBS)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Without global slot sync and Birkhoff matching, bufferless optical collisions cause 58.01% Monte Carlo burst drops (58.24% analytical; 46.9%-74.0% across 1K-64K GPUs at load 0.70, alpha=1.2), triggering 150 us RDMA RTO storms that collapse effective goodput to 7.85% (12.14x worse than SlotSync-CPO-MoE 95.24%) and inflate p99 latency to 320.0 us vs 21.0 us",
+      "regime": "Bufferless passive fast-OCS under Zipfian MoE traffic (alpha=1.2, rho=0.70) without global TDMA/BvN synchronization"
+    },
+    {
+      "id": "F3",
+      "pathway": "Falsified Dead End: Skew-Blind Uniform Round-Robin TDMA Under Zipfian MoE Expert Skew",
+      "verdict": "NOT_PROMISING",
+      "metric": "Sizing uniform round-robin slots to the hottest expert pair wastes 88.8% (alpha=0.8), 94.6% (alpha=1.2), and 96.3% (alpha=1.5) of optical slot capacity (>80% wasted), inflating P=64 makespan 8.50x-24.61x (3,017.5 us vs 176.0 us at alpha=1.2) and up to 220.0x at 64K GPUs (38,724.6 us vs 176.0 us)",
+      "regime": "1K-64K GPUs under Zipfian MoE expert skew alpha >= 0.8 using uniform non-demand-aware TDMA"
+    },
+    {
+      "id": "F4",
+      "pathway": "Falsified Dead End: 3-Tier Electrical Clos Spine Scaling (800G IB / Electrical Spine)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Scaling 3-tier electrical Clos switches to 4K-64K GPUs incurs 56.5 pJ/bit (>30 pJ/bit, 14.13x higher than CPO 4.0 pJ/bit), consumes 5.92 MW full-bisection fabric power at 64K GPUs (vs 0.42 MW for CPO), requires 5,120 51.2T electrical switches (vs 0 electrical spine switches), and is 2.49x slower on MoE All-to-All and 158.1x slower on exposed PD KV transfer",
+      "regime": "4,096-65,536 GPUs using 3-tier electrical Clos fat-tree (5 switch hops, 4 pluggable OEO transceivers, 1 DAC)"
+    }
+  ],
+  "verified_metrics": {
+    "cpo_pj_per_bit": 4.0,
+    "elec_2tier_pj_per_bit": 31.5,
+    "elec_3tier_pj_per_bit": 56.5,
+    "energy_reduction_x_64k": 14.125,
+    "elec_switches_64k": 5120,
+    "cpo_elec_spine_switches_64k": 0,
+    "f1_sub1us_0p2us_overhead_pct": 83.33,
+    "f1_sub1us_0p8us_overhead_pct": 55.56,
+    "slotsync_20us_goodput_pct": 95.24,
+    "slotsync_50us_goodput_pct": 98.04,
+    "f2_obs_mc_drop_pct_p64": 58.01,
+    "f2_obs_goodput_pct_p64": 7.85,
+    "f3_uniform_tdma_wasted_pct_alpha1p2": 94.6,
+    "f3_slotsync_speedup_vs_uniform_p64_alpha1p2": 17.14,
+    "slotsync_speedup_vs_clos_64k": 2.49,
+    "slotsync_speedup_vs_mems_64k": 57.73,
+    "optipipe_pd_32k_exposed_1p6t_us": 81.0,
+    "optipipe_pd_32k_exposed_3p2t_us": 41.0,
+    "optipipe_pd_32k_speedup_vs_bulk_x": 63.22,
+    "optipipe_pd_32k_speedup_vs_clos_x": 158.1,
+    "optipipe_pd_32k_speedup_vs_mems_x": 186.67,
+    "lean4_theorems_proved": 11,
+    "lean4_sorry_count": 0
+  }
+}
