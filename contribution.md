@@ -26,6 +26,10 @@ To support parallel research tracks without merge conflicts, the repository uses
 - **Add a New Research Lab:** Pick an open topic from `knowledge/BOARD.md` or `docs/AI Compute Optimization Audit.md` and build a new `<problem-slug>/` lab testing both strong baselines and candidate optimizations.
 - **Run a Loop-2 Deep-Dive:** Extend an existing lab with compiled C++/SIMD/Triton microkernels, tighter theoretical bounds, hardware roofline calibration, or stress tests that probe its `breaks_at` boundary.
 - **Falsify an Existing Claim:** Submit a counterexample, regime inversion, or hardware-wall test showing where a `[PROMISING]` method breaks down, and log it in the lab's graveyard.
+- **Invent Research-Grade Novel Algorithms & Methods:** Beyond systems/kernel engineering, we actively encourage first-principles algorithmic breakthroughs — new mathematical formulations, tighter certified bounds, novel hybrid operators, variance-reduced/quantized optimization schemes, or asymptotic complexity reductions. Every novel method must include:
+  - A formal derivation or proof sketch (in `PROOFS.md` or `README.md`) of why it beats SOTA baselines and its exact operating regime.
+  - Head-to-head empirical parity & stress testing against the strongest published baseline (proving both where the novel method wins and its exact `breaks_at` boundary).
+  - Reusable verified primitives documented in `knowledge/ledgers/<problem-slug>.md` so downstream labs can compose with it.
 - **Add Composition & Collision Tests:** Prove whether two verified optimizations compose multiplicatively or collide on shared hardware resources (HBM bandwidth, registers/SMEM, L1d, WAN RTT, or numerical dynamic range).
 
 ---
