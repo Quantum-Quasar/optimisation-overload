@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "lab": "audit-v3-synthesis",
+  "audit_section": "Cross-Cutting",
+  "verify_command": "python3 audit-v3-synthesis/verify.py",
+  "exactness_contract": "100% programmatic integer accounting parity across all 108 committed labs (Waves 1-23) + 0 sorry / 0 custom axioms across all 71 Lean 4.36.0 proof modules",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Programmatic 108-Lab Repository Synthesis (build_synthesis_v3.py -> repo_stats_v3.json)",
+      "verdict": "PROMISING",
+      "metric": "108/108 labs audited (343,262 total lines; 190,315 code lines; 785 ledger pathways: 309 PROMISING, 74 MIXED, 402 NOT PROMISING [51.21% falsified]; 401 graveyard entries; 375 reusable primitives; 70 committed Lean 4 modules / 845 theorems, 0 sorry, 0 axioms); 25/25 (100.0%) audit section coverage",
+      "regime": "Full optimisation-overload repository (Waves 1-23, pre-Wave-24 synthesis)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Complete Wave 15-23 Frontier Breakthrough Catalog & 8-Workload Executive Playbook (AUDIT_V3_SYNTHESIS.md)",
+      "verdict": "PROMISING",
+      "metric": "45/45 Wave 15-23 frontier labs verified verbatim across 8 domain groups (65,770 code lines, 45 Lean 4 modules, 593 theorems); 8-workload 2027-2028 production playbook (adding Embodied/VLA & World Models, Confidential TEE & Sovereign Cloud, and Scientific/Biomolecular AI & Formal Verification) + Top 10 2028+ Open Research Frontiers",
+      "regime": "Pre-Training, Geo-WAN, LLM Serving, Ultra-Long/Agentic RAG, Post-Training/RLVR, Embodied/VLA & World Models, Confidential TEE, Scientific/Biomolecular AI"
+    },
+    {
+      "id": "C3",
+      "pathway": "Machine-Checked Lean 4.36.0 Synthesis & 2027+ Frontier Optimality Proofs (proofs.lean)",
+      "verdict": "PROMISING",
+      "metric": "10/10 theorems compiled cleanly via /usr/bin/lean (0 sorry, 0 custom axioms, 0 warnings, pure Init core), bringing full repository corpus to 71 Lean 4.36.0 modules and 855 machine-checked theorems",
+      "regime": "Pure Lean 4.36.0 Init core (zero Mathlib)"
+    },
+    {
+      "id": "C4",
+      "pathway": "Naive Multiplicative Speedup Stacking & Uncoordinated 2027+ Stack Deployment (Falsified Anti-Pattern)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Formally disproved by amdahl_no_double_counting & collision_guardrail_dominance; empirically drives 51.21% (402/785) pathway falsification across 108 labs (e.g., 432x-1,014x decode overprediction, 20.1x-25.1x uncoalesced TEE blowup, 2.50x NVL72 PROCHOT straggler, 4.45x uniform hetero-PP collapse, 682.7x DMR excess SDC cost)",
+      "regime": "Cross-domain inference, pre-training, photonic/CXL fabrics, confidential TEE, robotics, and SciAI stacks"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "lab": "frontier-composition-solver-v2",
+  "audit_section": "Cross-Cutting Synthesis v2 (Wave 24 / 7-Loop Extension 7/7: Continuous-Discrete MINLP Solver over Stacks 15-22, C1-C28 & 6 Hardware Tiers)",
+  "verify_command": "python3 frontier-composition-solver-v2/verify.py",
+  "exactness_contract": "Exact 100% MINLP Pareto frontier parity vs. exhaustive brute-force MINLP oracle across all 6 hardware tiers (11,376 discrete combinations -> 599 B&B nodes, 0 missed points); 0 guardrail violations across all 28 Collision Guardrails (C1-C28) and all hardware/quality caps; 10 core theorems (11 declarations) machine-checked in pure Lean 4.36.0 core (frontier-composition-solver-v2/proofs.lean, Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "StackCSP-MINLP-v2 (Branch-and-Bound + C1-C28 Hypergraph Cuts + Continuous Coordinate-Descent Inner Solver)",
+      "verdict": "PROMISING",
+      "metric": "Exact 100% MINLP Pareto parity vs. brute-force oracle across all 6 hardware tiers (0 missed points, 0 C1-C28 violations), pruning 11,376 -> 599 nodes (18.99x aggregate, up to 37.50x on Tier 3); achieves 4.18x-7.94x sub-additive Amdahl speedups while strictly Pareto-dominating the discrete-only fixed-parameter optimum on 6/6 tiers (+2.75% to +33.30% max throughput, -4.32% to -30.25% $/1M tok, -41.14% to -52.09% J/tok)",
+      "regime": "All 6 2027+ hardware tiers: Edge/Robotics, 1x B200, 8x B200/HBM4-PIM, NVL72 120kW Liquid, 16Kx B200/OCS Cluster, and Geo-WAN Byzantine"
+    },
+    {
+      "id": "C2",
+      "pathway": "Extended 28-Guardrail Hypergraph (C1-C28), Stacks 15-22 Addendum & Pure Lean 4.36.0 Core Proof Suite",
+      "verdict": "PROMISING",
+      "metric": "28/28 Collision Guardrails (C1-C18 inherited + C19-C28 Waves 15-23) formally encoded and individually verified on adversarial counterexamples; 8 new multiplicative stacks (Stacks 15-22) documented in COMPOSITION_V2_ADDENDUM.md; 10 core theorems (11 declarations) machine-checked in pure Lean 4.36.0 core (0 Mathlib, 0 sorry, 0 custom axioms)",
+      "regime": "Full cross-cutting composition space spanning Waves 1-23 (100+ verified repository labs)"
+    },
+    {
+      "id": "C3",
+      "pathway": "Discrete-Only Fixed-Parameter Pareto Solver (u_fixed = (1.0, 2.0, 0.5))",
+      "verdict": "MIXED",
+      "metric": "Finds conflict-free discrete stacks with 0 C1-C28 violations on 6/6 tiers, but is strictly Pareto-dominated by StackCSP-MINLP-v2 on 6/6 tiers, leaving +2.75%-33.30% throughput, 4.32%-30.25% $/1M cost, and 41.14%-52.09% J/tok energy efficiency on the table",
+      "regime": "Hardware tiers with coupled DVFS power caps (120 kW NVL72), async staleness windows (tau in [4, 8]), or PIM/PD dispatch split ratios"
+    },
+    {
+      "id": "C4",
+      "pathway": "Unconstrained Greedy Top-1 Per-Category Composer (Adversarial Counterexample)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Fails 6/6 hardware tiers with catastrophic C1-C28 collisions: Tier 1 (C2/C5/C8/C18/C26, slo=0.0), Tier 2 (C1/C2/C12/C17/C18/C19/C26+POWER_CAP, 768>512 TMEM cols), Tier 3 (C6/C12/C18/C21/C22/C26/C27, slo=0.0), Tier 4 (C1/C19/C23/C24/C25/C28+HBM/POWER_CAP, 134>120 kW), Tier 5 (C9/C14/C15/C20/C24/C25/C27, acc=0.04), Tier 6 (C9/C10/C14/C20/C24/C28, Byzantine divergence)",
+      "regime": "Uncoordinated per-category greedy selection ignoring C1-C28 interference hyperedges and hardware cliffs"
+    }
+  ]
+}

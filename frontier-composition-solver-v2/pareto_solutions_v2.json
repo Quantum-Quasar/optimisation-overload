@@ -1,0 +1,2204 @@
+{
+  "summary": {
+    "num_tiers": 6,
+    "num_guardrails_total": 28,
+    "num_guardrails_verified": 28,
+    "all_tiers_exact_vs_brute_force": true,
+    "all_tiers_zero_violations_on_pareto": true,
+    "all_tiers_greedy_top1_violates": true,
+    "all_tiers_minlp_strictly_dominates_discrete": true,
+    "total_search_space": 11376,
+    "total_nodes_visited": 599,
+    "aggregate_node_reduction_factor": 18.99
+  },
+  "guardrails_c1_to_c28": {
+    "C1": true,
+    "C2": true,
+    "C3": true,
+    "C4": true,
+    "C5": true,
+    "C6": true,
+    "C7": true,
+    "C8": true,
+    "C9": true,
+    "C10": true,
+    "C11": true,
+    "C12": true,
+    "C13": true,
+    "C14": true,
+    "C15": true,
+    "C16": true,
+    "C17": true,
+    "C18": true,
+    "C19": true,
+    "C20": true,
+    "C21": true,
+    "C22": true,
+    "C23": true,
+    "C24": true,
+    "C25": true,
+    "C26": true,
+    "C27": true,
+    "C28": true
+  },
+  "tiers": {
+    "tier1_edge_robotics": {
+      "tier_name": "Tier 1: Edge / Robotics (200 Hz VLA + 4DGS + Duplex)",
+      "hardware_spec": "Edge Orin/Workstation AVX-512 (64 GB RAM, 48 KiB L1d, 200 Hz 5 ms SLA)",
+      "total_search_space": 1728,
+      "nodes_visited": 66,
+      "node_reduction_factor": 26.18,
+      "pruned_conflict": 48,
+      "pruned_resource": 0,
+      "pruned_dominance": 35,
+      "feasible_discrete_count": 19,
+      "pareto_count": 13,
+      "oracle_pareto_count": 13,
+      "exact_vs_brute_force": true,
+      "zero_violations_on_pareto": true,
+      "greedy_top1_violates": true,
+      "minlp_strictly_dominates_discrete": true,
+      "minlp_vs_discrete_fixed": {
+        "fixed_params": [
+          1.0,
+          2.0,
+          0.5
+        ],
+        "max_tput_gain_pct": 4.31,
+        "min_cost_cut_pct": 5.62,
+        "min_energy_cut_pct": 44.01
+      },
+      "pareto_frontier": [
+        {
+          "stack_ids": [
+            "tmac_lut_gemv",
+            "spectralgate_ttt_hybrid",
+            "splitplane_fp6_hadint3",
+            "entropymorph_specbandit",
+            "asyncrtc_4dgs_bargeguard_omni",
+            "power_uncapped"
+          ],
+          "profile": "max_tput",
+          "continuous_params": {
+            "dvfs_freq": 1.0,
+            "staleness_tau": 3.599991,
+            "batch_ratio": 0.319998
+          },
+          "throughput": 183.449,
+          "cost_per_1m_tok": 1.24013,
+          "joules_per_tok": 0.76397,
+          "amdahl_speedup": 7.6437,
+          "naive_product_speedup": 5363.36,
+          "hbm_gb": 2.13,
+          "regs_per_thread": 0,
+          "smem_kb": 32.0,
+          "tmem_cols": 0,
+          "power_w": 140.1,
+          "accuracy_score": 0.992,
+          "slo_score": 0.998,
+          "ettr": 1.0,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "tmac_lut_gemv",
+            "spectralgate_ttt_hybrid",
+            "splitplane_fp6_hadint3",
+            "entropymorph_specbandit",
+            "asyncrtc_4dgs_bargeguard_omni",
+            "slo_aware_dvfs"
+          ],
+          "profile": "max_tput",
+          "continuous_params": {
+            "dvfs_freq": 1.0,
+            "staleness_tau": 3.599991,
+            "batch_ratio": 0.319998
+          },
+          "throughput": 183.163,
+          "cost_per_1m_tok": 1.24206,
+          "joules_per_tok": 0.56622,
+          "amdahl_speedup": 7.6318,
+          "naive_product_speedup": 5363.36,
+          "hbm_gb": 2.13,
+          "regs_per_thread": 0,
+          "smem_kb": 32.0,
+          "tmem_cols": 0,
+          "power_w": 103.7,
+          "accuracy_score": 0.992,
+          "slo_score": 0.994,
+          "ettr": 1.0,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "tmac_lut_gemv",
+            "spectralgate_ttt_hybrid",
+            "mxfp4_had32_safe",
+            "entropymorph_specbandit",
+            "asyncrtc_4dgs_bargeguard_omni",
+            "slo_aware_dvfs"
+          ],
+          "profile": "max_tput",
+          "continuous_params": {
+            "dvfs_freq": 1.0,
+            "staleness_tau": 3.599991,
+            "batch_ratio": 0.319998
+          },
+          "throughput": 182.766,
+          "cost_per_1m_tok": 1.24476,
+          "joules_per_tok": 0.55425,
+          "amdahl_speedup": 7.6153,
+          "naive_product_speedup": 5289.55,
+          "hbm_gb": 2.23,
+          "regs_per_thread": 0,
+          "smem_kb": 32.0,
+          "tmem_cols": 0,
+          "power_w": 101.3,
+          "accuracy_score": 0.992,
+          "slo_score": 0.994,
+          "ettr": 1.0,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "gemmini_ws_subarray",
+            "spectralgate_ttt_hybrid",
+            "splitplane_fp6_hadint3",
+            "entropymorph_specbandit",
+            "asyncrtc_4dgs_bargeguard_omni",
+            "slo_aware_dvfs"
+          ],
+          "profile": "max_tput",
+          "continuous_params": {
+            "dvfs_freq": 1.0,
+            "staleness_tau": 3.599991,
+            "batch_ratio": 0.319998
+          },
+          "throughput": 166.182,
+          "cost_per_1m_tok": 1.36898,
+          "joules_per_tok": 0.51752,
+          "amdahl_speedup": 6.9243,
+          "naive_product_speedup": 3190.93,
+          "hbm_gb": 2.22,
+          "regs_per_thread": 0,
+          "smem_kb": 24.0,
+          "tmem_cols": 0,
+          "power_w": 86.0,
+          "accuracy_score": 0.992,
+          "slo_score": 0.994,
+          "ettr": 1.0,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "gemmini_ws_subarray",
+            "spectralgate_ttt_hybrid",
+            "mxfp4_had32_safe",
+            "entropymorph_specbandit",
+            "asyncrtc_4dgs_bargeguard_omni",
+            "slo_aware_dvfs"
+          ],
+          "profile": "max_tput",
+          "continuous_params": {
+            "dvfs_freq": 1.0,
+            "staleness_tau": 3.599991,
+            "batch_ratio": 0.319998
+          },
+          "throughput": 165.658,
+          "cost_per_1m_tok": 1.37331,
+          "joules_per_tok": 0.50709,
+          "amdahl_speedup": 6.9024,
+          "naive_product_speedup": 3147.02,
+          "hbm_gb": 2.34,
+          "regs_per_thread": 0,
+          "smem_kb": 24.0,
+          "tmem_cols": 0,
+          "power_w": 84.0,
+          "accuracy_score": 0.992,
+          "slo_score": 0.994,
+          "ettr": 1.0,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "tmac_lut_gemv",
+            "spectralgate_ttt_hybrid",
+            "splitplane_fp6_hadint3",
+            "entropymorph_specbandit",
+            "asyncrtc_4dgs_bargeguard_omni",
+            "power_uncapped"
+          ],
+          "profile": "balanced",
+          "continuous_params": {
+            "dvfs_freq": 0.715706,
+            "staleness_tau": 3.599991,
+            "batch_ratio": 0.319998
+          },
+          "throughput": 156.329,
+          "cost_per_1m_tok": 1.45526,
+          "joules_per_tok": 0.48766,
+          "amdahl_speedup": 6.5137,
+          "naive_product_speedup": 5363.36,
+          "hbm_gb": 2.13,
+          "regs_per_thread": 0,
+          "smem_kb": 32.0,
+          "tmem_cols": 0,
+          "power_w": 76.2,
+          "accuracy_score": 0.992,
+          "slo_score": 0.998,
+          "ettr": 1.0,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "tmac_lut_gemv",
+            "spectralgate_ttt_hybrid",
+            "splitplane_fp6_hadint3",
+            "entropymorph_specbandit",
+            "asyncrtc_4dgs_bargeguard_omni",
+            "slo_aware_dvfs"
+          ],
+          "profile": "balanced",
+          "continuous_params": {
+            "dvfs_freq": 0.715706,
+            "staleness_tau": 3.599991,
+            "batch_ratio": 0.319998
+          },
+          "throughput": 156.086,
+          "cost_per_1m_tok": 1.45753,
+          "joules_per_tok": 0.36143,
+          "amdahl_speedup": 6.5036,
+          "naive_product_speedup": 5363.36,
+          "hbm_gb": 2.13,
+          "regs_per_thread": 0,
+          "smem_kb": 32.0,
+          "tmem_cols": 0,
+          "power_w": 56.4,
+          "accuracy_score": 0.992,
+          "slo_score": 0.994,
+          "ettr": 1.0,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "tmac_lut_gemv",
+            "spectralgate_ttt_hybrid",
+            "mxfp4_had32_safe",
+            "entropymorph_specbandit",
+            "asyncrtc_4dgs_bargeguard_omni",
+            "slo_aware_dvfs"
+          ],
+          "profile": "balanced",
+          "continuous_params": {
+            "dvfs_freq": 0.715706,
+            "staleness_tau": 3.599991,
+            "batch_ratio": 0.319998
+          },
+          "throughput": 155.747,
+          "cost_per_1m_tok": 1.4607,
+          "joules_per_tok": 0.35379,
+          "amdahl_speedup": 6.4895,
+          "naive_product_speedup": 5289.55,
+          "hbm_gb": 2.23,
+          "regs_per_thread": 0,
+          "smem_kb": 32.0,
+          "tmem_cols": 0,
+          "power_w": 55.1,
+          "accuracy_score": 0.992,
+          "slo_score": 0.994,
+          "ettr": 1.0,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "tmac_lut_gemv",
+            "spectralgate_ttt_hybrid",
+            "splitplane_fp6_hadint3",
+            "entropymorph_specbandit",
+            "asyncrtc_4dgs_bargeguard_omni",
+            "slo_aware_dvfs"
+          ],
+          "profile": "min_energy",
+          "continuous_params": {
+            "dvfs_freq": 0.65,
+            "staleness_tau": 3.599991,
+            "batch_ratio": 0.319998
+          },
+          "throughput": 149.828,
+          "cost_per_1m_tok": 1.51841,
+          "joules_per_tok": 0.33068,
+          "amdahl_speedup": 6.2428,
+          "naive_product_speedup": 5363.36,
+          "hbm_gb": 2.13,
+          "regs_per_thread": 0,
+          "smem_kb": 32.0,
+          "tmem_cols": 0,
+          "power_w": 49.5,
+          "accuracy_score": 0.992,
+          "slo_score": 0.994,
+          "ettr": 1.0,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "tmac_lut_gemv",
+            "spectralgate_ttt_hybrid",
+            "mxfp4_had32_safe",
+            "entropymorph_specbandit",
+            "asyncrtc_4dgs_bargeguard_omni",
+            "slo_aware_dvfs"
+          ],
+          "profile": "min_energy",
+          "continuous_params": {
+            "dvfs_freq": 0.65,
+            "staleness_tau": 3.599991,
+            "batch_ratio": 0.319998
+          },
+          "throughput": 149.503,
+          "cost_per_1m_tok": 1.52171,
+          "joules_per_tok": 0.32369,
+          "amdahl_speedup": 6.2293,
+          "naive_product_speedup": 5289.55,
+          "hbm_gb": 2.23,
+          "regs_per_thread": 0,
+          "smem_kb": 32.0,
+          "tmem_cols": 0,
+          "power_w": 48.4,
+          "accuracy_score": 0.992,
+          "slo_score": 0.994,
+          "ettr": 1.0,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "gemmini_ws_subarray",
+            "spectralgate_ttt_hybrid",
+            "mxfp4_had32_safe",
+            "entropymorph_specbandit",
+            "asyncrtc_4dgs_bargeguard_omni",
+            "slo_aware_dvfs"
+          ],
+          "profile": "balanced",
+          "continuous_params": {
+            "dvfs_freq": 0.715706,
+            "staleness_tau": 3.599991,
+            "batch_ratio": 0.319998
+          },
+          "throughput": 141.168,
+          "cost_per_1m_tok": 1.61155,
+          "joules_per_tok": 0.32369,
+          "amdahl_speedup": 5.882,
+          "naive_product_speedup": 3147.02,
+          "hbm_gb": 2.34,
+          "regs_per_thread": 0,
+          "smem_kb": 24.0,
+          "tmem_cols": 0,
+          "power_w": 45.7,
+          "accuracy_score": 0.992,
+          "slo_score": 0.994,
+          "ettr": 1.0,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "gemmini_ws_subarray",
+            "spectralgate_ttt_hybrid",
+            "splitplane_fp6_hadint3",
+            "entropymorph_specbandit",
+            "asyncrtc_4dgs_bargeguard_omni",
+            "slo_aware_dvfs"
+          ],
+          "profile": "min_energy",
+          "continuous_params": {
+            "dvfs_freq": 0.65,
+            "staleness_tau": 3.599991,
+            "batch_ratio": 0.319998
+          },
+          "throughput": 135.937,
+          "cost_per_1m_tok": 1.67357,
+          "joules_per_tok": 0.30225,
+          "amdahl_speedup": 5.664,
+          "naive_product_speedup": 3190.93,
+          "hbm_gb": 2.22,
+          "regs_per_thread": 0,
+          "smem_kb": 24.0,
+          "tmem_cols": 0,
+          "power_w": 41.1,
+          "accuracy_score": 0.992,
+          "slo_score": 0.994,
+          "ettr": 1.0,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "gemmini_ws_subarray",
+            "spectralgate_ttt_hybrid",
+            "mxfp4_had32_safe",
+            "entropymorph_specbandit",
+            "asyncrtc_4dgs_bargeguard_omni",
+            "slo_aware_dvfs"
+          ],
+          "profile": "min_energy",
+          "continuous_params": {
+            "dvfs_freq": 0.65,
+            "staleness_tau": 3.599991,
+            "batch_ratio": 0.319998
+          },
+          "throughput": 135.508,
+          "cost_per_1m_tok": 1.67887,
+          "joules_per_tok": 0.29615,
+          "amdahl_speedup": 5.6462,
+          "naive_product_speedup": 3147.02,
+          "hbm_gb": 2.34,
+          "regs_per_thread": 0,
+          "smem_kb": 24.0,
+          "tmem_cols": 0,
+          "power_w": 40.1,
+          "accuracy_score": 0.992,
+          "slo_score": 0.994,
+          "ettr": 1.0,
+          "violations": []
+        }
+      ],
+      "discrete_only_frontier": [
+        {
+          "stack_ids": [
+            "tmac_lut_gemv",
+            "spectralgate_ttt_hybrid",
+            "splitplane_fp6_hadint3",
+            "entropymorph_specbandit",
+            "asyncrtc_4dgs_bargeguard_omni",
+            "power_uncapped"
+          ],
+          "profile": "discrete_fixed",
+          "continuous_params": {
+            "dvfs_freq": 1.0,
+            "staleness_tau": 2.0,
+            "batch_ratio": 0.5
+          },
+          "throughput": 175.875,
+          "cost_per_1m_tok": 1.314,
+          "joules_per_tok": 0.79686,
+          "amdahl_speedup": 7.3281,
+          "naive_product_speedup": 5363.36,
+          "hbm_gb": 2.13,
+          "regs_per_thread": 0,
+          "smem_kb": 32.0,
+          "tmem_cols": 0,
+          "power_w": 140.1,
+          "accuracy_score": 0.992,
+          "slo_score": 0.998,
+          "ettr": 1.0,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "tmac_lut_gemv",
+            "spectralgate_ttt_hybrid",
+            "splitplane_fp6_hadint3",
+            "entropymorph_specbandit",
+            "asyncrtc_4dgs_bargeguard_omni",
+            "slo_aware_dvfs"
+          ],
+          "profile": "discrete_fixed",
+          "continuous_params": {
+            "dvfs_freq": 1.0,
+            "staleness_tau": 2.0,
+            "batch_ratio": 0.5
+          },
+          "throughput": 175.601,
+          "cost_per_1m_tok": 1.31605,
+          "joules_per_tok": 0.5906,
+          "amdahl_speedup": 7.3167,
+          "naive_product_speedup": 5363.36,
+          "hbm_gb": 2.13,
+          "regs_per_thread": 0,
+          "smem_kb": 32.0,
+          "tmem_cols": 0,
+          "power_w": 103.7,
+          "accuracy_score": 0.992,
+          "slo_score": 0.994,
+          "ettr": 1.0,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "tmac_lut_gemv",
+            "spectralgate_ttt_hybrid",
+            "mxfp4_had32_safe",
+            "entropymorph_specbandit",
+            "asyncrtc_4dgs_bargeguard_omni",
+            "slo_aware_dvfs"
+          ],
+          "profile": "discrete_fixed",
+          "continuous_params": {
+            "dvfs_freq": 1.0,
+            "staleness_tau": 2.0,
+            "batch_ratio": 0.5
+          },
+          "throughput": 175.221,
+          "cost_per_1m_tok": 1.31891,
+          "joules_per_tok": 0.57812,
+          "amdahl_speedup": 7.3009,
+          "naive_product_speedup": 5289.55,
+          "hbm_gb": 2.23,
+          "regs_per_thread": 0,
+          "smem_kb": 32.0,
+          "tmem_cols": 0,
+          "power_w": 101.3,
+          "accuracy_score": 0.992,
+          "slo_score": 0.994,
+          "ettr": 1.0,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "gemmini_ws_subarray",
+            "spectralgate_ttt_hybrid",
+            "splitplane_fp6_hadint3",
+            "entropymorph_specbandit",
+            "asyncrtc_4dgs_bargeguard_omni",
+            "slo_aware_dvfs"
+          ],
+          "profile": "discrete_fixed",
+          "continuous_params": {
+            "dvfs_freq": 1.0,
+            "staleness_tau": 2.0,
+            "batch_ratio": 0.5
+          },
+          "throughput": 159.322,
+          "cost_per_1m_tok": 1.45052,
+          "joules_per_tok": 0.53981,
+          "amdahl_speedup": 6.6384,
+          "naive_product_speedup": 3190.93,
+          "hbm_gb": 2.22,
+          "regs_per_thread": 0,
+          "smem_kb": 24.0,
+          "tmem_cols": 0,
+          "power_w": 86.0,
+          "accuracy_score": 0.992,
+          "slo_score": 0.994,
+          "ettr": 1.0,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "gemmini_ws_subarray",
+            "spectralgate_ttt_hybrid",
+            "mxfp4_had32_safe",
+            "entropymorph_specbandit",
+            "asyncrtc_4dgs_bargeguard_omni",
+            "slo_aware_dvfs"
+          ],
+          "profile": "discrete_fixed",
+          "continuous_params": {
+            "dvfs_freq": 1.0,
+            "staleness_tau": 2.0,
+            "batch_ratio": 0.5
+          },
+          "throughput": 158.819,
+          "cost_per_1m_tok": 1.45512,
+          "joules_per_tok": 0.52893,
+          "amdahl_speedup": 6.6174,
+          "naive_product_speedup": 3147.02,
+          "hbm_gb": 2.34,
+          "regs_per_thread": 0,
+          "smem_kb": 24.0,
+          "tmem_cols": 0,
+          "power_w": 84.0,
+          "accuracy_score": 0.992,
+          "slo_score": 0.994,
+          "ettr": 1.0,
+          "violations": []
+        }
+      ],
+      "greedy_top1": {
+        "stack_ids": [
+          "gemmini_ksplit_os",
+          "full_bidir_diff_nokv",
+          "curvetq_zero_rot",
+          "static_wide_unmasked_spec",
+          "sync_vlm_noaec_window32",
+          "power_uncapped"
+        ],
+        "profile": "greedy_top1",
+        "continuous_params": {
+          "dvfs_freq": 1.0,
+          "staleness_tau": 2.0,
+          "batch_ratio": 0.5
+        },
+        "throughput": 217.961,
+        "cost_per_1m_tok": 1.06028,
+        "joules_per_tok": 1.31216,
+        "amdahl_speedup": 9.0817,
+        "naive_product_speedup": 20026.42,
+        "hbm_gb": 4.27,
+        "regs_per_thread": 0,
+        "smem_kb": 24.0,
+        "tmem_cols": 0,
+        "power_w": 286.0,
+        "accuracy_score": 0.16,
+        "slo_score": 0.0,
+        "ettr": 1.0,
+        "violations": [
+          "C2",
+          "C5",
+          "C8",
+          "C18",
+          "C26",
+          "ACC_FLOOR",
+          "SLO_FLOOR"
+        ]
+      }
+    },
+    "tier2_single_b200": {
+      "tier_name": "Tier 2: 1x B200-SXM (180 GB HBM3e, 512 TMEM Cols)",
+      "hardware_spec": "1x NVIDIA B200-SXM (180 GB HBM3e, 512 TMEM cols/CTA, 228 KB SMEM, 1000 W)",
+      "total_search_space": 3600,
+      "nodes_visited": 291,
+      "node_reduction_factor": 12.37,
+      "pruned_conflict": 165,
+      "pruned_resource": 0,
+      "pruned_dominance": 102,
+      "feasible_discrete_count": 126,
+      "pareto_count": 10,
+      "oracle_pareto_count": 10,
+      "exact_vs_brute_force": true,
+      "zero_violations_on_pareto": true,
+      "greedy_top1_violates": true,
+      "minlp_strictly_dominates_discrete": true,
+      "minlp_vs_discrete_fixed": {
+        "fixed_params": [
+          1.0,
+          2.0,
+          0.5
+        ],
+        "max_tput_gain_pct": 9.01,
+        "min_cost_cut_pct": 12.05,
+        "min_energy_cut_pct": 47.77
+      },
+      "pareto_frontier": [
+        {
+          "stack_ids": [
+            "tmem_megafuse_b200",
+            "tc_rope_multipole_sub1k",
+            "dynabias_hyscale_fp4",
+            "entropymorph_specbandit",
+            "symgraph_buddyslab_bo",
+            "power_uncapped"
+          ],
+          "profile": "max_tput",
+          "continuous_params": {
+            "dvfs_freq": 1.0,
+            "staleness_tau": 3.80001,
+            "batch_ratio": 0.780002
+          },
+          "throughput": 1568.773,
+          "cost_per_1m_tok": 0.95616,
+          "joules_per_tok": 0.41415,
+          "amdahl_speedup": 6.5366,
+          "naive_product_speedup": 4925.98,
+          "hbm_gb": 22.09,
+          "regs_per_thread": 128,
+          "smem_kb": 192.0,
+          "tmem_cols": 256,
+          "power_w": 649.7,
+          "accuracy_score": 0.999,
+          "slo_score": 0.995,
+          "ettr": 1.0,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "tmem_megafuse_b200",
+            "tc_rope_multipole_sub1k",
+            "dynabias_hyscale_fp4",
+            "entropymorph_specbandit",
+            "symgraph_buddyslab_bo",
+            "slo_aware_dvfs"
+          ],
+          "profile": "max_tput",
+          "continuous_params": {
+            "dvfs_freq": 1.0,
+            "staleness_tau": 3.80001,
+            "batch_ratio": 0.780002
+          },
+          "throughput": 1566.327,
+          "cost_per_1m_tok": 0.95765,
+          "joules_per_tok": 0.30695,
+          "amdahl_speedup": 6.5264,
+          "naive_product_speedup": 4925.98,
+          "hbm_gb": 22.09,
+          "regs_per_thread": 128,
+          "smem_kb": 192.0,
+          "tmem_cols": 256,
+          "power_w": 480.8,
+          "accuracy_score": 0.999,
+          "slo_score": 0.994,
+          "ettr": 1.0,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "tmem_megafuse_b200",
+            "tc_rope_multipole_sub1k",
+            "dynabias_hyscale_fp4",
+            "hybrid_diffar_kvblock",
+            "symgraph_buddyslab_bo",
+            "slo_aware_dvfs"
+          ],
+          "profile": "max_tput",
+          "continuous_params": {
+            "dvfs_freq": 1.0,
+            "staleness_tau": 4.0,
+            "batch_ratio": 0.780002
+          },
+          "throughput": 1563.398,
+          "cost_per_1m_tok": 0.95945,
+          "joules_per_tok": 0.29535,
+          "amdahl_speedup": 6.5142,
+          "naive_product_speedup": 4835.62,
+          "hbm_gb": 21.69,
+          "regs_per_thread": 128,
+          "smem_kb": 192.0,
+          "tmem_cols": 256,
+          "power_w": 461.7,
+          "accuracy_score": 0.999,
+          "slo_score": 0.994,
+          "ettr": 1.0,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "tmem_megafuse_b200",
+            "tc_rope_multipole_sub1k",
+            "dynabias_hyscale_fp4",
+            "exactsync_speckv",
+            "symgraph_buddyslab_bo",
+            "slo_aware_dvfs"
+          ],
+          "profile": "max_tput",
+          "continuous_params": {
+            "dvfs_freq": 1.0,
+            "staleness_tau": 3.80001,
+            "batch_ratio": 0.780002
+          },
+          "throughput": 1556.84,
+          "cost_per_1m_tok": 0.96349,
+          "joules_per_tok": 0.28742,
+          "amdahl_speedup": 6.4868,
+          "naive_product_speedup": 4729.69,
+          "hbm_gb": 17.18,
+          "regs_per_thread": 128,
+          "smem_kb": 192.0,
+          "tmem_cols": 256,
+          "power_w": 447.5,
+          "accuracy_score": 0.999,
+          "slo_score": 0.994,
+          "ettr": 1.0,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "tmem_megafuse_b200",
+            "spectralgate_ttt_hybrid",
+            "dynabias_hyscale_fp4",
+            "exactsync_speckv",
+            "symgraph_buddyslab_bo",
+            "slo_aware_dvfs"
+          ],
+          "profile": "max_tput",
+          "continuous_params": {
+            "dvfs_freq": 1.0,
+            "staleness_tau": 3.80001,
+            "batch_ratio": 0.780002
+          },
+          "throughput": 1509.325,
+          "cost_per_1m_tok": 0.99382,
+          "joules_per_tok": 0.28329,
+          "amdahl_speedup": 6.2889,
+          "naive_product_speedup": 3842.87,
+          "hbm_gb": 11.15,
+          "regs_per_thread": 128,
+          "smem_kb": 192.0,
+          "tmem_cols": 256,
+          "power_w": 427.6,
+          "accuracy_score": 0.992,
+          "slo_score": 0.994,
+          "ettr": 1.0,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "tmem_megafuse_b200",
+            "tc_rope_multipole_sub1k",
+            "dynabias_hyscale_fp4",
+            "entropymorph_specbandit",
+            "symgraph_buddyslab_bo",
+            "power_uncapped"
+          ],
+          "profile": "balanced",
+          "continuous_params": {
+            "dvfs_freq": 0.65,
+            "staleness_tau": 3.80001,
+            "batch_ratio": 0.780002
+          },
+          "throughput": 1316.201,
+          "cost_per_1m_tok": 1.13964,
+          "joules_per_tok": 0.23582,
+          "amdahl_speedup": 5.4842,
+          "naive_product_speedup": 4925.98,
+          "hbm_gb": 22.09,
+          "regs_per_thread": 128,
+          "smem_kb": 192.0,
+          "tmem_cols": 256,
+          "power_w": 310.4,
+          "accuracy_score": 0.999,
+          "slo_score": 0.995,
+          "ettr": 1.0,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "tmem_megafuse_b200",
+            "tc_rope_multipole_sub1k",
+            "dynabias_hyscale_fp4",
+            "entropymorph_specbandit",
+            "symgraph_buddyslab_bo",
+            "slo_aware_dvfs"
+          ],
+          "profile": "balanced",
+          "continuous_params": {
+            "dvfs_freq": 0.65,
+            "staleness_tau": 3.80001,
+            "batch_ratio": 0.780002
+          },
+          "throughput": 1314.148,
+          "cost_per_1m_tok": 1.14142,
+          "joules_per_tok": 0.17478,
+          "amdahl_speedup": 5.4756,
+          "naive_product_speedup": 4925.98,
+          "hbm_gb": 22.09,
+          "regs_per_thread": 128,
+          "smem_kb": 192.0,
+          "tmem_cols": 256,
+          "power_w": 229.7,
+          "accuracy_score": 0.999,
+          "slo_score": 0.994,
+          "ettr": 1.0,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "tmem_megafuse_b200",
+            "tc_rope_multipole_sub1k",
+            "dynabias_hyscale_fp4",
+            "hybrid_diffar_kvblock",
+            "symgraph_buddyslab_bo",
+            "slo_aware_dvfs"
+          ],
+          "profile": "balanced",
+          "continuous_params": {
+            "dvfs_freq": 0.65,
+            "staleness_tau": 4.0,
+            "batch_ratio": 0.780002
+          },
+          "throughput": 1311.691,
+          "cost_per_1m_tok": 1.14356,
+          "joules_per_tok": 0.16817,
+          "amdahl_speedup": 5.4654,
+          "naive_product_speedup": 4835.62,
+          "hbm_gb": 21.69,
+          "regs_per_thread": 128,
+          "smem_kb": 192.0,
+          "tmem_cols": 256,
+          "power_w": 220.6,
+          "accuracy_score": 0.999,
+          "slo_score": 0.994,
+          "ettr": 1.0,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "tmem_megafuse_b200",
+            "tc_rope_multipole_sub1k",
+            "dynabias_hyscale_fp4",
+            "exactsync_speckv",
+            "symgraph_buddyslab_bo",
+            "slo_aware_dvfs"
+          ],
+          "profile": "balanced",
+          "continuous_params": {
+            "dvfs_freq": 0.65,
+            "staleness_tau": 3.80001,
+            "batch_ratio": 0.780002
+          },
+          "throughput": 1306.189,
+          "cost_per_1m_tok": 1.14838,
+          "joules_per_tok": 0.16366,
+          "amdahl_speedup": 5.4425,
+          "naive_product_speedup": 4729.69,
+          "hbm_gb": 17.18,
+          "regs_per_thread": 128,
+          "smem_kb": 192.0,
+          "tmem_cols": 256,
+          "power_w": 213.8,
+          "accuracy_score": 0.999,
+          "slo_score": 0.994,
+          "ettr": 1.0,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "tmem_megafuse_b200",
+            "spectralgate_ttt_hybrid",
+            "dynabias_hyscale_fp4",
+            "exactsync_speckv",
+            "symgraph_buddyslab_bo",
+            "slo_aware_dvfs"
+          ],
+          "profile": "balanced",
+          "continuous_params": {
+            "dvfs_freq": 0.65,
+            "staleness_tau": 3.80001,
+            "batch_ratio": 0.780002
+          },
+          "throughput": 1266.323,
+          "cost_per_1m_tok": 1.18453,
+          "joules_per_tok": 0.16131,
+          "amdahl_speedup": 5.2763,
+          "naive_product_speedup": 3842.87,
+          "hbm_gb": 11.15,
+          "regs_per_thread": 128,
+          "smem_kb": 192.0,
+          "tmem_cols": 256,
+          "power_w": 204.3,
+          "accuracy_score": 0.992,
+          "slo_score": 0.994,
+          "ettr": 1.0,
+          "violations": []
+        }
+      ],
+      "discrete_only_frontier": [
+        {
+          "stack_ids": [
+            "tmem_megafuse_b200",
+            "tc_rope_multipole_sub1k",
+            "dynabias_hyscale_fp4",
+            "entropymorph_specbandit",
+            "symgraph_buddyslab_bo",
+            "power_uncapped"
+          ],
+          "profile": "discrete_fixed",
+          "continuous_params": {
+            "dvfs_freq": 1.0,
+            "staleness_tau": 2.0,
+            "batch_ratio": 0.5
+          },
+          "throughput": 1439.127,
+          "cost_per_1m_tok": 1.08714,
+          "joules_per_tok": 0.45146,
+          "amdahl_speedup": 5.9964,
+          "naive_product_speedup": 4925.98,
+          "hbm_gb": 22.09,
+          "regs_per_thread": 128,
+          "smem_kb": 192.0,
+          "tmem_cols": 256,
+          "power_w": 649.7,
+          "accuracy_score": 0.999,
+          "slo_score": 0.995,
+          "ettr": 1.0,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "tmem_megafuse_b200",
+            "tc_rope_multipole_sub1k",
+            "dynabias_hyscale_fp4",
+            "entropymorph_specbandit",
+            "symgraph_buddyslab_bo",
+            "slo_aware_dvfs"
+          ],
+          "profile": "discrete_fixed",
+          "continuous_params": {
+            "dvfs_freq": 1.0,
+            "staleness_tau": 2.0,
+            "batch_ratio": 0.5
+          },
+          "throughput": 1436.883,
+          "cost_per_1m_tok": 1.08883,
+          "joules_per_tok": 0.33461,
+          "amdahl_speedup": 5.987,
+          "naive_product_speedup": 4925.98,
+          "hbm_gb": 22.09,
+          "regs_per_thread": 128,
+          "smem_kb": 192.0,
+          "tmem_cols": 256,
+          "power_w": 480.8,
+          "accuracy_score": 0.999,
+          "slo_score": 0.994,
+          "ettr": 1.0,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "tmem_megafuse_b200",
+            "tc_rope_multipole_sub1k",
+            "dynabias_hyscale_fp4",
+            "exactsync_speckv",
+            "symgraph_buddyslab_bo",
+            "slo_aware_dvfs"
+          ],
+          "profile": "discrete_fixed",
+          "continuous_params": {
+            "dvfs_freq": 1.0,
+            "staleness_tau": 2.0,
+            "batch_ratio": 0.5
+          },
+          "throughput": 1428.18,
+          "cost_per_1m_tok": 1.09547,
+          "joules_per_tok": 0.31331,
+          "amdahl_speedup": 5.9508,
+          "naive_product_speedup": 4729.69,
+          "hbm_gb": 17.18,
+          "regs_per_thread": 128,
+          "smem_kb": 192.0,
+          "tmem_cols": 256,
+          "power_w": 447.5,
+          "accuracy_score": 0.999,
+          "slo_score": 0.994,
+          "ettr": 1.0,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "tmem_megafuse_b200",
+            "spectralgate_ttt_hybrid",
+            "dynabias_hyscale_fp4",
+            "exactsync_speckv",
+            "symgraph_buddyslab_bo",
+            "slo_aware_dvfs"
+          ],
+          "profile": "discrete_fixed",
+          "continuous_params": {
+            "dvfs_freq": 1.0,
+            "staleness_tau": 2.0,
+            "batch_ratio": 0.5
+          },
+          "throughput": 1384.592,
+          "cost_per_1m_tok": 1.12996,
+          "joules_per_tok": 0.30881,
+          "amdahl_speedup": 5.7691,
+          "naive_product_speedup": 3842.87,
+          "hbm_gb": 11.15,
+          "regs_per_thread": 128,
+          "smem_kb": 192.0,
+          "tmem_cols": 256,
+          "power_w": 427.6,
+          "accuracy_score": 0.992,
+          "slo_score": 0.994,
+          "ettr": 1.0,
+          "violations": []
+        }
+      ],
+      "greedy_top1": {
+        "stack_ids": [
+          "tmem_overflow_768",
+          "full_bidir_diff_nokv",
+          "curvetq_zero_rot",
+          "static_wide_unmasked_spec",
+          "unguarded_jit_bp1_pool",
+          "power_uncapped"
+        ],
+        "profile": "greedy_top1",
+        "continuous_params": {
+          "dvfs_freq": 1.0,
+          "staleness_tau": 2.0,
+          "batch_ratio": 0.5
+        },
+        "throughput": 1735.342,
+        "cost_per_1m_tok": 0.89644,
+        "joules_per_tok": 0.58317,
+        "amdahl_speedup": 7.2306,
+        "naive_product_speedup": 29335.57,
+        "hbm_gb": 134.49,
+        "regs_per_thread": 272,
+        "smem_kb": 216.0,
+        "tmem_cols": 768,
+        "power_w": 1012.0,
+        "accuracy_score": 0.175,
+        "slo_score": 0.05,
+        "ettr": 1.0,
+        "violations": [
+          "C1",
+          "C2",
+          "C12",
+          "C17",
+          "C18",
+          "C19",
+          "C26",
+          "POWER_CAP",
+          "ACC_FLOOR",
+          "SLO_FLOOR"
+        ]
+      }
+    },
+    "tier3_rack_8xb200_pim": {
+      "tier_name": "Tier 3: 8x B200 / HBM4-PIM + CXL 3.1 Fabric",
+      "hardware_spec": "8x B200/Rubin HBM4-PIM (180 GB/GPU + CXL 3.1 128 GB/s pool, 7.6 kW cap)",
+      "total_search_space": 2700,
+      "nodes_visited": 72,
+      "node_reduction_factor": 37.5,
+      "pruned_conflict": 49,
+      "pruned_resource": 0,
+      "pruned_dominance": 45,
+      "feasible_discrete_count": 24,
+      "pareto_count": 6,
+      "oracle_pareto_count": 6,
+      "exact_vs_brute_force": true,
+      "zero_violations_on_pareto": true,
+      "greedy_top1_violates": true,
+      "minlp_strictly_dominates_discrete": true,
+      "minlp_vs_discrete_fixed": {
+        "fixed_params": [
+          1.0,
+          2.0,
+          0.5
+        ],
+        "max_tput_gain_pct": 9.24,
+        "min_cost_cut_pct": 11.87,
+        "min_energy_cut_pct": 48.73
+      },
+      "pareto_frontier": [
+        {
+          "stack_ids": [
+            "tmem_megafuse_b200",
+            "tc_rope_multipole_sub1k",
+            "roofline_pim_hazard_cxl",
+            "hybrid_diffar_kvblock",
+            "adacrc_kkt_epochgc_orthomoe",
+            "power_uncapped"
+          ],
+          "profile": "max_tput",
+          "continuous_params": {
+            "dvfs_freq": 1.0,
+            "staleness_tau": 4.0,
+            "batch_ratio": 0.739999
+          },
+          "throughput": 13099.912,
+          "cost_per_1m_tok": 0.24413,
+          "joules_per_tok": 0.29141,
+          "amdahl_speedup": 7.9393,
+          "naive_product_speedup": 20341.22,
+          "hbm_gb": 33.43,
+          "regs_per_thread": 128,
+          "smem_kb": 192.0,
+          "tmem_cols": 256,
+          "power_w": 3817.5,
+          "accuracy_score": 0.995,
+          "slo_score": 0.99,
+          "ettr": 1.0,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "tmem_megafuse_b200",
+            "tc_rope_multipole_sub1k",
+            "roofline_pim_hazard_cxl",
+            "hybrid_diffar_kvblock",
+            "adacrc_kkt_epochgc_orthomoe",
+            "slo_aware_dvfs"
+          ],
+          "profile": "max_tput",
+          "continuous_params": {
+            "dvfs_freq": 1.0,
+            "staleness_tau": 4.0,
+            "batch_ratio": 0.739999
+          },
+          "throughput": 13059.893,
+          "cost_per_1m_tok": 0.24488,
+          "joules_per_tok": 0.2163,
+          "amdahl_speedup": 7.9151,
+          "naive_product_speedup": 20341.22,
+          "hbm_gb": 33.43,
+          "regs_per_thread": 128,
+          "smem_kb": 192.0,
+          "tmem_cols": 256,
+          "power_w": 2824.9,
+          "accuracy_score": 0.995,
+          "slo_score": 0.99,
+          "ettr": 1.0,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "tmem_megafuse_b200",
+            "spectralgate_ttt_hybrid",
+            "roofline_pim_hazard_cxl",
+            "hybrid_diffar_kvblock",
+            "adacrc_kkt_epochgc_orthomoe",
+            "slo_aware_dvfs"
+          ],
+          "profile": "max_tput",
+          "continuous_params": {
+            "dvfs_freq": 1.0,
+            "staleness_tau": 4.0,
+            "batch_ratio": 0.739999
+          },
+          "throughput": 12660.21,
+          "cost_per_1m_tok": 0.25261,
+          "joules_per_tok": 0.21322,
+          "amdahl_speedup": 7.6729,
+          "naive_product_speedup": 16527.24,
+          "hbm_gb": 20.54,
+          "regs_per_thread": 128,
+          "smem_kb": 192.0,
+          "tmem_cols": 256,
+          "power_w": 2699.4,
+          "accuracy_score": 0.992,
+          "slo_score": 0.99,
+          "ettr": 1.0,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "tmem_megafuse_b200",
+            "tc_rope_multipole_sub1k",
+            "roofline_pim_hazard_cxl",
+            "hybrid_diffar_kvblock",
+            "adacrc_kkt_epochgc_orthomoe",
+            "power_uncapped"
+          ],
+          "profile": "balanced",
+          "continuous_params": {
+            "dvfs_freq": 0.65,
+            "staleness_tau": 4.0,
+            "batch_ratio": 0.739999
+          },
+          "throughput": 11174.225,
+          "cost_per_1m_tok": 0.2862,
+          "joules_per_tok": 0.16321,
+          "amdahl_speedup": 6.7723,
+          "naive_product_speedup": 20341.22,
+          "hbm_gb": 33.43,
+          "regs_per_thread": 128,
+          "smem_kb": 192.0,
+          "tmem_cols": 256,
+          "power_w": 1823.7,
+          "accuracy_score": 0.995,
+          "slo_score": 0.99,
+          "ettr": 1.0,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "tmem_megafuse_b200",
+            "tc_rope_multipole_sub1k",
+            "roofline_pim_hazard_cxl",
+            "hybrid_diffar_kvblock",
+            "adacrc_kkt_epochgc_orthomoe",
+            "slo_aware_dvfs"
+          ],
+          "profile": "balanced",
+          "continuous_params": {
+            "dvfs_freq": 0.65,
+            "staleness_tau": 4.0,
+            "batch_ratio": 0.739999
+          },
+          "throughput": 11140.089,
+          "cost_per_1m_tok": 0.28708,
+          "joules_per_tok": 0.12114,
+          "amdahl_speedup": 6.7516,
+          "naive_product_speedup": 20341.22,
+          "hbm_gb": 33.43,
+          "regs_per_thread": 128,
+          "smem_kb": 192.0,
+          "tmem_cols": 256,
+          "power_w": 1349.5,
+          "accuracy_score": 0.995,
+          "slo_score": 0.99,
+          "ettr": 1.0,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "tmem_megafuse_b200",
+            "spectralgate_ttt_hybrid",
+            "roofline_pim_hazard_cxl",
+            "hybrid_diffar_kvblock",
+            "adacrc_kkt_epochgc_orthomoe",
+            "slo_aware_dvfs"
+          ],
+          "profile": "balanced",
+          "continuous_params": {
+            "dvfs_freq": 0.65,
+            "staleness_tau": 4.0,
+            "batch_ratio": 0.739999
+          },
+          "throughput": 10799.159,
+          "cost_per_1m_tok": 0.29614,
+          "joules_per_tok": 0.11941,
+          "amdahl_speedup": 6.5449,
+          "naive_product_speedup": 16527.24,
+          "hbm_gb": 20.54,
+          "regs_per_thread": 128,
+          "smem_kb": 192.0,
+          "tmem_cols": 256,
+          "power_w": 1289.6,
+          "accuracy_score": 0.992,
+          "slo_score": 0.99,
+          "ettr": 1.0,
+          "violations": []
+        }
+      ],
+      "discrete_only_frontier": [
+        {
+          "stack_ids": [
+            "tmem_megafuse_b200",
+            "tc_rope_multipole_sub1k",
+            "roofline_pim_hazard_cxl",
+            "hybrid_diffar_kvblock",
+            "adacrc_kkt_epochgc_orthomoe",
+            "power_uncapped"
+          ],
+          "profile": "discrete_fixed",
+          "continuous_params": {
+            "dvfs_freq": 1.0,
+            "staleness_tau": 2.0,
+            "batch_ratio": 0.5
+          },
+          "throughput": 11992.337,
+          "cost_per_1m_tok": 0.27702,
+          "joules_per_tok": 0.31832,
+          "amdahl_speedup": 7.2681,
+          "naive_product_speedup": 20341.22,
+          "hbm_gb": 33.43,
+          "regs_per_thread": 128,
+          "smem_kb": 192.0,
+          "tmem_cols": 256,
+          "power_w": 3817.5,
+          "accuracy_score": 0.995,
+          "slo_score": 0.99,
+          "ettr": 1.0,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "tmem_megafuse_b200",
+            "tc_rope_multipole_sub1k",
+            "roofline_pim_hazard_cxl",
+            "hybrid_diffar_kvblock",
+            "adacrc_kkt_epochgc_orthomoe",
+            "slo_aware_dvfs"
+          ],
+          "profile": "discrete_fixed",
+          "continuous_params": {
+            "dvfs_freq": 1.0,
+            "staleness_tau": 2.0,
+            "batch_ratio": 0.5
+          },
+          "throughput": 11955.702,
+          "cost_per_1m_tok": 0.27787,
+          "joules_per_tok": 0.23628,
+          "amdahl_speedup": 7.2459,
+          "naive_product_speedup": 20341.22,
+          "hbm_gb": 33.43,
+          "regs_per_thread": 128,
+          "smem_kb": 192.0,
+          "tmem_cols": 256,
+          "power_w": 2824.9,
+          "accuracy_score": 0.995,
+          "slo_score": 0.99,
+          "ettr": 1.0,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "tmem_megafuse_b200",
+            "spectralgate_ttt_hybrid",
+            "roofline_pim_hazard_cxl",
+            "hybrid_diffar_kvblock",
+            "adacrc_kkt_epochgc_orthomoe",
+            "slo_aware_dvfs"
+          ],
+          "profile": "discrete_fixed",
+          "continuous_params": {
+            "dvfs_freq": 1.0,
+            "staleness_tau": 2.0,
+            "batch_ratio": 0.5
+          },
+          "throughput": 11589.811,
+          "cost_per_1m_tok": 0.28665,
+          "joules_per_tok": 0.23291,
+          "amdahl_speedup": 7.0241,
+          "naive_product_speedup": 16527.24,
+          "hbm_gb": 20.54,
+          "regs_per_thread": 128,
+          "smem_kb": 192.0,
+          "tmem_cols": 256,
+          "power_w": 2699.4,
+          "accuracy_score": 0.992,
+          "slo_score": 0.99,
+          "ettr": 1.0,
+          "violations": []
+        }
+      ],
+      "greedy_top1": {
+        "stack_ids": [
+          "tmac_lut_gemv",
+          "full_bidir_diff_nokv",
+          "unbudgeted_cxl_largeb_pim",
+          "static_wide_unmasked_spec",
+          "static_crc_perturn_gc_avg_lora",
+          "power_uncapped"
+        ],
+        "profile": "greedy_top1",
+        "continuous_params": {
+          "dvfs_freq": 1.0,
+          "staleness_tau": 2.0,
+          "batch_ratio": 0.5
+        },
+        "throughput": 10035.546,
+        "cost_per_1m_tok": 0.36621,
+        "joules_per_tok": 0.75302,
+        "amdahl_speedup": 6.0821,
+        "naive_product_speedup": 49207.37,
+        "hbm_gb": 9.85,
+        "regs_per_thread": 0,
+        "smem_kb": 32.0,
+        "tmem_cols": 0,
+        "power_w": 7557.0,
+        "accuracy_score": 0.14,
+        "slo_score": 0.0,
+        "ettr": 1.0,
+        "violations": [
+          "C6",
+          "C12",
+          "C18",
+          "C18",
+          "C21",
+          "C22",
+          "C26",
+          "C27",
+          "ACC_FLOOR",
+          "SLO_FLOOR"
+        ]
+      }
+    },
+    "tier4_nvl72_liquid_120kw": {
+      "tier_name": "Tier 4: NVL72 Rack 120kW Direct-to-Chip Liquid",
+      "hardware_spec": "72x B200 NVL72 (NVLink-5 1.8 TB/s, 120 kW hard breaker, 85C PROCHOT, ZNS)",
+      "total_search_space": 324,
+      "nodes_visited": 18,
+      "node_reduction_factor": 18.0,
+      "pruned_conflict": 14,
+      "pruned_resource": 4,
+      "pruned_dominance": 8,
+      "feasible_discrete_count": 4,
+      "pareto_count": 4,
+      "oracle_pareto_count": 4,
+      "exact_vs_brute_force": true,
+      "zero_violations_on_pareto": true,
+      "greedy_top1_violates": true,
+      "minlp_strictly_dominates_discrete": true,
+      "minlp_vs_discrete_fixed": {
+        "fixed_params": [
+          1.0,
+          2.0,
+          0.5
+        ],
+        "max_tput_gain_pct": 7.85,
+        "min_cost_cut_pct": 9.49,
+        "min_energy_cut_pct": 46.78
+      },
+      "pareto_frontier": [
+        {
+          "stack_ids": [
+            "tmem_megafuse_b200",
+            "hier2d_prefix_zigzag_flashtri",
+            "nvl72_fusedhad_ibgda_coaltie",
+            "zoneseg_cxl_zns_spotmdp",
+            "thermo_mpc_phasestagger"
+          ],
+          "profile": "max_tput",
+          "continuous_params": {
+            "dvfs_freq": 1.0,
+            "staleness_tau": 4.19999,
+            "batch_ratio": 0.699999
+          },
+          "throughput": 90768.582,
+          "cost_per_1m_tok": 0.8001,
+          "joules_per_tok": 0.98694,
+          "amdahl_speedup": 6.624,
+          "naive_product_speedup": 8766.19,
+          "hbm_gb": 57.76,
+          "regs_per_thread": 128,
+          "smem_kb": 192.0,
+          "tmem_cols": 256,
+          "power_w": 89582.9,
+          "accuracy_score": 0.998,
+          "slo_score": 0.99,
+          "ettr": 0.965,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "tmem_megafuse_b200",
+            "hier2d_prefix_zigzag_flashtri",
+            "nvl72_fusedhad_ibgda_coaltie",
+            "zoneseg_cxl_zns_spotmdp",
+            "thermo_mpc_phasestagger"
+          ],
+          "profile": "balanced",
+          "continuous_params": {
+            "dvfs_freq": 0.767856,
+            "staleness_tau": 4.19999,
+            "batch_ratio": 0.699999
+          },
+          "throughput": 79179.322,
+          "cost_per_1m_tok": 0.91721,
+          "joules_per_tok": 0.68559,
+          "amdahl_speedup": 5.7782,
+          "naive_product_speedup": 8766.19,
+          "hbm_gb": 57.76,
+          "regs_per_thread": 128,
+          "smem_kb": 192.0,
+          "tmem_cols": 256,
+          "power_w": 54284.2,
+          "accuracy_score": 0.998,
+          "slo_score": 0.99,
+          "ettr": 0.965,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "tmem_megafuse_b200",
+            "hier2d_prefix_zigzag_flashtri",
+            "nvl72_fusedhad_ibgda_coaltie",
+            "zoneseg_cxl_zns_spotmdp",
+            "thermo_mpc_phasestagger"
+          ],
+          "profile": "min_energy",
+          "continuous_params": {
+            "dvfs_freq": 0.65,
+            "staleness_tau": 4.19999,
+            "batch_ratio": 0.699999
+          },
+          "throughput": 73295.63,
+          "cost_per_1m_tok": 0.99084,
+          "joules_per_tok": 0.58389,
+          "amdahl_speedup": 5.3489,
+          "naive_product_speedup": 8766.19,
+          "hbm_gb": 57.76,
+          "regs_per_thread": 128,
+          "smem_kb": 192.0,
+          "tmem_cols": 256,
+          "power_w": 42796.4,
+          "accuracy_score": 0.998,
+          "slo_score": 0.99,
+          "ettr": 0.965,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "tmem_megafuse_b200",
+            "hier2d_prefix_zigzag_flashtri",
+            "nvl72_fusedhad_ibgda_coaltie",
+            "zoneseg_cxl_zns_spotmdp",
+            "thermal_baseline_static680w"
+          ],
+          "profile": "min_energy",
+          "continuous_params": {
+            "dvfs_freq": 0.65,
+            "staleness_tau": 4.19999,
+            "batch_ratio": 0.780002
+          },
+          "throughput": 63214.794,
+          "cost_per_1m_tok": 1.14885,
+          "joules_per_tok": 0.51855,
+          "amdahl_speedup": 4.6132,
+          "naive_product_speedup": 7454.25,
+          "hbm_gb": 57.76,
+          "regs_per_thread": 128,
+          "smem_kb": 192.0,
+          "tmem_cols": 256,
+          "power_w": 32780.3,
+          "accuracy_score": 0.998,
+          "slo_score": 0.96,
+          "ettr": 0.965,
+          "violations": []
+        }
+      ],
+      "discrete_only_frontier": [
+        {
+          "stack_ids": [
+            "tmem_megafuse_b200",
+            "hier2d_prefix_zigzag_flashtri",
+            "nvl72_fusedhad_ibgda_coaltie",
+            "zoneseg_cxl_zns_spotmdp",
+            "thermo_mpc_phasestagger"
+          ],
+          "profile": "discrete_fixed",
+          "continuous_params": {
+            "dvfs_freq": 1.0,
+            "staleness_tau": 2.0,
+            "batch_ratio": 0.5
+          },
+          "throughput": 84164.22,
+          "cost_per_1m_tok": 0.88395,
+          "joules_per_tok": 1.06438,
+          "amdahl_speedup": 6.142,
+          "naive_product_speedup": 8766.19,
+          "hbm_gb": 57.76,
+          "regs_per_thread": 128,
+          "smem_kb": 192.0,
+          "tmem_cols": 256,
+          "power_w": 89582.9,
+          "accuracy_score": 0.998,
+          "slo_score": 0.99,
+          "ettr": 0.965,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "tmem_megafuse_b200",
+            "hier2d_prefix_zigzag_flashtri",
+            "nvl72_fusedhad_ibgda_coaltie",
+            "zoneseg_cxl_zns_spotmdp",
+            "thermal_baseline_static680w"
+          ],
+          "profile": "discrete_fixed",
+          "continuous_params": {
+            "dvfs_freq": 1.0,
+            "staleness_tau": 2.0,
+            "batch_ratio": 0.5
+          },
+          "throughput": 70423.584,
+          "cost_per_1m_tok": 1.08059,
+          "joules_per_tok": 0.97434,
+          "amdahl_speedup": 5.1393,
+          "naive_product_speedup": 7454.25,
+          "hbm_gb": 57.76,
+          "regs_per_thread": 128,
+          "smem_kb": 192.0,
+          "tmem_cols": 256,
+          "power_w": 68616.7,
+          "accuracy_score": 0.998,
+          "slo_score": 0.96,
+          "ettr": 0.965,
+          "violations": []
+        }
+      ],
+      "greedy_top1": {
+        "stack_ids": [
+          "tmem_overflow_768",
+          "o_n3_pairformer_static_zigzag",
+          "uncoal_4kb_tee_doorbell_storm",
+          "zns_mixed_lifetime_gc",
+          "reactive_prochot_120kw"
+        ],
+        "profile": "greedy_top1",
+        "continuous_params": {
+          "dvfs_freq": 1.0,
+          "staleness_tau": 2.0,
+          "batch_ratio": 0.5
+        },
+        "throughput": 68795.814,
+        "cost_per_1m_tok": 0.94987,
+        "joules_per_tok": 1.9475,
+        "amdahl_speedup": 7.8142,
+        "naive_product_speedup": 57520.73,
+        "hbm_gb": 364.8,
+        "regs_per_thread": 272,
+        "smem_kb": 216.0,
+        "tmem_cols": 768,
+        "power_w": 133980.0,
+        "accuracy_score": 1.0,
+        "slo_score": 0.04,
+        "ettr": 0.62,
+        "violations": [
+          "C1",
+          "C19",
+          "C23",
+          "C24",
+          "C25",
+          "C28",
+          "HBM_CAP",
+          "POWER_CAP",
+          "SLO_FLOOR"
+        ]
+      }
+    },
+    "tier5_cluster_16k_ocs": {
+      "tier_name": "Tier 5: 16K x B200 / Photonic OCS Cluster",
+      "hardware_spec": "16,384x B200-SXM (ShadowOCS Photonic Fabric, 16 MW cap, FP4+SOAP-T24)",
+      "total_search_space": 1296,
+      "nodes_visited": 53,
+      "node_reduction_factor": 24.45,
+      "pruned_conflict": 43,
+      "pruned_resource": 21,
+      "pruned_dominance": 17,
+      "feasible_discrete_count": 10,
+      "pareto_count": 2,
+      "oracle_pareto_count": 2,
+      "exact_vs_brute_force": true,
+      "zero_violations_on_pareto": true,
+      "greedy_top1_violates": true,
+      "minlp_strictly_dominates_discrete": true,
+      "minlp_vs_discrete_fixed": {
+        "fixed_params": [
+          1.0,
+          2.0,
+          0.5
+        ],
+        "max_tput_gain_pct": 33.3,
+        "min_cost_cut_pct": 30.25,
+        "min_energy_cut_pct": 52.09
+      },
+      "pareto_frontier": [
+        {
+          "stack_ids": [
+            "dynabias_hyscale_fp4",
+            "sparsity_aware_adasoap_t24",
+            "vtrace_kltrust_selfplay_ipo",
+            "shadowocs_faultguard_carbon",
+            "zoneseg_cxl_zns_spotmdp",
+            "randproj_fp32_abft"
+          ],
+          "profile": "max_tput",
+          "continuous_params": {
+            "dvfs_freq": 1.0,
+            "staleness_tau": 5.999981,
+            "batch_ratio": 0.819999
+          },
+          "throughput": 2257017.293,
+          "cost_per_1m_tok": 5.86916,
+          "joules_per_tok": 4.24665,
+          "amdahl_speedup": 4.1766,
+          "naive_product_speedup": 265.19,
+          "hbm_gb": 61.43,
+          "regs_per_thread": 0,
+          "smem_kb": 0.0,
+          "tmem_cols": 0,
+          "power_w": 9584755.2,
+          "accuracy_score": 0.996,
+          "slo_score": 0.982,
+          "ettr": 0.965,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "dynabias_hyscale_fp4",
+            "sparsity_aware_adasoap_t24",
+            "vtrace_kltrust_selfplay_ipo",
+            "shadowocs_faultguard_carbon",
+            "zoneseg_cxl_zns_spotmdp",
+            "randproj_fp32_abft"
+          ],
+          "profile": "min_energy",
+          "continuous_params": {
+            "dvfs_freq": 0.65,
+            "staleness_tau": 5.999981,
+            "batch_ratio": 0.819999
+          },
+          "throughput": 1688248.935,
+          "cost_per_1m_tok": 7.84647,
+          "joules_per_tok": 2.71223,
+          "amdahl_speedup": 3.1241,
+          "naive_product_speedup": 265.19,
+          "hbm_gb": 61.43,
+          "regs_per_thread": 0,
+          "smem_kb": 0.0,
+          "tmem_cols": 0,
+          "power_w": 4578925.1,
+          "accuracy_score": 0.996,
+          "slo_score": 0.982,
+          "ettr": 0.965,
+          "violations": []
+        }
+      ],
+      "discrete_only_frontier": [
+        {
+          "stack_ids": [
+            "dynabias_hyscale_fp4",
+            "sparsity_aware_adasoap_t24",
+            "vtrace_kltrust_selfplay_ipo",
+            "shadowocs_faultguard_carbon",
+            "zoneseg_cxl_zns_spotmdp",
+            "randproj_fp32_abft"
+          ],
+          "profile": "discrete_fixed",
+          "continuous_params": {
+            "dvfs_freq": 1.0,
+            "staleness_tau": 2.0,
+            "batch_ratio": 0.5
+          },
+          "throughput": 1693220.144,
+          "cost_per_1m_tok": 8.41458,
+          "joules_per_tok": 5.66067,
+          "amdahl_speedup": 3.1333,
+          "naive_product_speedup": 265.19,
+          "hbm_gb": 61.43,
+          "regs_per_thread": 0,
+          "smem_kb": 0.0,
+          "tmem_cols": 0,
+          "power_w": 9584755.2,
+          "accuracy_score": 0.996,
+          "slo_score": 0.982,
+          "ettr": 0.965,
+          "violations": []
+        }
+      ],
+      "greedy_top1": {
+        "stack_ids": [
+          "nvfp4_raw_grads",
+          "uncoord_soap_undamped_t24",
+          "uncal_dpo_raw_is_selfplay",
+          "stw_mems_ocs_hopring",
+          "zns_mixed_lifetime_gc",
+          "sdc_loss_spike_baseline"
+        ],
+        "profile": "greedy_top1",
+        "continuous_params": {
+          "dvfs_freq": 1.0,
+          "staleness_tau": 2.0,
+          "batch_ratio": 0.5
+        },
+        "throughput": 1439292.14,
+        "cost_per_1m_tok": 10.65186,
+        "joules_per_tok": 8.91758,
+        "amdahl_speedup": 4.1454,
+        "naive_product_speedup": 1195.74,
+        "hbm_gb": 91.01,
+        "regs_per_thread": 0,
+        "smem_kb": 0.0,
+        "tmem_cols": 0,
+        "power_w": 12835000.0,
+        "accuracy_score": 0.04,
+        "slo_score": 0.1,
+        "ettr": 0.62,
+        "violations": [
+          "C9",
+          "C14",
+          "C15",
+          "C20",
+          "C24",
+          "C25",
+          "C27",
+          "ACC_FLOOR",
+          "SLO_FLOOR"
+        ]
+      }
+    },
+    "tier6_geowan_byzantine": {
+      "tier_name": "Tier 6: Geo-WAN Byzantine (8x 256 GPUs, 10G WAN, f=2/8)",
+      "hardware_spec": "8x 256 H100/B200 (2,048 GPUs) over 10G WAN, 15% disconnects, f=2/8 Byzantine",
+      "total_search_space": 1728,
+      "nodes_visited": 99,
+      "node_reduction_factor": 17.45,
+      "pruned_conflict": 86,
+      "pruned_resource": 46,
+      "pruned_dominance": 14,
+      "feasible_discrete_count": 22,
+      "pareto_count": 6,
+      "oracle_pareto_count": 6,
+      "exact_vs_brute_force": true,
+      "zero_violations_on_pareto": true,
+      "greedy_top1_violates": true,
+      "minlp_strictly_dominates_discrete": true,
+      "minlp_vs_discrete_fixed": {
+        "fixed_params": [
+          1.0,
+          2.0,
+          0.5
+        ],
+        "max_tput_gain_pct": 2.75,
+        "min_cost_cut_pct": 4.32,
+        "min_energy_cut_pct": 41.14
+      },
+      "pareto_frontier": [
+        {
+          "stack_ids": [
+            "dynabias_hyscale_fp4",
+            "sparsity_aware_adasoap_t24",
+            "byzguard_scaffold_diloco",
+            "progress_ducb_lifeopt_circuitguard",
+            "zoneseg_cxl_zns_spotmdp",
+            "randproj_fp32_abft"
+          ],
+          "profile": "max_tput",
+          "continuous_params": {
+            "dvfs_freq": 1.0,
+            "staleness_tau": 3.00001,
+            "batch_ratio": 0.660001
+          },
+          "throughput": 262829.819,
+          "cost_per_1m_tok": 3.73024,
+          "joules_per_tok": 4.10813,
+          "amdahl_speedup": 7.1674,
+          "naive_product_speedup": 1466.68,
+          "hbm_gb": 45.27,
+          "regs_per_thread": 0,
+          "smem_kb": 0.0,
+          "tmem_cols": 0,
+          "power_w": 1079739.6,
+          "accuracy_score": 0.994,
+          "slo_score": 0.96,
+          "ettr": 0.965,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "mxfp4_had32_safe",
+            "sparsity_aware_adasoap_t24",
+            "byzguard_scaffold_diloco",
+            "progress_ducb_lifeopt_circuitguard",
+            "zoneseg_cxl_zns_spotmdp",
+            "randproj_fp32_abft"
+          ],
+          "profile": "max_tput",
+          "continuous_params": {
+            "dvfs_freq": 1.0,
+            "staleness_tau": 3.00001,
+            "batch_ratio": 0.660001
+          },
+          "throughput": 257295.89,
+          "cost_per_1m_tok": 3.81047,
+          "joules_per_tok": 4.05178,
+          "amdahl_speedup": 7.0165,
+          "naive_product_speedup": 1271.52,
+          "hbm_gb": 46.11,
+          "regs_per_thread": 0,
+          "smem_kb": 0.0,
+          "tmem_cols": 0,
+          "power_w": 1042507.2,
+          "accuracy_score": 0.994,
+          "slo_score": 0.96,
+          "ettr": 0.965,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "dynabias_hyscale_fp4",
+            "sparsity_aware_adasoap_t24",
+            "byzguard_scaffold_diloco",
+            "progress_ducb_lifeopt_circuitguard",
+            "zoneseg_cxl_zns_spotmdp",
+            "randproj_fp32_abft"
+          ],
+          "profile": "balanced",
+          "continuous_params": {
+            "dvfs_freq": 0.870733,
+            "staleness_tau": 3.00001,
+            "batch_ratio": 0.660001
+          },
+          "throughput": 242444.686,
+          "cost_per_1m_tok": 4.04389,
+          "joules_per_tok": 3.36386,
+          "amdahl_speedup": 6.6115,
+          "naive_product_speedup": 1466.68,
+          "hbm_gb": 45.27,
+          "regs_per_thread": 0,
+          "smem_kb": 0.0,
+          "tmem_cols": 0,
+          "power_w": 815550.6,
+          "accuracy_score": 0.994,
+          "slo_score": 0.96,
+          "ettr": 0.965,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "mxfp4_had32_safe",
+            "sparsity_aware_adasoap_t24",
+            "byzguard_scaffold_diloco",
+            "progress_ducb_lifeopt_circuitguard",
+            "zoneseg_cxl_zns_spotmdp",
+            "randproj_fp32_abft"
+          ],
+          "profile": "balanced",
+          "continuous_params": {
+            "dvfs_freq": 0.870733,
+            "staleness_tau": 3.00001,
+            "batch_ratio": 0.660001
+          },
+          "throughput": 237339.969,
+          "cost_per_1m_tok": 4.13086,
+          "joules_per_tok": 3.31772,
+          "amdahl_speedup": 6.4723,
+          "naive_product_speedup": 1271.52,
+          "hbm_gb": 46.11,
+          "regs_per_thread": 0,
+          "smem_kb": 0.0,
+          "tmem_cols": 0,
+          "power_w": 787428.2,
+          "accuracy_score": 0.994,
+          "slo_score": 0.96,
+          "ettr": 0.965,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "dynabias_hyscale_fp4",
+            "sparsity_aware_adasoap_t24",
+            "byzguard_scaffold_diloco",
+            "progress_ducb_lifeopt_circuitguard",
+            "zoneseg_cxl_zns_spotmdp",
+            "randproj_fp32_abft"
+          ],
+          "profile": "min_energy",
+          "continuous_params": {
+            "dvfs_freq": 0.65,
+            "staleness_tau": 3.00001,
+            "batch_ratio": 0.660001
+          },
+          "throughput": 207635.557,
+          "cost_per_1m_tok": 4.72182,
+          "joules_per_tok": 2.48428,
+          "amdahl_speedup": 5.6623,
+          "naive_product_speedup": 1466.68,
+          "hbm_gb": 45.27,
+          "regs_per_thread": 0,
+          "smem_kb": 0.0,
+          "tmem_cols": 0,
+          "power_w": 515824.0,
+          "accuracy_score": 0.994,
+          "slo_score": 0.96,
+          "ettr": 0.965,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "mxfp4_had32_safe",
+            "sparsity_aware_adasoap_t24",
+            "byzguard_scaffold_diloco",
+            "progress_ducb_lifeopt_circuitguard",
+            "zoneseg_cxl_zns_spotmdp",
+            "randproj_fp32_abft"
+          ],
+          "profile": "min_energy",
+          "continuous_params": {
+            "dvfs_freq": 0.65,
+            "staleness_tau": 3.00001,
+            "batch_ratio": 0.660001
+          },
+          "throughput": 203263.753,
+          "cost_per_1m_tok": 4.82338,
+          "joules_per_tok": 2.4502,
+          "amdahl_speedup": 5.5431,
+          "naive_product_speedup": 1271.52,
+          "hbm_gb": 46.11,
+          "regs_per_thread": 0,
+          "smem_kb": 0.0,
+          "tmem_cols": 0,
+          "power_w": 498037.0,
+          "accuracy_score": 0.994,
+          "slo_score": 0.96,
+          "ettr": 0.965,
+          "violations": []
+        }
+      ],
+      "discrete_only_frontier": [
+        {
+          "stack_ids": [
+            "dynabias_hyscale_fp4",
+            "sparsity_aware_adasoap_t24",
+            "byzguard_scaffold_diloco",
+            "progress_ducb_lifeopt_circuitguard",
+            "zoneseg_cxl_zns_spotmdp",
+            "randproj_fp32_abft"
+          ],
+          "profile": "discrete_fixed",
+          "continuous_params": {
+            "dvfs_freq": 1.0,
+            "staleness_tau": 2.0,
+            "batch_ratio": 0.5
+          },
+          "throughput": 255803.213,
+          "cost_per_1m_tok": 3.89878,
+          "joules_per_tok": 4.22098,
+          "amdahl_speedup": 6.9758,
+          "naive_product_speedup": 1466.68,
+          "hbm_gb": 45.27,
+          "regs_per_thread": 0,
+          "smem_kb": 0.0,
+          "tmem_cols": 0,
+          "power_w": 1079739.6,
+          "accuracy_score": 0.994,
+          "slo_score": 0.96,
+          "ettr": 0.965,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "mxfp4_had32_safe",
+            "sparsity_aware_adasoap_t24",
+            "byzguard_scaffold_diloco",
+            "progress_ducb_lifeopt_circuitguard",
+            "zoneseg_cxl_zns_spotmdp",
+            "randproj_fp32_abft"
+          ],
+          "profile": "discrete_fixed",
+          "continuous_params": {
+            "dvfs_freq": 1.0,
+            "staleness_tau": 2.0,
+            "batch_ratio": 0.5
+          },
+          "throughput": 250417.23,
+          "cost_per_1m_tok": 3.98263,
+          "joules_per_tok": 4.16308,
+          "amdahl_speedup": 6.8289,
+          "naive_product_speedup": 1271.52,
+          "hbm_gb": 46.11,
+          "regs_per_thread": 0,
+          "smem_kb": 0.0,
+          "tmem_cols": 0,
+          "power_w": 1042507.2,
+          "accuracy_score": 0.994,
+          "slo_score": 0.96,
+          "ettr": 0.965,
+          "violations": []
+        }
+      ],
+      "greedy_top1": {
+        "stack_ids": [
+          "nvfp4_raw_grads",
+          "uncoord_soap_undamped_t24",
+          "uncomp_streamdiloco_tau4",
+          "rawloss_exp3_unfloored",
+          "zns_mixed_lifetime_gc",
+          "sdc_loss_spike_baseline"
+        ],
+        "profile": "greedy_top1",
+        "continuous_params": {
+          "dvfs_freq": 1.0,
+          "staleness_tau": 2.0,
+          "batch_ratio": 0.5
+        },
+        "throughput": 210625.114,
+        "cost_per_1m_tok": 5.80276,
+        "joules_per_tok": 6.74184,
+        "amdahl_speedup": 8.9399,
+        "naive_product_speedup": 6546.15,
+        "hbm_gb": 81.79,
+        "regs_per_thread": 0,
+        "smem_kb": 0.0,
+        "tmem_cols": 0,
+        "power_w": 1420000.0,
+        "accuracy_score": 0.05,
+        "slo_score": 0.1,
+        "ettr": 0.62,
+        "violations": [
+          "C9",
+          "C10",
+          "C14",
+          "C20",
+          "C24",
+          "C28",
+          "ACC_FLOOR",
+          "SLO_FLOOR"
+        ]
+      }
+    }
+  }
+}

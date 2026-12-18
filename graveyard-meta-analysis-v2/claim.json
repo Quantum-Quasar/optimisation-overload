@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "lab": "graveyard-meta-analysis-v2",
+  "audit_section": "Cross-Cutting Synthesis (Waves 1–24)",
+  "verify_command": "python3 graveyard-meta-analysis-v2/verify.py",
+  "exactness_contract": "Exact integer count parity across all 108 committed labs (0 unparsed ledgers, 0 dropped entries in 9-archetype partition summing to 443) + 100% (16/16) Graveyard-Guard v2 benchmark separation + Lean 4.36.0 core proofs (0 sorry, 0 custom axioms)",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Programmatic 108-Lab Graveyard Census & 9-Archetype Taxonomy (Waves 1-23)",
+      "verdict": "PROMISING",
+      "metric": "100% coverage across 108/108 committed labs: 443 graveyard entries (401 structured 5-field + 42 Wave 1-3 legacy bullets), 412/785 (52.5%) ledger [NOT PROMISING] rows, 295 claim.json NOT_PROMISING records; exact 9-archetype partition sum 90+61+40+64+68+26+33+29+32 = 443",
+      "regime": "Full repository corpus (Waves 1-23, deterministic CPU extraction)"
+    },
+    {
+      "id": "C2",
+      "pathway": "15 Universal Quantitative breaks_at Laws (L1-L15) & Graveyard-Guard v2 Risk Scorer",
+      "verdict": "PROMISING",
+      "metric": "100% separation on expanded 16-case benchmark: 10/10 historical catastrophic dead ends across Waves 1-23 flagged HIGH/CRITICAL (scores 25-100) vs 6/6 verified promising frontier regimes scored 0 (LOW_RISK_CLEAR); <1 ms CPU per evaluation",
+      "regime": "Pre-deployment CPU screening covering Compute, Memory, Interconnect, Thermal/Power, TEE/Privacy, Online Drift, ZNS Storage, and Bit/Sub-Page Alignment"
+    },
+    {
+      "id": "C3",
+      "pathway": "Lean 4.36.0 Core Formalization of 5 New 2027+ Laws, Partition Completeness & Guard Monotonicity",
+      "verdict": "PROMISING",
+      "metric": "20 machine-checked theorems & corollaries (10 core theorems covering Laws L11-L15, Fin 9 partition completeness, 108-lab 443-entry identity, and Graveyard-Guard v2 monotonicity/band preservation) in pure Lean 4.36.0 Init with 0 sorry, 0 custom axioms, and 0 warnings",
+      "regime": "Standalone /usr/bin/lean verification"
+    },
+    {
+      "id": "C4",
+      "pathway": "Legacy 7-Archetype / 10-Law Graveyard-Guard v1 Applied to Waves 15-23 Frontier Regimes",
+      "verdict": "NOT_PROMISING",
+      "metric": "Blind to 5/5 new 2027+ catastrophic failure classes (scores 0 LOW_RISK_CLEAR on NVL72 86.15C PROCHOT, 4 KB TEE bounce-buffer, OOD/TTT/LoRA collapse, 16 KB ZNS WAF=13.6, and FP6 bit-straddle/zombie pages) and leaves 61/443 (13.8%) thermal/TEE/online-drift dead ends conflated into generic buckets",
+      "regime": "2027+ physical, confidential-compute, continual-learning, ZNS storage, and non-power-of-two kernel regimes"
+    },
+    {
+      "id": "C5",
+      "pathway": "Naive claim.json-Only or Structured-Header-Only Graveyard Extraction Across Waves 1-23",
+      "verdict": "NOT_PROMISING",
+      "metric": "claim.json-only captures only 295/443 (66.6%) of logged dead ends (missing 148 entries); structured-header-only silently drops 10/108 Wave 1-3 labs and 42/443 (9.5%) foundational falsifications",
+      "regime": "Multi-wave evolving research repositories spanning Wave 1-3 legacy and Wave 4-23 canonical schemas"
+    }
+  ]
+}

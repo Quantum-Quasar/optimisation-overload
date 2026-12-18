@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "lab": "primitives-library-v2",
+  "audit_section": "Cross-Cutting Synthesis (Wave 24 — 7-Loop Extension 7/7: Primitives Library v2)",
+  "verify_command": "python3 primitives-library-v2/verify.py",
+  "exactness_contract": "Exact FP64 parity (<= 1e-12) / exact integer parity / 64-code FP6 bijection / 0 empty labs across 108 committed ledgers / 0 Lean 4 sorrys & 0 custom axioms across 12 public theorems",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Programmatic 108-Lab Primitives Catalog v2 (`extract_primitives_v2.py` -> `primitives_catalog_v2.json` & `PRIMITIVES_V2.md`)",
+      "verdict": "PROMISING",
+      "metric": "409 verified primitives extracted across all 108 committed Waves 1-23 labs (98 canonical SCHEMA sections + 10 Wave 1-4 legacy fallbacks), 0 empty labs, 0 unmapped labs, all 7 engineering categories populated (30-116 primitives/category), 70/108 repo Lean 4 labs / 828 theorems audited with 0 sorrys",
+      "regime": "Repository-wide deterministic static scan over `knowledge/ledgers/*.md` and `*/proofs.lean`"
+    },
+    {
+      "id": "C2",
+      "pathway": "Zero-Dependency Executable Frontier Primitives Library v2 (`core_primitives_v2.py`, 12 Wave 15-23 primitives)",
+      "verdict": "PROMISING",
+      "metric": "12/12 Wave 15-23 frontier primitives pass exact invariants: `hyscale_fp4_block` (251 finite codes, 0 codec mismatches, 4.50/4.25 b/e); `tmem_partition_dp` (0.00e+00 gap vs 2^(N-1) enum); `byz_trimmed_mean` (honest hull intact + 0.30 trust cap); `vtrace_kl_weights` (ESS=0.8168 >= 0.7500 Kantorovich LB); `online_crc_step` (avg_loss <= telescoping UB); `splitplane_fp6_pack`/`unpack` (64/64 exact bijection, 0 mismatches); `abft_verify_gemm` (clean res 9.24e-14, 100% 1-flip detection); `zigzag_prefix_cp_schedule` (1.000000x exact balance); `buddyslab_kv_alloc` (0.0 gather err, 37 vs 349 wasted slots); `ortho_lora_project` (5.73e-16 interference, 1.14e-13 Pythagorean err); `len_norm_ipo_loss` (0.00e+00 length-scaling invariance, exact analytic grad); `hysteresis_migrate_gate` (net margin >= (eta-1)M, exact embodied wait breakeven)",
+      "regime": "Pure Python 3.11 + NumPy + stdlib CPU reference implementations (zero external ML/SciPy dependencies)"
+    },
+    {
+      "id": "C3",
+      "pathway": "Machine-Checked Lean 4.36.0 Core Proofs (`proofs.lean`)",
+      "verdict": "PROMISING",
+      "metric": "12 public Lean 4 theorems (+ 1 private helper) covering all 12 new frontier primitives compile cleanly with `/usr/bin/lean` (exit code 0, 0 sorry, 0 custom axioms, zero Mathlib)",
+      "regime": "Pure Lean 4.36.0 core (`Init`), verified via `/usr/bin/lean primitives-library-v2/proofs.lean`"
+    },
+    {
+      "id": "C4",
+      "pathway": "Rigid Equality-Only Lab Count Gate & Unmapped Default-Category Fallback",
+      "verdict": "NOT_PROMISING",
+      "metric": "Hardcoding `total_labs_scanned == 108` in live verification breaks immediately when concurrent Wave 24+ labs add ledgers; omitting explicit Wave 15-23 category mappings dumps 47/108 labs (43.5%) into Category 7",
+      "regime": "Parallel multi-agent wave execution across `knowledge/ledgers/*.md`"
+    }
+  ]
+}

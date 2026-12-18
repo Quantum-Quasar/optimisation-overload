@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "verifier-wave-15-to-23",
+  "audit_section": "Cross-Cutting Wave 24 Final Master Verification (All 45 Labs in Waves 15-23, #64-#108 + Global 70-Module Lean 4.36.0 Corpus)",
+  "verify_command": "python3 verifier-wave-15-to-23/verify.py",
+  "exactness_contract": "45/45 Wave 15-23 labs (#64-#108) enumerated deterministically from knowledge/INDEX.md pass 100.0% of schema, ledger, documentation, ELF-hygiene, and live Lean 4.36.0 gates: 45/45 canonical v1 claim.json (289 claims: 95 PROMISING, 13 MIXED, 181 NOT_PROMISING), 45/45 SCHEMA.md v2 ledgers (293 verdict rows, 182 structured graveyard kind entries), 45/45 live /usr/bin/lean exit 0 (593 theorems, 0 sorry, 0 custom axioms, 0 Mathlib), 70/70 global committed Lean 4.36.0 modules static PASS (845 theorems, 0 sorry, 0 custom axioms, 0 Mathlib), 0 stray ELF binaries, and 13/13 Wave 24 meta-theorems (12 public + 1 private) verified by Lean 4.36.0.",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Wave 15-23 Master 45-Lab Verification Sweep (Labs #64-#108)",
+      "verdict": "PROMISING",
+      "metric": "45/45 PASS (100.0%): 45/45 canonical v1 claim.json (289 total claims: 95 PROMISING, 13 MIXED, 181 NOT_PROMISING), 45/45 SCHEMA.md v2 ledgers (293 verdict rows, 182 structured graveyard kind entries), 45/45 README.md/PROOFS.md/proofs.lean/verify.py/tests, and 0 stray ELF binaries",
+      "regime": "All 45 labs (#64-#108) across Waves 15-23 enumerated from knowledge/INDEX.md on Python 3.11.2, pytest 9.2.0, Lean 4.36.0"
+    },
+    {
+      "id": "C2",
+      "pathway": "Live Lean 4.36.0 Verification of All 45 Wave 15-23 Proof Suites + 70-Module Global Corpus Audit",
+      "verdict": "PROMISING",
+      "metric": "45/45 Wave 15-23 proofs.lean pass live /usr/bin/lean (exit 0 in 41.61s with 4 workers: 593 declared theorems, 0 lemmas, 0 sorry, 0 custom axioms, 0 Mathlib); 70/70 global committed proofs.lean modules across Waves 10-23 pass comment-stripped static audit (845 declared theorems = 199 Waves 10-13 + 53 Wave 14 + 593 Waves 15-23, 0 sorry, 0 custom axioms, 0 Mathlib)",
+      "regime": "Pure Lean 4.36.0 Init core across all 70 committed proof modules (Waves 10-23) with nested block-comment and line-comment stripping"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Cohort Soundness & Exact Tally Meta-Proofs (verifier-wave-15-to-23/proofs.lean)",
+      "verdict": "PROMISING",
+      "metric": "12 public + 1 private theorem (13 total) kernel-checked by /usr/bin/lean 4.36.0 (exit 0, 0 sorry, 0 custom axioms, 0 Mathlib): global_zero_sorry_monotonicity, zero_sorry_append, global_zero_axiom_monotonicity, zero_axiom_append, elf_cleanliness_disjoint_union, elf_count_clean_suffix, allMetadataValid_append, cohort_soundness_compose_two, cohort_soundness_compose_three, reproducible_coverage_lower_bound, repo_108_lab_and_70_lean_tally_certificate, and wave15_23_claims_ledger_graveyard_certificate",
+      "regime": "Pure Lean 4.36.0 Init core without external network or Mathlib dependencies"
+    },
+    {
+      "id": "C4",
+      "pathway": "Unstripped Regex Scanning of Lean 4 Source for sorry/axiom Detection",
+      "verdict": "NOT_PROMISING",
+      "metric": "Naive regex scanning without stripping -- line comments and nested /- ... -/ doc-comments produces 100% false-positive failure rate on proof files whose docstrings document 'zero sorry, zero custom axiom'",
+      "regime": "Static Lean 4 corpus auditing across all 70 committed proofs.lean modules"
+    },
+    {
+      "id": "C5",
+      "pathway": "Re-Executing All 45 Live /usr/bin/lean Checks Inside Fast Per-Lab verify.py Gate",
+      "verdict": "NOT_PROMISING",
+      "metric": "Full 45-file live /usr/bin/lean sweep requires 41.61s wall-clock (4 workers) and >150s sequential CPU, exceeding the contribution.md <30s verify.py budget unless decoupled into --full-lean sweep mode + fast verify.py static/self-Lean gate",
+      "regime": "Single-lab verify.py execution under <30s CPU verification contract"
+    },
+    {
+      "id": "C6",
+      "pathway": "Hardcoded Wall-Clock Timing Assertions Inside verify.py",
+      "verdict": "NOT_PROMISING",
+      "metric": "Brittle wall-clock assertions (e.g. assert elapsed < 15.0) cause non-deterministic CI flakiness under shared VM CPU load without improving mathematical or schema verification soundness",
+      "regime": "Deterministic verification harnesses running on shared or variable-load CPU runners"
+    }
+  ]
+}
