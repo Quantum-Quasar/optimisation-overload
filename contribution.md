@@ -30,6 +30,7 @@ To support parallel research tracks without merge conflicts, the repository uses
   - A formal derivation or proof sketch (in `PROOFS.md` or `README.md`) of why it beats SOTA baselines and its exact operating regime.
   - Head-to-head empirical parity & stress testing against the strongest published baseline (proving both where the novel method wins and its exact `breaks_at` boundary).
   - Reusable verified primitives documented in `knowledge/ledgers/<problem-slug>.md` so downstream labs can compose with it.
+- **Machine-Checked Lean 4 Proofs of Efficiency & Correctness (`proofs.lean`):** Whenever a lab proves an exact complexity bound, optimality condition, crossover inequality, exactness/invariance identity, or stability/contraction theorem, contributors and agents are strongly encouraged to formalize it in **Lean 4** (`<problem-slug>/proofs.lean`) with **zero `sorry` and zero custom axioms**, verified directly via `lean <problem-slug>/proofs.lean` (and optionally invoked from `verify.py` when `lean` is available on `PATH`). Pure Lean 4 core (`Init`) proofs compile in seconds without external network dependencies; Mathlib proofs are welcome when pre-cached in a local Lake environment.
 - **Add Composition & Collision Tests:** Prove whether two verified optimizations compose multiplicatively or collide on shared hardware resources (HBM bandwidth, registers/SMEM, L1d, WAN RTT, or numerical dynamic range).
 
 ---
@@ -91,6 +92,7 @@ Before opening a pull request or committing:
 
 - [ ] **No compiled binaries or build artifacts:** Never commit ELF executables, `.so`/`.o` files, `__pycache__/`, or `.pytest_cache/`. If your lab uses C++/Cython, commit source code + `.gitignore` and compile on the fly inside `verify.py` (cleaning up or ignoring binaries).
 - [ ] **Scope boundary respected:** Changes touch only `<problem-slug>/` and `knowledge/ledgers/<problem-slug>.md` (do not edit `knowledge/INDEX.md`, `knowledge/BOARD.md`, or `docs/AI Compute Optimization Audit.md` in a single-lab PR).
+- [ ] **Lean 4 proofs checked (if `proofs.lean` is present):** `lean <problem-slug>/proofs.lean` exits `0` with zero `sorry`.
 - [ ] **Verification passes cleanly:**
   ```bash
   python3 <problem-slug>/verify.py
