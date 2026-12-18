@@ -1,78 +1,65 @@
 {
-  "problem_slug": "vlm-token-pruning-lab",
-  "audit_sections": ["Section 4.10.3"],
-  "date": "2026-12-18",
-  "status": "PASS",
-  "regime": {
-    "vlm_cost_model": "7B-class GQA VLM (L=32, d=4096, d_ff=11008, H_q=32, H_kv=8, d_h=128, ViT L=24 d=1024, BF16, PCIe Gen5 50 GB/s, 400 TFLOPS FP16)",
-    "patch_grids": ["24x24 (576 patches)", "48x48 (2304 patches)"],
-    "retention_ratios": [0.10, 0.25, 0.50, 0.75],
-    "workloads": ["dense_ocr", "multiturn_bg", "natural_salient"],
-    "seeds": 5,
-    "base_seed": 2026
-  },
-  "reproduction_commands": {
-    "benchmark": "cd vlm-token-pruning-lab && python3 -m src.benchmark",
-    "tests": "cd vlm-token-pruning-lab && pytest -v"
-  },
-  "verified_claims": [
+  "schema_version": "1.0",
+  "lab": "vlm-token-pruning-lab",
+  "audit_section": "Sec 4.10.3",
+  "verify_command": "python3 vlm-token-pruning-lab/verify.py",
+  "exactness_contract": "Unpruned baseline exact parity (<1e-6 relative L2, 100.0% needle survival, 0.00-patch coordinate blur); exact 64.0x ViT-offload & >=9x INT8 / >=6x FP16 Rev-Delta-Paging compression inequalities and ST-Submod-VLM monotonicity/submodularity machine-checked in Lean 4 core (proofs.lean, 0 sorry, 0 custom axioms); approximate pruning methods certified with online dual submodular coverage ratio >= (1 - 1/e) = 0.6321.",
+  "claims": [
     {
-      "id": "exact_full_baseline_parity",
-      "verdict": "VERIFIED",
-      "statement": "Unpruned baseline (R=100%) achieves 0.000000 attention relative L2 error and 100.0% attention-mass retention and needle survival across all 6 (grid_size, workload) pairs.",
-      "exact": true
-    },
-    {
-      "id": "hf_reversible_hybrid_breakthrough",
+      "id": "C1",
+      "pathway": "Loop-1 HF-Reversible Hybrid (Window-Novelty HF-SIEVE + Pre-LLM ViT Offload)",
       "verdict": "PROMISING",
-      "statement": "Combining 5x5 Window-Novelty High-Frequency Anchors + Spatial Coverage + SIEVE with Pre-LLM ViT-Embedding Offload + Selective Turn-2 Re-Prefill achieves 100.0% Turn-1 OCR needle survival and 100.0% Turn-2 background needle survival across all retention ratios (10%, 25%, 50%, 75%) on both 24x24 and 48x48 grids, while cutting 48x48 LLM prefill FLOPs by 88.1% (8.40x speedup) and HBM KV cache by 89.8% (9.8x compression) at R=10% (74.0% FLOPs / 74.8% KV cut at R=25%).",
-      "exact": false,
-      "metrics_48x48_r10": {
-        "llm_flops_reduction_pct": 88.1,
-        "kv_mem_reduction_pct": 89.8,
-        "ocr_needle_survival_pct": 100.0,
-        "turn2_bg_survival_pct": 100.0,
-        "turn2_rel_l2": 0.877,
-        "turn2_rehydrate_ms": 5.25
-      },
-      "metrics_48x48_r25": {
-        "llm_flops_reduction_pct": 74.0,
-        "kv_mem_reduction_pct": 74.8,
-        "ocr_needle_survival_pct": 100.0,
-        "turn2_bg_survival_pct": 100.0,
-        "turn2_rel_l2": 0.765,
-        "natural_attn_mass_retention_pct": 93.3
-      }
+      "metric": "48x48 (2304 patches) R=10%: 88.1% LLM FLOPs cut (8.40x speedup), 89.8% HBM KV cut (9.8x), 100.0% Turn-1 OCR survival, 100.0% Turn-2 BG survival (T2_L2=0.877, 5.25 ms rehydration); exactly 64.0x less CPU RAM than full 32-layer GQA LLM KV offload (4.05 MB vs 259.25 MB).",
+      "regime": "Single-image 7B-class GQA VLM, 24x24 & 48x48 ViT grids, R in {10%, 25%, 50%, 75%}, 5-seed mean"
     },
     {
-      "id": "vit_embedding_offload_64x_cpu_ram",
+      "id": "C2",
+      "pathway": "Loop-2 ST-Submod-VLM (Spatio-Temporal Submodular Diversity + Information-Theoretic Surprise)",
       "verdict": "PROMISING",
-      "statement": "Offloading pruned pre-LLM ViT patch embeddings (d_vit=1024, FP16) instead of full 32-layer GQA LLM KV states reduces CPU host-RAM footprint by exactly 64.0x (4.05 MB vs 259.25 MB at 48x48, R=10%), preserves 100% of Turn-1 prefill FLOPs savings, and rehydrates top-8% Turn-2 tokens in 1.31 ms (24x24) / 5.25 ms (48x48) with <0.3% HBM routing-key overhead.",
-      "exact": true
+      "metric": "100.0% transient 1-frame OCR survival at 95% visual token pruning (R=5%) across T=16, 32, 64 frames (9,216-36,864 tokens) and 32-page document streams, cutting LLM prefill FLOPs by 95.3%-97.1% (21.2x-34.4x speedup) and HBM KV by 95.0%, with certified submodular online dual coverage ratio 0.987-0.989 (>> 1 - 1/e = 0.6321) and 0.00-patch fast-pan coordinate blur vs Loop-1 frame-independent HF-SIEVE (22.2%-50.0% OCR survival under static UI icons).",
+      "regime": "Multi-frame video & multi-page VLM, T in {16, 32, 64} x 24x24 (9K-36K tokens), R in {5%, 10%}, block-local W_t=4, m=160 landmarks"
     },
     {
-      "id": "dead_end_visionzip_ocr_collapse",
-      "verdict": "NOT_PROMISING",
-      "statement": "Pure CLS-attention pre-LLM pruning (VisionZip) collapses on low-saliency tiny OCR needles (1.0% survival at R=10%, 2.0% at R=25%, 12.0% even at R=75% on 48x48) and on Turn-2 background needles (0.0% at R<=50%).",
-      "exact": false
+      "id": "C3",
+      "pathway": "Loop-2 Rev-Delta-Paging (Hierarchical Reversible ViT-Delta Paging)",
+      "verdict": "PROMISING",
+      "metric": "Cuts host DRAM by 9.71x (INT8 delta: 7.41 MB vs 72.0 MB raw ViT) and 6.98x (FP16 exact delta: 10.31 MB vs 72.0 MB) at T=64 (36,864 tokens, GOP=16, active delta 8.6%), achieving 621.6x (INT8) / 446.9x (FP16) host-RAM reduction vs full 32-layer LLM KV offload (4,608 MB), 100.0% Turn-2 cross-frame background survival in 2.64 ms rehydration with 0.029% GPU routing-key HBM overhead and 0.9983 mean frame cosine fidelity.",
+      "regime": "Multi-frame video & multi-page VLM, T in {16, 32, 64}, GOP=16, tau_delta=0.16, PCIe Gen5 50 GB/s"
     },
     {
-      "id": "dead_end_irreversible_turn1_eviction",
-      "verdict": "NOT_PROMISING",
-      "statement": "Irreversible Turn-1 query-aware pruning (SIEVE, FastV) collapses Turn-2 background needle survival at aggressive compression on 48x48: FastV gets 0.0% (R=10%-25%) and 5.0% (R=50%-75%); SIEVE gets 0.0% (R=10%, T2_L2=1.873) and 35.0% (R=25%, T2_L2=1.213). FastV also forfeits 5.6% FLOPs and 5.6% KV savings at R=10% due to unpruned layers 1..K=2 and FlashAttention score-extraction overhead.",
-      "exact": false
+      "id": "C4",
+      "pathway": "Loop-2 Combined ST-Submod-VLM + Rev-Delta-Paging (`st_submod_rev_delta`)",
+      "verdict": "PROMISING",
+      "metric": "Simultaneously achieves 100.0% Turn-1 transient 1-frame OCR survival AND 100.0% Turn-2 cross-frame background survival at 95% visual token pruning (R=5%) across T=16, 32, 64 video streams (95.3%-97.1% FLOPs cut, 95.0% HBM KV cut, 7.41 MB host DRAM at T=64, 0.00-patch spatial blur) and 32-page document streams (9.99x host DRAM compression).",
+      "regime": "Multi-frame video & multi-page multi-turn VLM, 9K-36K visual tokens, R in {5%, 10%}"
     },
     {
-      "id": "dead_end_aggressive_tome_digit_collision",
+      "id": "C5",
+      "pathway": "Dead End: Uniform Temporal Frame Subsampling (`uniform_temporal_subsample`)",
       "verdict": "NOT_PROMISING",
-      "statement": "Aggressive bipartite Token Merging (ToMe) at R=10% on 48x48 dense OCR collapses 55.0% of distinct adjacent digit needles (OCR_Surv=45.0%) because distinct digits share a high-similarity font-stroke subspace.",
-      "exact": false
+      "metric": "Collapses to 0.0% transient 1-frame OCR survival and 0.0% Turn-2 cross-frame background survival across all T in {16, 32, 64} and 32-page document streams at stride s=4, R=5%.",
+      "regime": "Video/multi-page streams with 1-frame transient OCR events on non-sampled timestamps (t* mod s != 0)"
     },
     {
-      "id": "dead_end_naive_4neighbor_laplacian_hf",
+      "id": "C6",
+      "pathway": "Dead End: Naive Cross-Frame Temporal Token Merging (`naive_temporal_merge`)",
       "verdict": "NOT_PROMISING",
-      "statement": "Naive 4-neighbor Laplacian contrast anchors collapse to 0.0% (R=10%) and 3.0% (R=25%) OCR needle survival on 48x48 documents because repetitive dense body text and panel borders saturate 4-neighbor contrast and starve the anchor budget; replacing it with 5x5 Window-Novelty Contrast restores 100.0% OCR survival.",
-      "exact": false
+      "metric": "Fuses feature-similar tracked object patches across different spatial positions during fast camera pans (Delta c = 2 patches/frame), inducing 4.20-4.22 patches of mean spatial coordinate localization blur (vs 0.00 patches for ST-Submod-VLM).",
+      "regime": "Fast camera pans / high-motion video (T=16, R=10%, merge cosine threshold 0.85)"
+    },
+    {
+      "id": "C7",
+      "pathway": "Dead End: Exact O(N^2) Global Submodular Similarity Matrix (`exact_submod_n2`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Exact N x N FP32 similarity matrix blows up to 5,184.0 MB (5.06 GB) and 2,783.1 GFLOPs (d_vit=1024) at N=36,864 (T=64), vs 1.41 MB peak (3,686.4x smaller) and 12.08 GFLOPs (230.4x fewer) for block-local Nyström ST-Submod-VLM; even at small N=2,304 (T=4), exact O(N^2) is 14.0x slower (507.7 ms vs 36.4 ms).",
+      "regime": "Long video / multi-page visual streams N = 9,216 to 36,864 tokens"
+    },
+    {
+      "id": "C8",
+      "pathway": "Loop-1 Dead Ends (VisionZip OCR Collapse, Irreversible SIEVE/FastV Turn-2 Collapse, Aggressive ToMe Digit Collision, Naive 4-Neighbor Laplacian)",
+      "verdict": "NOT_PROMISING",
+      "metric": "48x48: VisionZip 1.0%-2.0% OCR survival (R=10%-25%); SIEVE/FastV 0.0% Turn-2 BG at R=10% (FastV also loses 5.6% FLOPs/KV to layers 1..K=2); ToMe R=10% 45.0% OCR survival (55% digit collision); Naive 4-neighbor Laplacian 0.0%-3.0% OCR survival.",
+      "regime": "Single-image 48x48 Dense OCR & Multi-Turn Background VQA, R in {10%, 25%}"
     }
   ]
 }

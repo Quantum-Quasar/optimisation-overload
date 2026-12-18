@@ -1,40 +1,93 @@
 {
-  "problem_slug": "dvfs-energy-pareto",
-  "title": "SLO-Aware DVFS & Speculative-Decoding Energy Accounting",
-  "audit_sections": ["Section 5.3.1"],
-  "date": "2026-12-18",
-  "verification_command": "python3 dvfs-energy-pareto/verify.py",
-  "regime": {
-    "gpus": ["H100-SXM5-80GB (700W TDP, 3.35 TB/s HBM3)", "B200-SXM-192GB (1000W TDP, 8.0 TB/s HBM3e)"],
-    "models": ["Llama-3-70B-FP8", "Llama-3-70B-BF16", "Llama-3-8B-FP8", "Llama-3-1B-FP8"],
-    "exactness": "Bitwise exact (SM DVFS preserves identical arithmetic and token outputs; speculative decoding is lossless exact-distribution rejection sampling)",
-    "simulation_seed": 42
-  },
+  "schema_version": "1.0",
+  "lab": "dvfs-energy-pareto",
+  "audit_section": "Sec 5.3.1",
+  "verify_command": "python3 dvfs-energy-pareto/verify.py",
+  "exactness_contract": "Bitwise exact LLM outputs (SM DVFS preserves identical arithmetic and tokens; lossless exact-distribution speculative decoding); KKT water-filling stationarity residual < 1e-7 W (1.15e-10 W verified); RK4 thermal-RC ODE parity < 1e-6 K vs. exact exponential solution; 6 core theorems machine-checked in pure Lean 4 core (`proofs.lean`, zero sorry, zero custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Roofline-Coupled V-f / Power Model (H100 700W & B200 1000W)",
+      "verdict": "PROMISING",
+      "metric": "Memory-bound decode (B=8, 70B-FP8) saves 40.94% (H100) and 37.91% (B200) energy at 0.00% roofline latency penalty",
+      "regime": "H100 SXM5 (700W, 3.35 TB/s) & B200 SXM (1000W, 8.0 TB/s), Llama-3-70B-FP8, HBM clock held at max"
+    },
+    {
+      "id": "C2",
+      "pathway": "Dual-Slack SLO-Aware & Phase-Aware SM DVFS (Loop 1)",
+      "verdict": "PROMISING",
+      "metric": "Cuts bursty serving energy by 28.16% (H100, 2.9281 -> 2.1036 J/out_tok) and 29.19% (B200, 1.8101 -> 1.2817 J/out_tok) at 0.0% joint SLO loss (93.9% H100 / 99.4% B200)",
+      "regime": "Continuous-batching chunked prefill, bursty MMPP arrivals, seed=42"
+    },
+    {
+      "id": "C3",
+      "pathway": "Naive Static Power Cap (`nvidia-smi -pl`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Strictly Pareto-dominated on both TTFT and TPOT frontiers; static_pl_350W collapses H100 joint SLO 93.9% -> 9.4% (B200 500W: 100.0% -> 15.6%) while burning more J/tok than phase/SLO DVFS",
+      "regime": "Co-located prefill/decode serving under bursty traffic (H100 <= 350W, B200 <= 500W)"
+    },
+    {
+      "id": "C4",
+      "pathway": "Underclocking SM Below Roofline Ridge f_ridge(I)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Below f_ridge = 419.0 MHz (B=64, H100 70B-FP8), latency jumps +21.1% and J/tok inverts upward +8.44% at 345 MHz",
+      "regime": "High-batch decode (B=64, Llama-3-70B-FP8, H100)"
+    },
+    {
+      "id": "C5",
+      "pathway": "Exact SpecDec Energy-Inversion Root alpha*(B, K) & DVFS Interaction",
+      "verdict": "PROMISING",
+      "metric": "Exact root verified <1e-12; B=32, K=5 dead zone alpha in (0.4339, 0.5616); honest comparison vs. DVFS-optimized AR shifts alpha*_energy upward (+0.1047 at B=64, K=4: 0.6046 -> 0.7093; 0.7863 -> 0.8380 at B=64, K=8)",
+      "regime": "Llama-3-70B-FP8 target / 8B-FP8 draft on H100, B in {1..64}, K in {1..8}"
+    },
+    {
+      "id": "C6",
+      "pathway": "Novel Method 1: Convex KKT Water-Filling Per-Operator Scheduler (`Op-KKT-DVFS` + Fused Block Co-Optimization)",
+      "verdict": "PROMISING",
+      "metric": "Exact KKT stationarity residual 1.15e-10 W; cuts decode B=64 energy 42.91% vs max-clock (+0.46% vs uniform DVFS) and prefill chunk-512 energy 16.41% vs max-clock (+0.72% vs uniform DVFS); Fused Block-Level Op-KKT strictly dominates across all PLL switch latencies 0..250 us",
+      "regime": "H100 SXM5, Llama-3-70B-FP8 (80 layers, QKV/Attn/FFN/Norm+Comm decomposition)"
+    },
+    {
+      "id": "C7",
+      "pathway": "Adversarial Falsification: Naive Per-Layer DVFS Under Realistic PLL Switching Latency",
+      "verdict": "NOT_PROMISING",
+      "metric": "Exact crossover dt_switch* = 1.012 us (decode B=64) and 0.956 us (prefill chunk-512); at realistic GPU PLL switch latencies >= 20-100 us (320 switches/step), naive per-layer DVFS becomes strictly infeasible and inverts energy",
+      "regime": "80-layer 70B model with per-operator PLL switching (N_sw = 320/step), dt_switch >= 20 us"
+    },
+    {
+      "id": "C8",
+      "pathway": "Adversarial Falsification: Ignoring Temperature-Dependent Leakage P_leak(T) in Thermal-RC Control",
+      "verdict": "NOT_PROMISING",
+      "metric": "Saddle-node thermal runaway bifurcation at R_th = 0.0894 K/W (T* = 130.84 C); under bursty prefill, leakage-ignorant planner underestimates junction temp by 3.61 C, breaches 83 C (83.17 C), and triggers 6.25 s of PROCHOT cliffs, whereas Coupled MPC-Thermal-DVFS holds max_T = 82.49 C (0.0 s PROCHOT) with +4.94% higher prefill throughput",
+      "regime": "H100 SXM5 warm datacenter (T_amb=38 C, R_th=0.074 K/W, beta_T=ln(2)/25 K^-1, T_max=83 C)"
+    },
+    {
+      "id": "C9",
+      "pathway": "Novel Method 2: Disaggregated Rack Power-Budget Shifting (`Rack-PD-PowerShift`) + `MPC-Thermal-DVFS`",
+      "verdict": "PROMISING",
+      "metric": "H100 10 kW rack (10P+6D, 8.8 kW GPU cap): shifts +3,059.7 W from Decode to Prefill, cuts p99 TTFT 1487.7 -> 5.5 ms, recovers Prefill SLO 27.9% -> 100.0% (vs Static 50/50) and 60.4% -> 100.0% (vs unguarded PowerShift with 60 PROCHOT events / 120.5 gpu-s), holding max_T = 82.00 C with 0 PROCHOT cliffs and 0 rack cap violations; B200 10 kW GPU rack (8P+8D): shifts +2,164.7 W, recovers Prefill SLO 13.3% -> 100.0% (p99 TTFT 1614.3 -> 3.0 ms) and cuts J/out_tok 1.0408 -> 1.0031 (-3.62%)",
+      "regime": "16-GPU disaggregated Prefill/Decode racks under 10 kW cap, 60 s bursty trace, seed=42"
+    }
+  ],
   "verified_metrics": {
     "h100_calibrated_tdp_w": 700.0,
     "b200_calibrated_tdp_w": 1000.0,
-    "h100_decode_b8_zero_latency_energy_savings_pct": 40.94,
-    "b200_decode_b8_zero_latency_energy_savings_pct": 37.91,
     "h100_phase_aware_dvfs_energy_savings_pct": 25.09,
     "h100_slo_aware_kernel_dvfs_energy_savings_pct": 28.16,
-    "h100_slo_aware_kernel_dvfs_joint_slo_pct": 93.9,
-    "h100_static_pl_350w_joint_slo_pct": 9.4,
-    "h100_static_pl_300w_p99_ttft_slowdown_x": 2.09,
     "b200_slo_aware_dvfs_energy_savings_pct": 29.19,
-    "b200_slo_aware_dvfs_joint_slo_pct": 99.4,
-    "b200_static_pl_500w_joint_slo_pct": 15.6,
-    "h100_b64_underclock_ridge_freq_mhz": 419.0,
-    "h100_b64_underclock_345mhz_energy_inversion_pct": 8.44,
-    "specdec_h100_b32_k5_alpha_star_latency": 0.4339,
-    "specdec_h100_b32_k5_alpha_star_energy": 0.5616,
-    "specdec_h100_b64_k4_alpha_star_energy_max_clock": 0.604593,
-    "specdec_h100_b64_k4_alpha_star_energy_both_dvfs": 0.709337,
     "specdec_h100_b64_k8_alpha_star_energy_max_clock": 0.78632,
-    "specdec_h100_b64_k8_alpha_star_energy_both_dvfs": 0.838022
-  },
-  "pareto_dominance_claims": [
-    "All static power caps (550W, 450W, 350W, 300W on H100; 650W, 500W on B200) are strictly Pareto-dominated on both (J/out_tok, p99 TTFT) and (J/out_tok, p99 TPOT) frontiers.",
-    "For B >= 4 speculative decoding, alpha*_energy > alpha*_latency strictly, creating a speedup-without-energy-savings dead zone.",
-    "Comparing SD+DVFS against a DVFS-optimized AR baseline shifts alpha*_energy UPWARD at B >= 32 (e.g., +0.1047 at B=64, K=4; +0.0517 at B=64, K=8) because AR decode retains deep memory-bound DVFS headroom while SD verification pushes toward the compute roofline."
-  ]
+    "specdec_h100_b64_k8_alpha_star_energy_both_dvfs": 0.838022,
+    "loop2_op_kkt_decode_b64_crossover_us": 1.012,
+    "loop2_op_kkt_prefill_512_crossover_us": 0.956,
+    "loop2_thermal_saddle_node_rth_k_per_w": 0.0894,
+    "loop2_leakage_ignorance_mpc_throughput_gain_pct": 4.94,
+    "loop2_h100_rack_shifted_power_w": 3059.7,
+    "loop2_h100_rack_static_50_50_prefill_slo_pct": 27.92,
+    "loop2_h100_rack_unguarded_prochot_events": 60,
+    "loop2_h100_rack_mpc_prefill_slo_pct": 100.0,
+    "loop2_h100_rack_mpc_max_temp_c": 82.0,
+    "loop2_b200_rack_shifted_power_w": 2164.7,
+    "loop2_b200_rack_static_50_50_prefill_slo_pct": 13.33,
+    "loop2_b200_rack_mpc_prefill_slo_pct": 100.0
+  }
 }

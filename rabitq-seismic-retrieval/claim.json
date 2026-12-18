@@ -1,67 +1,72 @@
 {
-  "problem_slug": "rabitq-seismic-retrieval",
-  "audit_sections": ["4.9.1", "4.9.2", "4.9.3", "4.9.4"],
-  "date": "2026-12-18",
-  "hardware_regime": "Intel Xeon Platinum 8481C (2 vCPU, AVX-512), Python 3.11.2, NumPy 2.1.3, SciPy 1.15.2",
-  "verification_commands": {
-    "unit_and_parity_tests": "pytest -v rabitq-seismic-retrieval/test_verification.py",
-    "full_benchmark": "python3 rabitq-seismic-retrieval/benchmark.py"
-  },
-  "verification_status": "PASS",
-  "verified_claims": {
-    "rabitq_unbiasedness_and_bounds": {
-      "workload": "Anisotropic clustered D=768 (mean pairwise cosine 0.6712), N=10000, 500000 query-doc pairs audited",
-      "mean_signed_bias": {
-        "1bit": -1.29e-5,
-        "2bit": -1.85e-5,
-        "4bit": -1.20e-5
-      },
-      "rmse_scaling": {
-        "1bit": 0.009325,
-        "2bit": 0.004540,
-        "4bit": 0.001305,
-        "4bit_vs_1bit_reduction": "7.14x"
-      },
-      "levy_bound_coverage": {
-        "c0_1.9_theo_32.89pct": {"1bit_viol": 0.0548, "2bit_viol": 0.0556, "4bit_viol": 0.0531, "all_within_bound": true},
-        "c0_3.0_theo_2.22pct": {"1bit_viol": 0.00232, "2bit_viol": 0.00246, "4bit_viol": 0.00226, "all_within_bound": true},
-        "c0_4.0_theo_0.0671pct": {"1bit_viol": 0.000032, "2bit_viol": 0.000052, "4bit_viol": 0.000060, "all_within_bound": true}
-      }
+  "schema_version": "1.0",
+  "lab": "rabitq-seismic-retrieval",
+  "audit_section": "Sec 4.9.1-4.9.4",
+  "verify_command": "python3 rabitq-seismic-retrieval/verify.py",
+  "exactness_contract": "AVX-512 C++20 FP32/1-bit/4-bit parity (<1e-5 max abs err) & Seismic exact top-k parity (0 mismatches vs Python); WAND exact parity (0 mismatches vs brute-force); AR-RaBitQ & RaBitQ unbiased (|mean_bias| < 2.5e-3) with certified Levy/Hoeffding error bounds; 7 Lean 4 core theorems verified with 0 sorry and 0 custom axioms.",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "RaBitQ 1-Bit & 4-Bit MSB-First + Certified Bounds (Loop 1)",
+      "verdict": "PROMISING",
+      "metric": "1-bit pure Recall@10=0.690 (+42.7pp vs IVF-PQ8 at ~100 B/doc, 28.4x compression); 4-bit MSB-first Recall@10=0.936 (402 B/doc, zero FP32 access) with 7.14x lower RMSE vs 1-bit; 100% within Levy bounds across c0 in {1.9, 3.0, 4.0}.",
+      "regime": "Anisotropic clustered D=768 embeddings (N=10000, mean pairwise cosine 0.6712), Intel Xeon Platinum 8481C"
     },
-    "rabitq_vs_ivfpq_and_bq": {
-      "rabitq_1bit_pure": {"recall_at_10": 0.690, "bytes_per_doc": 108.0, "compression_vs_fp32": "28.44x"},
-      "rabitq_1bit_fastscan_u8": {"recall_at_10": 0.690, "bytes_per_doc": 108.0},
-      "rabitq_1bit_fastscan_rerank100_fp32": {"recall_at_10": 1.000, "bytes_per_doc": 108.0},
-      "rabitq_2bit_msb_progressive_r150_no_fp32": {"recall_at_10": 0.815, "bytes_per_doc": 210.0, "compression_vs_fp32": "14.63x"},
-      "rabitq_4bit_msb_progressive_r150_no_fp32": {"recall_at_10": 0.936, "bytes_per_doc": 402.0, "compression_vs_fp32": "7.64x"},
-      "rabitq_4bit_hadamard_msb_r150_no_fp32": {"recall_at_10": 0.935, "bytes_per_doc": 530.0},
-      "ivfpq_4bit_M96_nprobe12": {"recall_at_10": 0.144, "bytes_per_doc": 52.0},
-      "ivfpq_8bit_M96_nprobe12": {"recall_at_10": 0.263, "bytes_per_doc": 100.0},
-      "unrotated_1bit_bq_raw_deadend": {"recall_at_10": 0.207, "sign_collision_rate": 0.8235, "bytes_per_doc": 96.0},
-      "unrotated_1bit_bq_centered_deadend": {"recall_at_10": 0.225, "sign_collision_rate": 0.5176, "bytes_per_doc": 96.0}
+    {
+      "id": "C2",
+      "pathway": "C++20 AVX-512 FastScan RaBitQ & Seismic Kernels (Loop 2)",
+      "verdict": "PROMISING",
+      "metric": "1-bit VPSHUFB FastScan achieves 38.86x p50 speedup over AVX-512 FP32 brute-force at N=10000, D=768 (85.6 us vs 3324.1 us; 25.52x with 4-bit refine@150; 29.12x with FP32 rerank@100) with <=5.96e-8 parity; AVX-512 Seismic achieves 47.7x-54.9x speedup over Python with 0 top-k mismatches.",
+      "regime": "Intel Xeon Platinum 8481C (AVX-512F/BW/VL/VBMI, L2=2 MiB, L3=105 MiB), g++ 12.2 -std=c++20 -O3 -march=native"
     },
-    "mrl_nested_rescoring": {
-      "mrl_d128_naive_no_rescore": {"head_recall_at_10": 0.342, "tail_recall_at_10": 0.030, "bytes_per_doc": 512.0},
-      "mrl_d128_binary_rescore_r150": {"head_recall_at_10": 0.769, "tail_recall_at_10": 0.369, "bytes_per_doc": 608.0, "p50_ms": 0.243, "qps": 706.9},
-      "mrl_d128_fp32_rescore_r150": {"head_recall_at_10": 1.000, "tail_recall_at_10": 0.441, "bytes_per_doc": 3072.0},
-      "mrl_d128_fp32_rescore_r500": {"head_recall_at_10": 1.000, "tail_recall_at_10": 1.000, "bytes_per_doc": 3072.0},
-      "mrl_d256_naive_no_rescore": {"head_recall_at_10": 0.967, "tail_recall_at_10": 0.894, "bytes_per_doc": 1024.0}
+    {
+      "id": "C3",
+      "pathway": "Novel Method 1: Anisotropic Residual-Subspace RaBitQ (AR-RaBitQ)",
+      "verdict": "PROMISING",
+      "metric": "At strictly fewer bits than uniform 2-bit RaBitQ (1.984 vs 2.00 bits/dim, r=108 INT8 + 660x1-bit), AR-RaBitQ cuts RMSE 5.93x-6.19x (0.000728 vs 0.004506), lifts Recall@10 +5.7 to +10.5pp (0.960-0.9625 vs 0.8575-0.9033), preserves exact unbiasedness (|bias| <= 2.53e-6), and obeys certified deterministic-plus-Levy bounds (0.0000 viol@c0=3.0).",
+      "regime": "Anisotropic power-law embeddings where top-r energy fraction eta_r > 0.548 (empirical eta_108=0.963); bit-budget and orthogonal split machine-checked in Lean 4"
     },
-    "seismic_vs_wand_sparse": {
-      "workload": "Zipfian SPLADE-like N=8000, V=8192, 80.0 avg nnz/doc",
-      "wand_exact_parity": {"head_recall_at_10": 1.000, "tail_recall_at_10": 1.000, "mismatches_vs_bf": 0, "avg_docs_scored": 219.4, "bytes_per_doc": 644.0},
-      "seismic_balanced_L600_a045": {"head_recall_at_10": 0.999, "tail_recall_at_10": 0.980, "block_skip_rate": 0.7042, "avg_docs_scored": 138.9, "bytes_per_doc": 2890.9},
-      "seismic_fast_L300_a040": {"head_recall_at_10": 0.938, "tail_recall_at_10": 0.948, "block_skip_rate": 0.7940, "avg_docs_scored": 87.9, "bytes_per_doc": 2335.1, "p50_ms_vs_wand": "4.09ms vs 5.34ms (1.31x faster)"},
-      "seismic_overpruned_L40_a010_deadend": {"head_recall_at_10": 0.406, "tail_recall_at_10": 0.576, "block_skip_rate": 0.8167, "avg_docs_scored": 22.1, "bytes_per_doc": 709.4}
+    {
+      "id": "C4",
+      "pathway": "Novel Method 2: Certified Joint Seismic-RaBitQ-Hybrid Upper-Bound Pruning",
+      "verdict": "PROMISING",
+      "metric": "Achieves 1.0000 Recall@10 (zero recall loss) while cutting FP32 dense vector reads 31.1x-36.1x vs Seismic-Only (31.4-38.3 vs 978.8-1382.3 reads/query; 98.4%-99.0% FP32 skip vs corpus) at c0=3.0; soundness machine-checked in Lean 4.",
+      "regime": "Hybrid linear-combination retrieval (lambda_s * sparse + lambda_d * dense), N=2000-4000, V=2048-4096, D=768, C++20 AVX-512"
     },
-    "muvera_vs_exact_maxsim": {
-      "workload": "ColBERT-style N=2000, Ld=48, Lq=16, D=128 (24576 B/doc raw)",
-      "exact_maxsim_bf": {"recall_at_10": 1.000, "p50_ms": 28.34, "qps": 35.3, "bytes_per_doc": 24576.0},
-      "muvera_d1024_rerank50": {"recall_at_10": 0.955, "pearson_r": 0.7769, "p50_ms": 4.98, "qps": 211.7, "speedup_p50_vs_exact": "5.69x", "fde_bytes_fp32": 4096.0},
-      "muvera_d1024_rerank100": {"recall_at_10": 1.000, "pearson_r": 0.7769, "p50_ms": 7.09, "qps": 125.0, "speedup_p50_vs_exact": "4.00x"},
-      "muvera_d4096_rerank50": {"recall_at_10": 0.9575, "pearson_r": 0.8805, "p50_ms": 6.75, "qps": 144.5, "fde_bytes_fp32": 16384.0},
-      "muvera_lowdim_d32_no_rerank_deadend": {"recall_at_10": 0.190, "pearson_r": 0.3417, "fde_bytes_fp32": 128.0},
-      "muvera_lowdim_d32_rerank50_deadend": {"recall_at_10": 0.5375, "pearson_r": 0.3417}
+    {
+      "id": "C5",
+      "pathway": "Seismic Clustered-Summary Inverted Index vs Exact WAND (Loop 1)",
+      "verdict": "PROMISING",
+      "metric": "Exact WAND achieves 100.0% parity (0 mismatches, 219.4 docs scored); balanced Seismic (L=600, alpha=0.45) hits 0.999 head / 0.980 tail Recall@10 skipping 70.4% of blocks at 4.49x RAM overhead (2890.9 vs 644.0 B/doc).",
+      "regime": "Zipfian SPLADE-like sparse vectors (N=8000, V=8192, 80 nnz/doc)"
+    },
+    {
+      "id": "C6",
+      "pathway": "MUVERA FDE + Exact MaxSim Reranking (Loop 1)",
+      "verdict": "PROMISING",
+      "metric": "d_FDE=1024 + rerank@50/100 achieves 0.955/1.000 Recall@10 with 5.69x/4.00x p50 speedup (6.01x QPS) and 6x smaller FP32 index (4096 vs 24576 B/doc).",
+      "regime": "ColBERT-style multi-vector retrieval (N=2000, Ld=48, Lq=16, D=128)"
+    },
+    {
+      "id": "C7",
+      "pathway": "Falsification: AR-RaBitQ on Isotropic Gaussian & b_hi=4 Principal Quantization",
+      "verdict": "NOT_PROMISING",
+      "metric": "On isotropic Gaussian D=768 (eta_108=0.297 < 0.548 crossover), AR-RaBitQ (1.984 b/d) loses to uniform 2-bit RaBitQ (RMSE 0.0200-0.0208 vs 0.0133, Recall@10 0.486 vs 0.622). Using b_hi=4 principal quantization (r=256, 2.00 b/d) inflates RMSE to 0.0095-0.0100 (worse than uniform 2-bit).",
+      "regime": "Breaks when eta_r <= 0.548 (isotropic/flat spectrum) or b_hi < 8 (coarse l_inf scalar step)"
+    },
+    {
+      "id": "C8",
+      "pathway": "Falsification: Uncalibrated Hybrid Pruning (c0=0.0) & SIMD Rerank Memory-Bandwidth Ceiling",
+      "verdict": "NOT_PROMISING",
+      "metric": "Setting c0=0.0 (omitting eps_RaBitQ) under high-variance dense residuals drops hybrid Recall@10 by -6.6 to -9.0pp (0.850->0.760, 0.810->0.744). Random AVX-512 FP32 rerank@K collapses total speedup from 31.4x (K=150, 0.44 MiB in L2) to 13.2x (K=1024, 3.0 MiB > 2 MiB L2) and 0.85x-1.02x (K=4800-8192, erasing FastScan).",
+      "regime": "Breaks at c0 < 1.5 under high-variance residuals, and when rerank working set K*D*4B exceeds L2 (2 MiB) / approaches DRAM bandwidth wall"
+    },
+    {
+      "id": "C9",
+      "pathway": "Loop-1 Dead Ends: Unrotated 1-Bit BQ, Naive MRL Tail, Over-Pruned Seismic, Low-Dim MUVERA",
+      "verdict": "NOT_PROMISING",
+      "metric": "Unrotated BQ collapses to 0.207 Recall@10 (82.35% sign collision); naive MRL d=128 collapses to 0.030 tail Recall@10; Seismic L=40/alpha=0.10 collapses to 0.406 head / 0.576 tail; MUVERA d_FDE=32 collapses to 0.190 Recall@10 (r=0.342).",
+      "regime": "Anisotropic dense, tail-entity MRL, aggressive sparse pruning, and severe SimHash bucket collisions"
     }
-  }
+  ]
 }

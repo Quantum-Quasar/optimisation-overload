@@ -1,0 +1,6 @@
+*.so
+*.o
+*.out
+*.dylib
+__pycache__/
+.pytest_cache/

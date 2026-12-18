@@ -152,3 +152,88 @@ def test_muvera_chamfer_approximation_and_lowdim_deadend():
     rec_lo = recall_at_k(idx_lo, wl.gt_indices, 10)
     assert corr_lo["mean_pearson_r"] < corr_hi["mean_pearson_r"] - 0.30
     assert rec_lo < 0.40, f"Low-dim MUVERA should collapse without rerank, got {rec_lo}"
+
+
+def test_loop2_avx512_kernels_parity_and_bandwidth_wall():
+    """Verify C++20 AVX-512 FP32, 1-bit FastScan, 4-bit refinement, and Seismic exact parity."""
+    from simd_bridge import SIMDKernel, flatten_seismic_index, pack_fastscan_blocks, pack_rabitq_4bit_codes
+    from rabitq import _build_fastscan_lut
+
+    k_simd = SIMDKernel()
+    wl = generate_anisotropic_dense(n_docs=1000, n_queries=10, dim=768, n_clusters=16, top_k=10, seed=42)
+    rq4 = RaBitQIndex(bits=4, rotation_mode="dense", seed=123).fit(wl.docs)
+    packed_1b = pack_fastscan_blocks(rq4.msb_nibbles)
+    packed_4b = pack_rabitq_4bit_codes(rq4.msb_nibbles, rq4.mag_codes)
+
+    q0 = wl.queries[0]
+    assert np.max(np.abs((wl.docs @ q0) - k_simd.fp32_ip(wl.docs, q0))) < 1e-5
+
+    ref_1b, _ = rq4.score_1bit_fastscan(q0, quantized_lut=True)
+    qc, qn, qr = rq4._prepare_query(q0)
+    lut = _build_fastscan_lut(qr)
+    lo, hi = float(lut.min()), float(lut.max())
+    scale = (hi - lo) / 255.0
+    lut_u8 = np.round((lut - lo) / scale).astype(np.uint8)
+    simd_1b = k_simd.rabitq_1bit_fastscan(
+        packed_1b, lut_u8, rq4.dot_oc, rq4.res_norms, rq4.dot_xo_1,
+        1000, 192, qc, qn, scale, lo * 192, 1.0 / np.sqrt(768.0)
+    )
+    assert np.max(np.abs(ref_1b - simd_1b)) < 1e-5
+
+    cand = np.argpartition(-simd_1b, 100)[:100].astype(np.int32)
+    ref_4b, _ = rq4.score_multibit_subset(qc, qn, qr, cand)
+    simd_4b = k_simd.rabitq_4bit_subset(
+        packed_4b, qr, rq4.dot_oc, rq4.res_norms, rq4.dot_xhat_o_B, cand, 768, qc, qn
+    )
+    assert np.max(np.abs(ref_4b - simd_4b)) < 1e-5
+
+    swl = generate_splade_sparse_workload(n_docs=1000, n_head_queries=15, n_tail_queries=5, vocab_size=2048, seed=44)
+    seis = SeismicIndex(lambda_prune=400, beta_clusters=8, alpha_mass=0.45, seed=99).fit(swl.docs_csr)
+    idx_py, _ = seis.search(swl.head_queries, k=10, query_cut=8, heap_factor=0.85)
+    idx_cpp, _ = k_simd.seismic_search(flatten_seismic_index(seis), swl.head_queries, k=10, query_cut=8, heap_factor=0.85)
+    assert np.array_equal(idx_py, idx_cpp), "AVX-512 Seismic must match Python Seismic exactly"
+
+
+def test_loop2_ar_rabitq_dominance_and_isotropic_falsification():
+    """Verify AR-RaBitQ beats uniform 2-bit RaBitQ at strictly fewer bits on anisotropic data and breaks on isotropic Gaussian."""
+    from ar_rabitq import AnisotropicResidualRaBitQ, audit_ar_rabitq_bounds
+
+    wl = generate_anisotropic_dense(n_docs=1200, n_queries=25, dim=768, n_clusters=32, top_k=10, seed=42)
+    rq2 = RaBitQIndex(bits=2, rotation_mode="dense", seed=123).fit(wl.docs)
+    ar8 = AnisotropicResidualRaBitQ(r_principal=108, b_hi=8, seed=123).fit(wl.docs)
+
+    aud_rq2 = audit_rabitq_bounds(rq2, wl.docs, wl.queries, max_queries=20)
+    aud_ar8 = audit_ar_rabitq_bounds(ar8, wl.docs, wl.queries, max_queries=20)
+    assert ar8.effective_bits_per_dim() < 2.0
+    assert abs(aud_ar8["mean_signed_bias"]) < 1e-3
+    assert aud_ar8["rmse"] < 0.25 * aud_rq2["rmse"]
+    for cov in aud_ar8["coverage"].values():
+        assert cov["within_theoretical_bound"]
+
+    # Isotropic falsification
+    rng = np.random.default_rng(999)
+    iso = rng.normal(0, 1, size=(1000, 768)).astype(np.float32)
+    iso /= np.linalg.norm(iso, axis=1, keepdims=True)
+    iso_q = iso[rng.integers(0, 1000, size=20)] + 0.35 * rng.normal(0, 1, size=(20, 768)).astype(np.float32) / np.sqrt(768.0)
+    iso_q /= np.linalg.norm(iso_q, axis=1, keepdims=True)
+    assert audit_ar_rabitq_bounds(
+        AnisotropicResidualRaBitQ(r_principal=108, b_hi=8, seed=123).fit(iso), iso, iso_q, max_queries=15
+    )["rmse"] > audit_rabitq_bounds(
+        RaBitQIndex(bits=2, rotation_mode="dense", seed=123).fit(iso), iso, iso_q, max_queries=15
+    )["rmse"]
+
+
+def test_loop2_certified_hybrid_seismic_rabitq():
+    """Verify Certified Joint Seismic-RaBitQ Hybrid skips >95% FP32 dense reads at >=0.99 Recall@10."""
+    from hybrid_seismic_rabitq import SeismicRaBitQHybridIndex, generate_hybrid_workload
+
+    hwl = generate_hybrid_workload(n_docs=1500, n_queries=20, vocab_size=2048, dense_dim=768, seed=77)
+    hyb = SeismicRaBitQHybridIndex(lambda_prune=500, beta_clusters=10, alpha_mass=0.65, seed=123).fit(
+        hwl.docs_csr, hwl.docs_dense
+    )
+    idx_cert, st_cert = hyb.search(
+        hwl.queries_sparse, hwl.queries_dense, k=10,
+        lambda_s=hwl.lambda_s, lambda_d=hwl.lambda_d, c0=3.0, enable_rabitq_pruning=True,
+    )
+    assert recall_at_k(idx_cert, hwl.gt_indices, 10) >= 0.99
+    assert st_cert["fp32_skip_rate_vs_corpus"] > 0.95

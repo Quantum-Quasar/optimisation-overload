@@ -1,56 +1,59 @@
-# `diloco-demo-comms/` — Low-Communication & Geo-Distributed Training
+# `diloco-demo-comms/` — Low-Communication & Geo-Distributed Training (Loop 1 + Loop 2)
 
-Empirical and analytical study of low-communication distributed training (**Sync DDP**, **DiLoCo**, **DeMo**, **PowerSGD**, and **Hybrid / Novel compositions**) for `docs/AI Compute Optimization Audit.md` **Section 4.6.3**.
+Empirical, analytical, and machine-checked study of low-communication distributed training (**Sync DDP**, **DiLoCo**, **DeMo**, **PowerSGD**, **Hierarchical Hybrids**, and **Loop-2 Novel Algorithms: `DC-StreamDiLoCo` & `Hadamard-DeMo-DiLoCo`**) for `docs/AI Compute Optimization Audit.md` **Section 4.6.3**.
 
 ## Quick Reproduction
 
 ```bash
-# Fast deterministic verification & parity test suite (~0.2s)
+# Fast deterministic verification & parity suite (Loop 1 + Loop 2 + Lean 4 machine-check, ~2.5s)
 python3 diloco-demo-comms/verify.py
 
-# Full 32-run empirical + analytical benchmark suite (regenerates results.json)
+# Machine-check formal theorems in pure Lean 4 core (0 sorry, 0 custom axioms)
+lean diloco-demo-comms/proofs.lean
+
+# Full Loop-1 (32-run) and Loop-2 (15-run) empirical + analytical benchmark suites
 python3 diloco-demo-comms/run_benchmarks.py
+python3 diloco-demo-comms/run_loop2_benchmarks.py
 ```
 
 ## Architecture & Files
-- `model.py` — Pure-NumPy Causal Transformer LM (`23,456` params: 2 layers, `d=32`, `H=4`, `d_ff=96`, `V=32`, `T=24`, RMSNorm, GELU) with exact analytic backpropagation (verified to `1.71e-8` max relative error against central finite differences) and a deterministic `StructuredSequenceDataset` (Markov transitions + in-context associative recall).
-- `algorithms.py` — Clean, deterministic implementations of:
-  1. **SyncDDP** (`run_sync_ddp`): Exact BF16 ring AllReduce every step across $M \in \{2, 4, 8\}$ workers.
-  2. **DiLoCo** (`run_diloco`): Inner AdamW for $H \in \{50, 200, 500, 1000\}$ steps + outer Nesterov momentum ($\eta=0.7, \mu=0.9$) across $M \in \{2, 4, 8\}$ islands, plus FedAvg ($\mu=0$), outer compression (`int8`, `int4_ef`, `topk_ef`, `dct_topk_ef`), and 1-round stale streaming.
-  3. **DeMo** (`run_demo`): Decoupled local momentum + chunked 1D/2D orthonormal DCT-II top-$k$ extraction + built-in error feedback ($m_t \leftarrow m_t - q_t$) + sparse AllGather + sign-SGD update.
-  4. **PowerSGD** (`run_powersgd`): Warm-started rank-$r$ ($r \in \{1, 2, 4\}$) power iteration with thin QR orthogonalization, error feedback, and 1D/embedding bypass toggle.
-  5. **Hierarchical DeMo + DiLoCo** (`run_hierarchical_demo_diloco`): Intra-island DeMo (2 workers/island) composed with inter-island WAN DiLoCo-INT8 (2 islands, $H=200$).
-- `analytical_model.py` — Exact closed-form break-even bandwidth $B^*(N, H, M, c, F_{\text{island}}, D_{\text{step}}, \alpha, \epsilon)$ and Monte Carlo straggler/jitter wall-clock simulator across **10 Gbps WAN**, **100 Gbps RoCEv2**, and **400 Gbps InfiniBand NDR**.
-- `run_benchmarks.py` / `results.json` — Complete 32-run benchmark suite (`T=2000`, matched `global_batch=16` = `768,000` tokens across all runs).
-- `tests/test_diloco_demo.py` / `verify.py` / `claim.json` — Deterministic verification suite and machine-readable verification contract.
+- `model.py` — Pure-NumPy Causal Transformer LM (`23,456` params: 2 layers, `d=32`, `H=4`, `d_ff=96`, `V=32`, `T=24`, RMSNorm, GELU) with exact analytic backpropagation (`1.71e-8` max rel err vs. central finite differences) and `StructuredSequenceDataset`.
+- `algorithms.py` — Loop-1 implementations: **SyncDDP**, **DiLoCo** (BF16, INT8, INT4-EF, TopK-EF, DCT-TopK-EF, naive stale-1), **DeMo**, **PowerSGD**, and **Hierarchical DeMo + DiLoCo**.
+- `analytical_model.py` — Exact closed-form break-even bandwidth $B^*(N, H, M, c, F_{\text{island}}, D_{\text{step}}, \alpha, \epsilon)$ and homogeneous cluster wall-clock simulator (10G WAN, 100G RoCEv2, 400G IB NDR).
+- `loop2_algorithms.py` — Loop-2 novel research-grade algorithms:
+  1. **`DC-StreamDiLoCo` (`run_dc_stream_diloco`):** Layer-staggered ($G=4$) Streaming DiLoCo with diagonal-Hessian (outer Fisher EMA) Taylor delay compensation, delay-damped outer Nesterov momentum, and residual-preserving local-global merge.
+  2. **`Hadamard-DeMo-DiLoCo` (`run_hadamard_demo_diloco`):** Randomized orthonormal Walsh-Hadamard Transform (WHT) decorrelation + energy-adaptive mixed INT4/INT2 outer quantization with error feedback + Gauss-Markov optimal inverse-variance heterogeneous island aggregation.
+  3. Exact companion-matrix spectral radius evaluator (`dc_nesterov_spectral_radius`), WHT coherence/MSE analyzer, and controlled `NonIIDSequenceDataset` for adversarial falsification.
+- `loop2_heterogeneous_sim.py` — Asymmetric heterogeneous WAN island simulator (`1G/10G/10G/100G`, packet jitter, `0.65x` straggler islands, ring vs. star-PS, and Theorem 2 $G$-group 100% overlap verifier).
+- `PROOFS.md` & `proofs.lean` — Complete mathematical derivations (Theorems 1–4) plus pure Lean 4.36.0 machine-checked proofs (zero `sorry`, zero custom axioms).
+- `run_benchmarks.py` / `results.json` & `run_loop2_benchmarks.py` / `results_loop2.json` — Deterministic empirical results (`T=2000`, matched `global_batch=16` = `768,000` tokens across all runs).
+- `tests/test_diloco_demo.py`, `tests/test_loop2.py`, `verify.py`, `claim.json` (canonical v1 schema).
 
-## Exact Break-Even Bandwidth Threshold $B^*$
+## Key Loop-2 Empirical Results (`T=2000`, `M=4`, `H=200`, Apples-to-Apples vs. Loop 1)
 
-For ring AllReduce of $N$ parameters at $b$ bytes/param across $M$ islands with compression factor $c \ge 1$ every $H$ steps, one-way link latency $\alpha$, sustained island compute $F_{\text{island}}$ (FLOP/s), and per-step compute $\text{FLOPs}_{\text{step}} = 6 N D_{\text{local}}$:
+| Method | Final Val Loss | $\Delta$ vs. Sync DiLoCo (`2.8826`) | Comm (MB) | Reduction vs. DDP | Steps to `2.95` |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| *SyncDDP-M4 (Loop-1 Ref)* | `2.7662` | `-0.1165` | `140.74` | `1.0×` | `549.3` |
+| *DiLoCo-M4-H200 BF16 (Loop-1 Ref)* | `2.8826` | `+0.0000` | `0.7037` | `200.0×` | `957.0` |
+| *DiLoCo-M4-H200-INT4-EF (Loop-1 SOTA)* | `2.8822` | `-0.0004` | `0.1979` | `711.1×` | `958.4` |
+| *StreamingDiLoCo stale-1 (Loop-1 FAIL)* | `3.3033` | `+0.4207` | `0.7037` | `200.0×` | `N/A` |
+| **`DC-StreamDiLoCo` ($G=4, \tau=50$, BF16)** | **`2.8952`** | **`+0.0126`** (`-0.4081` vs. L1 stale-1) | `0.7037` | `200.0×` | **`951.7`** |
+| **`DC-StreamDiLoCo` + `HadamardAda` ($G=4, \tau=50$)** | **`2.8948`** | **`+0.0122`** | **`0.1222`** | **`1,152.1×`** | **`952.4`** |
+| **`DC-StreamDiLoCo` ($G=1$, stale-1 fixed)** | **`2.9061`** | **`+0.0235`** (`-0.3972` vs. L1 stale-1) | `0.7037` | `200.0×` | `1282.4` |
+| **`Hadamard-DiLoCo-Ada4/2-EF`** | **`2.8836`** | **`+0.0009`** | **`0.1222`** | **`1,152.1×`** | **`956.5`** |
+| **`Hadamard-DiLoCo-INT2-EF`** | **`2.8855`** | **`+0.0028`** | **`0.0990`** | **`1,421.2×`** | `956.8` |
+| **`Hadamard-DiLoCo` Straggler `[0.5,1,1,1]` OptW** | **`2.8899`** | **`+0.0072`** (`-0.0051` vs. UniW) | `0.1222` | `1,152.1×` | **`1022.2`** *(vs. 1082.7)* |
+| *`DC-StreamDiLoCo` $G=1$ stale-2 [FAIL]* | `3.7409` | `+0.8582` | `0.7037` | `200.0×` | `N/A` |
+| *`DC-StreamDiLoCo` $G=4$ Non-IID 95% [FAIL]* | `3.3430` | `+0.4603` | `0.7037` | `200.0×` | `N/A` |
+| *Raw 1-bit no-WHT no-EF [FAIL]* | `2.9107` | `+0.0280` | `0.0551` | `2,556.5×` | `1290.0` |
 
-$$t_{\text{comm/sync}} = 2(M - 1)\alpha + \frac{2(M - 1)}{M} \cdot \frac{N b}{c \cdot B}, \qquad t_{\text{comp}} = \frac{6 N D_{\text{local}}}{F_{\text{island}}}$$
+## Heterogeneous WAN Wall-Clock Simulation (7B LLM, `1G/10G/10G/100G` + `0.65×` Straggler, `T=2000`)
 
-Setting amortized communication $\frac{t_{\text{comm/sync}}}{H} = \epsilon \cdot t_{\text{comp}}$ yields the exact break-even bandwidth:
-
-$$B^* = \frac{2(M - 1)}{M} \cdot \frac{N b}{c \left(\epsilon H \cdot \frac{6 N D_{\text{local}}}{F_{\text{island}}} - 2(M - 1)\alpha\right)} \quad \text{(bytes/s)}$$
-
-Two structural laws follow immediately:
-1. **Latency Wall ($B^* = \infty$):** Whenever $2(M-1)\alpha \ge \epsilon H t_{\text{comp}}$, **no finite bandwidth** can hold per-step ($H=1$) communication below $\epsilon$. On a 40 ms WAN ($\alpha=40\text{ ms}$, $M=4$), $2(M-1)\alpha = 240\text{ ms}$ exceeds $10\%$ of a 7B LLM's $773\text{ ms}$ step compute—meaning **SyncDDP, PowerSGD, and DeMo all hit $B^*_{\text{WAN}} = \infty$** unless cadence $H > 1$ amortizes RTT.
-2. **Scale Invariance in $N$ (Zero-Latency Limit):** When $\alpha \to 0$, $N$ cancels out completely: $B^*_{\text{ideal}} = \frac{2(M-1)}{M} \cdot \frac{b F_{\text{island}}}{6 c H D_{\text{local}} \epsilon}$, showing that break-even bandwidth scales with **compute-to-batch ratio** $F_{\text{island}}/D_{\text{local}}$ rather than parameter count $N$.
-
-## Key Empirical & Simulated Results (`T=2000`, `M=4`)
-
-| Method | Final Val Loss | $\Delta$ vs. DDP | Comm (MB) | Reduction | 10G WAN Speedup (7B) | 100G RoCE Speedup | 400G IB Speedup |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **SyncDDP-M4 (BF16)** | `2.7662` | `+0.0000` | `140.74` | `1.0×` | `1.00×` (95.4% comm) | `1.00×` (59.9% comm) | `1.00×` (0.0% comm) |
-| **DeMo (s=8, k=1, EF)** | **`2.6765`** | **`-0.0896`** | `6.91` | **`20.4×`** | `14.78×` (32× LLM) | `2.40×` | `0.96×` *(inversion)* |
-| **Hier DeMo + DiLoCo-INT8 (2×2, H=200)** | **`2.7713`** | **`+0.0051`** | `4.85` | **`29.0×`** (~580× WAN) | — | — | — |
-| **PowerSGD (r=2, bypass+EF)** | `2.7925` | `+0.0263` | `30.14` | `4.7×` (~16× LLM) | `10.14×` | `2.37×` | `0.95×` *(inversion)* |
-| **DiLoCo (H=50, BF16)** | `2.8598` | `+0.0937` | `2.82` | `50.0×` | `15.48×` | `2.42×` | `1.00×` |
-| **DiLoCo (H=200, BF16)** | `2.8826` | `+0.1165` | `0.70` | `200.0×` | `20.13×` | `2.51×` | `1.00×` |
-| **DiLoCo-INT8 (H=200)** | **`2.8826`** | `+0.1164` | `0.36` | **`387.8×`** | **`21.12×`** | `2.52×` | `1.01×` |
-| **DiLoCo-INT4-EF (H=200)** | **`2.8822`** | `+0.1160` | `0.20` | **`711.1×`** | — | — | — |
-| *DeMo-noEF (k=2) [FAIL]* | `3.0603` | `+0.2942` | `13.82` | `10.2×` | — | — | — |
-| *PowerSGD r=1 noBypass+noEF [FAIL]* | `3.0572` | `+0.2910` | `7.61` | `18.5×` | — | — | — |
-| *DiLoCo-TopK10-EF (H=200) [FAIL]* | `3.0100` | `+0.2438` | `0.14` | `1002.4×` | — | — | — |
-| *Streaming-DiLoCo stale-1 (H=200) [FAIL]* | `3.3033` | `+0.5371` | `0.70` | `200.0×` | `22.34×` *(diverged)* | — | — |
+| Method | Wall-Clock (s) | WAN Hidden | Effective MFU | Speedup vs. SyncDDP |
+| :--- | :---: | :---: | :---: | :---: |
+| SyncDDP (BF16, ring, barrier) | `338,070.2 s` | `0.3%` | `0.5%` | `1.00×` |
+| DiLoCo-BF16 ($H=200$, ring, barrier) | `4,063.7 s` | `0.0%` | `38.1%` | `83.19×` |
+| DiLoCo-INT4-EF ($H=200$, ring, barrier) | `2,857.5 s` | `0.0%` | `54.1%` | `118.31×` |
+| `DC-StreamDiLoCo` ($G=4, \tau=50$, ring, BF16) | `2,665.4 s` | `82.9%` | `58.0%` | `126.83×` |
+| `DC-StreamDiLoCo` + `HadamardAda` ($G=4, \tau=50$, ring) | `2,384.8 s` | `100.0%` | `64.8%` | `141.76×` |
+| **Full Loop-2 (`DC-Stream` + `HadamardAda` + `StarPS` + `OptW`)** | **`1,557.3 s`** | **`100.0%`** | **`99.3%`** | **`217.09×`** *(2.61× vs. L1 DiLoCo)* |

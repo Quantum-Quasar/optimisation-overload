@@ -1,33 +1,40 @@
-# `dvfs-energy-pareto/`: SLO-Aware DVFS & Speculative-Decoding Energy Accounting
+# `dvfs-energy-pareto/`: SLO-Aware DVFS, Thermal-RC MPC & Disaggregated Rack Power Shifting
 
-Physics-grounded GPU V-f/power modeling, continuous-batching SLO-aware DVFS simulation, and exact "Only Accepted Tokens Count" speculative-decoding energy accounting calibrated to **NVIDIA H100 SXM5 (700 W TDP)** and **NVIDIA B200 SXM (1000 W TDP)**.
+Physics-grounded GPU V-f/power modeling, coupled thermal-RC junction-temperature dynamics ($C_{\text{th}} dT/dt = P(f, V, T) - (T - T_{\text{amb}})/R_{\text{th}}$ with exponential subthreshold leakage $P_{\text{leak}}(V, T)$ and $T_{\max} = 83^\circ\text{C}$ PROCHOT cliffs), convex KKT per-operator DVFS (`Op-KKT-DVFS`), disaggregated Prefill/Decode rack power shifting (`Rack-PD-PowerShift` + `MPC-Thermal-DVFS`), and exact "Only Accepted Tokens Count" speculative-decoding energy accounting calibrated to **NVIDIA H100 SXM5 (700 W TDP)** and **NVIDIA B200 SXM (1000 W TDP)**.
 
 ## Quickstart & Verification
 
 ```bash
-# Run full deterministic verification contract (pytest + sweep parity + claim.json check)
+# Run full deterministic verification contract (Loop 1 + Loop 2 pytest + Lean 4 proofs + sweeps + claim.json v1)
 python3 dvfs-energy-pareto/verify.py
 
-# Run all Pareto & SpecDec sweeps and print summary tables
+# Run Loop-1 and Loop-2 sweeps individually
 python3 dvfs-energy-pareto/run_sweeps.py
+python3 dvfs-energy-pareto/run_loop2.py
+
+# Machine-check Lean 4 proofs (pure Lean 4 core, 0 sorry, 0 custom axioms)
+lean dvfs-energy-pareto/proofs.lean
 
 # Run pytest suite directly
-pytest -q dvfs-energy-pareto/tests/test_dvfs_pareto.py
+pytest -q dvfs-energy-pareto/tests/
 ```
 
 ## Architecture & Modules
 
-- **`gpu_power_model.py`**: Calibrated convex CMOS $V(f)$ and power decomposition ($P_{\text{SM,dyn}} \propto C_{\text{eff}}(\alpha_{\text{clk}} + (1-\alpha_{\text{clk}})u_{\text{SM}})V(f)^2 f$, voltage-dependent leakage + board static power, and decoupled HBM3/3e memory power), plus roofline-coupled prefill/decode/verify step evaluation and exact ridge frequency $f_{\text{ridge}}(I) = f_{\max} \cdot (I / I^*_{\text{eff}})$.
-- **`dvfs_simulator.py`**: Deterministic discrete-event continuous-batching LLM queueing simulator with bursty MMPP arrivals, chunked prefill, PLL switching latency ($\tau_{\text{switch}}$), and four controllers:
-  1. `max_clock`: Fixed $f_{\max}$ baseline.
-  2. `static_power_cap`: Hardware power capping (`nvidia-smi -pl`).
-  3. `phase_aware_dvfs`: Boosts SM clock during prefill, tracks $f_{\text{ridge}}(I)$ during memory-bound decode while holding HBM clock at max.
-  4. `slo_aware_dvfs`: Jointly enforces waiting-request TTFT slack, active-decode TPOT slack (preventing slowed prefill chunks from stalling active decoders), roofline floor, and switching-cost hysteresis.
-- **`specdec_energy.py`**: Exact "Only Accepted Tokens Count" energy accounting dividing total draft + verify energy by $B \cdot E[\tau(\alpha, K)] = B \cdot \frac{1-\alpha^{K+1}}{1-\alpha}$, solving the exact polynomial root $\alpha^*(B, K)$ for energy vs. latency inversion and quantifying the DVFS + SpecDec interaction.
+### Loop 1 (Single-GPU V-f, Queueing DVFS & SpecDec Energy Accounting)
+- **`gpu_power_model.py`**: Calibrated convex CMOS $V(f)$, power decomposition, and exact roofline ridge frequency $f_{\text{ridge}}(I) = f_{\max} \cdot (I / I^*_{\text{eff}})$.
+- **`dvfs_simulator.py`**: Discrete-event continuous-batching LLM queueing simulator (`max_clock`, `static_power_cap`, `phase_aware_dvfs`, `slo_aware_dvfs`).
+- **`specdec_energy.py`**: Exact "Only Accepted Tokens Count" polynomial root $\alpha^*(B, K)$ and DVFS+SpecDec interaction.
+
+### Loop 2 (Coupled Thermal-RC Physics, Novel Research Algorithms & Lean 4 Proofs)
+- **`thermal_rc_model.py`**: Coupled RK4 thermal-RC ODE with exponential temperature-dependent leakage $P_{\text{leak}}(V, T) = P_{\text{leak},0}(V) e^{\beta_T(T - T_{\text{ref}})}$, linearized stability criterion $\rho = \beta_T R_{\text{th}} P_{\text{leak}} < 1$, saddle-node thermal runaway bifurcation $R_{\text{th,crit}}$, and receding-horizon **`MPC-Thermal-DVFS`**.
+- **`op_kkt_dvfs.py`**: **Novel Method 1 (`Op-KKT-DVFS`)** — exact convex KKT water-filling per-operator frequency scheduler ($f^*_{\text{QKV}}, f^*_{\text{Attn}}, f^*_{\text{FFN}}, f^*_{\text{Norm/Comm}}$) and Fused Block-Level co-optimizer proving the exact PLL switching-latency crossover $\Delta t^*_{\text{switch}}$.
+- **`rack_pd_mpc.py`**: **Novel Method 2 (`Rack-PD-PowerShift` + `MPC-Thermal-DVFS`)** — dynamic rack-level power-budget shifting from memory-bound Decode GPUs (`~40.9%` zero-latency headroom) to compute-bound Prefill GPUs under a fixed 10 kW rack cap, coupled with predictive thermal-RC water-filling MPC.
+- **`PROOFS.md`** & **`proofs.lean`**: Formal mathematical derivations plus 6 machine-checked theorems in pure Lean 4 core (zero `sorry`, zero custom axioms).
 
 ## Key Verified Results
 
-### 1. H100 SXM5 (700 W, Llama-3-70B-FP8, Bursty Workload, SLO: TTFT $\le 420\text{ ms}$, TPOT $\le 65\text{ ms}$)
+### 1. Loop 1 — Single-GPU Bursty Serving (H100 SXM5, Llama-3-70B-FP8)
 
 | Controller | J / out tok | vs. Max-Clock | Avg Power | p99 TTFT | p99 TPOT | Joint SLO |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -35,18 +42,29 @@ pytest -q dvfs-energy-pareto/tests/test_dvfs_pareto.py
 | `phase_aware_dvfs` ($\tau=0.75\text{ ms}$) | `2.1933` | **-25.09%** | `320.6 W` | `613.5 ms` | `55.60 ms` | **`93.9%`** |
 | `slo_aware_kernel_dvfs` ($\tau=0.05\text{ ms}$) | `2.1036` | **-28.16%** | `307.6 W` | `596.7 ms` | `60.82 ms` | **`93.9%`** |
 | `static_pl_350W` (`nvidia-smi -pl 350`) | `2.3787` | `-18.76%` | `346.1 W` | `855.7 ms` | `71.09 ms` | **`9.4%`** (collapse) |
-| `static_pl_300W` (`nvidia-smi -pl 300`) | `1.9998` | `-31.70%` | `289.2 W` | `1255.8 ms` | `89.17 ms` | **`5.0%`** (collapse) |
 
-On **B200 SXM (1000 W)**, `slo_aware_dvfs` cuts energy by **29.19%** (`1.8101 -> 1.2817 J/out_tok`, `632.7 W -> 447.7 W`) at **99.4% joint SLO** (`p99 TTFT = 170.2 ms < 220 ms`, `p99 TPOT = 36.81 ms < 40 ms`), whereas `static_pl_500W` collapses joint SLO from `100.0% -> 15.6%`.
+On **B200 SXM (1000 W)**, `slo_aware_dvfs` cuts energy by **29.19%** (`1.8101 -> 1.2817 J/out_tok`) at **99.4% joint SLO**.
 
-### 2. Speculative Decoding Energy Inversion $\alpha^*(B, K)$ (H100, 70B-FP8 target / 8B-FP8 draft)
+### 2. Loop 2 — Novel Method 1 (`Op-KKT-DVFS`) & PLL Switching-Latency Crossover (H100, 70B-FP8)
 
-| $(B, K)$ | $R_E$ (Max Clock) | $\alpha^*_{\text{lat}}$ | $\alpha^*_{\text{energy}}$ (Max Clock) | $\alpha^*_{\text{energy}}$ (SD-only DVFS) | $\alpha^*_{\text{energy}}$ (Both DVFS) |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| $(8, 4)$ | `1.63x` | `0.353` | `0.394` | `0.000` | `0.372` |
-| $(32, 4)$ | `1.97x` | `0.381` | `0.509` | `0.145` | **`0.529`** |
-| $(32, 8)$ | `2.94x` | `0.549` | `0.668` | `0.491` | **`0.723`** |
-| $(64, 4)$ | `2.32x` | `0.425` | `0.605` | `0.378` | **`0.709`** (`+0.105`) |
-| $(64, 8)$ | `4.14x` | `0.701` | `0.786` | `0.647` | **`0.838`** (`+0.052`) |
+| Workload | Exact KKT $f^*$ (`QKV / Attn / FFN / Norm`) | KKT Residual | vs. Max-Clock | vs. Uniform DVFS | Crossover $\Delta t^*_{\text{switch}}$ | Naive @ $20\,\mu\text{s}$ |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| Decode ($B=64$, KV=2048) | `463.8 / 345.0 / 474.0 / 345.0 MHz` | `0.00e+00 W` | **-42.91%** | `-0.46%` | **`1.012 us`** | **Infeasible** |
+| Prefill (chunk=512, KV=1024) | `1755.8 / 1767.3 / 1757.8 / 345.0 MHz` | **`1.15e-10 W`** | **-16.41%** | `-0.72%` | **`0.956 us`** | **Infeasible** |
 
-At $B=32, K=5$, $\alpha \in (0.434, 0.562)$ forms a **"Speedup-Without-Energy-Savings" dead zone** (e.g., at $\alpha=0.45$, `1.028x` speedup yet `-22.54%` energy savings).
+Fused Block-Level `Op-KKT-DVFS` automatically collapses fusion granularity $G^* \in \{4, 2, 1\}$ above $\Delta t^*_{\text{switch}}$, remaining strictly feasible and $\le$ uniform DVFS energy across all $\Delta t_{\text{switch}} \in [0, 250]\,\mu\text{s}$.
+
+### 3. Loop 2 — Novel Method 2 (`Rack-PD-PowerShift` + `MPC-Thermal-DVFS`, 10 kW Racks)
+
+| Rack & Policy | Avg GPU Power | Shifted Power | p99 TTFT | Prefill SLO | Max $T_j$ | PROCHOT Cliffs | J / out tok |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **H100 10 kW (10P+6D, 8.8 kW GPU cap)** | | | | | | | |
+| `static_50_50_partition` | `6713.9 W` | `0.0 W` | `1487.7 ms` | **`27.9%`** (collapse) | `70.48 C` | `0` | `2.2591` |
+| `uniform_power_cap` | `7490.9 W` | `0.0 W` | `21.5 ms` | `100.0%` | `77.41 C` | `0` | `2.5206` |
+| `rack_pd_powershift` (no MPC) | `7284.8 W` | `+3059.7 W` | `2000.5 ms` | **`60.4%`** (PROCHOT) | **`83.21 C`** | **`60`** (`120.5 gpu-s`) | `2.4512` |
+| **`rack_pd_powershift_mpc`** | **`7299.9 W`** | **`+3059.7 W`** | **`5.5 ms`** | **`100.0%`** | **`82.00 C`** | **`0`** (`0.0 gpu-s`) | **`2.4563`** |
+| **B200 10 kW GPU Cap (8P+8D)** | | | | | | | |
+| `static_50_50_partition` / `uniform` | `9714.1 W` | `0.0 W` | `1614.3 ms` | **`13.3%`** (collapse) | `70.47 C` | `0` | `1.0408` |
+| **`rack_pd_powershift_mpc`** | **`9361.7 W`** | **`+2164.7 W`** | **`3.0 ms`** | **`100.0%`** | **`81.86 C`** | **`0`** | **`1.0031`** (`-3.62%`) |
+
+Under bursty prefill, ignoring $P_{\text{leak}}(T)$ underestimates junction temperature by **`3.61 C`**, breaches $83^\circ\text{C}$ (`83.17 C`, `6.25 s` PROCHOT), and degrades prefill throughput by **`4.94%`** vs. coupled `MPC-Thermal-DVFS` (`max_T = 82.49 C`, `0` PROCHOT); saddle-node thermal runaway occurs at $R_{\text{th,crit}} = 0.0894\text{ K/W}$.

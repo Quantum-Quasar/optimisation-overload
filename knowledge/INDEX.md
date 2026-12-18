@@ -19,12 +19,12 @@
 | 11 | `dualpipe-zbv-scheduler/` | Sec 4.6.1 | `knowledge/ledgers/dualpipe-zbv-scheduler.md` | Yes | Loop 1 Complete + Verified |
 | 12 | `video-sparse-attn-lab/` | Sec 4.10.1–4.10.2 | `knowledge/ledgers/video-sparse-attn-lab.md` | Yes | Loop 1 Complete + Verified |
 | 13 | `rlvr-rollout-scheduling/` | Sec 4.11 | `knowledge/ledgers/rlvr-rollout-scheduling.md` | Yes | Loop 1 Complete + Verified |
-| 14 | `diloco-demo-comms/` | Sec 4.6.3 | `knowledge/ledgers/diloco-demo-comms.md` | Yes | Wave 4 Complete |
-| 15 | `dvfs-energy-pareto/` | Sec 5.3.1 | `knowledge/ledgers/dvfs-energy-pareto.md` | Yes | Wave 4 Complete |
-| 16 | `rabitq-seismic-retrieval/` | Sec 4.9.1–4.9.4 | `knowledge/ledgers/rabitq-seismic-retrieval.md` | Yes | Wave 4 Complete |
-| 17 | `vlm-token-pruning-lab/` | Sec 4.10.3 | `knowledge/ledgers/vlm-token-pruning-lab.md` | Yes | Wave 4 Complete |
+| 14 | `diloco-demo-comms/` | Sec 4.6.3 | `knowledge/ledgers/diloco-demo-comms.md` | Yes | Loop 2 + Lean 4 Verified |
+| 15 | `dvfs-energy-pareto/` | Sec 5.3.1 | `knowledge/ledgers/dvfs-energy-pareto.md` | Yes | Loop 2 + Lean 4 Verified |
+| 16 | `rabitq-seismic-retrieval/` | Sec 4.9.1–4.9.4 | `knowledge/ledgers/rabitq-seismic-retrieval.md` | Yes | Loop 2 + Lean 4 Verified |
+| 17 | `vlm-token-pruning-lab/` | Sec 4.10.3 | `knowledge/ledgers/vlm-token-pruning-lab.md` | Yes | Loop 2 + Lean 4 Verified |
 | 18 | `cross-problem-verifier/` | Cross-Cutting | `knowledge/ledgers/cross-problem-verifier.md` | Yes | Wave 4 Verifier Complete |
-| 19 | `mla-nsa-attention-lab/` | Sec 4.1–4.3 | `knowledge/ledgers/mla-nsa-attention-lab.md` | Yes | Wave 5 Complete |
+| 19 | `mla-nsa-attention-lab/` | Sec 4.1–4.3 | `knowledge/ledgers/mla-nsa-attention-lab.md` | Yes | Loop 2 + Lean 4 Verified |
 | 20 | `disaggregated-pd-routing/` | Sec 4.2 | `knowledge/ledgers/disaggregated-pd-routing.md` | Yes | Wave 5 Complete |
 | 21 | `ssm-hybrid-state-routing/` | Sec 4.3 | `knowledge/ledgers/ssm-hybrid-state-routing.md` | Yes | Wave 5 Complete |
 | 22 | `moe-ep-alltoall-overlap/` | Sec 4.3, 4.6 | `knowledge/ledgers/moe-ep-alltoall-overlap.md` | Yes | Wave 5 Complete |

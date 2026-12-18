@@ -1,0 +1,649 @@
+{
+  "loop1_references": {
+    "SyncDDP-M4": 2.76618,
+    "DiLoCo-M4-H200": 2.88265,
+    "DiLoCo-M4-H200-INT4-EF": 2.88216,
+    "StreamingDiLoCo-M4-H200-stale1": 3.30328,
+    "SyncDDP-M4_comm_bytes": 140736000.0
+  },
+  "summary": [
+    {
+      "name": "DC-StreamDiLoCo-G4-tau50-BF16",
+      "method": "dc_stream_diloco",
+      "n_workers": 4,
+      "final_val_loss": 2.89521,
+      "best_val_loss": 2.89521,
+      "delta_vs_ddp_m4": 0.12903,
+      "delta_vs_diloco_h200": 0.01256,
+      "delta_vs_loop1_stale1": -0.40807,
+      "total_comm_bytes": 703680.0,
+      "comm_reduction_vs_ddp_m4": 200.0,
+      "sync_events": 40,
+      "steps_to_2p95": 951.7,
+      "meta": {
+        "H": 200,
+        "n_groups": 4,
+        "tau_steps": 50,
+        "delay_rounds": 0,
+        "dc_lambda": 0.15,
+        "merge_gamma": 0.85,
+        "mu_eff": 0.9,
+        "outer_comp": "none",
+        "non_iid_skew": 0.0
+      }
+    },
+    {
+      "name": "DC-StreamDiLoCo-G4-tau50-HadamardAda",
+      "method": "dc_stream_diloco",
+      "n_workers": 4,
+      "final_val_loss": 2.89483,
+      "best_val_loss": 2.89483,
+      "delta_vs_ddp_m4": 0.12865,
+      "delta_vs_diloco_h200": 0.01218,
+      "delta_vs_loop1_stale1": -0.40845,
+      "total_comm_bytes": 122152.5,
+      "comm_reduction_vs_ddp_m4": 1152.13,
+      "sync_events": 40,
+      "steps_to_2p95": 952.4,
+      "meta": {
+        "H": 200,
+        "n_groups": 4,
+        "tau_steps": 50,
+        "delay_rounds": 0,
+        "dc_lambda": 0.15,
+        "merge_gamma": 0.85,
+        "mu_eff": 0.9,
+        "outer_comp": "hadamard_adaptive",
+        "non_iid_skew": 0.0
+      }
+    },
+    {
+      "name": "DC-StreamDiLoCo-G1-stale1-fixed",
+      "method": "dc_stream_diloco",
+      "n_workers": 4,
+      "final_val_loss": 2.90613,
+      "best_val_loss": 2.90613,
+      "delta_vs_ddp_m4": 0.13995,
+      "delta_vs_diloco_h200": 0.02348,
+      "delta_vs_loop1_stale1": -0.39715,
+      "total_comm_bytes": 703680.0,
+      "comm_reduction_vs_ddp_m4": 200.0,
+      "sync_events": 10,
+      "steps_to_2p95": 1282.4,
+      "meta": {
+        "H": 200,
+        "n_groups": 1,
+        "tau_steps": 200,
+        "delay_rounds": 1,
+        "dc_lambda": 0.15,
+        "merge_gamma": 0.85,
+        "mu_eff": 0.7129,
+        "outer_comp": "none",
+        "non_iid_skew": 0.0
+      }
+    },
+    {
+      "name": "DC-StreamDiLoCo-G1-stale2-stress",
+      "method": "dc_stream_diloco",
+      "n_workers": 4,
+      "final_val_loss": 3.74085,
+      "best_val_loss": 3.04491,
+      "delta_vs_ddp_m4": 0.97467,
+      "delta_vs_diloco_h200": 0.8582,
+      "delta_vs_loop1_stale1": 0.43757,
+      "total_comm_bytes": 703680.0,
+      "comm_reduction_vs_ddp_m4": 200.0,
+      "sync_events": 10,
+      "steps_to_2p95": null,
+      "meta": {
+        "H": 200,
+        "n_groups": 1,
+        "tau_steps": 400,
+        "delay_rounds": 2,
+        "dc_lambda": 0.15,
+        "merge_gamma": 0.85,
+        "mu_eff": 0.5581,
+        "outer_comp": "none",
+        "non_iid_skew": 0.0
+      }
+    },
+    {
+      "name": "DC-StreamDiLoCo-G1-stale3-stress",
+      "method": "dc_stream_diloco",
+      "n_workers": 4,
+      "final_val_loss": 4.36544,
+      "best_val_loss": 3.00693,
+      "delta_vs_ddp_m4": 1.59926,
+      "delta_vs_diloco_h200": 1.48279,
+      "delta_vs_loop1_stale1": 1.06216,
+      "total_comm_bytes": 703680.0,
+      "comm_reduction_vs_ddp_m4": 200.0,
+      "sync_events": 10,
+      "steps_to_2p95": null,
+      "meta": {
+        "H": 200,
+        "n_groups": 1,
+        "tau_steps": 600,
+        "delay_rounds": 3,
+        "dc_lambda": 0.15,
+        "merge_gamma": 0.85,
+        "mu_eff": 0.4586,
+        "outer_comp": "none",
+        "non_iid_skew": 0.0
+      }
+    },
+    {
+      "name": "DC-StreamDiLoCo-G1-stale4-stress",
+      "method": "dc_stream_diloco",
+      "n_workers": 4,
+      "final_val_loss": 7.17072,
+      "best_val_loss": 2.98079,
+      "delta_vs_ddp_m4": 4.40454,
+      "delta_vs_diloco_h200": 4.28807,
+      "delta_vs_loop1_stale1": 3.86744,
+      "total_comm_bytes": 703680.0,
+      "comm_reduction_vs_ddp_m4": 200.0,
+      "sync_events": 10,
+      "steps_to_2p95": null,
+      "meta": {
+        "H": 200,
+        "n_groups": 1,
+        "tau_steps": 800,
+        "delay_rounds": 4,
+        "dc_lambda": 0.15,
+        "merge_gamma": 0.85,
+        "mu_eff": 0.3892,
+        "outer_comp": "none",
+        "non_iid_skew": 0.0
+      }
+    },
+    {
+      "name": "DC-StreamDiLoCo-G4-nonIID-40",
+      "method": "dc_stream_diloco",
+      "n_workers": 4,
+      "final_val_loss": 2.95503,
+      "best_val_loss": 2.95503,
+      "delta_vs_ddp_m4": 0.18885,
+      "delta_vs_diloco_h200": 0.07238,
+      "delta_vs_loop1_stale1": -0.34825,
+      "total_comm_bytes": 703680.0,
+      "comm_reduction_vs_ddp_m4": 200.0,
+      "sync_events": 40,
+      "steps_to_2p95": null,
+      "meta": {
+        "H": 200,
+        "n_groups": 4,
+        "tau_steps": 50,
+        "delay_rounds": 0,
+        "dc_lambda": 0.15,
+        "merge_gamma": 0.85,
+        "mu_eff": 0.9,
+        "outer_comp": "none",
+        "non_iid_skew": 0.4
+      }
+    },
+    {
+      "name": "DC-StreamDiLoCo-G4-nonIID-80",
+      "method": "dc_stream_diloco",
+      "n_workers": 4,
+      "final_val_loss": 3.07217,
+      "best_val_loss": 3.05442,
+      "delta_vs_ddp_m4": 0.30599,
+      "delta_vs_diloco_h200": 0.18952,
+      "delta_vs_loop1_stale1": -0.23111,
+      "total_comm_bytes": 703680.0,
+      "comm_reduction_vs_ddp_m4": 200.0,
+      "sync_events": 40,
+      "steps_to_2p95": null,
+      "meta": {
+        "H": 200,
+        "n_groups": 4,
+        "tau_steps": 50,
+        "delay_rounds": 0,
+        "dc_lambda": 0.15,
+        "merge_gamma": 0.85,
+        "mu_eff": 0.9,
+        "outer_comp": "none",
+        "non_iid_skew": 0.8
+      }
+    },
+    {
+      "name": "DC-StreamDiLoCo-G4-nonIID-95",
+      "method": "dc_stream_diloco",
+      "n_workers": 4,
+      "final_val_loss": 3.34298,
+      "best_val_loss": 3.2225,
+      "delta_vs_ddp_m4": 0.5768,
+      "delta_vs_diloco_h200": 0.46033,
+      "delta_vs_loop1_stale1": 0.0397,
+      "total_comm_bytes": 703680.0,
+      "comm_reduction_vs_ddp_m4": 200.0,
+      "sync_events": 40,
+      "steps_to_2p95": null,
+      "meta": {
+        "H": 200,
+        "n_groups": 4,
+        "tau_steps": 50,
+        "delay_rounds": 0,
+        "dc_lambda": 0.15,
+        "merge_gamma": 0.85,
+        "mu_eff": 0.9,
+        "outer_comp": "none",
+        "non_iid_skew": 0.95
+      }
+    },
+    {
+      "name": "Hadamard-DiLoCo-Ada4_2-EF",
+      "method": "hadamard_demo_diloco",
+      "n_workers": 4,
+      "final_val_loss": 2.88355,
+      "best_val_loss": 2.88355,
+      "delta_vs_ddp_m4": 0.11737,
+      "delta_vs_diloco_h200": 0.0009,
+      "delta_vs_loop1_stale1": -0.41973,
+      "total_comm_bytes": 122152.5,
+      "comm_reduction_vs_ddp_m4": 1152.13,
+      "sync_events": 10,
+      "steps_to_2p95": 956.5,
+      "meta": {
+        "H": 200,
+        "high_bits": 4,
+        "low_bits": 2,
+        "fixed_bits_override": null,
+        "use_hadamard": true,
+        "use_error_feedback": true,
+        "mean_eff_bits_per_param": 3.199,
+        "island_speed_factors": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "use_optimal_weights": true
+      }
+    },
+    {
+      "name": "Hadamard-DiLoCo-INT2-EF",
+      "method": "hadamard_demo_diloco",
+      "n_workers": 4,
+      "final_val_loss": 2.88549,
+      "best_val_loss": 2.88549,
+      "delta_vs_ddp_m4": 0.11931,
+      "delta_vs_diloco_h200": 0.00284,
+      "delta_vs_loop1_stale1": -0.41779,
+      "total_comm_bytes": 99030.0,
+      "comm_reduction_vs_ddp_m4": 1421.15,
+      "sync_events": 10,
+      "steps_to_2p95": 956.8,
+      "meta": {
+        "H": 200,
+        "high_bits": 4,
+        "low_bits": 2,
+        "fixed_bits_override": 2,
+        "use_hadamard": true,
+        "use_error_feedback": true,
+        "mean_eff_bits_per_param": 2.312,
+        "island_speed_factors": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "use_optimal_weights": true
+      }
+    },
+    {
+      "name": "Raw-DiLoCo-INT2-noWHT-EF",
+      "method": "hadamard_demo_diloco",
+      "n_workers": 4,
+      "final_val_loss": 2.88551,
+      "best_val_loss": 2.88551,
+      "delta_vs_ddp_m4": 0.11933,
+      "delta_vs_diloco_h200": 0.00286,
+      "delta_vs_loop1_stale1": -0.41777,
+      "total_comm_bytes": 99030.0,
+      "comm_reduction_vs_ddp_m4": 1421.15,
+      "sync_events": 10,
+      "steps_to_2p95": 977.9,
+      "meta": {
+        "H": 200,
+        "high_bits": 4,
+        "low_bits": 2,
+        "fixed_bits_override": 2,
+        "use_hadamard": false,
+        "use_error_feedback": true,
+        "mean_eff_bits_per_param": 2.312,
+        "island_speed_factors": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "use_optimal_weights": true
+      }
+    },
+    {
+      "name": "Raw-DiLoCo-1bit-noWHT-noEF",
+      "method": "hadamard_demo_diloco",
+      "n_workers": 4,
+      "final_val_loss": 2.91066,
+      "best_val_loss": 2.91066,
+      "delta_vs_ddp_m4": 0.14448,
+      "delta_vs_diloco_h200": 0.02801,
+      "delta_vs_loop1_stale1": -0.39262,
+      "total_comm_bytes": 55050.0,
+      "comm_reduction_vs_ddp_m4": 2556.51,
+      "sync_events": 10,
+      "steps_to_2p95": 1290.0,
+      "meta": {
+        "H": 200,
+        "high_bits": 4,
+        "low_bits": 2,
+        "fixed_bits_override": 1,
+        "use_hadamard": false,
+        "use_error_feedback": false,
+        "mean_eff_bits_per_param": 1.312,
+        "island_speed_factors": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "use_optimal_weights": true
+      }
+    },
+    {
+      "name": "Hadamard-DiLoCo-HetStraggler-OptW",
+      "method": "hadamard_demo_diloco",
+      "n_workers": 4,
+      "final_val_loss": 2.88987,
+      "best_val_loss": 2.88987,
+      "delta_vs_ddp_m4": 0.12369,
+      "delta_vs_diloco_h200": 0.00722,
+      "delta_vs_loop1_stale1": -0.41341,
+      "total_comm_bytes": 122152.5,
+      "comm_reduction_vs_ddp_m4": 1152.13,
+      "sync_events": 10,
+      "steps_to_2p95": 1022.2,
+      "meta": {
+        "H": 200,
+        "high_bits": 4,
+        "low_bits": 2,
+        "fixed_bits_override": null,
+        "use_hadamard": true,
+        "use_error_feedback": true,
+        "mean_eff_bits_per_param": 3.199,
+        "island_speed_factors": [
+          0.5,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "use_optimal_weights": true
+      }
+    },
+    {
+      "name": "Hadamard-DiLoCo-HetStraggler-UniW",
+      "method": "hadamard_demo_diloco",
+      "n_workers": 4,
+      "final_val_loss": 2.89491,
+      "best_val_loss": 2.89491,
+      "delta_vs_ddp_m4": 0.12873,
+      "delta_vs_diloco_h200": 0.01226,
+      "delta_vs_loop1_stale1": -0.40837,
+      "total_comm_bytes": 122152.5,
+      "comm_reduction_vs_ddp_m4": 1152.13,
+      "sync_events": 10,
+      "steps_to_2p95": 1082.7,
+      "meta": {
+        "H": 200,
+        "high_bits": 4,
+        "low_bits": 2,
+        "fixed_bits_override": null,
+        "use_hadamard": true,
+        "use_error_feedback": true,
+        "mean_eff_bits_per_param": 3.199,
+        "island_speed_factors": [
+          0.5,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "use_optimal_weights": false
+      }
+    }
+  ],
+  "analytical_and_systems": {
+    "stability_spectral_radius": [
+      {
+        "tau_rounds": 0,
+        "rho_naive_nesterov": 0.82158,
+        "rho_dc_exact": 0.82158,
+        "rho_dc_23pct_mismatch": 0.82158,
+        "rho_dc_damped_23pct_mismatch": 0.82158
+      },
+      {
+        "tau_rounds": 1,
+        "rho_naive_nesterov": 0.99861,
+        "rho_dc_exact": 0.82158,
+        "rho_dc_23pct_mismatch": 0.85674,
+        "rho_dc_damped_23pct_mismatch": 0.7634
+      },
+      {
+        "tau_rounds": 2,
+        "rho_naive_nesterov": 1.12593,
+        "rho_dc_exact": 0.82158,
+        "rho_dc_23pct_mismatch": 0.90201,
+        "rho_dc_damped_23pct_mismatch": 0.73822
+      },
+      {
+        "tau_rounds": 3,
+        "rho_naive_nesterov": 1.17045,
+        "rho_dc_exact": 0.82158,
+        "rho_dc_23pct_mismatch": 0.9334,
+        "rho_dc_damped_23pct_mismatch": 0.75371
+      },
+      {
+        "tau_rounds": 4,
+        "rho_naive_nesterov": 1.18358,
+        "rho_dc_exact": 0.82158,
+        "rho_dc_23pct_mismatch": 0.94884,
+        "rho_dc_damped_23pct_mismatch": 0.78248
+      },
+      {
+        "tau_rounds": 5,
+        "rho_naive_nesterov": 1.18474,
+        "rho_dc_exact": 0.82158,
+        "rho_dc_23pct_mismatch": 0.95406,
+        "rho_dc_damped_23pct_mismatch": 0.81153
+      }
+    ],
+    "quantization_mse_outlier_int4": {
+      "coherence_raw": 26.677332812892082,
+      "coherence_wht": 5.35337425225778,
+      "mse_raw": 0.18400453374412712,
+      "mse_wht": 0.03387802272351195,
+      "mse_reduction_ratio": 5.431383503277028
+    },
+    "quantization_mse_outlier_int2": {
+      "coherence_raw": 26.677332812892082,
+      "coherence_wht": 5.35337425225778,
+      "mse_raw": 7.812043029156629,
+      "mse_wht": 0.7525328099299295,
+      "mse_reduction_ratio": 10.380999906016099
+    },
+    "quantization_mse_gaussian_int2": {
+      "coherence_raw": 7.036129392089764,
+      "coherence_wht": 6.963286803560834,
+      "mse_raw": 0.2664818120264194,
+      "mse_wht": 0.25818595717640996,
+      "mse_reduction_ratio": 1.0321313170581976
+    },
+    "optimal_heterogeneous_weights": {
+      "weights": [
+        0.0442,
+        0.3136,
+        0.3136,
+        0.3285
+      ],
+      "var_optimal": 0.034497,
+      "var_uniform": 0.069062,
+      "variance_reduction_ratio": 2.002
+    },
+    "theorem2_1g_10g_100g_overlap": {
+      "group_comm_s": 7.698,
+      "overlap_window_s": 38.659,
+      "hidden_fraction": 1.0
+    },
+    "heterogeneous_wan_wallclock": {
+      "het_wan_1g_10g_100g": [
+        {
+          "method": "SyncDDP (BF16, ring, barrier)",
+          "topology_name": "het_wan_1g_10g_100g",
+          "total_wall_s": 338070.2418535898,
+          "compute_s": 1546.3550561797751,
+          "exposed_comm_s": 335697.6574881103,
+          "straggler_wait_s": 826.2293092997046,
+          "codec_overhead_s": 0.0,
+          "comm_hidden_pct": 0.29852167000680163,
+          "mfu_effective_ratio": 0.004574064394728551,
+          "speedup_vs_ddp": 1.0
+        },
+        {
+          "method": "DiLoCo-BF16 (H=200, ring, barrier)",
+          "topology_name": "het_wan_1g_10g_100g",
+          "total_wall_s": 4063.6505546387307,
+          "compute_s": 1546.3550561797751,
+          "exposed_comm_s": 1683.5139413731358,
+          "straggler_wait_s": 832.2352020296396,
+          "codec_overhead_s": 1.5463550561797752,
+          "comm_hidden_pct": 0.0,
+          "mfu_effective_ratio": 0.38053347240071683,
+          "speedup_vs_ddp": 83.19372871953186
+        },
+        {
+          "method": "DiLoCo-INT4-EF (H=200, ring, barrier)",
+          "topology_name": "het_wan_1g_10g_100g",
+          "total_wall_s": 2857.4758150703888,
+          "compute_s": 1546.3550561797751,
+          "exposed_comm_s": 475.79284674861464,
+          "straggler_wait_s": 832.2352020296396,
+          "codec_overhead_s": 3.0927101123595504,
+          "comm_hidden_pct": 0.0,
+          "mfu_effective_ratio": 0.5411612052932401,
+          "speedup_vs_ddp": 118.31079726750444
+        },
+        {
+          "method": "DC-StreamDiLoCo (G=4, tau=50, ring, BF16)",
+          "topology_name": "het_wan_1g_10g_100g",
+          "total_wall_s": 2665.4428185030206,
+          "compute_s": 1546.3550561797751,
+          "exposed_comm_s": 283.7598501812462,
+          "straggler_wait_s": 832.2352020296396,
+          "codec_overhead_s": 3.0927101123595504,
+          "comm_hidden_pct": 82.86192056096343,
+          "mfu_effective_ratio": 0.5801494016098409,
+          "speedup_vs_ddp": 126.83455053200447
+        },
+        {
+          "method": "DC-StreamDiLoCo + HadamardAda (G=4, tau=50, ring)",
+          "topology_name": "het_wan_1g_10g_100g",
+          "total_wall_s": 2384.775678434134,
+          "compute_s": 1546.3550561797751,
+          "exposed_comm_s": 0.0,
+          "straggler_wait_s": 832.2352020296396,
+          "codec_overhead_s": 6.185420224719101,
+          "comm_hidden_pct": 100.0,
+          "mfu_effective_ratio": 0.6484278878569939,
+          "speedup_vs_ddp": 141.76186251428473
+        },
+        {
+          "method": "DC-Stream + HadamardAda + StarPS + OptW (full Loop-2)",
+          "topology_name": "het_wan_1g_10g_100g",
+          "total_wall_s": 1557.2576515885169,
+          "compute_s": 1546.3550561797751,
+          "exposed_comm_s": 0.0,
+          "straggler_wait_s": 3.1708201278428305,
+          "codec_overhead_s": 7.731775280898876,
+          "comm_hidden_pct": 100.0,
+          "mfu_effective_ratio": 0.9929988493569961,
+          "speedup_vs_ddp": 217.09332524950727
+        }
+      ],
+      "het_wan_2g_10g_symcomp": [
+        {
+          "method": "SyncDDP (BF16, ring, barrier)",
+          "topology_name": "het_wan_2g_10g_symcomp",
+          "total_wall_s": 169135.68177170222,
+          "compute_s": 1546.3550561797751,
+          "exposed_comm_s": 167525.1319370862,
+          "straggler_wait_s": 64.19477843625398,
+          "codec_overhead_s": 0.0,
+          "comm_hidden_pct": 0.5964096716358336,
+          "mfu_effective_ratio": 0.00914268970321136,
+          "speedup_vs_ddp": 1.0
+        },
+        {
+          "method": "DiLoCo-BF16 (H=200, ring, barrier)",
+          "topology_name": "het_wan_2g_10g_symcomp",
+          "total_wall_s": 2395.052574225484,
+          "compute_s": 1546.3550561797751,
+          "exposed_comm_s": 842.6513136180153,
+          "straggler_wait_s": 4.499849371513847,
+          "codec_overhead_s": 1.5463550561797752,
+          "comm_hidden_pct": 0.0,
+          "mfu_effective_ratio": 0.6456455581898188,
+          "speedup_vs_ddp": 70.61877621888847
+        },
+        {
+          "method": "DiLoCo-INT4-EF (H=200, ring, barrier)",
+          "topology_name": "het_wan_2g_10g_symcomp",
+          "total_wall_s": 1793.146093275011,
+          "compute_s": 1546.3550561797751,
+          "exposed_comm_s": 239.19847761136253,
+          "straggler_wait_s": 4.499849371513847,
+          "codec_overhead_s": 3.0927101123595504,
+          "comm_hidden_pct": 0.0,
+          "mfu_effective_ratio": 0.8623698102342038,
+          "speedup_vs_ddp": 94.32342540634376
+        },
+        {
+          "method": "DC-StreamDiLoCo (G=4, tau=50, ring, BF16)",
+          "topology_name": "het_wan_2g_10g_symcomp",
+          "total_wall_s": 1557.0296606075303,
+          "compute_s": 1546.3550561797751,
+          "exposed_comm_s": 3.0820449438816726,
+          "straggler_wait_s": 4.499849371513847,
+          "codec_overhead_s": 3.0927101123595504,
+          "comm_hidden_pct": 99.63122382114591,
+          "mfu_effective_ratio": 0.9931442510712416,
+          "speedup_vs_ddp": 108.6271418270272
+        },
+        {
+          "method": "DC-StreamDiLoCo + HadamardAda (G=4, tau=50, ring)",
+          "topology_name": "het_wan_2g_10g_symcomp",
+          "total_wall_s": 1557.040325776008,
+          "compute_s": 1546.3550561797751,
+          "exposed_comm_s": 0.0,
+          "straggler_wait_s": 4.499849371513847,
+          "codec_overhead_s": 6.185420224719101,
+          "comm_hidden_pct": 100.0,
+          "mfu_effective_ratio": 0.99313744838888,
+          "speedup_vs_ddp": 108.62639777001746
+        },
+        {
+          "method": "DC-Stream + HadamardAda + StarPS + OptW (full Loop-2)",
+          "topology_name": "het_wan_2g_10g_symcomp",
+          "total_wall_s": 1558.5866808321878,
+          "compute_s": 1546.3550561797751,
+          "exposed_comm_s": 0.0,
+          "straggler_wait_s": 4.499849371513847,
+          "codec_overhead_s": 7.731775280898876,
+          "comm_hidden_pct": 100.0,
+          "mfu_effective_ratio": 0.9921521049789277,
+          "speedup_vs_ddp": 108.51862386081366
+        }
+      ]
+    }
+  }
+}

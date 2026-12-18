@@ -1,49 +1,93 @@
 {
   "schema_version": "1.0",
   "lab": "mla-nsa-attention-lab",
-  "audit_sections": [
-    "Section 4.1",
-    "Section 4.2",
-    "Section 4.3"
-  ],
-  "date_verified": "2026-12-18",
-  "verification_command": "python3 verify.py && python3 -m pytest -q tests/test_attention_lab.py",
-  "verification_commands": [
-    "python3 verify.py",
-    "python3 -m pytest -q tests/test_attention_lab.py",
-    "python3 run_benchmarks.py"
-  ],
-  "hardware_or_sim_regime": "Exact NumPy fp64/fp32 MLA/NSA/GQA/SWA parity + H100-SXM5-80GB & B200-SXM-192GB decode roofline (L=4K..512K, B=1..128, 64Q/8KV, d_h=128, BF16) + 4K out-of-window NIAH & multi-needle stress suite",
-  "exactness_contract": "7/7 pytest checks + verify.py PASS in <0.5s: MLA absorbed vs naive fp64 max_abs_err=8.33e-16, fp32 max_abs_err=1.67e-07 (<1e-5), Hybrid MLA+NSA full-coverage reduction max_abs_err=0.0",
-  "verified_claims": {
-    "mla_absorbed_vs_naive_fp64_max_abs_err": 8.327e-16,
-    "mla_absorbed_vs_naive_fp32_max_abs_err": 1.666e-07,
-    "hybrid_full_coverage_max_abs_err": 0.0,
-    "kv_bytes_per_tok_mha": 32768,
-    "kv_bytes_per_tok_gqa8": 4096,
-    "kv_bytes_per_tok_mla": 1152,
-    "kv_bytes_per_tok_hybrid_mla_nsa": 1224,
-    "mla_kv_compression_vs_mha": 28.44,
-    "mla_kv_compression_vs_gqa8": 3.56,
-    "hybrid_mla_nsa_kv_compression_vs_gqa8": 3.35,
-    "gqa8_attn_arithmetic_intensity_flops_per_byte": 8.0,
-    "mla_absorbed_attn_arithmetic_intensity_flops_per_byte": 120.89,
-    "mla_naive_materialized_slowdown_vs_gqa8": 13.90,
-    "mla_naive_materialized_slowdown_vs_absorbed": 49.40,
-    "coupled_rope_commutator_rel_frobenius_err": 1.0921,
-    "coupled_rope_attempt_b_max_abs_logit_err": 3.9892,
-    "ungrouped_nsa_gqa8_hbm_amplification_rho0": 7.15,
-    "ungrouped_nsa_gqa8_hbm_amplification_rho03": 5.85,
-    "nsa_gqa8_attn_speedup_vs_gqa8_128k": 13.48,
-    "hybrid_mla_nsa_1g_attn_speedup_vs_gqa8_128k": 47.91,
-    "hybrid_mla_nsa_1g_attn_speedup_vs_gqa8_512k": 54.34,
-    "hybrid_mla_nsa_1g_full_layer_speedup_vs_gqa8_128k_b128_h100": 41.64,
-    "swa_out_of_window_niah_recall": 0.0,
-    "nsa_salient_pool_niah_recall": 1.0,
-    "nsa_salient_pool_niah_output_cosine": 0.9999,
-    "hybrid_mla_nsa_1g_niah_recall": 1.0,
-    "hybrid_mla_nsa_1g_niah_output_cosine": 0.9915,
-    "multi_needle_tight_budget_1group_recall": 0.5,
-    "multi_needle_tight_budget_4group_recall": 1.0
-  }
+  "audit_section": "Sec 4.1-4.3",
+  "verify_command": "python3 mla-nsa-attention-lab/verify.py",
+  "exactness_contract": "Exact FP64 parity (<1e-12 MLA absorption, 7.22e-16 tiled online-softmax BLOCK_M=64/128 BLOCK_N=64), FP32 parity (<1e-5), 0 RoPE-Bound upper-bound violations across all (head, block) pairs, 0 Lean 4 sorry/axioms in proofs.lean",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Absorbed MLA (DeepSeek-V2/V3)",
+      "verdict": "PROMISING",
+      "metric": "1,152 B/tok/layer (28.44x vs MHA, 3.56x vs GQA-8); AI 8.0 -> 120.89 F/B (15.11x); exact 3.56x decode speedup on H100 & B200; parity 8.33e-16 (fp64), 1.67e-07 (fp32)",
+      "regime": "64Q/8KV, d_h=128, d_c=512, d_rope=64, BF16, H100/B200 decode L=4K..1M"
+    },
+    {
+      "id": "C2",
+      "pathway": "Hardware-Aligned NSA (GQA-8 Group-Shared)",
+      "verdict": "PROMISING",
+      "metric": "13.48x (128K) and 15.28x (512K) attention decode speedup vs GQA-8; 1.00 out-of-window NIAH recall (0.9999 cos); +6.25% KV overhead (4,352 B/tok)",
+      "regime": "GQA-8, l=32, d=16, l'=64, top_n=16, w=512, H100/B200 decode"
+    },
+    {
+      "id": "C3",
+      "pathway": "Hybrid MLA + NSA (1G & 4G Subgroups)",
+      "verdict": "PROMISING",
+      "metric": "1,224 B/tok/layer (3.35x smaller than GQA-8; 82.1 GB @ 128K B=8 fits single B200-192GB); 47.91x (128K) / 54.34x (512K) attention speedup vs GQA-8; 1.00 NIAH recall",
+      "regime": "64Q latent-space 3-branch sparse decode, 128K-512K on H100/B200"
+    },
+    {
+      "id": "C4",
+      "pathway": "Fused 2-Stage Tiled Online-Softmax MLA+NSA (Loop 2)",
+      "verdict": "PROMISING",
+      "metric": "7.22e-16 fp64 / 8.36e-07 fp32 parity (BLOCK_M=64/128, BLOCK_N=64); 116.0 regs/thread (<168 cliff, 0B spill), 128.0 KB SMEM (<228 KB); 39.90x (128K) to 47.92x (1M) speedup vs GQA-8 on H100/B200",
+      "regime": "H100-SXM5 & B200-SXM, L=128K..1M, B=8, d_c_tile=256, 2-stage TMA"
+    },
+    {
+      "id": "C5",
+      "pathway": "AdaGroup-MLA-NSA Spectral Water-Filling Routing (Novel Method 1)",
+      "verdict": "PROMISING",
+      "metric": "1.00 recall on 4-, 8-, and 16-needle retrieval in 5, 9, and 17 unique HBM blocks, cutting HBM block reads by 26.1%-54.5% vs Fixed-4G/8G/16G at equal 1.00 recall",
+      "regime": "64Q skewed/scattered multi-needle retrieval, L=8K, G <= G*=16"
+    },
+    {
+      "id": "C6",
+      "pathway": "RoPE-Bound-NSA Phase-Invariant Block Envelope (Novel Method 2)",
+      "verdict": "PROMISING",
+      "metric": "1.00 recall (0.00 FN, 0 upper-bound violations across 1,024+ pairs) across B=16..256 vs MeanPool collapse (0.62 @ B=64, 0.50 @ B=128..256), with 0.531 B/tok (0.0461%) metadata overhead at B=64",
+      "regime": "Decoupled-RoPE d_rope=64, F=8 frequency bands, B in {16, 32, 64, 128, 256}"
+    },
+    {
+      "id": "C7",
+      "pathway": "Naive Materialized MLA (No Absorption)",
+      "verdict": "NOT_PROMISING",
+      "metric": "13.9x slower than GQA-8 (0.07x) and 49.4x slower than Absorbed MLA on H100 (17,831 us vs 361 us @ 128K, B=8); AI spikes to 14,599 F/B (compute-bound)",
+      "regime": "Decode without matrix absorption, H100/B200"
+    },
+    {
+      "id": "C8",
+      "pathway": "Coupled (Un-Decoupled) RoPE in MLA",
+      "verdict": "NOT_PROMISING",
+      "metric": "Commutator rel. Frobenius err 1.0921; naive absorption incurs 2.93-3.99 max abs logit err (0.44-0.65 cosine)",
+      "regime": "Any MLA layer attempting single-matrix query absorption with coupled RoPE"
+    },
+    {
+      "id": "C9",
+      "pathway": "Per-Head Ungrouped NSA & Unclamped AdaGroup (G > G*)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Ungrouped GQA-8 amplifies HBM loads 5.85x-7.15x (0.84x slower than GQA-8 @ 4K); unclamped AdaGroup on isotropic queries explodes to G=64 -> 58.5x HBM amplification & 6.25% WGMMA efficiency",
+      "regime": "GQA-8 ungrouped or MLA adaptive clustering with G > G*=16 (WGMMA saturation breaks at G > 4)"
+    },
+    {
+      "id": "C10",
+      "pathway": "Pure Sliding-Window Attention (SWA-512/4K)",
+      "verdict": "NOT_PROMISING",
+      "metric": "0.00 out-of-window NIAH recall, 0.0000 needle mass, -0.0456 output cosine vs exact dense attention",
+      "regime": "Out-of-window retrieval (needle distance > W)"
+    },
+    {
+      "id": "C11",
+      "pathway": "Mean-Pooled RoPE Block Compression at B >= 64 (Loop 2 Falsification)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Dirichlet kernel cancels 98.20% (B=64) to 99.41% (B=256) of high-freq RoPE norm; recall collapses to 0.62 (B=64) and 0.50 (B=128..256)",
+      "regime": "Block compression B >= 64 with decoupled RoPE single-token needles"
+    },
+    {
+      "id": "C12",
+      "pathway": "Naive Single-Kernel 3-Branch MLA+NSA Fusion (Loop 2 Falsification)",
+      "verdict": "NOT_PROMISING",
+      "metric": "310.7 regs/thread (>168 Hopper cliff & >255 HW limit, 224 B/thread local spills) + 392.0 KB SMEM (>228 KB); 7.9x slower than 2-Stage Fusion (254.7 us vs 32.1 us @ 128K H100)",
+      "regime": "Single CTA holding 3 live FP32 accumulators (BLOCK_M=64, d_c=512) on H100/B200"
+    }
+  ]
 }
