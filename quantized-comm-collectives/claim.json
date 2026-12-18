@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "lab": "quantized-comm-collectives",
+  "audit_section": "Sec 4.6, 5.2",
+  "verify_command": "python3 quantized-comm-collectives/verify.py",
+  "exactness_contract": "Exact FP64 parity (<1e-13) for block Walsh-Hadamard orthonormality/invertibility; exact FP64 telescoping error-feedback conservation (<1e-12, observed 1.07e-14 over T=40 steps); exact Ring/SHARP volume ratio (<1e-12); pure Lean 4.36.0 core proofs (5 theorems, 0 sorry, 0 custom axioms); lossy quantized collectives evaluated by exact SNR (dB), MSE ratio, and multi-step SGD loss vs. FP64 exact reference.",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "HR-EF-AllReduce (Hadamard-Rotated Residual-EF Hierarchical 2D INT4/FP8 Collective)",
+      "verdict": "PROMISING",
+      "metric": "O(1) (1 round) inter-node quantization; 11.94x-12.69x lower MSE than unrotated Direct-INT4 and 266x-2080x lower MSE than Hop-Ring-INT4 on +/-12 sigma outlier gradients (30.01-38.82 dB SNR); 3.77x IB traffic reduction (4.0x raw payload); 1.50x-1.61x faster than Hier-2D-BF16 and 7.71x-8.59x faster than Ring-BF16 at M=256 MB (P=32..256); exact EF conservation 1.07e-14",
+      "regime": "Bandwidth-bound multi-node collectives (M > M* ~ 3.4-4.5 MB, P in {32, 64, 256}, 8x NVLink + 400G NDR IB)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Asym-Q-A2A (Adaptive Precision INT4/FP8-Had Dispatch + BF16 or FP8-E5M2+1%Outlier Combine)",
+      "verdict": "PROMISING",
+      "metric": "INT4-Had+FP8-E5M2+1%BF16 cuts total MoE A2A traffic 2.54x (2.02x faster at P=64, 32 MB: 608.4 us vs 1230.4 us) while beating INT4-Sym by +7.05 dB BulkSNR (15.77 vs 8.71 dB); INT4-Had+BF16 beats Reversed-Asym by +6.61 dB BulkSNR at identical 1.58x bit budget; FP8-E4M3-Had+BF16 achieves 31.40 dB SNR (+4.41 dB over FP8-E4M3-Tensor-Sym)",
+      "regime": "MoE top-k All-to-All with post-RMSNorm dispatch and heavy-tailed +/-12 sigma post-FFN combine outputs"
+    },
+    {
+      "id": "C3",
+      "pathway": "SHARP In-Network Reduction + NVSHMEM Zero-Copy (BF16 / FP8)",
+      "verdict": "PROMISING",
+      "metric": "Exact 1x inter-node wire volume vs Ring's 2(N-1)/N (1.50x-1.94x IB volume reduction at P=32..256); SHARP+NVSHMEM-BF16 is 3.21x faster than Hier-2D-BF16 on latency-bound 64 KB messages at P=256 (15.43 us vs 49.57 us); SHARP+NVSHMEM-FP8 reaches 1466.3 us at P=256, 256 MB (1.63x over Hier-2D-BF16, 8.69x over Ring-BF16)",
+      "regime": "InfiniBand switches with SHARP hardware offload + NVSHMEM kernel-initiated messaging across all message sizes"
+    },
+    {
+      "id": "C4",
+      "pathway": "Naive Hop-by-Hop Re-Quantized Ring AllReduce (INT4)",
+      "verdict": "NOT_PROMISING",
+      "metric": "P-1 sequential quantization rounds (31-255 rounds) amplify error variance >=31x and collapse SNR to 5.64-6.00 dB at P>=32 on +/-12 sigma outliers (266x-2080x worse MSE than HR-EF-AllReduce)",
+      "regime": "Falsified for all P >= 32 (breaks_at: P = 32, 31 sequential re-quantizations)"
+    },
+    {
+      "id": "C5",
+      "pathway": "Quantized Collectives on Latency-Bound Tiny Messages (M <= 256 KB)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Net slowdown of 0.73x-0.84x vs uncompressed Hier-2D-BF16 at M=64 KB (34.83-58.85 us vs 25.50-49.57 us) because 12 us quant/FWHT kernel overhead exceeds IB wire-time savings below M* = 3.42-4.47 MB",
+      "regime": "Falsified for all M < M* (breaks_at: M <= 256 KB strictly slower across all P in {32, 64, 256})"
+    },
+    {
+      "id": "C6",
+      "pathway": "Symmetric INT4 / Per-Tensor FP8-E4M3 MoE All-to-All Combine",
+      "verdict": "NOT_PROMISING",
+      "metric": "INT4-Sym collapses MoE bulk-channel SNR to 8.71 dB (overall 11.60 dB) due to unnormalized +/-12 sigma post-FFN outlier channels crushing bulk quantization resolution; Reversed-Asym (BF16+INT4) similarly collapses to 9.58 dB BulkSNR",
+      "regime": "Falsified on heavy-tailed MoE expert combine outputs (breaks_at: >=1% channels at +/-12 sigma)"
+    },
+    {
+      "id": "C7",
+      "pathway": "Quantized INT4 AllReduce Without Error Feedback on Small/Biased Gradients",
+      "verdict": "NOT_PROMISING",
+      "metric": "Complete convergence stall: retains 97.1% of initial loss (0.03115 vs init 0.03208, 44.7x worse than HR-EF-INT4's 0.000698) because bulk gradients fall below outlier-inflated INT4 half-LSB and round to zero",
+      "regime": "Falsified whenever |grad_bulk| < 0.5 * amax / 7 (breaks_at: +/-12 sigma outlier channel inflating INT4 step to ~1.71)"
+    }
+  ]
+}

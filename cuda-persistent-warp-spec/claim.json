@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "lab": "cuda-persistent-warp-spec",
+  "audit_section": "Sec 5.2",
+  "verify_command": "python3 cuda-persistent-warp-spec/verify.py",
+  "exactness_contract": "Bitwise-identical deterministic cycle-accurate simulation (0 tile coverage mismatches across all rasterization modes; exact FLOP/byte accounting); exact SMEM/register conservation bounds; 5 core theorems machine-checked in pure Lean 4.36.0 core (`cuda-persistent-warp-spec/proofs.lean`, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm: AdaStage (S*) + L2-WaveSwizzle (W*) + setmaxnreg Persistent GEMM",
+      "verdict": "PROMISING",
+      "metric": "H100 FP16 8192^3 reaches 843.67 TFLOPS (85.31% peak, 3.458x vs non-persistent 244.01 TFLOPS, 1.810x vs fixed warp-spec 466.04 TFLOPS); B200 FP16 8192^3 reaches 1960.07 TFLOPS (87.11% peak, 3.017x vs non-persistent)",
+      "regime": "Hopper H100-SXM5 (132 SMs, 228 KB SMEM, 50 MB L2) & Blackwell B200-SXM (148 SMs, 228 KB SMEM + 256 KB TMEM, 126 MB L2), FP16/FP8 square & non-square GEMM"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm: AdaStage-PingPong FlashAttention-3 (Forward & Backward)",
+      "verdict": "PROMISING",
+      "metric": "H100 FP8 Causal 8K Fwd reaches 1507.07 TFLOPS (76.15% peak, 2.814x vs FA2, 1.844x vs lockstep WS, 96.6% SFU hidden); H100 FP16 Causal 8K Bwd reaches 831.45 TFLOPS (84.07% peak, 1.805x vs FA2); B200 FP8 Causal 8K Bwd reaches 3702.33 TFLOPS (82.27% peak, 2.624x vs FA2, 1.892x vs lockstep)",
+      "regime": "FlashAttention-3 Forward & Backward, B=4, H=32, N in {4096..16384}, D=128, causal & non-causal on H100 and B200"
+    },
+    {
+      "id": "C3",
+      "pathway": "B200 FP8 FlashAttention-3 Forward SFU Hardware Wall",
+      "verdict": "MIXED",
+      "metric": "AdaStage-PingPong still yields 1.964x vs FA2 (906.50 -> 1780.58 TFLOPS, 1.431x vs lockstep), hiding 100% of UMMA (567.1 cyc) under SFU (1177.6 cyc), but peak TC utilization caps at 39.57% because SFU stays at 16 ops/cycle/SM while FP8 UMMA jumps 2.27x",
+      "regime": "Blackwell B200-SXM FP8 FlashAttention-3 Forward (D=128, Br=Bc=128)"
+    },
+    {
+      "id": "C4",
+      "pathway": "Over-Allocating Circular SMEM Ring-Buffer Stages (S > S* and S > S_max)",
+      "verdict": "NOT_PROMISING",
+      "metric": "0.0% throughput gain past S*=3 (S=3 and S=4 both 843.67 TFLOPS on H100 8192^3 BM=128 BN=256); S=5 (> S_max=4) overflows 228 KB SMEM and crashes throughput -46.2% to 454.28 TFLOPS",
+      "regime": "H100/B200 228 KB SMEM warp-specialized ring buffer"
+    },
+    {
+      "id": "C5",
+      "pathway": "Uniform Register Allocation Without `setmaxnreg` on Hopper",
+      "verdict": "NOT_PROMISING",
+      "metric": "Uniform 168 regs/thread wastes 16,384 producer regs (25% of SM RF) while spilling 56 regs/thread in WGMMA consumers, degrading H100 FP16 8192^3 GEMM by 1.361x (843.67 -> 620.04 TFLOPS) vs asymmetric (40, 232)",
+      "regime": "Hopper H100-SXM5 (65,536 regs/SM, 1 prod WG + 2 cons WGs = 384 threads, no TMEM)"
+    },
+    {
+      "id": "C6",
+      "pathway": "Static Persistent CTA Scheduling on Tiny/Ragged Grids (T_tiles < N_SM)",
+      "verdict": "NOT_PROMISING",
+      "metric": "On 512x1024x8192 (16 output tiles < 132 SMs), static persistent leaves 87.88% of SMs idle (94.68 TFLOPS); AdaGrid Split-K (k=9) recovers 100% SM utilization and 3.608x speedup (341.55 TFLOPS)",
+      "regime": "Tiny/ragged GEMM shapes where M_t * N_t < N_SM on H100 (132 SMs) and B200 (148 SMs)"
+    },
+    {
+      "id": "C7",
+      "pathway": "Naive Row-Major Tile Rasterization on Large GEMMs",
+      "verdict": "NOT_PROMISING",
+      "metric": "Thrashes H100 50 MB L2 cache with 1.900x (8192^3: 2311.06 vs 1216.35 MB) to 2.755x (12288^3: 7302.28 vs 2650.80 MB) DRAM traffic blowup vs L2-WaveSwizzle (W*=17); L2-WaveSwizzle also cuts DRAM 11.6%-12.7% below Hilbert",
+      "regime": "Large GEMM grids where row-sweep working set exceeds L2 capacity (H100 50 MB L2)"
+    }
+  ]
+}

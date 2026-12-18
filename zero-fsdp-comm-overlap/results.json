@@ -1,0 +1,1956 @@
+{
+  "strategy_matrix": [
+    {
+      "model": "LLM-7B",
+      "hardware": "H100-SXM5-400G-IB",
+      "num_gpus": 8,
+      "micro_batch_size": 2,
+      "seq_len": 4096,
+      "baselines": {
+        "DDP": {
+          "oom": true,
+          "mem_gib": 105.08,
+          "t_step_s": 0.6871,
+          "exposed_comm_s": 0.0001,
+          "inter_vol_gb": 0.0,
+          "mfu_pct": 0.0
+        },
+        "ZeRO-1": {
+          "oom": false,
+          "mem_gib": 39.19,
+          "t_step_s": 0.7132,
+          "exposed_comm_s": 0.0263,
+          "inter_vol_gb": 0.0,
+          "mfu_pct": 46.95
+        },
+        "ZeRO-2": {
+          "oom": false,
+          "mem_gib": 28.21,
+          "t_step_s": 0.7132,
+          "exposed_comm_s": 0.0263,
+          "inter_vol_gb": 0.0,
+          "mfu_pct": 46.95
+        },
+        "ZeRO-3": {
+          "oom": false,
+          "mem_gib": 17.58,
+          "t_step_s": 0.6871,
+          "exposed_comm_s": 0.0002,
+          "inter_vol_gb": 0.0,
+          "mfu_pct": 48.74
+        },
+        "HSDP": {
+          "oom": false,
+          "mem_gib": 17.58,
+          "t_step_s": 0.6871,
+          "exposed_comm_s": 0.0002,
+          "inter_vol_gb": 0.0,
+          "mfu_pct": 48.74
+        },
+        "HSDP-ZeRO1": {
+          "oom": false,
+          "mem_gib": 17.58,
+          "t_step_s": 0.6871,
+          "exposed_comm_s": 0.0002,
+          "inter_vol_gb": 0.0,
+          "mfu_pct": 48.74
+        },
+        "ZeRO++": {
+          "oom": false,
+          "mem_gib": 17.58,
+          "t_step_s": 0.6871,
+          "exposed_comm_s": 0.0001,
+          "inter_vol_gb": 0.0,
+          "mfu_pct": 48.74
+        }
+      },
+      "opt_bucket_zero3": {
+        "b_star_mib": 1.0,
+        "regime": "compute_bound_crossover",
+        "t_step_s": 0.687,
+        "t_step_25mb_s": 0.6871,
+        "speedup_vs_25mb": 1.0002,
+        "exposed_bwd_opt_s": 0.0,
+        "exposed_bwd_25mb_s": 0.0001,
+        "mfu_pct": 48.75,
+        "oom": false
+      },
+      "topo_hsdp_q": {
+        "strategy": "TopoHSDP-Q(Si=2,Se=1,So=2,AG16,RS16)",
+        "s_intra": 2,
+        "s_inter": 1,
+        "s_opt": 2,
+        "ag_bits": 16,
+        "rs_bits": 16,
+        "hpz": false,
+        "b_star_mib": 1.0,
+        "mem_gib": 55.21,
+        "t_step_s": 0.687,
+        "exposed_comm_s": 0.0,
+        "inter_vol_gb": 0.0,
+        "mfu_pct": 48.75,
+        "grad_rel_mse": 1.5e-05,
+        "best_baseline_name": "ZeRO++",
+        "best_baseline_mfu_pct": 48.74,
+        "mfu_gain_over_best_baseline_pp": 0.01,
+        "oom": false
+      }
+    },
+    {
+      "model": "LLM-7B",
+      "hardware": "H100-SXM5-400G-IB",
+      "num_gpus": 32,
+      "micro_batch_size": 2,
+      "seq_len": 4096,
+      "baselines": {
+        "DDP": {
+          "oom": true,
+          "mem_gib": 105.08,
+          "t_step_s": 0.6872,
+          "exposed_comm_s": 0.0003,
+          "inter_vol_gb": 2.53,
+          "mfu_pct": 0.0
+        },
+        "ZeRO-1": {
+          "oom": false,
+          "mem_gib": 32.13,
+          "t_step_s": 0.7414,
+          "exposed_comm_s": 0.0545,
+          "inter_vol_gb": 2.53,
+          "mfu_pct": 45.17
+        },
+        "ZeRO-2": {
+          "oom": false,
+          "mem_gib": 19.97,
+          "t_step_s": 0.7414,
+          "exposed_comm_s": 0.0545,
+          "inter_vol_gb": 2.53,
+          "mfu_pct": 45.17
+        },
+        "ZeRO-3": {
+          "oom": false,
+          "mem_gib": 8.16,
+          "t_step_s": 0.925,
+          "exposed_comm_s": 0.2381,
+          "inter_vol_gb": 39.17,
+          "mfu_pct": 36.2
+        },
+        "HSDP": {
+          "oom": false,
+          "mem_gib": 17.58,
+          "t_step_s": 0.6873,
+          "exposed_comm_s": 0.0003,
+          "inter_vol_gb": 2.53,
+          "mfu_pct": 48.73
+        },
+        "HSDP-ZeRO1": {
+          "oom": false,
+          "mem_gib": 10.52,
+          "t_step_s": 0.7153,
+          "exposed_comm_s": 0.0284,
+          "inter_vol_gb": 2.53,
+          "mfu_pct": 46.82
+        },
+        "ZeRO++": {
+          "oom": false,
+          "mem_gib": 8.95,
+          "t_step_s": 0.6874,
+          "exposed_comm_s": 0.0004,
+          "inter_vol_gb": 7.16,
+          "mfu_pct": 48.72
+        }
+      },
+      "opt_bucket_zero3": {
+        "b_star_mib": 153.01,
+        "regime": "bandwidth_bound_amgm",
+        "t_step_s": 0.8873,
+        "t_step_25mb_s": 0.925,
+        "speedup_vs_25mb": 1.0426,
+        "exposed_bwd_opt_s": 0.077,
+        "exposed_bwd_25mb_s": 0.1016,
+        "mfu_pct": 37.74,
+        "oom": false
+      },
+      "topo_hsdp_q": {
+        "strategy": "TopoHSDP-Q(Si=8,Se=1,So=8,AG16,RS8)",
+        "s_intra": 8,
+        "s_inter": 1,
+        "s_opt": 8,
+        "ag_bits": 16,
+        "rs_bits": 8,
+        "hpz": false,
+        "b_star_mib": 1.35,
+        "mem_gib": 17.55,
+        "t_step_s": 0.687,
+        "exposed_comm_s": 0.0001,
+        "inter_vol_gb": 1.26,
+        "mfu_pct": 48.75,
+        "grad_rel_mse": 0.000231,
+        "best_baseline_name": "HSDP",
+        "best_baseline_mfu_pct": 48.73,
+        "mfu_gain_over_best_baseline_pp": 0.02,
+        "oom": false
+      }
+    },
+    {
+      "model": "LLM-7B",
+      "hardware": "H100-SXM5-400G-IB",
+      "num_gpus": 128,
+      "micro_batch_size": 1,
+      "seq_len": 4096,
+      "baselines": {
+        "DDP": {
+          "oom": true,
+          "mem_gib": 103.77,
+          "t_step_s": 0.3438,
+          "exposed_comm_s": 0.0003,
+          "inter_vol_gb": 3.16,
+          "mfu_pct": 0.0
+        },
+        "ZeRO-1": {
+          "oom": false,
+          "mem_gib": 29.05,
+          "t_step_s": 0.405,
+          "exposed_comm_s": 0.0615,
+          "inter_vol_gb": 3.16,
+          "mfu_pct": 41.35
+        },
+        "ZeRO-2": {
+          "oom": false,
+          "mem_gib": 16.6,
+          "t_step_s": 0.405,
+          "exposed_comm_s": 0.0615,
+          "inter_vol_gb": 3.16,
+          "mfu_pct": 41.35
+        },
+        "ZeRO-3": {
+          "oom": false,
+          "mem_gib": 4.5,
+          "t_step_s": 0.9578,
+          "exposed_comm_s": 0.6143,
+          "inter_vol_gb": 40.11,
+          "mfu_pct": 17.48
+        },
+        "HSDP": {
+          "oom": false,
+          "mem_gib": 16.27,
+          "t_step_s": 0.3438,
+          "exposed_comm_s": 0.0003,
+          "inter_vol_gb": 3.16,
+          "mfu_pct": 48.7
+        },
+        "HSDP-ZeRO1": {
+          "oom": false,
+          "mem_gib": 7.44,
+          "t_step_s": 0.3789,
+          "exposed_comm_s": 0.0354,
+          "inter_vol_gb": 3.16,
+          "mfu_pct": 44.19
+        },
+        "ZeRO++": {
+          "oom": false,
+          "mem_gib": 5.28,
+          "t_step_s": 0.4294,
+          "exposed_comm_s": 0.0859,
+          "inter_vol_gb": 7.48,
+          "mfu_pct": 38.99
+        }
+      },
+      "opt_bucket_zero3": {
+        "b_star_mib": 242.5,
+        "regime": "bandwidth_bound_amgm",
+        "t_step_s": 0.9047,
+        "t_step_25mb_s": 0.9578,
+        "speedup_vs_25mb": 1.0587,
+        "exposed_bwd_opt_s": 0.346,
+        "exposed_bwd_25mb_s": 0.381,
+        "mfu_pct": 18.51,
+        "oom": false
+      },
+      "topo_hsdp_q": {
+        "strategy": "TopoHSDP-Q(Si=8,Se=1,So=8,AG8,RS8)",
+        "s_intra": 8,
+        "s_inter": 1,
+        "s_opt": 8,
+        "ag_bits": 8,
+        "rs_bits": 8,
+        "hpz": false,
+        "b_star_mib": 3.73,
+        "mem_gib": 16.24,
+        "t_step_s": 0.3436,
+        "exposed_comm_s": 0.0001,
+        "inter_vol_gb": 1.58,
+        "mfu_pct": 48.74,
+        "grad_rel_mse": 0.000249,
+        "best_baseline_name": "HSDP",
+        "best_baseline_mfu_pct": 48.7,
+        "mfu_gain_over_best_baseline_pp": 0.04,
+        "oom": false
+      }
+    },
+    {
+      "model": "LLM-7B",
+      "hardware": "H100-SXM5-400G-IB",
+      "num_gpus": 512,
+      "micro_batch_size": 1,
+      "seq_len": 4096,
+      "baselines": {
+        "DDP": {
+          "oom": true,
+          "mem_gib": 103.77,
+          "t_step_s": 0.3438,
+          "exposed_comm_s": 0.0003,
+          "inter_vol_gb": 3.32,
+          "mfu_pct": 0.0
+        },
+        "ZeRO-1": {
+          "oom": false,
+          "mem_gib": 28.61,
+          "t_step_s": 0.4068,
+          "exposed_comm_s": 0.0633,
+          "inter_vol_gb": 3.32,
+          "mfu_pct": 41.17
+        },
+        "ZeRO-2": {
+          "oom": false,
+          "mem_gib": 16.08,
+          "t_step_s": 0.4068,
+          "exposed_comm_s": 0.0633,
+          "inter_vol_gb": 3.32,
+          "mfu_pct": 41.17
+        },
+        "ZeRO-3": {
+          "oom": false,
+          "mem_gib": 3.91,
+          "t_step_s": 0.9754,
+          "exposed_comm_s": 0.6319,
+          "inter_vol_gb": 40.35,
+          "mfu_pct": 17.17
+        },
+        "HSDP": {
+          "oom": false,
+          "mem_gib": 16.27,
+          "t_step_s": 0.3438,
+          "exposed_comm_s": 0.0004,
+          "inter_vol_gb": 3.32,
+          "mfu_pct": 48.7
+        },
+        "HSDP-ZeRO1": {
+          "oom": false,
+          "mem_gib": 7.0,
+          "t_step_s": 0.3807,
+          "exposed_comm_s": 0.0372,
+          "inter_vol_gb": 3.32,
+          "mfu_pct": 43.99
+        },
+        "ZeRO++": {
+          "oom": false,
+          "mem_gib": 4.69,
+          "t_step_s": 0.4344,
+          "exposed_comm_s": 0.0909,
+          "inter_vol_gb": 7.55,
+          "mfu_pct": 38.55
+        }
+      },
+      "opt_bucket_zero3": {
+        "b_star_mib": 262.3,
+        "regime": "bandwidth_bound_amgm",
+        "t_step_s": 0.9111,
+        "t_step_25mb_s": 0.9754,
+        "speedup_vs_25mb": 1.0705,
+        "exposed_bwd_opt_s": 0.3504,
+        "exposed_bwd_25mb_s": 0.3927,
+        "mfu_pct": 18.38,
+        "oom": false
+      },
+      "topo_hsdp_q": {
+        "strategy": "TopoHSDP-Q(Si=8,Se=1,So=8,AG8,RS8)",
+        "s_intra": 8,
+        "s_inter": 1,
+        "s_opt": 8,
+        "ag_bits": 8,
+        "rs_bits": 8,
+        "hpz": false,
+        "b_star_mib": 4.29,
+        "mem_gib": 16.24,
+        "t_step_s": 0.3436,
+        "exposed_comm_s": 0.0001,
+        "inter_vol_gb": 1.66,
+        "mfu_pct": 48.74,
+        "grad_rel_mse": 0.000268,
+        "best_baseline_name": "HSDP",
+        "best_baseline_mfu_pct": 48.7,
+        "mfu_gain_over_best_baseline_pp": 0.04,
+        "oom": false
+      }
+    },
+    {
+      "model": "LLM-7B",
+      "hardware": "H100-SXM5-400G-IB",
+      "num_gpus": 2048,
+      "micro_batch_size": 1,
+      "seq_len": 4096,
+      "baselines": {
+        "DDP": {
+          "oom": true,
+          "mem_gib": 103.77,
+          "t_step_s": 0.3438,
+          "exposed_comm_s": 0.0003,
+          "inter_vol_gb": 3.36,
+          "mfu_pct": 0.0
+        },
+        "ZeRO-1": {
+          "oom": false,
+          "mem_gib": 28.5,
+          "t_step_s": 0.4072,
+          "exposed_comm_s": 0.0637,
+          "inter_vol_gb": 3.36,
+          "mfu_pct": 41.12
+        },
+        "ZeRO-2": {
+          "oom": false,
+          "mem_gib": 15.96,
+          "t_step_s": 0.4072,
+          "exposed_comm_s": 0.0637,
+          "inter_vol_gb": 3.36,
+          "mfu_pct": 41.12
+        },
+        "ZeRO-3": {
+          "oom": false,
+          "mem_gib": 3.76,
+          "t_step_s": 0.9891,
+          "exposed_comm_s": 0.6456,
+          "inter_vol_gb": 40.41,
+          "mfu_pct": 16.93
+        },
+        "HSDP": {
+          "oom": false,
+          "mem_gib": 16.27,
+          "t_step_s": 0.3439,
+          "exposed_comm_s": 0.0004,
+          "inter_vol_gb": 3.36,
+          "mfu_pct": 48.7
+        },
+        "HSDP-ZeRO1": {
+          "oom": false,
+          "mem_gib": 6.89,
+          "t_step_s": 0.3811,
+          "exposed_comm_s": 0.0376,
+          "inter_vol_gb": 3.36,
+          "mfu_pct": 43.94
+        },
+        "ZeRO++": {
+          "oom": false,
+          "mem_gib": 4.55,
+          "t_step_s": 0.4388,
+          "exposed_comm_s": 0.0953,
+          "inter_vol_gb": 7.57,
+          "mfu_pct": 38.16
+        }
+      },
+      "opt_bucket_zero3": {
+        "b_star_mib": 279.4,
+        "regime": "bandwidth_bound_amgm",
+        "t_step_s": 0.9136,
+        "t_step_25mb_s": 0.9891,
+        "speedup_vs_25mb": 1.0827,
+        "exposed_bwd_opt_s": 0.3521,
+        "exposed_bwd_25mb_s": 0.4018,
+        "mfu_pct": 18.33,
+        "oom": false
+      },
+      "topo_hsdp_q": {
+        "strategy": "TopoHSDP-Q(Si=8,Se=1,So=8,AG8,RS8)",
+        "s_intra": 8,
+        "s_inter": 1,
+        "s_opt": 8,
+        "ag_bits": 8,
+        "rs_bits": 8,
+        "hpz": false,
+        "b_star_mib": 4.83,
+        "mem_gib": 16.25,
+        "t_step_s": 0.3436,
+        "exposed_comm_s": 0.0001,
+        "inter_vol_gb": 1.68,
+        "mfu_pct": 48.73,
+        "grad_rel_mse": 0.000286,
+        "best_baseline_name": "HSDP",
+        "best_baseline_mfu_pct": 48.7,
+        "mfu_gain_over_best_baseline_pp": 0.04,
+        "oom": false
+      }
+    },
+    {
+      "model": "LLM-70B",
+      "hardware": "H100-SXM5-400G-IB",
+      "num_gpus": 32,
+      "micro_batch_size": 1,
+      "seq_len": 4096,
+      "baselines": {
+        "DDP": {
+          "oom": true,
+          "mem_gib": 1059.01,
+          "t_step_s": 3.5966,
+          "exposed_comm_s": 0.0003,
+          "inter_vol_gb": 26.46,
+          "mfu_pct": 0.0
+        },
+        "ZeRO-1": {
+          "oom": true,
+          "mem_gib": 295.15,
+          "t_step_s": 4.1649,
+          "exposed_comm_s": 0.5685,
+          "inter_vol_gb": 26.46,
+          "mfu_pct": 0.0
+        },
+        "ZeRO-2": {
+          "oom": true,
+          "mem_gib": 167.84,
+          "t_step_s": 4.1649,
+          "exposed_comm_s": 0.5685,
+          "inter_vol_gb": 26.46,
+          "mfu_pct": 0.0
+        },
+        "ZeRO-3": {
+          "oom": false,
+          "mem_gib": 42.1,
+          "t_step_s": 9.671,
+          "exposed_comm_s": 6.0747,
+          "inter_vol_gb": 410.09,
+          "mfu_pct": 18.13
+        },
+        "HSDP": {
+          "oom": true,
+          "mem_gib": 140.66,
+          "t_step_s": 3.5966,
+          "exposed_comm_s": 0.0003,
+          "inter_vol_gb": 26.46,
+          "mfu_pct": 0.0
+        },
+        "HSDP-ZeRO1": {
+          "oom": false,
+          "mem_gib": 66.74,
+          "t_step_s": 3.8906,
+          "exposed_comm_s": 0.2943,
+          "inter_vol_gb": 26.46,
+          "mfu_pct": 45.06
+        },
+        "ZeRO++": {
+          "oom": false,
+          "mem_gib": 50.31,
+          "t_step_s": 4.4129,
+          "exposed_comm_s": 0.8166,
+          "inter_vol_gb": 74.96,
+          "mfu_pct": 39.73
+        }
+      },
+      "opt_bucket_zero3": {
+        "b_star_mib": 686.58,
+        "regime": "bandwidth_bound_amgm",
+        "t_step_s": 9.1518,
+        "t_step_25mb_s": 9.671,
+        "speedup_vs_25mb": 1.0567,
+        "exposed_bwd_opt_s": 3.4055,
+        "exposed_bwd_25mb_s": 3.7501,
+        "mfu_pct": 19.16,
+        "oom": false
+      },
+      "topo_hsdp_q": {
+        "strategy": "TopoHSDP-Q(Si=8,Se=2,So=16,AG8,RS8)",
+        "s_intra": 8,
+        "s_inter": 2,
+        "s_opt": 16,
+        "ag_bits": 8,
+        "rs_bits": 8,
+        "hpz": false,
+        "b_star_mib": 10.18,
+        "mem_gib": 74.94,
+        "t_step_s": 3.5965,
+        "exposed_comm_s": 0.0002,
+        "inter_vol_gb": 17.64,
+        "mfu_pct": 48.75,
+        "grad_rel_mse": 0.000231,
+        "best_baseline_name": "HSDP-ZeRO1",
+        "best_baseline_mfu_pct": 45.06,
+        "mfu_gain_over_best_baseline_pp": 3.68,
+        "oom": false
+      }
+    },
+    {
+      "model": "LLM-70B",
+      "hardware": "H100-SXM5-400G-IB",
+      "num_gpus": 128,
+      "micro_batch_size": 1,
+      "seq_len": 4096,
+      "baselines": {
+        "DDP": {
+          "oom": true,
+          "mem_gib": 1059.01,
+          "t_step_s": 3.5966,
+          "exposed_comm_s": 0.0003,
+          "inter_vol_gb": 33.07,
+          "mfu_pct": 0.0
+        },
+        "ZeRO-1": {
+          "oom": true,
+          "mem_gib": 276.67,
+          "t_step_s": 4.2384,
+          "exposed_comm_s": 0.642,
+          "inter_vol_gb": 33.07,
+          "mfu_pct": 0.0
+        },
+        "ZeRO-2": {
+          "oom": true,
+          "mem_gib": 146.28,
+          "t_step_s": 4.2384,
+          "exposed_comm_s": 0.642,
+          "inter_vol_gb": 33.07,
+          "mfu_pct": 0.0
+        },
+        "ZeRO-3": {
+          "oom": false,
+          "mem_gib": 17.46,
+          "t_step_s": 10.0207,
+          "exposed_comm_s": 6.4243,
+          "inter_vol_gb": 420.01,
+          "mfu_pct": 17.5
+        },
+        "HSDP": {
+          "oom": true,
+          "mem_gib": 140.66,
+          "t_step_s": 3.5967,
+          "exposed_comm_s": 0.0003,
+          "inter_vol_gb": 33.07,
+          "mfu_pct": 0.0
+        },
+        "HSDP-ZeRO1": {
+          "oom": false,
+          "mem_gib": 48.26,
+          "t_step_s": 3.9641,
+          "exposed_comm_s": 0.3678,
+          "inter_vol_gb": 33.07,
+          "mfu_pct": 44.23
+        },
+        "ZeRO++": {
+          "oom": false,
+          "mem_gib": 25.67,
+          "t_step_s": 4.4927,
+          "exposed_comm_s": 0.8964,
+          "inter_vol_gb": 78.27,
+          "mfu_pct": 39.02
+        }
+      },
+      "opt_bucket_zero3": {
+        "b_star_mib": 764.61,
+        "regime": "bandwidth_bound_amgm",
+        "t_step_s": 9.3765,
+        "t_step_25mb_s": 10.0207,
+        "speedup_vs_25mb": 1.0687,
+        "exposed_bwd_opt_s": 3.5555,
+        "exposed_bwd_25mb_s": 3.9832,
+        "mfu_pct": 18.7,
+        "oom": false
+      },
+      "topo_hsdp_q": {
+        "strategy": "TopoHSDP-Q(Si=8,Se=4,So=32,AG8,RS8,hpZ)",
+        "s_intra": 8,
+        "s_inter": 4,
+        "s_opt": 32,
+        "ag_bits": 8,
+        "rs_bits": 8,
+        "hpz": true,
+        "b_star_mib": 10.95,
+        "mem_gib": 50.3,
+        "t_step_s": 3.5965,
+        "exposed_comm_s": 0.0002,
+        "inter_vol_gb": 16.54,
+        "mfu_pct": 48.75,
+        "grad_rel_mse": 0.000249,
+        "best_baseline_name": "HSDP-ZeRO1",
+        "best_baseline_mfu_pct": 44.23,
+        "mfu_gain_over_best_baseline_pp": 4.52,
+        "oom": false
+      }
+    },
+    {
+      "model": "LLM-70B",
+      "hardware": "H100-SXM5-400G-IB",
+      "num_gpus": 512,
+      "micro_batch_size": 1,
+      "seq_len": 4096,
+      "baselines": {
+        "DDP": {
+          "oom": true,
+          "mem_gib": 1059.01,
+          "t_step_s": 3.5966,
+          "exposed_comm_s": 0.0003,
+          "inter_vol_gb": 34.73,
+          "mfu_pct": 0.0
+        },
+        "ZeRO-1": {
+          "oom": true,
+          "mem_gib": 272.05,
+          "t_step_s": 4.2568,
+          "exposed_comm_s": 0.6604,
+          "inter_vol_gb": 34.73,
+          "mfu_pct": 0.0
+        },
+        "ZeRO-2": {
+          "oom": true,
+          "mem_gib": 140.89,
+          "t_step_s": 4.2568,
+          "exposed_comm_s": 0.6604,
+          "inter_vol_gb": 34.73,
+          "mfu_pct": 0.0
+        },
+        "ZeRO-3": {
+          "oom": false,
+          "mem_gib": 11.3,
+          "t_step_s": 10.205,
+          "exposed_comm_s": 6.6086,
+          "inter_vol_gb": 422.5,
+          "mfu_pct": 17.18
+        },
+        "HSDP": {
+          "oom": true,
+          "mem_gib": 140.66,
+          "t_step_s": 3.5967,
+          "exposed_comm_s": 0.0004,
+          "inter_vol_gb": 34.73,
+          "mfu_pct": 0.0
+        },
+        "HSDP-ZeRO1": {
+          "oom": false,
+          "mem_gib": 43.64,
+          "t_step_s": 3.9825,
+          "exposed_comm_s": 0.3862,
+          "inter_vol_gb": 34.73,
+          "mfu_pct": 44.02
+        },
+        "ZeRO++": {
+          "oom": false,
+          "mem_gib": 19.51,
+          "t_step_s": 4.545,
+          "exposed_comm_s": 0.9486,
+          "inter_vol_gb": 79.1,
+          "mfu_pct": 38.57
+        }
+      },
+      "opt_bucket_zero3": {
+        "b_star_mib": 835.84,
+        "regime": "bandwidth_bound_amgm",
+        "t_step_s": 9.4355,
+        "t_step_25mb_s": 10.205,
+        "speedup_vs_25mb": 1.0815,
+        "exposed_bwd_opt_s": 3.595,
+        "exposed_bwd_25mb_s": 4.1061,
+        "mfu_pct": 18.58,
+        "oom": false
+      },
+      "topo_hsdp_q": {
+        "strategy": "TopoHSDP-Q(Si=8,Se=4,So=32,AG8,RS8,hpZ)",
+        "s_intra": 8,
+        "s_inter": 4,
+        "s_opt": 32,
+        "ag_bits": 8,
+        "rs_bits": 8,
+        "hpz": true,
+        "b_star_mib": 8.9,
+        "mem_gib": 50.3,
+        "t_step_s": 3.5965,
+        "exposed_comm_s": 0.0002,
+        "inter_vol_gb": 17.36,
+        "mfu_pct": 48.75,
+        "grad_rel_mse": 0.000268,
+        "best_baseline_name": "HSDP-ZeRO1",
+        "best_baseline_mfu_pct": 44.02,
+        "mfu_gain_over_best_baseline_pp": 4.72,
+        "oom": false
+      }
+    },
+    {
+      "model": "LLM-70B",
+      "hardware": "H100-SXM5-400G-IB",
+      "num_gpus": 2048,
+      "micro_batch_size": 1,
+      "seq_len": 4096,
+      "baselines": {
+        "DDP": {
+          "oom": true,
+          "mem_gib": 1059.01,
+          "t_step_s": 3.5966,
+          "exposed_comm_s": 0.0003,
+          "inter_vol_gb": 35.14,
+          "mfu_pct": 0.0
+        },
+        "ZeRO-1": {
+          "oom": true,
+          "mem_gib": 270.89,
+          "t_step_s": 4.2614,
+          "exposed_comm_s": 0.665,
+          "inter_vol_gb": 35.14,
+          "mfu_pct": 0.0
+        },
+        "ZeRO-2": {
+          "oom": true,
+          "mem_gib": 139.54,
+          "t_step_s": 4.2614,
+          "exposed_comm_s": 0.665,
+          "inter_vol_gb": 35.14,
+          "mfu_pct": 0.0
+        },
+        "ZeRO-3": {
+          "oom": false,
+          "mem_gib": 9.76,
+          "t_step_s": 10.348,
+          "exposed_comm_s": 6.7516,
+          "inter_vol_gb": 423.12,
+          "mfu_pct": 16.94
+        },
+        "HSDP": {
+          "oom": true,
+          "mem_gib": 140.66,
+          "t_step_s": 3.5967,
+          "exposed_comm_s": 0.0004,
+          "inter_vol_gb": 35.14,
+          "mfu_pct": 0.0
+        },
+        "HSDP-ZeRO1": {
+          "oom": false,
+          "mem_gib": 42.48,
+          "t_step_s": 3.9871,
+          "exposed_comm_s": 0.3908,
+          "inter_vol_gb": 35.14,
+          "mfu_pct": 43.97
+        },
+        "ZeRO++": {
+          "oom": false,
+          "mem_gib": 17.97,
+          "t_step_s": 4.5903,
+          "exposed_comm_s": 0.994,
+          "inter_vol_gb": 79.3,
+          "mfu_pct": 38.19
+        }
+      },
+      "opt_bucket_zero3": {
+        "b_star_mib": 897.14,
+        "regime": "bandwidth_bound_amgm",
+        "t_step_s": 9.4529,
+        "t_step_25mb_s": 10.348,
+        "speedup_vs_25mb": 1.0947,
+        "exposed_bwd_opt_s": 3.6067,
+        "exposed_bwd_25mb_s": 4.2014,
+        "mfu_pct": 18.55,
+        "oom": false
+      },
+      "topo_hsdp_q": {
+        "strategy": "TopoHSDP-Q(Si=8,Se=4,So=32,AG8,RS8,hpZ)",
+        "s_intra": 8,
+        "s_inter": 4,
+        "s_opt": 32,
+        "ag_bits": 8,
+        "rs_bits": 8,
+        "hpz": true,
+        "b_star_mib": 9.77,
+        "mem_gib": 50.3,
+        "t_step_s": 3.5965,
+        "exposed_comm_s": 0.0002,
+        "inter_vol_gb": 17.57,
+        "mfu_pct": 48.75,
+        "grad_rel_mse": 0.000286,
+        "best_baseline_name": "HSDP-ZeRO1",
+        "best_baseline_mfu_pct": 43.97,
+        "mfu_gain_over_best_baseline_pp": 4.78,
+        "oom": false
+      }
+    },
+    {
+      "model": "LLM-405B",
+      "hardware": "H100-SXM5-400G-IB",
+      "num_gpus": 128,
+      "micro_batch_size": 1,
+      "seq_len": 4096,
+      "baselines": {
+        "DDP": {
+          "oom": true,
+          "mem_gib": 6066.74,
+          "t_step_s": 20.6879,
+          "exposed_comm_s": 0.0003,
+          "inter_vol_gb": 190.24,
+          "mfu_pct": 0.0
+        },
+        "ZeRO-1": {
+          "oom": true,
+          "mem_gib": 1566.41,
+          "t_step_s": 24.3799,
+          "exposed_comm_s": 3.6923,
+          "inter_vol_gb": 190.24,
+          "mfu_pct": 0.0
+        },
+        "ZeRO-2": {
+          "oom": true,
+          "mem_gib": 816.35,
+          "t_step_s": 24.3799,
+          "exposed_comm_s": 3.6923,
+          "inter_vol_gb": 190.24,
+          "mfu_pct": 0.0
+        },
+        "ZeRO-3": {
+          "oom": false,
+          "mem_gib": 72.21,
+          "t_step_s": 57.6397,
+          "exposed_comm_s": 36.9522,
+          "inter_vol_gb": 2416.1,
+          "mfu_pct": 17.5
+        },
+        "HSDP": {
+          "oom": true,
+          "mem_gib": 780.92,
+          "t_step_s": 20.6879,
+          "exposed_comm_s": 0.0003,
+          "inter_vol_gb": 190.24,
+          "mfu_pct": 0.0
+        },
+        "HSDP-ZeRO1": {
+          "oom": true,
+          "mem_gib": 249.39,
+          "t_step_s": 22.8017,
+          "exposed_comm_s": 2.1141,
+          "inter_vol_gb": 190.24,
+          "mfu_pct": 0.0
+        },
+        "ZeRO++": {
+          "oom": true,
+          "mem_gib": 119.46,
+          "t_step_s": 25.8424,
+          "exposed_comm_s": 5.1549,
+          "inter_vol_gb": 450.24,
+          "mfu_pct": 0.0
+        }
+      },
+      "opt_bucket_zero3": {
+        "b_star_mib": 1922.14,
+        "regime": "bandwidth_bound_amgm",
+        "t_step_s": 53.7937,
+        "t_step_25mb_s": 57.6397,
+        "speedup_vs_25mb": 1.0715,
+        "exposed_bwd_opt_s": 20.3511,
+        "exposed_bwd_25mb_s": 22.9109,
+        "mfu_pct": 18.75,
+        "oom": false
+      },
+      "topo_hsdp_q": {
+        "strategy": "TopoHSDP-Q(Si=8,Se=16,So=128,AG8,RS8)",
+        "s_intra": 8,
+        "s_inter": 16,
+        "s_opt": 128,
+        "ag_bits": 8,
+        "rs_bits": 8,
+        "hpz": false,
+        "b_star_mib": 1161.09,
+        "mem_gib": 73.32,
+        "t_step_s": 24.5179,
+        "exposed_comm_s": 3.8303,
+        "inter_vol_gb": 852.93,
+        "mfu_pct": 41.13,
+        "grad_rel_mse": 0.000249,
+        "best_baseline_name": "ZeRO-3",
+        "best_baseline_mfu_pct": 17.5,
+        "mfu_gain_over_best_baseline_pp": 23.64,
+        "oom": false
+      }
+    },
+    {
+      "model": "LLM-405B",
+      "hardware": "H100-SXM5-400G-IB",
+      "num_gpus": 512,
+      "micro_batch_size": 1,
+      "seq_len": 4096,
+      "baselines": {
+        "DDP": {
+          "oom": true,
+          "mem_gib": 6066.74,
+          "t_step_s": 20.6879,
+          "exposed_comm_s": 0.0003,
+          "inter_vol_gb": 199.76,
+          "mfu_pct": 0.0
+        },
+        "ZeRO-1": {
+          "oom": true,
+          "mem_gib": 1539.83,
+          "t_step_s": 24.4856,
+          "exposed_comm_s": 3.7981,
+          "inter_vol_gb": 199.76,
+          "mfu_pct": 0.0
+        },
+        "ZeRO-2": {
+          "oom": true,
+          "mem_gib": 785.35,
+          "t_step_s": 24.4856,
+          "exposed_comm_s": 3.7981,
+          "inter_vol_gb": 199.76,
+          "mfu_pct": 0.0
+        },
+        "ZeRO-3": {
+          "oom": false,
+          "mem_gib": 36.77,
+          "t_step_s": 58.7,
+          "exposed_comm_s": 38.0124,
+          "inter_vol_gb": 2430.36,
+          "mfu_pct": 17.18
+        },
+        "HSDP": {
+          "oom": true,
+          "mem_gib": 780.92,
+          "t_step_s": 20.6879,
+          "exposed_comm_s": 0.0004,
+          "inter_vol_gb": 199.76,
+          "mfu_pct": 0.0
+        },
+        "HSDP-ZeRO1": {
+          "oom": true,
+          "mem_gib": 222.81,
+          "t_step_s": 22.9074,
+          "exposed_comm_s": 2.2198,
+          "inter_vol_gb": 199.76,
+          "mfu_pct": 0.0
+        },
+        "ZeRO++": {
+          "oom": true,
+          "mem_gib": 84.02,
+          "t_step_s": 26.143,
+          "exposed_comm_s": 5.4554,
+          "inter_vol_gb": 455.0,
+          "mfu_pct": 0.0
+        }
+      },
+      "opt_bucket_zero3": {
+        "b_star_mib": 1984.88,
+        "regime": "bandwidth_bound_amgm",
+        "t_step_s": 54.1202,
+        "t_step_25mb_s": 58.7,
+        "speedup_vs_25mb": 1.0846,
+        "exposed_bwd_opt_s": 20.5689,
+        "exposed_bwd_25mb_s": 23.6177,
+        "mfu_pct": 18.63,
+        "oom": false
+      },
+      "topo_hsdp_q": {
+        "strategy": "TopoHSDP-Q(Si=8,Se=16,So=128,AG8,RS8)",
+        "s_intra": 8,
+        "s_inter": 16,
+        "s_opt": 128,
+        "ag_bits": 8,
+        "rs_bits": 8,
+        "hpz": false,
+        "b_star_mib": 12.43,
+        "mem_gib": 72.2,
+        "t_step_s": 20.6878,
+        "exposed_comm_s": 0.0003,
+        "inter_vol_gb": 147.44,
+        "mfu_pct": 48.75,
+        "grad_rel_mse": 0.000268,
+        "best_baseline_name": "ZeRO-3",
+        "best_baseline_mfu_pct": 17.18,
+        "mfu_gain_over_best_baseline_pp": 31.57,
+        "oom": false
+      }
+    },
+    {
+      "model": "LLM-405B",
+      "hardware": "H100-SXM5-400G-IB",
+      "num_gpus": 2048,
+      "micro_batch_size": 1,
+      "seq_len": 4096,
+      "baselines": {
+        "DDP": {
+          "oom": true,
+          "mem_gib": 6066.74,
+          "t_step_s": 20.6879,
+          "exposed_comm_s": 0.0003,
+          "inter_vol_gb": 202.13,
+          "mfu_pct": 0.0
+        },
+        "ZeRO-1": {
+          "oom": true,
+          "mem_gib": 1533.19,
+          "t_step_s": 24.5121,
+          "exposed_comm_s": 3.8245,
+          "inter_vol_gb": 202.13,
+          "mfu_pct": 0.0
+        },
+        "ZeRO-2": {
+          "oom": true,
+          "mem_gib": 777.59,
+          "t_step_s": 24.5121,
+          "exposed_comm_s": 3.8245,
+          "inter_vol_gb": 202.13,
+          "mfu_pct": 0.0
+        },
+        "ZeRO-3": {
+          "oom": false,
+          "mem_gib": 27.91,
+          "t_step_s": 59.5224,
+          "exposed_comm_s": 38.8348,
+          "inter_vol_gb": 2433.93,
+          "mfu_pct": 16.94
+        },
+        "HSDP": {
+          "oom": true,
+          "mem_gib": 780.92,
+          "t_step_s": 20.6879,
+          "exposed_comm_s": 0.0004,
+          "inter_vol_gb": 202.13,
+          "mfu_pct": 0.0
+        },
+        "HSDP-ZeRO1": {
+          "oom": true,
+          "mem_gib": 216.17,
+          "t_step_s": 22.9339,
+          "exposed_comm_s": 2.2463,
+          "inter_vol_gb": 202.13,
+          "mfu_pct": 0.0
+        },
+        "ZeRO++": {
+          "oom": false,
+          "mem_gib": 75.16,
+          "t_step_s": 26.4039,
+          "exposed_comm_s": 5.7164,
+          "inter_vol_gb": 456.19,
+          "mfu_pct": 38.2
+        }
+      },
+      "opt_bucket_zero3": {
+        "b_star_mib": 2138.41,
+        "regime": "bandwidth_bound_amgm",
+        "t_step_s": 54.208,
+        "t_step_25mb_s": 59.5224,
+        "speedup_vs_25mb": 1.098,
+        "exposed_bwd_opt_s": 20.6278,
+        "exposed_bwd_25mb_s": 24.166,
+        "mfu_pct": 18.6,
+        "oom": false
+      },
+      "topo_hsdp_q": {
+        "strategy": "TopoHSDP-Q(Si=8,Se=128,So=1024,AG8,RS8,hpZ)",
+        "s_intra": 8,
+        "s_inter": 128,
+        "s_opt": 1024,
+        "ag_bits": 8,
+        "rs_bits": 8,
+        "hpz": true,
+        "b_star_mib": 17.26,
+        "mem_gib": 78.11,
+        "t_step_s": 20.6878,
+        "exposed_comm_s": 0.0003,
+        "inter_vol_gb": 101.07,
+        "mfu_pct": 48.75,
+        "grad_rel_mse": 0.000286,
+        "best_baseline_name": "ZeRO++",
+        "best_baseline_mfu_pct": 38.2,
+        "mfu_gain_over_best_baseline_pp": 10.55,
+        "oom": false
+      }
+    },
+    {
+      "model": "LLM-70B",
+      "hardware": "B200-SXM-800G-IB",
+      "num_gpus": 8,
+      "micro_batch_size": 2,
+      "seq_len": 4096,
+      "baselines": {
+        "DDP": {
+          "oom": true,
+          "mem_gib": 1065.63,
+          "t_step_s": 3.1616,
+          "exposed_comm_s": 0.0001,
+          "inter_vol_gb": 0.0,
+          "mfu_pct": 0.0
+        },
+        "ZeRO-1": {
+          "oom": true,
+          "mem_gib": 375.69,
+          "t_step_s": 3.2988,
+          "exposed_comm_s": 0.1372,
+          "inter_vol_gb": 0.0,
+          "mfu_pct": 0.0
+        },
+        "ZeRO-2": {
+          "oom": true,
+          "mem_gib": 260.7,
+          "t_step_s": 3.2988,
+          "exposed_comm_s": 0.1372,
+          "inter_vol_gb": 0.0,
+          "mfu_pct": 0.0
+        },
+        "ZeRO-3": {
+          "oom": false,
+          "mem_gib": 147.28,
+          "t_step_s": 3.1617,
+          "exposed_comm_s": 0.0001,
+          "inter_vol_gb": 0.0,
+          "mfu_pct": 48.75
+        },
+        "HSDP": {
+          "oom": false,
+          "mem_gib": 147.28,
+          "t_step_s": 3.1617,
+          "exposed_comm_s": 0.0001,
+          "inter_vol_gb": 0.0,
+          "mfu_pct": 48.75
+        },
+        "HSDP-ZeRO1": {
+          "oom": false,
+          "mem_gib": 147.28,
+          "t_step_s": 3.1617,
+          "exposed_comm_s": 0.0001,
+          "inter_vol_gb": 0.0,
+          "mfu_pct": 48.75
+        },
+        "ZeRO++": {
+          "oom": false,
+          "mem_gib": 147.28,
+          "t_step_s": 3.1616,
+          "exposed_comm_s": 0.0001,
+          "inter_vol_gb": 0.0,
+          "mfu_pct": 48.75
+        }
+      },
+      "opt_bucket_zero3": {
+        "b_star_mib": 1.46,
+        "regime": "compute_bound_crossover",
+        "t_step_s": 3.1616,
+        "t_step_25mb_s": 3.1617,
+        "speedup_vs_25mb": 1.0,
+        "exposed_bwd_opt_s": 0.0,
+        "exposed_bwd_25mb_s": 0.0001,
+        "mfu_pct": 48.75,
+        "oom": false
+      },
+      "topo_hsdp_q": {
+        "strategy": "TopoHSDP-Q(Si=8,Se=1,So=8,AG16,RS16)",
+        "s_intra": 8,
+        "s_inter": 1,
+        "s_opt": 8,
+        "ag_bits": 16,
+        "rs_bits": 16,
+        "hpz": false,
+        "b_star_mib": 1.46,
+        "mem_gib": 147.26,
+        "t_step_s": 3.1616,
+        "exposed_comm_s": 0.0,
+        "inter_vol_gb": 0.0,
+        "mfu_pct": 48.75,
+        "grad_rel_mse": 1.5e-05,
+        "best_baseline_name": "ZeRO++",
+        "best_baseline_mfu_pct": 48.75,
+        "mfu_gain_over_best_baseline_pp": 0.0,
+        "oom": false
+      }
+    },
+    {
+      "model": "LLM-70B",
+      "hardware": "B200-SXM-800G-IB",
+      "num_gpus": 128,
+      "micro_batch_size": 1,
+      "seq_len": 4096,
+      "baselines": {
+        "DDP": {
+          "oom": true,
+          "mem_gib": 1060.01,
+          "t_step_s": 1.5809,
+          "exposed_comm_s": 0.0002,
+          "inter_vol_gb": 33.07,
+          "mfu_pct": 0.0
+        },
+        "ZeRO-1": {
+          "oom": true,
+          "mem_gib": 277.67,
+          "t_step_s": 1.9018,
+          "exposed_comm_s": 0.321,
+          "inter_vol_gb": 33.07,
+          "mfu_pct": 0.0
+        },
+        "ZeRO-2": {
+          "oom": false,
+          "mem_gib": 147.28,
+          "t_step_s": 1.9018,
+          "exposed_comm_s": 0.321,
+          "inter_vol_gb": 33.07,
+          "mfu_pct": 40.52
+        },
+        "ZeRO-3": {
+          "oom": false,
+          "mem_gib": 18.46,
+          "t_step_s": 5.2017,
+          "exposed_comm_s": 3.6209,
+          "inter_vol_gb": 420.01,
+          "mfu_pct": 14.82
+        },
+        "HSDP": {
+          "oom": false,
+          "mem_gib": 141.66,
+          "t_step_s": 1.581,
+          "exposed_comm_s": 0.0002,
+          "inter_vol_gb": 33.07,
+          "mfu_pct": 48.74
+        },
+        "HSDP-ZeRO1": {
+          "oom": false,
+          "mem_gib": 49.26,
+          "t_step_s": 1.7647,
+          "exposed_comm_s": 0.1839,
+          "inter_vol_gb": 33.07,
+          "mfu_pct": 43.67
+        },
+        "ZeRO++": {
+          "oom": false,
+          "mem_gib": 26.67,
+          "t_step_s": 2.1525,
+          "exposed_comm_s": 0.5717,
+          "inter_vol_gb": 78.27,
+          "mfu_pct": 35.8
+        }
+      },
+      "opt_bucket_zero3": {
+        "b_star_mib": 1019.47,
+        "regime": "bandwidth_bound_amgm",
+        "t_step_s": 4.6919,
+        "t_step_25mb_s": 5.2017,
+        "speedup_vs_25mb": 1.1086,
+        "exposed_bwd_opt_s": 1.9434,
+        "exposed_bwd_25mb_s": 2.2822,
+        "mfu_pct": 16.42,
+        "oom": false
+      },
+      "topo_hsdp_q": {
+        "strategy": "TopoHSDP-Q(Si=8,Se=1,So=8,AG8,RS8)",
+        "s_intra": 8,
+        "s_inter": 1,
+        "s_opt": 8,
+        "ag_bits": 8,
+        "rs_bits": 8,
+        "hpz": false,
+        "b_star_mib": 7.19,
+        "mem_gib": 141.64,
+        "t_step_s": 1.5809,
+        "exposed_comm_s": 0.0001,
+        "inter_vol_gb": 16.54,
+        "mfu_pct": 48.75,
+        "grad_rel_mse": 0.000249,
+        "best_baseline_name": "HSDP",
+        "best_baseline_mfu_pct": 48.74,
+        "mfu_gain_over_best_baseline_pp": 0.0,
+        "oom": false
+      }
+    },
+    {
+      "model": "LLM-70B",
+      "hardware": "B200-SXM-800G-IB",
+      "num_gpus": 512,
+      "micro_batch_size": 1,
+      "seq_len": 4096,
+      "baselines": {
+        "DDP": {
+          "oom": true,
+          "mem_gib": 1060.01,
+          "t_step_s": 1.581,
+          "exposed_comm_s": 0.0002,
+          "inter_vol_gb": 34.73,
+          "mfu_pct": 0.0
+        },
+        "ZeRO-1": {
+          "oom": true,
+          "mem_gib": 273.05,
+          "t_step_s": 1.911,
+          "exposed_comm_s": 0.3302,
+          "inter_vol_gb": 34.73,
+          "mfu_pct": 0.0
+        },
+        "ZeRO-2": {
+          "oom": false,
+          "mem_gib": 141.89,
+          "t_step_s": 1.911,
+          "exposed_comm_s": 0.3302,
+          "inter_vol_gb": 34.73,
+          "mfu_pct": 40.33
+        },
+        "ZeRO-3": {
+          "oom": false,
+          "mem_gib": 12.3,
+          "t_step_s": 5.3261,
+          "exposed_comm_s": 3.7453,
+          "inter_vol_gb": 422.5,
+          "mfu_pct": 14.47
+        },
+        "HSDP": {
+          "oom": false,
+          "mem_gib": 141.66,
+          "t_step_s": 1.581,
+          "exposed_comm_s": 0.0002,
+          "inter_vol_gb": 34.73,
+          "mfu_pct": 48.74
+        },
+        "HSDP-ZeRO1": {
+          "oom": false,
+          "mem_gib": 44.64,
+          "t_step_s": 1.7739,
+          "exposed_comm_s": 0.1931,
+          "inter_vol_gb": 34.73,
+          "mfu_pct": 43.44
+        },
+        "ZeRO++": {
+          "oom": false,
+          "mem_gib": 20.51,
+          "t_step_s": 2.1894,
+          "exposed_comm_s": 0.6086,
+          "inter_vol_gb": 79.1,
+          "mfu_pct": 35.2
+        }
+      },
+      "opt_bucket_zero3": {
+        "b_star_mib": 1112.15,
+        "regime": "bandwidth_bound_amgm",
+        "t_step_s": 4.7217,
+        "t_step_25mb_s": 5.3261,
+        "speedup_vs_25mb": 1.128,
+        "exposed_bwd_opt_s": 1.9633,
+        "exposed_bwd_25mb_s": 2.3652,
+        "mfu_pct": 16.32,
+        "oom": false
+      },
+      "topo_hsdp_q": {
+        "strategy": "TopoHSDP-Q(Si=8,Se=1,So=8,AG8,RS8)",
+        "s_intra": 8,
+        "s_inter": 1,
+        "s_opt": 8,
+        "ag_bits": 8,
+        "rs_bits": 8,
+        "hpz": false,
+        "b_star_mib": 8.21,
+        "mem_gib": 141.64,
+        "t_step_s": 1.5809,
+        "exposed_comm_s": 0.0001,
+        "inter_vol_gb": 17.36,
+        "mfu_pct": 48.75,
+        "grad_rel_mse": 0.000268,
+        "best_baseline_name": "HSDP",
+        "best_baseline_mfu_pct": 48.74,
+        "mfu_gain_over_best_baseline_pp": 0.0,
+        "oom": false
+      }
+    },
+    {
+      "model": "LLM-405B",
+      "hardware": "B200-SXM-800G-IB",
+      "num_gpus": 128,
+      "micro_batch_size": 1,
+      "seq_len": 4096,
+      "baselines": {
+        "DDP": {
+          "oom": true,
+          "mem_gib": 6067.74,
+          "t_step_s": 9.0935,
+          "exposed_comm_s": 0.0002,
+          "inter_vol_gb": 190.24,
+          "mfu_pct": 0.0
+        },
+        "ZeRO-1": {
+          "oom": true,
+          "mem_gib": 1567.41,
+          "t_step_s": 10.9395,
+          "exposed_comm_s": 1.8462,
+          "inter_vol_gb": 190.24,
+          "mfu_pct": 0.0
+        },
+        "ZeRO-2": {
+          "oom": true,
+          "mem_gib": 817.35,
+          "t_step_s": 10.9395,
+          "exposed_comm_s": 1.8462,
+          "inter_vol_gb": 190.24,
+          "mfu_pct": 0.0
+        },
+        "ZeRO-3": {
+          "oom": false,
+          "mem_gib": 73.21,
+          "t_step_s": 29.9206,
+          "exposed_comm_s": 20.8273,
+          "inter_vol_gb": 2416.1,
+          "mfu_pct": 14.82
+        },
+        "HSDP": {
+          "oom": true,
+          "mem_gib": 781.92,
+          "t_step_s": 9.0935,
+          "exposed_comm_s": 0.0002,
+          "inter_vol_gb": 190.24,
+          "mfu_pct": 0.0
+        },
+        "HSDP-ZeRO1": {
+          "oom": true,
+          "mem_gib": 250.39,
+          "t_step_s": 10.1504,
+          "exposed_comm_s": 1.0571,
+          "inter_vol_gb": 190.24,
+          "mfu_pct": 0.0
+        },
+        "ZeRO++": {
+          "oom": false,
+          "mem_gib": 120.46,
+          "t_step_s": 12.3813,
+          "exposed_comm_s": 3.288,
+          "inter_vol_gb": 450.24,
+          "mfu_pct": 35.8
+        }
+      },
+      "opt_bucket_zero3": {
+        "b_star_mib": 2426.66,
+        "regime": "bandwidth_bound_amgm",
+        "t_step_s": 26.9057,
+        "t_step_25mb_s": 29.9206,
+        "speedup_vs_25mb": 1.1121,
+        "exposed_bwd_opt_s": 11.1195,
+        "exposed_bwd_25mb_s": 13.1271,
+        "mfu_pct": 16.48,
+        "oom": false
+      },
+      "topo_hsdp_q": {
+        "strategy": "TopoHSDP-Q(Si=8,Se=8,So=64,AG8,RS8,hpZ)",
+        "s_intra": 8,
+        "s_inter": 8,
+        "s_opt": 64,
+        "ag_bits": 8,
+        "rs_bits": 8,
+        "hpz": true,
+        "b_star_mib": 25.0,
+        "mem_gib": 167.7,
+        "t_step_s": 9.0935,
+        "exposed_comm_s": 0.0002,
+        "inter_vol_gb": 95.12,
+        "mfu_pct": 48.75,
+        "grad_rel_mse": 0.000249,
+        "best_baseline_name": "ZeRO++",
+        "best_baseline_mfu_pct": 35.8,
+        "mfu_gain_over_best_baseline_pp": 12.95,
+        "oom": false
+      }
+    },
+    {
+      "model": "LLM-405B",
+      "hardware": "B200-SXM-800G-IB",
+      "num_gpus": 512,
+      "micro_batch_size": 1,
+      "seq_len": 4096,
+      "baselines": {
+        "DDP": {
+          "oom": true,
+          "mem_gib": 6067.74,
+          "t_step_s": 9.0935,
+          "exposed_comm_s": 0.0002,
+          "inter_vol_gb": 199.76,
+          "mfu_pct": 0.0
+        },
+        "ZeRO-1": {
+          "oom": true,
+          "mem_gib": 1540.83,
+          "t_step_s": 10.9924,
+          "exposed_comm_s": 1.8991,
+          "inter_vol_gb": 199.76,
+          "mfu_pct": 0.0
+        },
+        "ZeRO-2": {
+          "oom": true,
+          "mem_gib": 786.35,
+          "t_step_s": 10.9924,
+          "exposed_comm_s": 1.8991,
+          "inter_vol_gb": 199.76,
+          "mfu_pct": 0.0
+        },
+        "ZeRO-3": {
+          "oom": false,
+          "mem_gib": 37.77,
+          "t_step_s": 30.6365,
+          "exposed_comm_s": 21.5432,
+          "inter_vol_gb": 2430.36,
+          "mfu_pct": 14.47
+        },
+        "HSDP": {
+          "oom": true,
+          "mem_gib": 781.92,
+          "t_step_s": 9.0935,
+          "exposed_comm_s": 0.0002,
+          "inter_vol_gb": 199.76,
+          "mfu_pct": 0.0
+        },
+        "HSDP-ZeRO1": {
+          "oom": true,
+          "mem_gib": 223.81,
+          "t_step_s": 10.2033,
+          "exposed_comm_s": 1.11,
+          "inter_vol_gb": 199.76,
+          "mfu_pct": 0.0
+        },
+        "ZeRO++": {
+          "oom": false,
+          "mem_gib": 85.02,
+          "t_step_s": 12.5935,
+          "exposed_comm_s": 3.5002,
+          "inter_vol_gb": 455.0,
+          "mfu_pct": 35.2
+        }
+      },
+      "opt_bucket_zero3": {
+        "b_star_mib": 2641.99,
+        "regime": "bandwidth_bound_amgm",
+        "t_step_s": 27.0695,
+        "t_step_25mb_s": 30.6365,
+        "speedup_vs_25mb": 1.1318,
+        "exposed_bwd_opt_s": 11.2289,
+        "exposed_bwd_25mb_s": 13.6044,
+        "mfu_pct": 16.38,
+        "oom": false
+      },
+      "topo_hsdp_q": {
+        "strategy": "TopoHSDP-Q(Si=8,Se=8,So=64,AG8,RS8,hpZ)",
+        "s_intra": 8,
+        "s_inter": 8,
+        "s_opt": 64,
+        "ag_bits": 8,
+        "rs_bits": 8,
+        "hpz": true,
+        "b_star_mib": 25.0,
+        "mem_gib": 167.7,
+        "t_step_s": 9.0935,
+        "exposed_comm_s": 0.0002,
+        "inter_vol_gb": 99.88,
+        "mfu_pct": 48.75,
+        "grad_rel_mse": 0.000268,
+        "best_baseline_name": "ZeRO++",
+        "best_baseline_mfu_pct": 35.2,
+        "mfu_gain_over_best_baseline_pp": 13.55,
+        "oom": false
+      }
+    },
+    {
+      "model": "LLM-405B",
+      "hardware": "B200-SXM-800G-IB",
+      "num_gpus": 2048,
+      "micro_batch_size": 1,
+      "seq_len": 4096,
+      "baselines": {
+        "DDP": {
+          "oom": true,
+          "mem_gib": 6067.74,
+          "t_step_s": 9.0935,
+          "exposed_comm_s": 0.0002,
+          "inter_vol_gb": 202.13,
+          "mfu_pct": 0.0
+        },
+        "ZeRO-1": {
+          "oom": true,
+          "mem_gib": 1534.19,
+          "t_step_s": 11.0056,
+          "exposed_comm_s": 1.9123,
+          "inter_vol_gb": 202.13,
+          "mfu_pct": 0.0
+        },
+        "ZeRO-2": {
+          "oom": true,
+          "mem_gib": 778.59,
+          "t_step_s": 11.0056,
+          "exposed_comm_s": 1.9123,
+          "inter_vol_gb": 202.13,
+          "mfu_pct": 0.0
+        },
+        "ZeRO-3": {
+          "oom": false,
+          "mem_gib": 28.91,
+          "t_step_s": 31.2335,
+          "exposed_comm_s": 22.1402,
+          "inter_vol_gb": 2433.93,
+          "mfu_pct": 14.19
+        },
+        "HSDP": {
+          "oom": true,
+          "mem_gib": 781.92,
+          "t_step_s": 9.0935,
+          "exposed_comm_s": 0.0002,
+          "inter_vol_gb": 202.13,
+          "mfu_pct": 0.0
+        },
+        "HSDP-ZeRO1": {
+          "oom": true,
+          "mem_gib": 217.17,
+          "t_step_s": 10.2165,
+          "exposed_comm_s": 1.1232,
+          "inter_vol_gb": 202.13,
+          "mfu_pct": 0.0
+        },
+        "ZeRO++": {
+          "oom": false,
+          "mem_gib": 76.16,
+          "t_step_s": 12.7859,
+          "exposed_comm_s": 3.6926,
+          "inter_vol_gb": 456.19,
+          "mfu_pct": 34.67
+        }
+      },
+      "opt_bucket_zero3": {
+        "b_star_mib": 2835.55,
+        "regime": "bandwidth_bound_amgm",
+        "t_step_s": 27.1139,
+        "t_step_25mb_s": 31.2335,
+        "speedup_vs_25mb": 1.1519,
+        "exposed_bwd_opt_s": 11.2587,
+        "exposed_bwd_25mb_s": 14.0024,
+        "mfu_pct": 16.35,
+        "oom": false
+      },
+      "topo_hsdp_q": {
+        "strategy": "TopoHSDP-Q(Si=8,Se=8,So=64,AG8,RS8,hpZ)",
+        "s_intra": 8,
+        "s_inter": 8,
+        "s_opt": 64,
+        "ag_bits": 8,
+        "rs_bits": 8,
+        "hpz": true,
+        "b_star_mib": 25.0,
+        "mem_gib": 167.7,
+        "t_step_s": 9.0935,
+        "exposed_comm_s": 0.0002,
+        "inter_vol_gb": 101.07,
+        "mfu_pct": 48.75,
+        "grad_rel_mse": 0.000286,
+        "best_baseline_name": "ZeRO++",
+        "best_baseline_mfu_pct": 34.67,
+        "mfu_gain_over_best_baseline_pp": 14.08,
+        "oom": false
+      }
+    }
+  ],
+  "falsifications": {
+    "dead_end_1_global_zero3_ib": {
+      "name": "global_zero3_400g_ib_small_batch",
+      "model": "LLM-70B",
+      "hardware": "H100-SXM5-400G-IB",
+      "seq_len": 4096,
+      "micro_batch_size": 1,
+      "crossover_b_micro_for_bwd_hiding": 3,
+      "results": [
+        {
+          "num_gpus": 512,
+          "zero3_mfu_pct": 17.18,
+          "zero3_exposed_comm_s": 6.6086,
+          "zero3_inter_vol_gb": 422.5,
+          "hsdp_z1_mfu_pct": 44.02,
+          "hsdp_z1_exposed_comm_s": 0.3862,
+          "hsdp_z1_inter_vol_gb": 34.73,
+          "topo_hsdp_q_mfu_pct": 48.75,
+          "topo_hsdp_q_exposed_comm_s": 0.0002,
+          "topo_hsdp_q_speedup_vs_zero3": 2.837,
+          "hsdp_speedup_vs_zero3": 2.562
+        },
+        {
+          "num_gpus": 2048,
+          "zero3_mfu_pct": 16.94,
+          "zero3_exposed_comm_s": 6.7516,
+          "zero3_inter_vol_gb": 423.12,
+          "hsdp_z1_mfu_pct": 43.97,
+          "hsdp_z1_exposed_comm_s": 0.3908,
+          "hsdp_z1_inter_vol_gb": 35.14,
+          "topo_hsdp_q_mfu_pct": 48.75,
+          "topo_hsdp_q_exposed_comm_s": 0.0002,
+          "topo_hsdp_q_speedup_vs_zero3": 2.877,
+          "hsdp_speedup_vs_zero3": 2.595
+        }
+      ]
+    },
+    "dead_end_2_bucket_extremes": {
+      "name": "bucket_size_extremes",
+      "cases": [
+        {
+          "case": "LLM-7B_H100-SXM5-400G-IB_ZeRO-3_N2048",
+          "opt_bucket_mib": 279.4,
+          "opt_num_buckets": 46,
+          "regime": "bandwidth_bound_amgm",
+          "tiny_0p25mb_step_s": 9.9205,
+          "tiny_0p25mb_exposed_s": 9.577,
+          "default_25mb_step_s": 0.9891,
+          "default_25mb_exposed_s": 0.6456,
+          "layer_bucket_mib": 386.0,
+          "layer_bucket_step_s": 0.9141,
+          "layer_bucket_exposed_s": 0.5706,
+          "full_model_step_s": 1.2417,
+          "full_model_exposed_s": 0.8982,
+          "opt_step_s": 0.9136,
+          "opt_exposed_s": 0.5701,
+          "slowdown_tiny_vs_opt": 10.859,
+          "slowdown_25mb_vs_opt": 1.083,
+          "slowdown_layer_vs_opt": 1.001,
+          "slowdown_full_vs_opt": 1.359
+        },
+        {
+          "case": "LLM-70B_H100-SXM5-400G-IB_HSDP-ZeRO1_N512",
+          "opt_bucket_mib": 4.5,
+          "opt_num_buckets": 29875,
+          "regime": "compute_bound_crossover",
+          "tiny_0p25mb_step_s": 37.9289,
+          "tiny_0p25mb_exposed_s": 34.3326,
+          "default_25mb_step_s": 3.9825,
+          "default_25mb_exposed_s": 0.3862,
+          "layer_bucket_mib": 1632.0,
+          "layer_bucket_step_s": 3.9969,
+          "layer_bucket_exposed_s": 0.4005,
+          "full_model_step_s": 5.1913,
+          "full_model_exposed_s": 1.5949,
+          "opt_step_s": 3.9823,
+          "opt_exposed_s": 0.386,
+          "slowdown_tiny_vs_opt": 9.524,
+          "slowdown_25mb_vs_opt": 1.0,
+          "slowdown_layer_vs_opt": 1.004,
+          "slowdown_full_vs_opt": 1.304
+        },
+        {
+          "case": "LLM-405B_B200-SXM-800G-IB_ZeRO-3_N512",
+          "opt_bucket_mib": 2641.99,
+          "opt_num_buckets": 293,
+          "regime": "bandwidth_bound_amgm",
+          "tiny_0p25mb_step_s": 390.2136,
+          "tiny_0p25mb_exposed_s": 381.1203,
+          "default_25mb_step_s": 30.6365,
+          "default_25mb_exposed_s": 21.5432,
+          "layer_bucket_mib": 6080.1,
+          "layer_bucket_step_s": 27.0901,
+          "layer_bucket_exposed_s": 17.9968,
+          "full_model_step_s": 36.0975,
+          "full_model_exposed_s": 27.0042,
+          "opt_step_s": 27.0695,
+          "opt_exposed_s": 17.9761,
+          "slowdown_tiny_vs_opt": 14.415,
+          "slowdown_25mb_vs_opt": 1.132,
+          "slowdown_layer_vs_opt": 1.001,
+          "slowdown_full_vs_opt": 1.334
+        }
+      ]
+    },
+    "dead_end_3_naive_int4_rs": {
+      "name": "naive_int4_reducescatter_variance_blowup",
+      "seed": 42,
+      "dim": 4096,
+      "breaks_at_ranks": 64,
+      "results": [
+        {
+          "num_ranks": 8,
+          "mc_naive_int4_rel_mse": 0.53469,
+          "mc_naive_int4_snr_db": 2.72,
+          "mc_hier_int8_fp32_rel_mse": 8.4e-05,
+          "mc_hier_int8_fp32_snr_db": 40.76,
+          "analytical_naive_int4_rel_mse": 0.3733,
+          "analytical_hier_int8_rel_mse": 0.000212
+        },
+        {
+          "num_ranks": 16,
+          "mc_naive_int4_rel_mse": 0.74425,
+          "mc_naive_int4_snr_db": 1.28,
+          "mc_hier_int8_fp32_rel_mse": 4.9e-05,
+          "mc_hier_int8_fp32_snr_db": 43.07,
+          "analytical_naive_int4_rel_mse": 0.8,
+          "analytical_hier_int8_rel_mse": 0.000221
+        },
+        {
+          "num_ranks": 32,
+          "mc_naive_int4_rel_mse": 0.85876,
+          "mc_naive_int4_snr_db": 0.66,
+          "mc_hier_int8_fp32_rel_mse": 2.6e-05,
+          "mc_hier_int8_fp32_snr_db": 45.84,
+          "analytical_naive_int4_rel_mse": 1.6533,
+          "analytical_hier_int8_rel_mse": 0.000231
+        },
+        {
+          "num_ranks": 64,
+          "mc_naive_int4_rel_mse": 0.92411,
+          "mc_naive_int4_snr_db": 0.34,
+          "mc_hier_int8_fp32_rel_mse": 1.4e-05,
+          "mc_hier_int8_fp32_snr_db": 48.6,
+          "analytical_naive_int4_rel_mse": 3.36,
+          "analytical_hier_int8_rel_mse": 0.00024
+        },
+        {
+          "num_ranks": 128,
+          "mc_naive_int4_rel_mse": 1.04839,
+          "mc_naive_int4_snr_db": -0.21,
+          "mc_hier_int8_fp32_rel_mse": 7e-06,
+          "mc_hier_int8_fp32_snr_db": 51.68,
+          "analytical_naive_int4_rel_mse": 6.7733,
+          "analytical_hier_int8_rel_mse": 0.000249
+        },
+        {
+          "num_ranks": 256,
+          "mc_naive_int4_rel_mse": 1.32351,
+          "mc_naive_int4_snr_db": -1.22,
+          "mc_hier_int8_fp32_rel_mse": 3e-06,
+          "mc_hier_int8_fp32_snr_db": 54.7,
+          "analytical_naive_int4_rel_mse": 13.6,
+          "analytical_hier_int8_rel_mse": 0.000258
+        },
+        {
+          "num_ranks": 512,
+          "mc_naive_int4_rel_mse": 1.09501,
+          "mc_naive_int4_snr_db": -0.39,
+          "mc_hier_int8_fp32_rel_mse": 2e-06,
+          "mc_hier_int8_fp32_snr_db": 57.74,
+          "analytical_naive_int4_rel_mse": 27.2533,
+          "analytical_hier_int8_rel_mse": 0.000268
+        }
+      ]
+    },
+    "dead_end_4_hpz_tight_hbm_oom": {
+      "name": "zeropp_hpz_tight_hbm_oom",
+      "results": [
+        {
+          "scenario": "LLM-405B_H100-SXM5-400G-IB_N128_B1_S4096",
+          "hbm_cap_gib": 80.0,
+          "zero3_mem_gib": 72.21,
+          "zero3_headroom_pct": 9.74,
+          "zero3_oom": false,
+          "hpz_extra_gib": 47.25,
+          "zeropp_hpz_mem_gib": 119.46,
+          "zeropp_hpz_oom": true,
+          "topo_hsdp_q_mem_gib": 73.32,
+          "topo_hsdp_q_oom": false,
+          "topo_hsdp_q_strategy": "TopoHSDP-Q(Si=8,Se=16,So=128,AG8,RS8)",
+          "topo_hsdp_q_mfu_pct": 41.13
+        },
+        {
+          "scenario": "LLM-70B_H100-SXM5-400G-IB_N32_B7_S4096",
+          "hbm_cap_gib": 80.0,
+          "zero3_mem_gib": 75.85,
+          "zero3_headroom_pct": 5.19,
+          "zero3_oom": false,
+          "hpz_extra_gib": 8.21,
+          "zeropp_hpz_mem_gib": 84.06,
+          "zeropp_hpz_oom": true,
+          "topo_hsdp_q_mem_gib": 75.82,
+          "topo_hsdp_q_oom": false,
+          "topo_hsdp_q_strategy": "TopoHSDP-Q(Si=8,Se=4,So=32,AG8,RS16)",
+          "topo_hsdp_q_mfu_pct": 48.75
+        },
+        {
+          "scenario": "LLM-405B_B200-SXM-800G-IB_N64_B9_S2048",
+          "hbm_cap_gib": 192.0,
+          "zero3_mem_gib": 179.96,
+          "zero3_headroom_pct": 6.27,
+          "zero3_oom": false,
+          "hpz_extra_gib": 47.25,
+          "zeropp_hpz_mem_gib": 227.2,
+          "zeropp_hpz_oom": true,
+          "topo_hsdp_q_mem_gib": 179.94,
+          "topo_hsdp_q_oom": false,
+          "topo_hsdp_q_strategy": "TopoHSDP-Q(Si=8,Se=8,So=64,AG8,RS8)",
+          "topo_hsdp_q_mfu_pct": 48.75
+        }
+      ]
+    }
+  }
+}

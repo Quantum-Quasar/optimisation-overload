@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "lab": "lora-multi-tenant-serving",
+  "audit_section": "Sec 4.6, 4.2",
+  "verify_command": "python3 lora-multi-tenant-serving/verify.py",
+  "exactness_contract": "Exact FP64 parity < 1e-13 (5.884e-15 max abs error vs merged-weight reference, 5.773e-15 vs unmerged per-request, 7.994e-15 under adversarial +-12 sigma activation outliers); 5 core theorems machine-checked in pure Lean 4.36.0 core (proofs.lean, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: Rank-Coalesced Affinity Batching + CSF-Pin (`RankCoalesce-LoRA`)",
+      "verdict": "PROMISING",
+      "metric": "1.69x throughput over S-LoRA Unified and 2.00x over Punica SGMV on H100 Llama-3-8B (1824.0 vs 1080.6 vs 910.0 tok/s at A=1000, Zipf s=1.2); 1.62x over S-LoRA and 1.85x over Punica on B200 Llama-3-70B (449.5 vs 277.3 vs 242.9 tok/s) with +15.4 pp higher HBM hit rate (32.4% vs 17.0%) and 100.0% TTFT SLO attainment",
+      "regime": "H100 SXM5 (80GB, 4GB adapter pool) Llama-3-8B-BF16 & B200 SXM (192GB, 16GB pool) Llama-3-70B-BF16, A in {10,100,1000,5000}, heterogeneous r in {8,16,32,64}, Zipf s >= 0.8, bounded slack delta_max=10-15ms, seed=42"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: Exact Segmented-Gather Mixed-Rank LoRA Engine (`Exact-SGMV-Ref`)",
+      "verdict": "PROMISING",
+      "metric": "5.884e-15 FP64 max abs error vs merged-weight reference (5.773e-15 vs unmerged per-request; 7.994e-15 under +-12 sigma outliers), eliminating 100% of uniform-rank padding waste (3.37x-8.00x FLOP/byte savings)",
+      "regime": "Mixed-rank batches r in {8,16,32,64}, contiguous unified paged adapter pool, FP64 exactness + FP16 outlier audit, seed=42"
+    },
+    {
+      "id": "C3",
+      "pathway": "S-LoRA Unified Paging (`MBGMM` + LRU Adapter Pool)",
+      "verdict": "PROMISING",
+      "metric": "Eliminates 3.37x-4.81x uniform-rank padding waste over Punica SGMV (+14% to +19% throughput at A=1000-5000) and scales to A=5000 adapters without HBM OOM, but remains bottlenecked by LRU PCIe thrashing under working-set overflow",
+      "regime": "H100 Llama-3-8B & B200 Llama-3-70B, heterogeneous ranks r in {8,16,32,64}, A in {10..5000}"
+    },
+    {
+      "id": "C4",
+      "pathway": "Weight-Merged Static Multi-Tenant LoRA (`merged_static`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Instant HBM OOM at A >= 1 (H100 70B-BF16, 141.1 GB > 80 GB), A >= 2 (H100 70B-FP8 & B200 70B-BF16), and A >= 5 (H100 8B-BF16, 80.3 GB > 80 GB)",
+      "regime": "Multi-tenant serving with A >= 2 on Llama-3-70B or A >= 5 on Llama-3-8B (H100/B200)"
+    },
+    {
+      "id": "C5",
+      "pathway": "Uniform-Rank Zero-Padding Heterogeneous LoRA (`punica_sgmv` padded to r_max=64)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Wastes 8.00x LoRA FLOPs/HBM bytes on r=8 adapters, 4.00x on r=16, 3.37x on uniform mixed-rank, and 3.96x-4.81x on Zipf s in {1.2, 1.6} mixed-rank traffic",
+      "regime": "Heterogeneous adapter ranks r in {8,16,32,64} padded to r_max=64"
+    },
+    {
+      "id": "C6",
+      "pathway": "Strict Adapter-Affinity Batching with Unbounded Wait Slack (`unbounded_affinity`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Blows up p99 TTFT 38.5x to 5772.7 ms (0.9% SLO attainment at 500 ms SLO) vs bounded RankCoalesce-LoRA at 149.9 ms (100.0% SLO attainment)",
+      "regime": "Flat/uniform traffic (Zipf s=0.0), A=1000 adapters, target batch B=16, arrival rate 400 rps"
+    },
+    {
+      "id": "C7",
+      "pathway": "Naive LRU Adapter Pool Eviction Under Working-Set Overflow (`naive_lru_pool`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Collapses to 0.0% HBM hit rate on cyclic working set W = C + 1 = 17 (Belady/loop thrashing) vs 94.12% hit rate (17.0x fewer PCIe swaps) for CSF-Pin",
+      "regime": "Active working set W > HBM adapter pool capacity C (tested C=16, W=17, rank=32 on H100 & B200)"
+    }
+  ]
+}

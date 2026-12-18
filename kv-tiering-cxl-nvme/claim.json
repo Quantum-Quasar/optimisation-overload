@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "kv-tiering-cxl-nvme",
+  "audit_section": "Sec 4.2",
+  "verify_command": "python3 kv-tiering-cxl-nvme/verify.py",
+  "exactness_contract": "Bitwise-exact lossless KV-cache tiering (0 token/logit approximation error); exact 3-tier disjointness and capacity conservation verified across all runs; exact closed-form delta* = ceil(T_fetch / T_layer) and p*_reuse = (T_write + T_read) / T_recompute; 6 core theorems (8 Lean declarations) machine-checked in pure Lean 4.36.0 core (`proofs.lean`, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Lookahead-CN-Belady (Layer-Lookahead Prefetch + Cost-Normalized Belady)",
+      "verdict": "PROMISING",
+      "metric": "Beats Reactive-LRU and even clairvoyant reactive Belady-MIN-Oracle on mean TTFT: 934.72 ms vs 967.22 ms LRU (-3.36%) and 944.98 ms Belady-MIN on H100+CXL3+RAID0 (390.81 ms vs 416.67 ms LRU [-6.21%] and 394.73 ms Belady-MIN on B200+NVLink-C2C); cuts RAG p99 ITL 34.40 -> 27.83 ms (-19.1%)",
+      "regime": "Llama-3-70B-FP8, 2 MB coalesced KV blocks, multi-turn Zipf (32K-128K, seed=42) & 64K-256K RAG (seed=101), H100 SXM5 / B200 SXM"
+    },
+    {
+      "id": "C2",
+      "pathway": "TierGate-KV + Lookahead-CN-Belady (Admission-Filtered Dual-Tier Write-Back)",
+      "verdict": "PROMISING",
+      "metric": "Slashes NVMe writes by 74.1% on Zipf (202.33 -> 52.34 GB on H100; -75.4% on B200: 202.33 -> 49.83 GB), 97.5% on 64K-256K RAG (170.62 -> 4.19 GB), and 100.0% on zero-reuse traffic (187.23 -> 0.00 GB), while cutting p99 ITL -9.3% (Zipf H100: 26.17 -> 23.74 ms), -19.0% (Zipf B200: 13.31 -> 10.78 ms), and -32.7% (RAG H100: 34.40 -> 23.14 ms)",
+      "regime": "3-tier HBM3e -> Host DRAM/CXL3/NVLink-C2C -> Gen5 NVMe; causal online prefix/session reuse filter gated at p*_reuse = (T_write + T_read) / T_recompute"
+    },
+    {
+      "id": "C3",
+      "pathway": "Synchronous Blocking NVMe KV Fetch During Decode",
+      "verdict": "NOT_PROMISING",
+      "metric": "Blows up p99 ITL to 253.11 ms on H100+PCIe5+1x-NVMe (10.66x over Lookahead+TierGate, 5.06x past 50 ms SLO) and 116.08 ms on 4x-RAID0 (4.89x), collapsing ITL SLO attainment from 100.0% to 0.0%",
+      "regime": "Long-context autoregressive decode with spilled KV pages fetched synchronously per layer without async lookahead"
+    },
+    {
+      "id": "C4",
+      "pathway": "Unfiltered Write-Everything-to-NVMe on Low-Reuse Single-Turn Traffic",
+      "verdict": "NOT_PROMISING",
+      "metric": "Writes 187.23 GB to Gen5 NVMe for 0 NVMe hits (0.0% hit benefit), saturating PCIe/SSD write endurance; TierGate-KV reduces writes to 0.00 GB (-100.0%)",
+      "regime": "Single-turn low/zero-reuse traffic (seed=202, 120 requests, 40K context, H100+PCIe5+Gen5 NVMe)"
+    },
+    {
+      "id": "C5",
+      "pathway": "Naive 4 KB Small-Page NVMe KV Reads (IOPS Wall)",
+      "verdict": "NOT_PROMISING",
+      "metric": "IOPS wall collapses effective NVMe bandwidth 11.39x on 4x-RAID0 (56.0 -> 4.92 GB/s) and 5.91x on 1x-Gen5 NVMe (14.0 -> 2.37 GB/s), inflating 64K-256K RAG mean TTFT by +36.4% (2107.30 -> 2873.73 ms) vs 256 KB-2 MB coalesced chunks",
+      "regime": "Uncoalesced 4 KB random NVMe reads vs >=64 KB-2 MB block-aligned KV chunks"
+    },
+    {
+      "id": "C6",
+      "pathway": "Over-Aggressive Unbounded Prefetching (Large delta / Low Accuracy)",
+      "verdict": "NOT_PROMISING",
+      "metric": "At delta=18, accuracy=0.25 with unbounded staging, HBM hit rate collapses 24.7% -> 0.0%, mean TTFT regresses worse than Reactive-LRU (970.64 vs 967.22 ms), and p99 ITL spikes 2.61x to 62.01 ms (violating 50 ms SLO, 55.6% attainment)",
+      "regime": "Unbounded HBM prefetch staging with delta >> delta* and low routing predictor accuracy (eta <= 0.60)"
+    }
+  ]
+}
