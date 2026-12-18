@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "lab": "primitives-library-audit",
+  "audit_section": "Cross-Cutting Synthesis (Wave 14 — Reusable Verified Primitives Library Audit)",
+  "verify_command": "python3 primitives-library-audit/verify.py",
+  "exactness_contract": "Exact FP64 parity (<= 1e-12) / exact integer parity / 0 bound violations / 0 Lean 4 sorrys & 0 custom axioms across all 10 core primitives and 61-lab programmatic catalog",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Programmatic 61-Lab Primitives Extraction & 7-Category Catalog (`extract_primitives.py` -> `primitives_catalog.json` & `PRIMITIVES.md`)",
+      "verdict": "PROMISING",
+      "metric": "236 verified primitives extracted across all 61 labs (58 pre-Wave-14 + 3 Wave 14 synthesis labs: 51 canonical SCHEMA sections + 10 Wave 1-4 legacy fallbacks), 0 empty labs, all 7 engineering categories populated (19-46 primitives/category), 23 repo Lean 4 labs / 229 theorems audited with 0 sorrys",
+      "regime": "Repository-wide deterministic static scan over `knowledge/ledgers/*.md` and `*/proofs.lean`"
+    },
+    {
+      "id": "C2",
+      "pathway": "Zero-Dependency Executable Core Primitives Library (`core_primitives.py`, 10 highest-impact primitives)",
+      "verdict": "PROMISING",
+      "metric": "10/10 core primitives pass exact mathematical invariants: `fwht_block` involution err 1.33e-15 / Parseval 4.26e-14; `log_sinkhorn` 0 NaNs & 0 top-k mismatches @ eps=1e-4; `lambert_w0_ettr` W0 err 0.00e+00 / |dETTR/dtau|=0.00e+00; `exact_t24_mask` 90 patterns & bit-exact pack/unpack; `dp_cuda_graph_buckets` D&C vs O(KM^2) err 0.00e+00; `gram_corrected_int8_envelope` 0/512 violations; `kkt_error_budget_allocate` closed-form err 4.16e-17; `opt_bucket_fsdp` <= dense grid min; `adastage_ring_depth` exact zero-stall S*=5; `tiergate_kv_threshold` <= 1e-15 parity",
+      "regime": "Pure Python 3.11 + NumPy FP64 CPU reference implementations (zero SciPy/Torch dependency), verified in 1.63s"
+    },
+    {
+      "id": "C3",
+      "pathway": "Machine-Checked Lean 4.36.0 Core Proofs (`proofs.lean`)",
+      "verdict": "PROMISING",
+      "metric": "9 Lean 4 theorems (8 public algebraic correctness invariants + 1 helper across 7 core primitives) compile with exit code 0, 0 sorry, 0 custom axioms, zero Mathlib",
+      "regime": "Pure Lean 4.36.0 core (`Init`), verified via `/usr/bin/lean primitives-library-audit/proofs.lean`"
+    },
+    {
+      "id": "C4",
+      "pathway": "Naive Linear-Space Sinkhorn Dual Order Check at Small Epsilon (`eps <= 1e-3`) & Unstructured Schema-Only Extraction",
+      "verdict": "NOT_PROMISING",
+      "metric": "Naive `exp(log_P)` plan ranking suffers FP64 underflow ties at `eps <= 1e-3` (cured by log-space `log_plan` ranking: 0 mismatches down to `eps = 1e-4`); strict `## Reusable Verified Primitives`-only parsing silently drops 10/58 Wave 1-4 legacy ledgers (`-17.2%` lab coverage)",
+      "regime": "Small-epsilon entropic OT (`eps <= 1e-3`, logit sigma=2.5) and multi-wave heterogeneous ledger schemas"
+    }
+  ]
+}

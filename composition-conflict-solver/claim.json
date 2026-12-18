@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "lab": "composition-conflict-solver",
+  "audit_section": "Cross-Cutting Synthesis (Formal Composition Conflict Solver over C1-C18 & 5 Hardware Tiers)",
+  "verify_command": "python3 composition-conflict-solver/verify.py",
+  "exactness_contract": "Exact completeness (0 missed Pareto points vs. exhaustive brute-force oracle across all 5 hardware tiers, 83,088 total combinations); 0 guardrail violations across all 18 Collision Guardrails (C1-C18) and 0 HBM/SMEM/reg/power/accuracy/SLO violations; 7 core theorems (10 declarations) machine-checked in pure Lean 4.36.0 core (composition-conflict-solver/proofs.lean, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "StackCSP-Pareto (Branch-and-Bound + Conflict-Clause Pruning + Optimistic Pareto Dominance + Sub-Additive Amdahl)",
+      "verdict": "PROMISING",
+      "metric": "Exact 100% Pareto frontier parity vs. brute-force oracle across all 5 hardware tiers (0 missed points, 0 C1-C18 violations, 0 OOM), cutting search nodes 96.17x (83,088 -> 864 nodes; 33x-343x wall-clock speedup, 0.37-4.91 ms/tier); yields 3.40x-5.92x verified sub-additive Amdahl speedups (and 9.60x on 1G Geo-WAN) vs. naive multiplicative overprediction of 184x-2,384x",
+      "regime": "All 5 hardware tiers: Edge CPU (Sapphire Rapids/ARM), 1x H100-SXM5 80GB, 8x B200-SXM & 8x H100-SXM5 Rack, 128x/16Kx B200-SXM Cluster, and 4x256 H100 Geo-WAN (1G/10G/100G)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Formal 18-Guardrail Hypergraph Encoding (C1-C18) + Machine-Checked Lean 4 Proof Suite",
+      "verdict": "PROMISING",
+      "metric": "18/18 Collision Guardrails (C1-C18) formally encoded as monotone conflict clauses and numerical resource constraints, individually verified on adversarial counterexamples; 7 core CSP/Pareto theorems (10 declarations) machine-checked in Lean 4.36.0 core with 0 sorry and 0 custom axioms",
+      "regime": "Full cross-cutting composition space over 58 verified repository labs and 14 Verified Stacks"
+    },
+    {
+      "id": "C3",
+      "pathway": "Naive Greedy Top-1 Per-Category Composer (Adversarial Counterexample)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Violates C1-C18 guardrails on 5/5 hardware tiers (Tier 1: C2/C5/C7/C8/C13, slo=0.05; Tier 2: C1/C2/C12/C13/C18, acc=0.22; Tier 3: C6/C11/C12/C17/C18+POWER_CAP, slo=0.025; Tier 4: C9/C11/C14/C15, ETTR=0.022; Tier 5: C9/C10/C14/C15, ETTR=0.022)",
+      "regime": "Uncoordinated per-category top-1 selection ignoring cross-lab resource collisions"
+    },
+    {
+      "id": "C4",
+      "pathway": "Collision-Aware Greedy-Feasible Composer under Tight Coupled Budgets",
+      "verdict": "MIXED",
+      "metric": "Avoids guardrail violations when feasible, but is strictly Pareto-dominated by StackCSP-Pareto under coupled Hopper register budgets (168 regs): Greedy-Feasible locks into 156+8=164 regs (1.200x Amdahl, 120.0 tok/s, $8.10/1M, 5.33 J/tok) vs. StackCSP-Pareto 116+48=164 regs (1.928x Amdahl, 192.8 tok/s, $5.04/1M, 3.32 J/tok — 1.607x better on all 3 objectives simultaneously)",
+      "regime": "Tight coupled register/HBM/power budgets where early category greediness locks out high-leverage downstream stages"
+    }
+  ]
+}

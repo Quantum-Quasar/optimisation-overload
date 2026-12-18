@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "lab": "audit-v2-synthesis",
+  "audit_section": "Cross-Cutting",
+  "verify_command": "python3 audit-v2-synthesis/verify.py",
+  "exactness_contract": "100% programmatic integer accounting parity across all 58 committed labs + 0 sorry / 0 custom axioms in Lean 4.36.0 proofs.lean",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Programmatic 58-Lab Repository Synthesis (build_synthesis.py -> repo_stats.json)",
+      "verdict": "PROMISING",
+      "metric": "58/58 labs audited (212,539 total lines; 468 ledger pathways: 202 PROMISING, 53 MIXED, 213 NOT PROMISING; 208 graveyard entries; 192 reusable primitives); 25/25 (100.0%) audit section coverage",
+      "regime": "Full optimisation-overload repository (Waves 1-13)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Verified 34-Algorithm Novel Catalog & Executive Production Playbook (AUDIT_V2_SYNTHESIS.md)",
+      "verdict": "PROMISING",
+      "metric": "34/34 novel Wave 10-13 algorithms verified verbatim in repo files; 6 workload playbooks with explicit Do/Never Deploy gates grounded in Stacks 1-14 & Collisions C1-C18",
+      "regime": "Pre-Training, Geo-WAN, LLM Serving, Long-Context/Agentic RAG, RLVR, Edge CPU/NPU"
+    },
+    {
+      "id": "C3",
+      "pathway": "Machine-Checked Lean 4.36.0 Synthesis & Cross-Layer Optimality Proofs (proofs.lean)",
+      "verdict": "PROMISING",
+      "metric": "9/9 theorems compiled cleanly via /usr/bin/lean (0 sorry, 0 custom axioms), bringing full repo corpus to 21 Lean 4 modules and 208 machine-checked theorems",
+      "regime": "Pure Lean 4.36.0 Init core (zero Mathlib)"
+    },
+    {
+      "id": "C4",
+      "pathway": "Naive Multiplicative Speedup Stacking Without Collision Guardrails (Falsified Anti-Pattern)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Formally disproved by amdahl_no_double_counting & collision_guardrail_dominance; empirically overpredicts decode gain 432x-1,014x and causes 0.0% SLO collapse on uncoordinated H100 stacks",
+      "regime": "Cross-layer inference, training, and agentic stacks subject to Collisions C1-C18"
+    }
+  ]
+}

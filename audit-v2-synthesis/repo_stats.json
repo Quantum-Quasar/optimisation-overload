@@ -1,0 +1,3024 @@
+{
+  "schema_version": "1.0",
+  "generated_date": "2026-12-18",
+  "scope": "Waves 1-13 (58 committed labs, pre-Wave-14 synthesis)",
+  "totals": {
+    "committed_labs": 58,
+    "code_lines": 117638,
+    "doc_lines": 5662,
+    "lean_lines": 3591,
+    "json_lines": 80499,
+    "total_lab_lines": 207390,
+    "proofs_md_modules": 24,
+    "lean_modules": 20,
+    "lean_theorems": 199,
+    "lean_lemmas": 0,
+    "lean_sorries": 0,
+    "lean_axioms": 0,
+    "claim_json_canonical_v1_labs": 20,
+    "claim_json_structured_promising": 85,
+    "claim_json_structured_mixed": 5,
+    "claim_json_structured_not_promising": 102,
+    "claim_json_scalar_metrics": 730,
+    "ledger_promising": 202,
+    "ledger_mixed": 53,
+    "ledger_not_promising": 213,
+    "ledger_total_pathways": 468,
+    "graveyard_entries": 208,
+    "reusable_primitives": 192,
+    "shared_registry_doc_lines": 1994,
+    "ledger_doc_lines": 3155,
+    "grand_total_repo_lines": 212539,
+    "novel_algorithms_cataloged": 34,
+    "novel_algorithms_verified_in_repo": 34,
+    "audit_sections_total": 25,
+    "audit_sections_covered": 25,
+    "audit_coverage_pct": 100.0
+  },
+  "audit_section_coverage": {
+    "3": {
+      "title": "Sec 3: Asymptotic Math vs. Practical Speed",
+      "lab_count": 17,
+      "labs": [
+        "diloco-demo-comms",
+        "e2e-agentic-rag-stack-sim",
+        "e2e-inference-stack-sim",
+        "fast-matmul-practical-crossover",
+        "gemmini-subarray-dequant",
+        "kv-eviction-quant-lab",
+        "mla-nsa-attention-lab",
+        "moe-ep-alltoall-overlap",
+        "optimal-transport-routing",
+        "rabitq-seismic-retrieval",
+        "randomized-sketching-svd",
+        "second-order-kfac-shampoo",
+        "sparse-training-rigl-24",
+        "ssm-hybrid-state-routing",
+        "subquadratic-kernel-attn",
+        "vlm-token-pruning-lab",
+        "wafer-sram-dataflow-sim"
+      ]
+    },
+    "4.1": {
+      "title": "Sec 4.1: Exact & Subquadratic Attention",
+      "lab_count": 3,
+      "labs": [
+        "context-parallel-ring-attn",
+        "mla-nsa-attention-lab",
+        "subquadratic-kernel-attn"
+      ]
+    },
+    "4.2": {
+      "title": "Sec 4.2: Decode, KV Compression, Tiering & Serving Systems",
+      "lab_count": 7,
+      "labs": [
+        "disaggregated-pd-routing",
+        "e2e-rlvr-posttrain-sim",
+        "kv-eviction-quant-lab",
+        "kv-tiering-cxl-nvme",
+        "lora-multi-tenant-serving",
+        "mla-nsa-attention-lab",
+        "speculative-tree-medusa-eagle"
+      ]
+    },
+    "4.3": {
+      "title": "Sec 4.3: Sequence Alternatives, Sparsity, SSMs & MoE Routing",
+      "lab_count": 5,
+      "labs": [
+        "mla-nsa-attention-lab",
+        "moe-ep-alltoall-overlap",
+        "optimal-transport-routing",
+        "randomized-sketching-svd",
+        "ssm-hybrid-state-routing"
+      ]
+    },
+    "4.4": {
+      "title": "Sec 4.4: Generation, Sampling, Constrained Decoding & TTC",
+      "lab_count": 7,
+      "labs": [
+        "e2e-agentic-rag-stack-sim",
+        "e2e-rlvr-posttrain-sim",
+        "fsm-cfg-constrained-overhead",
+        "fused-topp-xgrammar",
+        "latent-reasoning-coconut",
+        "speculative-tree-medusa-eagle",
+        "ttc-budget-forcing-lab"
+      ]
+    },
+    "4.5": {
+      "title": "Sec 4.5: Training Efficiency, Optimizers & Low-Precision",
+      "lab_count": 9,
+      "labs": [
+        "activation-checkpointing-dp",
+        "e2e-rlvr-posttrain-sim",
+        "e2e-training-stack-sim",
+        "fp8-fp4-microscaling-formats",
+        "muon-vs-adamw-opt",
+        "mxfp4-hadamard-training",
+        "second-order-kfac-shampoo",
+        "sparse-training-rigl-24",
+        "zero-fsdp-comm-overlap"
+      ]
+    },
+    "4.6": {
+      "title": "Sec 4.6: Distributed Training, Pipeline, CP, FSDP & Collectives",
+      "lab_count": 8,
+      "labs": [
+        "context-parallel-ring-attn",
+        "diloco-demo-comms",
+        "dualpipe-zbv-scheduler",
+        "e2e-training-stack-sim",
+        "lora-multi-tenant-serving",
+        "moe-ep-alltoall-overlap",
+        "quantized-comm-collectives",
+        "zero-fsdp-comm-overlap"
+      ]
+    },
+    "4.7": {
+      "title": "Sec 4.7: Data Mixing, Scaling Laws & Distillation",
+      "lab_count": 2,
+      "labs": [
+        "data-mixing-scaling-laws",
+        "distill-onpolicy-logit-lab"
+      ]
+    },
+    "4.8": {
+      "title": "Sec 4.8: Tokenization & Byte-Latent Models",
+      "lab_count": 1,
+      "labs": [
+        "byte-latent-tokenizer-lab"
+      ]
+    },
+    "4.9": {
+      "title": "Sec 4.9: Embeddings & Hybrid/Sparse/Vector Retrieval",
+      "lab_count": 3,
+      "labs": [
+        "e2e-agentic-rag-stack-sim",
+        "hybrid-wand-bounds",
+        "rabitq-seismic-retrieval"
+      ]
+    },
+    "4.10": {
+      "title": "Sec 4.10: Diffusion, Video, VLM, Audio & Scientific ML",
+      "lab_count": 6,
+      "labs": [
+        "diffusion-caching-step-distill",
+        "e2e-agentic-rag-stack-sim",
+        "neural-pde-operator-lab",
+        "speech-codec-streaming-lab",
+        "video-sparse-attn-lab",
+        "vlm-token-pruning-lab"
+      ]
+    },
+    "4.11": {
+      "title": "Sec 4.11: Post-Training, RLHF & RLVR Efficiency",
+      "lab_count": 2,
+      "labs": [
+        "e2e-rlvr-posttrain-sim",
+        "rlvr-rollout-scheduling"
+      ]
+    },
+    "4.12": {
+      "title": "Sec 4.12: Checkpointing, Stragglers & Elastic Fault Recovery",
+      "lab_count": 3,
+      "labs": [
+        "async-checkpoint-recovery",
+        "e2e-rlvr-posttrain-sim",
+        "e2e-training-stack-sim"
+      ]
+    },
+    "4.13": {
+      "title": "Sec 4.13: Agentic & Compound AI System Efficiency",
+      "lab_count": 4,
+      "labs": [
+        "agentic-cache-speculation",
+        "e2e-agentic-rag-stack-sim",
+        "multi-agent-routing-cascades",
+        "tool-graph-parallel-sched"
+      ]
+    },
+    "5.1": {
+      "title": "Sec 5.1: Winograd & Structured Linear Operators",
+      "lab_count": 1,
+      "labs": [
+        "structured-linear-monarch"
+      ]
+    },
+    "5.2": {
+      "title": "Sec 5.2: LUT Arithmetic, Extreme Quant, Megakernels & Warp Spec",
+      "lab_count": 9,
+      "labs": [
+        "cuda-persistent-warp-spec",
+        "e2e-training-stack-sim",
+        "fp8-fp4-microscaling-formats",
+        "mpk-megakernel-sched",
+        "mxfp4-hadamard-training",
+        "quantized-comm-collectives",
+        "sparse-training-rigl-24",
+        "tmac-lut-gemv-kernel",
+        "trellis-rate-distortion"
+      ]
+    },
+    "5.3": {
+      "title": "Sec 5.3: NPUs, Wafer-SRAM, Dataflows & Energy/DVFS Co-Design",
+      "lab_count": 3,
+      "labs": [
+        "dvfs-energy-pareto",
+        "gemmini-subarray-dequant",
+        "wafer-sram-dataflow-sim"
+      ]
+    },
+    "5.4": {
+      "title": "Sec 5.4: Cross-Disciplinary Mathematical & CS Baselines",
+      "lab_count": 5,
+      "labs": [
+        "fast-matmul-practical-crossover",
+        "optimal-transport-routing",
+        "randomized-sketching-svd",
+        "second-order-kfac-shampoo",
+        "subquadratic-kernel-attn"
+      ]
+    },
+    "6": {
+      "title": "Sec 6: Deep-Dive Case Study: DeepSeek Engram Memory",
+      "lab_count": 7,
+      "labs": [
+        "cross-problem-verifier",
+        "e2e-training-stack-sim",
+        "engram-cpu-benchmark",
+        "lora-multi-tenant-serving",
+        "moe-ep-alltoall-overlap",
+        "quantized-comm-collectives",
+        "zero-fsdp-comm-overlap"
+      ]
+    },
+    "8.1": {
+      "title": "Sec 8.1: Bet 1 \u2014 CPU Engram Benchmark",
+      "lab_count": 1,
+      "labs": [
+        "engram-cpu-benchmark"
+      ]
+    },
+    "8.2": {
+      "title": "Sec 8.2: Bet 2 \u2014 Fused Top-p + Grammar Sampling",
+      "lab_count": 1,
+      "labs": [
+        "fused-topp-xgrammar"
+      ]
+    },
+    "8.3": {
+      "title": "Sec 8.3: Bet 3 \u2014 Gemmini Sub-Array Dequantization",
+      "lab_count": 1,
+      "labs": [
+        "gemmini-subarray-dequant"
+      ]
+    },
+    "8.4": {
+      "title": "Sec 8.4: Bet 4 \u2014 Certified Hybrid WAND Bounds",
+      "lab_count": 1,
+      "labs": [
+        "hybrid-wand-bounds"
+      ]
+    },
+    "8.5": {
+      "title": "Sec 8.5: Bet 5 \u2014 Native MXFP4 Hadamard Training",
+      "lab_count": 1,
+      "labs": [
+        "mxfp4-hadamard-training"
+      ]
+    },
+    "Cross-Cutting": {
+      "title": "Cross-Cutting: End-to-End Stacks & Independent Verifiers",
+      "lab_count": 7,
+      "labs": [
+        "cross-problem-verifier",
+        "e2e-agentic-rag-stack-sim",
+        "e2e-inference-stack-sim",
+        "e2e-rlvr-posttrain-sim",
+        "e2e-training-stack-sim",
+        "verifier-wave-5-to-8",
+        "verifier-wave-9-to-12"
+      ]
+    }
+  },
+  "novel_algorithms": [
+    {
+      "name": "DC-StreamDiLoCo",
+      "lab": "diloco-demo-comms",
+      "wave": "Wave 10",
+      "domain": "Geo-WAN Training",
+      "headline": "97.0% stale-1 divergence cut; 100.0% WAN hidden (99.3% MFU, 217.09x vs SyncDDP)",
+      "verified_in_repo": true,
+      "evidence_files": [
+        "diloco-demo-comms/README.md",
+        "diloco-demo-comms/PROOFS.md",
+        "diloco-demo-comms/claim.json",
+        "diloco-demo-comms/proofs.lean",
+        "knowledge/ledgers/diloco-demo-comms.md"
+      ]
+    },
+    {
+      "name": "Hadamard-DeMo-DiLoCo",
+      "lab": "diloco-demo-comms",
+      "wave": "Wave 10",
+      "domain": "Geo-WAN Training",
+      "headline": "1,152.1x comm cut (+0.0009 nats vs BF16, 10.38x lower INT2 outlier MSE)",
+      "verified_in_repo": true,
+      "evidence_files": [
+        "diloco-demo-comms/README.md",
+        "diloco-demo-comms/PROOFS.md",
+        "diloco-demo-comms/claim.json",
+        "knowledge/ledgers/diloco-demo-comms.md"
+      ]
+    },
+    {
+      "name": "Op-KKT-DVFS",
+      "lab": "dvfs-energy-pareto",
+      "wave": "Wave 10",
+      "domain": "Energy / DVFS",
+      "headline": "42.91% decode / 16.41% prefill energy cut (1.15e-10 W KKT parity)",
+      "verified_in_repo": true,
+      "evidence_files": [
+        "dvfs-energy-pareto/README.md",
+        "dvfs-energy-pareto/PROOFS.md",
+        "dvfs-energy-pareto/claim.json",
+        "knowledge/ledgers/dvfs-energy-pareto.md"
+      ]
+    },
+    {
+      "name": "Rack-PD-PowerShift",
+      "lab": "dvfs-energy-pareto",
+      "wave": "Wave 10",
+      "domain": "Energy / DVFS",
+      "headline": "Shifts +3,059.7W (H100) / +2,164.7W (B200) to prefill; 27.9%/13.3% -> 100.0% SLO",
+      "verified_in_repo": true,
+      "evidence_files": [
+        "dvfs-energy-pareto/README.md",
+        "dvfs-energy-pareto/PROOFS.md",
+        "dvfs-energy-pareto/claim.json",
+        "dvfs-energy-pareto/proofs.lean",
+        "knowledge/ledgers/dvfs-energy-pareto.md"
+      ]
+    },
+    {
+      "name": "AR-RaBitQ",
+      "lab": "rabitq-seismic-retrieval",
+      "wave": "Wave 10",
+      "domain": "Vector Retrieval",
+      "headline": "1.984 bits/dim cuts RMSE 5.93x-6.19x, +5.7-10.5 pp Recall@10 (0.960-0.9625)",
+      "verified_in_repo": true,
+      "evidence_files": [
+        "rabitq-seismic-retrieval/README.md",
+        "rabitq-seismic-retrieval/PROOFS.md",
+        "rabitq-seismic-retrieval/claim.json",
+        "rabitq-seismic-retrieval/proofs.lean",
+        "knowledge/ledgers/rabitq-seismic-retrieval.md"
+      ]
+    },
+    {
+      "name": "Seismic-RaBitQ-Hybrid",
+      "lab": "rabitq-seismic-retrieval",
+      "wave": "Wave 10",
+      "domain": "Hybrid Retrieval",
+      "headline": "31.1x-36.1x fewer FP32 reads at 1.0000 Recall@10 (54.9x AVX-512 Seismic)",
+      "verified_in_repo": true,
+      "evidence_files": [
+        "rabitq-seismic-retrieval/README.md",
+        "rabitq-seismic-retrieval/PROOFS.md",
+        "rabitq-seismic-retrieval/claim.json",
+        "knowledge/ledgers/rabitq-seismic-retrieval.md"
+      ]
+    },
+    {
+      "name": "ST-Submod-VLM",
+      "lab": "vlm-token-pruning-lab",
+      "wave": "Wave 10",
+      "domain": "Multimodal / VLM",
+      "headline": "95% pruning (21.2x-34.4x FLOP cut), 100.0% transient 1-frame OCR, 0.00-patch blur",
+      "verified_in_repo": true,
+      "evidence_files": [
+        "vlm-token-pruning-lab/README.md",
+        "vlm-token-pruning-lab/PROOFS.md",
+        "vlm-token-pruning-lab/claim.json",
+        "vlm-token-pruning-lab/proofs.lean",
+        "knowledge/ledgers/vlm-token-pruning-lab.md"
+      ]
+    },
+    {
+      "name": "Rev-Delta-Paging",
+      "lab": "vlm-token-pruning-lab",
+      "wave": "Wave 10",
+      "domain": "Multimodal / VLM",
+      "headline": "621.6x host RAM cut vs full LLM KV (9.71x INT8), 100.0% Turn-2 survival in 2.64 ms",
+      "verified_in_repo": true,
+      "evidence_files": [
+        "vlm-token-pruning-lab/README.md",
+        "vlm-token-pruning-lab/PROOFS.md",
+        "vlm-token-pruning-lab/claim.json",
+        "vlm-token-pruning-lab/proofs.lean",
+        "knowledge/ledgers/vlm-token-pruning-lab.md"
+      ]
+    },
+    {
+      "name": "AdaGroup-MLA-NSA",
+      "lab": "mla-nsa-attention-lab",
+      "wave": "Wave 10",
+      "domain": "Long-Context Attention",
+      "headline": "26.1%-54.5% fewer HBM block reads at 1.00 4/8/16-needle recall (39.9x-47.9x fused)",
+      "verified_in_repo": true,
+      "evidence_files": [
+        "mla-nsa-attention-lab/README.md",
+        "mla-nsa-attention-lab/PROOFS.md",
+        "mla-nsa-attention-lab/claim.json",
+        "mla-nsa-attention-lab/proofs.lean",
+        "knowledge/ledgers/mla-nsa-attention-lab.md"
+      ]
+    },
+    {
+      "name": "RoPE-Bound-NSA",
+      "lab": "mla-nsa-attention-lab",
+      "wave": "Wave 10",
+      "domain": "Long-Context Attention",
+      "headline": "0 bound violations & 1.00 recall across B=16..256 at 0.0461% KV overhead",
+      "verified_in_repo": true,
+      "evidence_files": [
+        "mla-nsa-attention-lab/README.md",
+        "mla-nsa-attention-lab/PROOFS.md",
+        "mla-nsa-attention-lab/claim.json",
+        "mla-nsa-attention-lab/proofs.lean",
+        "knowledge/ledgers/mla-nsa-attention-lab.md"
+      ]
+    },
+    {
+      "name": "AdaStage-PingPong",
+      "lab": "cuda-persistent-warp-spec",
+      "wave": "Wave 11",
+      "domain": "GPU Kernels",
+      "headline": "843.67 TFLOPS H100 (3.458x), 1,960.07 TFLOPS B200 (3.017x); 1,507.07 TFLOPS FP8 FA3",
+      "verified_in_repo": true,
+      "evidence_files": [
+        "cuda-persistent-warp-spec/README.md",
+        "cuda-persistent-warp-spec/PROOFS.md",
+        "cuda-persistent-warp-spec/claim.json",
+        "knowledge/ledgers/cuda-persistent-warp-spec.md"
+      ]
+    },
+    {
+      "name": "L2-WaveSwizzle",
+      "lab": "cuda-persistent-warp-spec",
+      "wave": "Wave 11",
+      "domain": "GPU Kernels",
+      "headline": "1.90x-2.76x L2 DRAM traffic cut via exact wave-optimal CTA rasterization",
+      "verified_in_repo": true,
+      "evidence_files": [
+        "cuda-persistent-warp-spec/README.md",
+        "cuda-persistent-warp-spec/PROOFS.md",
+        "cuda-persistent-warp-spec/claim.json",
+        "cuda-persistent-warp-spec/proofs.lean",
+        "knowledge/ledgers/cuda-persistent-warp-spec.md"
+      ]
+    },
+    {
+      "name": "Lookahead-CN-Belady",
+      "lab": "kv-tiering-cxl-nvme",
+      "wave": "Wave 11",
+      "domain": "KV Tiering",
+      "headline": "-32.7% RAG p99 ITL (34.40 -> 23.14 ms); beats reactive Belady-MIN on mean TTFT",
+      "verified_in_repo": true,
+      "evidence_files": [
+        "kv-tiering-cxl-nvme/README.md",
+        "kv-tiering-cxl-nvme/PROOFS.md",
+        "kv-tiering-cxl-nvme/claim.json",
+        "knowledge/ledgers/kv-tiering-cxl-nvme.md"
+      ]
+    },
+    {
+      "name": "TierGate-KV",
+      "lab": "kv-tiering-cxl-nvme",
+      "wave": "Wave 11",
+      "domain": "KV Tiering",
+      "headline": "-74.1% to -97.5% NVMe write amplification (-100.0% on zero-reuse streams)",
+      "verified_in_repo": true,
+      "evidence_files": [
+        "kv-tiering-cxl-nvme/README.md",
+        "kv-tiering-cxl-nvme/PROOFS.md",
+        "kv-tiering-cxl-nvme/claim.json",
+        "kv-tiering-cxl-nvme/proofs.lean",
+        "knowledge/ledgers/kv-tiering-cxl-nvme.md"
+      ]
+    },
+    {
+      "name": "OptBucket-FSDP",
+      "lab": "zero-fsdp-comm-overlap",
+      "wave": "Wave 11",
+      "domain": "Distributed Training",
+      "headline": "Exact alpha-beta B* beats 25 MiB default 1.083x-1.152x across 18/18 configs",
+      "verified_in_repo": true,
+      "evidence_files": [
+        "zero-fsdp-comm-overlap/README.md",
+        "zero-fsdp-comm-overlap/PROOFS.md",
+        "zero-fsdp-comm-overlap/claim.json",
+        "zero-fsdp-comm-overlap/proofs.lean",
+        "knowledge/ledgers/zero-fsdp-comm-overlap.md"
+      ]
+    },
+    {
+      "name": "TopoHSDP-Q",
+      "lab": "zero-fsdp-comm-overlap",
+      "wave": "Wave 11",
+      "domain": "Distributed Training",
+      "headline": "48.75% MFU ceiling (2.84x-3.44x vs flat ZeRO-3), 0-OOM on 405B H100",
+      "verified_in_repo": true,
+      "evidence_files": [
+        "zero-fsdp-comm-overlap/README.md",
+        "zero-fsdp-comm-overlap/PROOFS.md",
+        "zero-fsdp-comm-overlap/claim.json",
+        "knowledge/ledgers/zero-fsdp-comm-overlap.md"
+      ]
+    },
+    {
+      "name": "RankCoalesce-LoRA",
+      "lab": "lora-multi-tenant-serving",
+      "wave": "Wave 11",
+      "domain": "Multi-Tenant Serving",
+      "headline": "1.69x vs S-LoRA / 2.00x vs Punica (H100 8B); 1.62x/1.85x B200 70B, 100% TTFT SLO",
+      "verified_in_repo": true,
+      "evidence_files": [
+        "lora-multi-tenant-serving/README.md",
+        "lora-multi-tenant-serving/PROOFS.md",
+        "lora-multi-tenant-serving/claim.json",
+        "knowledge/ledgers/lora-multi-tenant-serving.md"
+      ]
+    },
+    {
+      "name": "CSF-Pin",
+      "lab": "lora-multi-tenant-serving",
+      "wave": "Wave 11",
+      "domain": "Multi-Tenant Serving",
+      "headline": "94.12% hit rate at W=C+1 (vs 0.0% LRU), 17.0x fewer PCIe adapter swaps",
+      "verified_in_repo": true,
+      "evidence_files": [
+        "lora-multi-tenant-serving/README.md",
+        "lora-multi-tenant-serving/PROOFS.md",
+        "lora-multi-tenant-serving/claim.json",
+        "lora-multi-tenant-serving/proofs.lean",
+        "knowledge/ledgers/lora-multi-tenant-serving.md"
+      ]
+    },
+    {
+      "name": "HR-EF-AllReduce",
+      "lab": "quantized-comm-collectives",
+      "wave": "Wave 11",
+      "domain": "Quantized Collectives",
+      "headline": "3.77x IB cut, 1.50x-1.61x vs Hier-BF16 (7.71x-8.59x vs Ring), 266x-2080x lower MSE",
+      "verified_in_repo": true,
+      "evidence_files": [
+        "quantized-comm-collectives/README.md",
+        "quantized-comm-collectives/PROOFS.md",
+        "quantized-comm-collectives/claim.json",
+        "quantized-comm-collectives/proofs.lean",
+        "knowledge/ledgers/quantized-comm-collectives.md"
+      ]
+    },
+    {
+      "name": "Asym-Q-A2A-Outlier",
+      "lab": "quantized-comm-collectives",
+      "wave": "Wave 11",
+      "domain": "Quantized Collectives",
+      "headline": "2.54x MoE A2A traffic cut, 2.02x faster at P=64, +7.05 dB BulkSNR vs INT4-Sym",
+      "verified_in_repo": true,
+      "evidence_files": [
+        "quantized-comm-collectives/README.md",
+        "quantized-comm-collectives/PROOFS.md",
+        "knowledge/ledgers/quantized-comm-collectives.md"
+      ]
+    },
+    {
+      "name": "SS-Strassen-TC",
+      "lab": "fast-matmul-practical-crossover",
+      "wave": "Wave 12",
+      "domain": "Fast Matmul",
+      "headline": "<=1.03x BF16 TC error on +/-12 sigma outliers; shifts H100 N*(1) 20,544 -> 13,312",
+      "verified_in_repo": true,
+      "evidence_files": [
+        "fast-matmul-practical-crossover/README.md",
+        "fast-matmul-practical-crossover/PROOFS.md",
+        "fast-matmul-practical-crossover/claim.json",
+        "fast-matmul-practical-crossover/proofs.lean",
+        "knowledge/ledgers/fast-matmul-practical-crossover.md"
+      ]
+    },
+    {
+      "name": "LW-Winograd-TC",
+      "lab": "fast-matmul-practical-crossover",
+      "wave": "Wave 12",
+      "domain": "Fast Matmul",
+      "headline": "Exact 3.50x workspace cut (<(2/3)N^2), N*(1)=11,712 H100 / 12,864 B200 / 1,280 CPU",
+      "verified_in_repo": true,
+      "evidence_files": [
+        "fast-matmul-practical-crossover/README.md",
+        "fast-matmul-practical-crossover/PROOFS.md",
+        "fast-matmul-practical-crossover/claim.json",
+        "fast-matmul-practical-crossover/proofs.lean",
+        "knowledge/ledgers/fast-matmul-practical-crossover.md"
+      ]
+    },
+    {
+      "name": "SA-FMM-Attn",
+      "lab": "subquadratic-kernel-attn",
+      "wave": "Wave 12",
+      "domain": "Subquadratic Attention",
+      "headline": "0.09%-0.30% Rel L2, 100% 1-tok NIAH; 16.98x-17.49x @ 64K & 67.9x-70.0x @ 256K vs FA3",
+      "verified_in_repo": true,
+      "evidence_files": [
+        "subquadratic-kernel-attn/README.md",
+        "subquadratic-kernel-attn/PROOFS.md",
+        "subquadratic-kernel-attn/claim.json",
+        "subquadratic-kernel-attn/proofs.lean",
+        "knowledge/ledgers/subquadratic-kernel-attn.md"
+      ]
+    },
+    {
+      "name": "RC-HyperHedgehog",
+      "lab": "subquadratic-kernel-attn",
+      "wave": "Wave 12",
+      "domain": "Subquadratic Attention",
+      "headline": "0.78% Rel L2 & 100% NIAH recall at beta=12 (eliminates FAVOR+ variance explosion)",
+      "verified_in_repo": true,
+      "evidence_files": [
+        "subquadratic-kernel-attn/README.md",
+        "subquadratic-kernel-attn/PROOFS.md",
+        "subquadratic-kernel-attn/claim.json",
+        "knowledge/ledgers/subquadratic-kernel-attn.md"
+      ]
+    },
+    {
+      "name": "DM-Sinkhorn-MoE",
+      "lab": "optimal-transport-routing",
+      "wave": "Wave 12",
+      "domain": "MoE Routing",
+      "headline": "Zipf imbalance 12.544x -> 1.306x in T=1; 2.42x-6.63x MoE speedup, 0.00% decode leak",
+      "verified_in_repo": true,
+      "evidence_files": [
+        "optimal-transport-routing/README.md",
+        "optimal-transport-routing/PROOFS.md",
+        "optimal-transport-routing/claim.json",
+        "knowledge/ledgers/optimal-transport-routing.md"
+      ]
+    },
+    {
+      "name": "EA-LogSinkhorn",
+      "lab": "optimal-transport-routing",
+      "wave": "Wave 12",
+      "domain": "MoE Routing",
+      "headline": "Scale-invariant 1.750x imbalance across 1,000x logit scaling, 0 NaNs at eps<=0.10",
+      "verified_in_repo": true,
+      "evidence_files": [
+        "optimal-transport-routing/README.md",
+        "optimal-transport-routing/PROOFS.md",
+        "optimal-transport-routing/claim.json",
+        "knowledge/ledgers/optimal-transport-routing.md"
+      ]
+    },
+    {
+      "name": "AdaFreq-SOAP",
+      "lab": "second-order-kfac-shampoo",
+      "wave": "Wave 12",
+      "domain": "Second-Order Opt",
+      "headline": "6.51x cheaper than SOAP T=1 & 6.09x lower loss than stale T=250 (3.43x vs AdamW)",
+      "verified_in_repo": true,
+      "evidence_files": [
+        "second-order-kfac-shampoo/README.md",
+        "second-order-kfac-shampoo/PROOFS.md",
+        "second-order-kfac-shampoo/claim.json",
+        "second-order-kfac-shampoo/proofs.lean",
+        "knowledge/ledgers/second-order-kfac-shampoo.md"
+      ]
+    },
+    {
+      "name": "WS-NS-Inv",
+      "lab": "second-order-kfac-shampoo",
+      "wave": "Wave 12",
+      "domain": "Second-Order Opt",
+      "headline": "2.33x-2.77x fewer K-FAC Newton-Schulz inversion iterations (1.7e-7 parity)",
+      "verified_in_repo": true,
+      "evidence_files": [
+        "second-order-kfac-shampoo/README.md",
+        "second-order-kfac-shampoo/PROOFS.md",
+        "second-order-kfac-shampoo/claim.json",
+        "knowledge/ledgers/second-order-kfac-shampoo.md"
+      ]
+    },
+    {
+      "name": "ExactT24-HystSTE",
+      "lab": "sparse-training-rigl-24",
+      "wave": "Wave 12",
+      "domain": "Sparse Training",
+      "headline": "68.9x fewer mask flips, -40.8% val loss, 0 deadlocks, 1.349x H100 / 1.350x B200 net",
+      "verified_in_repo": true,
+      "evidence_files": [
+        "sparse-training-rigl-24/README.md",
+        "sparse-training-rigl-24/PROOFS.md",
+        "sparse-training-rigl-24/claim.json",
+        "knowledge/ledgers/sparse-training-rigl-24.md"
+      ]
+    },
+    {
+      "name": "DD-T24",
+      "lab": "sparse-training-rigl-24",
+      "wave": "Wave 12",
+      "domain": "Sparse Training",
+      "headline": "20% dense warmup -> ExactT24 cuts loss -20.9% vs Fwd-only 2:4 (1.261x net speedup)",
+      "verified_in_repo": true,
+      "evidence_files": [
+        "sparse-training-rigl-24/README.md",
+        "sparse-training-rigl-24/PROOFS.md",
+        "sparse-training-rigl-24/claim.json",
+        "knowledge/ledgers/sparse-training-rigl-24.md"
+      ]
+    },
+    {
+      "name": "OmniServe-Control",
+      "lab": "e2e-inference-stack-sim",
+      "wave": "Wave 13",
+      "domain": "E2E Inference Stack",
+      "headline": "100% Joint SLO (671B-MoE RAG), 36.4x lower J/tok, 4.31x cheaper, 98.8% diurnal SLO",
+      "verified_in_repo": true,
+      "evidence_files": [
+        "e2e-inference-stack-sim/README.md",
+        "e2e-inference-stack-sim/PROOFS.md",
+        "e2e-inference-stack-sim/claim.json",
+        "knowledge/ledgers/e2e-inference-stack-sim.md"
+      ]
+    },
+    {
+      "name": "TrainStack-Opt",
+      "lab": "e2e-training-stack-sim",
+      "wave": "Wave 13",
+      "domain": "E2E Training Stack",
+      "headline": "11.18x (1K H100 70B), 22.13x (16K B200 405B), 28.53x (671B-MoE), 100% Geo-WAN hidden",
+      "verified_in_repo": true,
+      "evidence_files": [
+        "e2e-training-stack-sim/README.md",
+        "e2e-training-stack-sim/PROOFS.md",
+        "e2e-training-stack-sim/claim.json",
+        "knowledge/ledgers/e2e-training-stack-sim.md"
+      ]
+    },
+    {
+      "name": "RiskBudget-AgentRAG",
+      "lab": "e2e-agentic-rag-stack-sim",
+      "wave": "Wave 13",
+      "domain": "E2E Agentic RAG",
+      "headline": "-32.9% to -37.1% cost vs equal split; 5.64x p50 / 10.74x cost cut @ 98.8% SLO",
+      "verified_in_repo": true,
+      "evidence_files": [
+        "e2e-agentic-rag-stack-sim/README.md",
+        "e2e-agentic-rag-stack-sim/PROOFS.md",
+        "e2e-agentic-rag-stack-sim/claim.json",
+        "e2e-agentic-rag-stack-sim/proofs.lean",
+        "knowledge/ledgers/e2e-agentic-rag-stack-sim.md"
+      ]
+    },
+    {
+      "name": "StaleGuard-StreamRL",
+      "lab": "e2e-rlvr-posttrain-sim",
+      "wave": "Wave 13",
+      "domain": "E2E RLVR Stack",
+      "headline": "8.12x-26.14x faster Pass@1 vs Sync GRPO (92.9%-95.6% util, 99.73%-99.76% ETTR)",
+      "verified_in_repo": true,
+      "evidence_files": [
+        "e2e-rlvr-posttrain-sim/README.md",
+        "e2e-rlvr-posttrain-sim/PROOFS.md",
+        "e2e-rlvr-posttrain-sim/claim.json",
+        "e2e-rlvr-posttrain-sim/proofs.lean",
+        "knowledge/ledgers/e2e-rlvr-posttrain-sim.md"
+      ]
+    }
+  ],
+  "labs": [
+    {
+      "slug": "activation-checkpointing-dp",
+      "wave": "Wave 6",
+      "audit_sections": [
+        "4.5"
+      ],
+      "code_lines": 2135,
+      "doc_lines": 31,
+      "lean_lines": 0,
+      "json_lines": 37,
+      "has_proofs_md": false,
+      "has_lean": false,
+      "lean_theorems": 0,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "legacy_metrics",
+        "raw_audit_sections": [
+          "Section 4.5"
+        ],
+        "promising": 0,
+        "mixed": 0,
+        "not_promising": 0,
+        "structured_claims_total": 0,
+        "scalar_metric_count": 21
+      },
+      "ledger": {
+        "lines": 52,
+        "promising": 2,
+        "mixed": 1,
+        "not_promising": 4,
+        "total_pathways": 7,
+        "graveyard_entries": 4,
+        "reusable_primitives": 4,
+        "audit_header": "`Section 4.5`"
+      }
+    },
+    {
+      "slug": "agentic-cache-speculation",
+      "wave": "Wave 3",
+      "audit_sections": [
+        "4.13"
+      ],
+      "code_lines": 2144,
+      "doc_lines": 149,
+      "lean_lines": 0,
+      "json_lines": 1852,
+      "has_proofs_md": false,
+      "has_lean": false,
+      "lean_theorems": 0,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "legacy_metrics",
+        "raw_audit_sections": [
+          "Section 4.13"
+        ],
+        "promising": 0,
+        "mixed": 0,
+        "not_promising": 0,
+        "structured_claims_total": 0,
+        "scalar_metric_count": 6
+      },
+      "ledger": {
+        "lines": 33,
+        "promising": 4,
+        "mixed": 0,
+        "not_promising": 3,
+        "total_pathways": 7,
+        "graveyard_entries": 0,
+        "reusable_primitives": 0,
+        "audit_header": "`Section 4.13`"
+      }
+    },
+    {
+      "slug": "async-checkpoint-recovery",
+      "wave": "Wave 6",
+      "audit_sections": [
+        "4.12"
+      ],
+      "code_lines": 1419,
+      "doc_lines": 41,
+      "lean_lines": 0,
+      "json_lines": 740,
+      "has_proofs_md": false,
+      "has_lean": false,
+      "lean_theorems": 0,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "list_v0",
+        "raw_audit_sections": [
+          "Section 4.12"
+        ],
+        "promising": 4,
+        "mixed": 1,
+        "not_promising": 5,
+        "structured_claims_total": 10,
+        "scalar_metric_count": 0
+      },
+      "ledger": {
+        "lines": 78,
+        "promising": 4,
+        "mixed": 0,
+        "not_promising": 5,
+        "total_pathways": 9,
+        "graveyard_entries": 6,
+        "reusable_primitives": 4,
+        "audit_header": "`Section 4.12`"
+      }
+    },
+    {
+      "slug": "byte-latent-tokenizer-lab",
+      "wave": "Wave 7",
+      "audit_sections": [
+        "4.8"
+      ],
+      "code_lines": 1577,
+      "doc_lines": 27,
+      "lean_lines": 0,
+      "json_lines": 1409,
+      "has_proofs_md": false,
+      "has_lean": false,
+      "lean_theorems": 0,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "legacy_metrics",
+        "raw_audit_sections": [
+          "Section 4.8"
+        ],
+        "promising": 0,
+        "mixed": 0,
+        "not_promising": 0,
+        "structured_claims_total": 0,
+        "scalar_metric_count": 42
+      },
+      "ledger": {
+        "lines": 59,
+        "promising": 2,
+        "mixed": 1,
+        "not_promising": 3,
+        "total_pathways": 6,
+        "graveyard_entries": 4,
+        "reusable_primitives": 3,
+        "audit_header": "`Section 4.8`"
+      }
+    },
+    {
+      "slug": "context-parallel-ring-attn",
+      "wave": "Wave 6",
+      "audit_sections": [
+        "4.1",
+        "4.6"
+      ],
+      "code_lines": 1672,
+      "doc_lines": 39,
+      "lean_lines": 0,
+      "json_lines": 5007,
+      "has_proofs_md": false,
+      "has_lean": false,
+      "lean_theorems": 0,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "list_v0",
+        "raw_audit_sections": [
+          "Section 4.1",
+          "Section 4.6.2"
+        ],
+        "promising": 4,
+        "mixed": 0,
+        "not_promising": 4,
+        "structured_claims_total": 8,
+        "scalar_metric_count": 0
+      },
+      "ledger": {
+        "lines": 63,
+        "promising": 5,
+        "mixed": 0,
+        "not_promising": 4,
+        "total_pathways": 9,
+        "graveyard_entries": 4,
+        "reusable_primitives": 4,
+        "audit_header": "`Section 4.1`, `Section 4.6.2`"
+      }
+    },
+    {
+      "slug": "cross-problem-verifier",
+      "wave": "Wave 4",
+      "audit_sections": [
+        "6",
+        "Cross-Cutting"
+      ],
+      "code_lines": 594,
+      "doc_lines": 22,
+      "lean_lines": 0,
+      "json_lines": 597,
+      "has_proofs_md": false,
+      "has_lean": false,
+      "lean_theorems": 0,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "legacy_metrics",
+        "raw_audit_sections": [
+          "Cross-Cutting (Sections 4, 5, 6, 8)"
+        ],
+        "promising": 0,
+        "mixed": 0,
+        "not_promising": 0,
+        "structured_claims_total": 0,
+        "scalar_metric_count": 10
+      },
+      "ledger": {
+        "lines": 41,
+        "promising": 3,
+        "mixed": 0,
+        "not_promising": 0,
+        "total_pathways": 3,
+        "graveyard_entries": 3,
+        "reusable_primitives": 2,
+        "audit_header": "Cross-Cutting (Sections 4, 5, 6, 8)"
+      }
+    },
+    {
+      "slug": "cuda-persistent-warp-spec",
+      "wave": "Wave 11",
+      "audit_sections": [
+        "5.2"
+      ],
+      "code_lines": 1649,
+      "doc_lines": 122,
+      "lean_lines": 142,
+      "json_lines": 58,
+      "has_proofs_md": true,
+      "has_lean": true,
+      "lean_theorems": 7,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "canonical_v1",
+        "raw_audit_sections": [
+          "Sec 5.2"
+        ],
+        "promising": 2,
+        "mixed": 1,
+        "not_promising": 4,
+        "structured_claims_total": 7,
+        "scalar_metric_count": 0
+      },
+      "ledger": {
+        "lines": 57,
+        "promising": 2,
+        "mixed": 1,
+        "not_promising": 4,
+        "total_pathways": 7,
+        "graveyard_entries": 4,
+        "reusable_primitives": 5,
+        "audit_header": "`Section 5.2`"
+      }
+    },
+    {
+      "slug": "data-mixing-scaling-laws",
+      "wave": "Wave 7",
+      "audit_sections": [
+        "4.7"
+      ],
+      "code_lines": 1383,
+      "doc_lines": 29,
+      "lean_lines": 0,
+      "json_lines": 55,
+      "has_proofs_md": false,
+      "has_lean": false,
+      "lean_theorems": 0,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "legacy_metrics",
+        "raw_audit_sections": [
+          "Section 4.7"
+        ],
+        "promising": 0,
+        "mixed": 0,
+        "not_promising": 0,
+        "structured_claims_total": 0,
+        "scalar_metric_count": 38
+      },
+      "ledger": {
+        "lines": 58,
+        "promising": 5,
+        "mixed": 0,
+        "not_promising": 4,
+        "total_pathways": 9,
+        "graveyard_entries": 4,
+        "reusable_primitives": 4,
+        "audit_header": "`Section 4.7`"
+      }
+    },
+    {
+      "slug": "diffusion-caching-step-distill",
+      "wave": "Wave 7",
+      "audit_sections": [
+        "4.10"
+      ],
+      "code_lines": 1770,
+      "doc_lines": 78,
+      "lean_lines": 0,
+      "json_lines": 37,
+      "has_proofs_md": true,
+      "has_lean": false,
+      "lean_theorems": 0,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "legacy_metrics",
+        "raw_audit_sections": [
+          "Section 4.10"
+        ],
+        "promising": 0,
+        "mixed": 0,
+        "not_promising": 0,
+        "structured_claims_total": 0,
+        "scalar_metric_count": 20
+      },
+      "ledger": {
+        "lines": 51,
+        "promising": 4,
+        "mixed": 2,
+        "not_promising": 3,
+        "total_pathways": 9,
+        "graveyard_entries": 3,
+        "reusable_primitives": 4,
+        "audit_header": "`Section 4.10`"
+      }
+    },
+    {
+      "slug": "diloco-demo-comms",
+      "wave": "Wave 4 + Wave 10 (Loop 2)",
+      "audit_sections": [
+        "3",
+        "4.6"
+      ],
+      "code_lines": 3769,
+      "doc_lines": 148,
+      "lean_lines": 165,
+      "json_lines": 3756,
+      "has_proofs_md": true,
+      "has_lean": true,
+      "lean_theorems": 11,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "canonical_v1",
+        "raw_audit_sections": [
+          "Sec 4.6.3"
+        ],
+        "promising": 6,
+        "mixed": 1,
+        "not_promising": 8,
+        "structured_claims_total": 15,
+        "scalar_metric_count": 0
+      },
+      "ledger": {
+        "lines": 96,
+        "promising": 6,
+        "mixed": 1,
+        "not_promising": 7,
+        "total_pathways": 14,
+        "graveyard_entries": 8,
+        "reusable_primitives": 8,
+        "audit_header": "`Section 4.6.3`"
+      }
+    },
+    {
+      "slug": "disaggregated-pd-routing",
+      "wave": "Wave 5",
+      "audit_sections": [
+        "4.2"
+      ],
+      "code_lines": 1978,
+      "doc_lines": 37,
+      "lean_lines": 0,
+      "json_lines": 44,
+      "has_proofs_md": false,
+      "has_lean": false,
+      "lean_theorems": 0,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "legacy_metrics",
+        "raw_audit_sections": [
+          "Section 4.2",
+          "Section 4.2.4"
+        ],
+        "promising": 0,
+        "mixed": 0,
+        "not_promising": 0,
+        "structured_claims_total": 0,
+        "scalar_metric_count": 19
+      },
+      "ledger": {
+        "lines": 53,
+        "promising": 4,
+        "mixed": 0,
+        "not_promising": 4,
+        "total_pathways": 8,
+        "graveyard_entries": 4,
+        "reusable_primitives": 4,
+        "audit_header": "`Section 4.2`, `Section 4.2.4`"
+      }
+    },
+    {
+      "slug": "distill-onpolicy-logit-lab",
+      "wave": "Wave 7",
+      "audit_sections": [
+        "4.7"
+      ],
+      "code_lines": 1771,
+      "doc_lines": 29,
+      "lean_lines": 0,
+      "json_lines": 2052,
+      "has_proofs_md": false,
+      "has_lean": false,
+      "lean_theorems": 0,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "legacy_metrics",
+        "raw_audit_sections": [
+          "Section 4.7"
+        ],
+        "promising": 0,
+        "mixed": 0,
+        "not_promising": 0,
+        "structured_claims_total": 0,
+        "scalar_metric_count": 42
+      },
+      "ledger": {
+        "lines": 62,
+        "promising": 3,
+        "mixed": 1,
+        "not_promising": 4,
+        "total_pathways": 8,
+        "graveyard_entries": 5,
+        "reusable_primitives": 3,
+        "audit_header": "`Section 4.7`"
+      }
+    },
+    {
+      "slug": "dualpipe-zbv-scheduler",
+      "wave": "Wave 3",
+      "audit_sections": [
+        "4.6"
+      ],
+      "code_lines": 2493,
+      "doc_lines": 48,
+      "lean_lines": 0,
+      "json_lines": 5671,
+      "has_proofs_md": false,
+      "has_lean": false,
+      "lean_theorems": 0,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "legacy_metrics",
+        "raw_audit_sections": [
+          "Section 4.6.1"
+        ],
+        "promising": 0,
+        "mixed": 0,
+        "not_promising": 0,
+        "structured_claims_total": 0,
+        "scalar_metric_count": 7
+      },
+      "ledger": {
+        "lines": 30,
+        "promising": 4,
+        "mixed": 1,
+        "not_promising": 2,
+        "total_pathways": 7,
+        "graveyard_entries": 0,
+        "reusable_primitives": 0,
+        "audit_header": "`Section 4.6.1`"
+      }
+    },
+    {
+      "slug": "dvfs-energy-pareto",
+      "wave": "Wave 4 + Wave 10 (Loop 2)",
+      "audit_sections": [
+        "5.3"
+      ],
+      "code_lines": 3586,
+      "doc_lines": 150,
+      "lean_lines": 97,
+      "json_lines": 3035,
+      "has_proofs_md": true,
+      "has_lean": true,
+      "lean_theorems": 6,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "canonical_v1",
+        "raw_audit_sections": [
+          "Sec 5.3.1"
+        ],
+        "promising": 5,
+        "mixed": 0,
+        "not_promising": 4,
+        "structured_claims_total": 9,
+        "scalar_metric_count": 0
+      },
+      "ledger": {
+        "lines": 78,
+        "promising": 6,
+        "mixed": 0,
+        "not_promising": 5,
+        "total_pathways": 11,
+        "graveyard_entries": 6,
+        "reusable_primitives": 5,
+        "audit_header": "`Section 5.3.1`"
+      }
+    },
+    {
+      "slug": "e2e-agentic-rag-stack-sim",
+      "wave": "Wave 13",
+      "audit_sections": [
+        "3",
+        "4.10",
+        "4.13",
+        "4.4",
+        "4.9",
+        "Cross-Cutting"
+      ],
+      "code_lines": 1432,
+      "doc_lines": 148,
+      "lean_lines": 309,
+      "json_lines": 336,
+      "has_proofs_md": true,
+      "has_lean": true,
+      "lean_theorems": 18,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "canonical_v1",
+        "raw_audit_sections": [
+          "Cross-Cutting Synthesis (Sec 4.4, 4.9, 4.10.3, 4.13)"
+        ],
+        "promising": 3,
+        "mixed": 0,
+        "not_promising": 4,
+        "structured_claims_total": 7,
+        "scalar_metric_count": 0
+      },
+      "ledger": {
+        "lines": 51,
+        "promising": 3,
+        "mixed": 1,
+        "not_promising": 4,
+        "total_pathways": 8,
+        "graveyard_entries": 4,
+        "reusable_primitives": 3,
+        "audit_header": "Cross-Cutting Synthesis (`Section 4.4`, `Section 4.9`, `Section 4.10.3`, `Section 4.13`)"
+      }
+    },
+    {
+      "slug": "e2e-inference-stack-sim",
+      "wave": "Wave 13",
+      "audit_sections": [
+        "3",
+        "Cross-Cutting"
+      ],
+      "code_lines": 1967,
+      "doc_lines": 172,
+      "lean_lines": 154,
+      "json_lines": 65,
+      "has_proofs_md": true,
+      "has_lean": true,
+      "lean_theorems": 8,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "canonical_v1",
+        "raw_audit_sections": [
+          "Cross-Cutting Synthesis (Full-Stack LLM Inference)"
+        ],
+        "promising": 3,
+        "mixed": 0,
+        "not_promising": 5,
+        "structured_claims_total": 8,
+        "scalar_metric_count": 0
+      },
+      "ledger": {
+        "lines": 62,
+        "promising": 3,
+        "mixed": 0,
+        "not_promising": 5,
+        "total_pathways": 8,
+        "graveyard_entries": 5,
+        "reusable_primitives": 4,
+        "audit_header": "`Cross-Cutting Synthesis (Full-Stack LLM Inference: MLA+NSA / KIVI+Quest \u00d7 Disaggregated PD \u00d7 EAGLE-3 \u00d7 Fused Top-p/XGrammar \u00d7 Op-KKT-DVFS & Rack-PD-PowerShift \u00d7 KV Tiering)`"
+      }
+    },
+    {
+      "slug": "e2e-rlvr-posttrain-sim",
+      "wave": "Wave 13",
+      "audit_sections": [
+        "4.11",
+        "4.12",
+        "4.2",
+        "4.4",
+        "4.5",
+        "Cross-Cutting"
+      ],
+      "code_lines": 1545,
+      "doc_lines": 147,
+      "lean_lines": 156,
+      "json_lines": 72,
+      "has_proofs_md": true,
+      "has_lean": true,
+      "lean_theorems": 10,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "canonical_v1",
+        "raw_audit_sections": [
+          "Cross-Cutting Synthesis (Sec 4.2, 4.4, 4.5.1, 4.11, 4.12)"
+        ],
+        "promising": 3,
+        "mixed": 0,
+        "not_promising": 3,
+        "structured_claims_total": 6,
+        "scalar_metric_count": 0
+      },
+      "ledger": {
+        "lines": 54,
+        "promising": 2,
+        "mixed": 1,
+        "not_promising": 4,
+        "total_pathways": 7,
+        "graveyard_entries": 4,
+        "reusable_primitives": 4,
+        "audit_header": "`Cross-Cutting Synthesis (Sec 4.2, 4.4, 4.5.1, 4.11, 4.12)`"
+      }
+    },
+    {
+      "slug": "e2e-training-stack-sim",
+      "wave": "Wave 13",
+      "audit_sections": [
+        "4.12",
+        "4.5",
+        "4.6",
+        "5.2",
+        "6",
+        "Cross-Cutting"
+      ],
+      "code_lines": 1943,
+      "doc_lines": 130,
+      "lean_lines": 192,
+      "json_lines": 65,
+      "has_proofs_md": true,
+      "has_lean": true,
+      "lean_theorems": 10,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "canonical_v1",
+        "raw_audit_sections": [
+          "Cross-Cutting Synthesis (Sec 4.5, 4.6, 4.12, 5.2)"
+        ],
+        "promising": 4,
+        "mixed": 0,
+        "not_promising": 4,
+        "structured_claims_total": 8,
+        "scalar_metric_count": 0
+      },
+      "ledger": {
+        "lines": 57,
+        "promising": 4,
+        "mixed": 0,
+        "not_promising": 4,
+        "total_pathways": 8,
+        "graveyard_entries": 4,
+        "reusable_primitives": 5,
+        "audit_header": "`Cross-Cutting Synthesis (Sections 4.5, 4.6, 4.12, 5.2)`"
+      }
+    },
+    {
+      "slug": "engram-cpu-benchmark",
+      "wave": "Wave 1-2",
+      "audit_sections": [
+        "6",
+        "8.1"
+      ],
+      "code_lines": 3801,
+      "doc_lines": 224,
+      "lean_lines": 0,
+      "json_lines": 26,
+      "has_proofs_md": false,
+      "has_lean": false,
+      "lean_theorems": 0,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "legacy_metrics",
+        "raw_audit_sections": [
+          "Section 6",
+          "Section 8.1"
+        ],
+        "promising": 0,
+        "mixed": 0,
+        "not_promising": 0,
+        "structured_claims_total": 0,
+        "scalar_metric_count": 5
+      },
+      "ledger": {
+        "lines": 53,
+        "promising": 5,
+        "mixed": 1,
+        "not_promising": 3,
+        "total_pathways": 9,
+        "graveyard_entries": 4,
+        "reusable_primitives": 3,
+        "audit_header": "`Section 6`, `Section 8.1`"
+      }
+    },
+    {
+      "slug": "fast-matmul-practical-crossover",
+      "wave": "Wave 12",
+      "audit_sections": [
+        "3",
+        "5.4"
+      ],
+      "code_lines": 1411,
+      "doc_lines": 146,
+      "lean_lines": 183,
+      "json_lines": 679,
+      "has_proofs_md": true,
+      "has_lean": true,
+      "lean_theorems": 8,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "canonical_v1",
+        "raw_audit_sections": [
+          "Sec 3, 5.4"
+        ],
+        "promising": 2,
+        "mixed": 0,
+        "not_promising": 5,
+        "structured_claims_total": 7,
+        "scalar_metric_count": 0
+      },
+      "ledger": {
+        "lines": 63,
+        "promising": 2,
+        "mixed": 1,
+        "not_promising": 5,
+        "total_pathways": 8,
+        "graveyard_entries": 5,
+        "reusable_primitives": 4,
+        "audit_header": "`Sec 3, 5.4`"
+      }
+    },
+    {
+      "slug": "fp8-fp4-microscaling-formats",
+      "wave": "Wave 8",
+      "audit_sections": [
+        "4.5",
+        "5.2"
+      ],
+      "code_lines": 1478,
+      "doc_lines": 46,
+      "lean_lines": 0,
+      "json_lines": 1277,
+      "has_proofs_md": false,
+      "has_lean": false,
+      "lean_theorems": 0,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "legacy_metrics",
+        "raw_audit_sections": [
+          "Section 4.5",
+          "Section 5.2",
+          "Section 5.2.1"
+        ],
+        "promising": 0,
+        "mixed": 0,
+        "not_promising": 0,
+        "structured_claims_total": 0,
+        "scalar_metric_count": 33
+      },
+      "ledger": {
+        "lines": 60,
+        "promising": 6,
+        "mixed": 0,
+        "not_promising": 5,
+        "total_pathways": 11,
+        "graveyard_entries": 4,
+        "reusable_primitives": 4,
+        "audit_header": "`Section 4.5`, `Section 5.2`, `Section 5.2.1`"
+      }
+    },
+    {
+      "slug": "fsm-cfg-constrained-overhead",
+      "wave": "Wave 9",
+      "audit_sections": [
+        "4.4"
+      ],
+      "code_lines": 2977,
+      "doc_lines": 47,
+      "lean_lines": 0,
+      "json_lines": 54,
+      "has_proofs_md": false,
+      "has_lean": false,
+      "lean_theorems": 0,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "legacy_metrics",
+        "raw_audit_sections": [
+          "Section 4.4"
+        ],
+        "promising": 0,
+        "mixed": 0,
+        "not_promising": 0,
+        "structured_claims_total": 0,
+        "scalar_metric_count": 37
+      },
+      "ledger": {
+        "lines": 58,
+        "promising": 3,
+        "mixed": 1,
+        "not_promising": 4,
+        "total_pathways": 8,
+        "graveyard_entries": 4,
+        "reusable_primitives": 4,
+        "audit_header": "`Section 4.4`"
+      }
+    },
+    {
+      "slug": "fused-topp-xgrammar",
+      "wave": "Wave 1-2",
+      "audit_sections": [
+        "4.4",
+        "8.2"
+      ],
+      "code_lines": 3485,
+      "doc_lines": 113,
+      "lean_lines": 0,
+      "json_lines": 2783,
+      "has_proofs_md": false,
+      "has_lean": false,
+      "lean_theorems": 0,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "legacy_metrics",
+        "raw_audit_sections": [
+          "Section 4.4",
+          "Section 8.2"
+        ],
+        "promising": 0,
+        "mixed": 0,
+        "not_promising": 0,
+        "structured_claims_total": 0,
+        "scalar_metric_count": 6
+      },
+      "ledger": {
+        "lines": 46,
+        "promising": 5,
+        "mixed": 1,
+        "not_promising": 1,
+        "total_pathways": 7,
+        "graveyard_entries": 3,
+        "reusable_primitives": 3,
+        "audit_header": "`Section 4.4`, `Section 8.2`"
+      }
+    },
+    {
+      "slug": "gemmini-subarray-dequant",
+      "wave": "Wave 1-2",
+      "audit_sections": [
+        "3",
+        "5.3",
+        "8.3"
+      ],
+      "code_lines": 2016,
+      "doc_lines": 158,
+      "lean_lines": 0,
+      "json_lines": 1522,
+      "has_proofs_md": false,
+      "has_lean": false,
+      "lean_theorems": 0,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "legacy_metrics",
+        "raw_audit_sections": [
+          "Section 5.3",
+          "Section 8.3"
+        ],
+        "promising": 0,
+        "mixed": 0,
+        "not_promising": 0,
+        "structured_claims_total": 0,
+        "scalar_metric_count": 7
+      },
+      "ledger": {
+        "lines": 52,
+        "promising": 3,
+        "mixed": 4,
+        "not_promising": 1,
+        "total_pathways": 8,
+        "graveyard_entries": 4,
+        "reusable_primitives": 3,
+        "audit_header": "`Section 5.3`, `Section 8.3`"
+      }
+    },
+    {
+      "slug": "hybrid-wand-bounds",
+      "wave": "Wave 1-2",
+      "audit_sections": [
+        "4.9",
+        "8.4"
+      ],
+      "code_lines": 3373,
+      "doc_lines": 281,
+      "lean_lines": 0,
+      "json_lines": 3552,
+      "has_proofs_md": true,
+      "has_lean": false,
+      "lean_theorems": 0,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "legacy_metrics",
+        "raw_audit_sections": [
+          "Section 4.9",
+          "Section 8.4"
+        ],
+        "promising": 0,
+        "mixed": 0,
+        "not_promising": 0,
+        "structured_claims_total": 0,
+        "scalar_metric_count": 5
+      },
+      "ledger": {
+        "lines": 31,
+        "promising": 5,
+        "mixed": 0,
+        "not_promising": 2,
+        "total_pathways": 7,
+        "graveyard_entries": 0,
+        "reusable_primitives": 0,
+        "audit_header": "`Section 4.9`, `Section 8.4`"
+      }
+    },
+    {
+      "slug": "kv-eviction-quant-lab",
+      "wave": "Wave 3",
+      "audit_sections": [
+        "3",
+        "4.2"
+      ],
+      "code_lines": 1757,
+      "doc_lines": 92,
+      "lean_lines": 0,
+      "json_lines": 1217,
+      "has_proofs_md": false,
+      "has_lean": false,
+      "lean_theorems": 0,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "legacy_metrics",
+        "raw_audit_sections": [
+          "Section 4.2.1",
+          "Section 4.2.2",
+          "Section 4.2.3"
+        ],
+        "promising": 0,
+        "mixed": 0,
+        "not_promising": 0,
+        "structured_claims_total": 0,
+        "scalar_metric_count": 7
+      },
+      "ledger": {
+        "lines": 30,
+        "promising": 2,
+        "mixed": 2,
+        "not_promising": 2,
+        "total_pathways": 6,
+        "graveyard_entries": 0,
+        "reusable_primitives": 0,
+        "audit_header": "`Sections 4.2.1, 4.2.2, 4.2.3`"
+      }
+    },
+    {
+      "slug": "kv-tiering-cxl-nvme",
+      "wave": "Wave 11",
+      "audit_sections": [
+        "4.2"
+      ],
+      "code_lines": 1832,
+      "doc_lines": 106,
+      "lean_lines": 157,
+      "json_lines": 867,
+      "has_proofs_md": true,
+      "has_lean": true,
+      "lean_theorems": 8,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "canonical_v1",
+        "raw_audit_sections": [
+          "Sec 4.2"
+        ],
+        "promising": 2,
+        "mixed": 0,
+        "not_promising": 4,
+        "structured_claims_total": 6,
+        "scalar_metric_count": 0
+      },
+      "ledger": {
+        "lines": 57,
+        "promising": 2,
+        "mixed": 1,
+        "not_promising": 4,
+        "total_pathways": 7,
+        "graveyard_entries": 4,
+        "reusable_primitives": 5,
+        "audit_header": "`Section 4.2`"
+      }
+    },
+    {
+      "slug": "latent-reasoning-coconut",
+      "wave": "Wave 6",
+      "audit_sections": [
+        "4.4"
+      ],
+      "code_lines": 1524,
+      "doc_lines": 78,
+      "lean_lines": 0,
+      "json_lines": 50,
+      "has_proofs_md": true,
+      "has_lean": false,
+      "lean_theorems": 0,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "legacy_metrics",
+        "raw_audit_sections": [
+          "Section 4.4",
+          "Section 4.4.4"
+        ],
+        "promising": 0,
+        "mixed": 0,
+        "not_promising": 0,
+        "structured_claims_total": 0,
+        "scalar_metric_count": 32
+      },
+      "ledger": {
+        "lines": 53,
+        "promising": 3,
+        "mixed": 1,
+        "not_promising": 4,
+        "total_pathways": 8,
+        "graveyard_entries": 4,
+        "reusable_primitives": 3,
+        "audit_header": "`Section 4.4`, `Section 4.4.4`"
+      }
+    },
+    {
+      "slug": "lora-multi-tenant-serving",
+      "wave": "Wave 11",
+      "audit_sections": [
+        "4.2",
+        "4.6",
+        "6"
+      ],
+      "code_lines": 1544,
+      "doc_lines": 125,
+      "lean_lines": 231,
+      "json_lines": 3356,
+      "has_proofs_md": true,
+      "has_lean": true,
+      "lean_theorems": 17,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "canonical_v1",
+        "raw_audit_sections": [
+          "Sec 4.6, 4.2"
+        ],
+        "promising": 3,
+        "mixed": 0,
+        "not_promising": 4,
+        "structured_claims_total": 7,
+        "scalar_metric_count": 0
+      },
+      "ledger": {
+        "lines": 56,
+        "promising": 3,
+        "mixed": 0,
+        "not_promising": 4,
+        "total_pathways": 7,
+        "graveyard_entries": 4,
+        "reusable_primitives": 4,
+        "audit_header": "`Section 4.6, 4.2`"
+      }
+    },
+    {
+      "slug": "mla-nsa-attention-lab",
+      "wave": "Wave 5 + Wave 10 (Loop 2)",
+      "audit_sections": [
+        "3",
+        "4.1",
+        "4.2",
+        "4.3"
+      ],
+      "code_lines": 3282,
+      "doc_lines": 123,
+      "lean_lines": 197,
+      "json_lines": 93,
+      "has_proofs_md": true,
+      "has_lean": true,
+      "lean_theorems": 8,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "canonical_v1",
+        "raw_audit_sections": [
+          "Sec 4.1-4.3"
+        ],
+        "promising": 6,
+        "mixed": 0,
+        "not_promising": 6,
+        "structured_claims_total": 12,
+        "scalar_metric_count": 0
+      },
+      "ledger": {
+        "lines": 74,
+        "promising": 6,
+        "mixed": 0,
+        "not_promising": 6,
+        "total_pathways": 12,
+        "graveyard_entries": 6,
+        "reusable_primitives": 5,
+        "audit_header": "`Sections 4.1, 4.2, 4.3`"
+      }
+    },
+    {
+      "slug": "moe-ep-alltoall-overlap",
+      "wave": "Wave 5",
+      "audit_sections": [
+        "3",
+        "4.3",
+        "4.6",
+        "6"
+      ],
+      "code_lines": 1541,
+      "doc_lines": 31,
+      "lean_lines": 0,
+      "json_lines": 1160,
+      "has_proofs_md": false,
+      "has_lean": false,
+      "lean_theorems": 0,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "list_v0",
+        "raw_audit_sections": [
+          "Section 4.3",
+          "Section 4.6"
+        ],
+        "promising": 4,
+        "mixed": 0,
+        "not_promising": 5,
+        "structured_claims_total": 9,
+        "scalar_metric_count": 0
+      },
+      "ledger": {
+        "lines": 71,
+        "promising": 4,
+        "mixed": 0,
+        "not_promising": 5,
+        "total_pathways": 9,
+        "graveyard_entries": 5,
+        "reusable_primitives": 4,
+        "audit_header": "`Section 4.3`, `Section 4.6`"
+      }
+    },
+    {
+      "slug": "mpk-megakernel-sched",
+      "wave": "Wave 3",
+      "audit_sections": [
+        "5.2"
+      ],
+      "code_lines": 2115,
+      "doc_lines": 94,
+      "lean_lines": 0,
+      "json_lines": 8679,
+      "has_proofs_md": false,
+      "has_lean": false,
+      "lean_theorems": 0,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "legacy_metrics",
+        "raw_audit_sections": [
+          "Section 5.2.2"
+        ],
+        "promising": 0,
+        "mixed": 0,
+        "not_promising": 0,
+        "structured_claims_total": 0,
+        "scalar_metric_count": 7
+      },
+      "ledger": {
+        "lines": 26,
+        "promising": 3,
+        "mixed": 0,
+        "not_promising": 1,
+        "total_pathways": 4,
+        "graveyard_entries": 0,
+        "reusable_primitives": 0,
+        "audit_header": "`Section 5.2.2`"
+      }
+    },
+    {
+      "slug": "multi-agent-routing-cascades",
+      "wave": "Wave 9",
+      "audit_sections": [
+        "4.13"
+      ],
+      "code_lines": 2106,
+      "doc_lines": 42,
+      "lean_lines": 0,
+      "json_lines": 93,
+      "has_proofs_md": false,
+      "has_lean": false,
+      "lean_theorems": 0,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "legacy_metrics",
+        "raw_audit_sections": [
+          "Section 4.13"
+        ],
+        "promising": 0,
+        "mixed": 0,
+        "not_promising": 0,
+        "structured_claims_total": 0,
+        "scalar_metric_count": 76
+      },
+      "ledger": {
+        "lines": 55,
+        "promising": 3,
+        "mixed": 2,
+        "not_promising": 4,
+        "total_pathways": 9,
+        "graveyard_entries": 4,
+        "reusable_primitives": 4,
+        "audit_header": "`Section 4.13`"
+      }
+    },
+    {
+      "slug": "muon-vs-adamw-opt",
+      "wave": "Wave 3",
+      "audit_sections": [
+        "4.5"
+      ],
+      "code_lines": 2469,
+      "doc_lines": 129,
+      "lean_lines": 0,
+      "json_lines": 3433,
+      "has_proofs_md": false,
+      "has_lean": false,
+      "lean_theorems": 0,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "legacy_metrics",
+        "raw_audit_sections": [
+          "Section 4.5.1"
+        ],
+        "promising": 0,
+        "mixed": 0,
+        "not_promising": 0,
+        "structured_claims_total": 0,
+        "scalar_metric_count": 7
+      },
+      "ledger": {
+        "lines": 34,
+        "promising": 4,
+        "mixed": 0,
+        "not_promising": 3,
+        "total_pathways": 7,
+        "graveyard_entries": 0,
+        "reusable_primitives": 0,
+        "audit_header": "`Section 4.5.1`"
+      }
+    },
+    {
+      "slug": "mxfp4-hadamard-training",
+      "wave": "Wave 1-2",
+      "audit_sections": [
+        "4.5",
+        "5.2",
+        "8.5"
+      ],
+      "code_lines": 2401,
+      "doc_lines": 99,
+      "lean_lines": 0,
+      "json_lines": 353,
+      "has_proofs_md": false,
+      "has_lean": false,
+      "lean_theorems": 0,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "legacy_metrics",
+        "raw_audit_sections": [
+          "Section 4.5",
+          "Section 5.2.1",
+          "Section 8.5"
+        ],
+        "promising": 0,
+        "mixed": 0,
+        "not_promising": 0,
+        "structured_claims_total": 0,
+        "scalar_metric_count": 4
+      },
+      "ledger": {
+        "lines": 35,
+        "promising": 3,
+        "mixed": 1,
+        "not_promising": 6,
+        "total_pathways": 10,
+        "graveyard_entries": 0,
+        "reusable_primitives": 0,
+        "audit_header": "`Section 4.5`, `Section 5.2.1`, `Section 8 (Bet 5)`"
+      }
+    },
+    {
+      "slug": "neural-pde-operator-lab",
+      "wave": "Wave 9",
+      "audit_sections": [
+        "4.10"
+      ],
+      "code_lines": 2291,
+      "doc_lines": 19,
+      "lean_lines": 0,
+      "json_lines": 78,
+      "has_proofs_md": false,
+      "has_lean": false,
+      "lean_theorems": 0,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "legacy_metrics",
+        "raw_audit_sections": [
+          "Section 4.10"
+        ],
+        "promising": 0,
+        "mixed": 0,
+        "not_promising": 0,
+        "structured_claims_total": 0,
+        "scalar_metric_count": 49
+      },
+      "ledger": {
+        "lines": 62,
+        "promising": 4,
+        "mixed": 0,
+        "not_promising": 4,
+        "total_pathways": 8,
+        "graveyard_entries": 4,
+        "reusable_primitives": 4,
+        "audit_header": "`Section 4.10`"
+      }
+    },
+    {
+      "slug": "optimal-transport-routing",
+      "wave": "Wave 12",
+      "audit_sections": [
+        "3",
+        "4.3",
+        "5.4"
+      ],
+      "code_lines": 1670,
+      "doc_lines": 143,
+      "lean_lines": 280,
+      "json_lines": 826,
+      "has_proofs_md": true,
+      "has_lean": true,
+      "lean_theorems": 14,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "canonical_v1",
+        "raw_audit_sections": [
+          "Sec 3, 4.3, 5.4"
+        ],
+        "promising": 3,
+        "mixed": 0,
+        "not_promising": 4,
+        "structured_claims_total": 7,
+        "scalar_metric_count": 0
+      },
+      "ledger": {
+        "lines": 56,
+        "promising": 3,
+        "mixed": 2,
+        "not_promising": 4,
+        "total_pathways": 9,
+        "graveyard_entries": 4,
+        "reusable_primitives": 5,
+        "audit_header": "`Sec 3, 4.3, 5.4`"
+      }
+    },
+    {
+      "slug": "quantized-comm-collectives",
+      "wave": "Wave 11",
+      "audit_sections": [
+        "4.6",
+        "5.2",
+        "6"
+      ],
+      "code_lines": 1401,
+      "doc_lines": 120,
+      "lean_lines": 169,
+      "json_lines": 591,
+      "has_proofs_md": true,
+      "has_lean": true,
+      "lean_theorems": 10,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "canonical_v1",
+        "raw_audit_sections": [
+          "Sec 4.6, 5.2"
+        ],
+        "promising": 3,
+        "mixed": 0,
+        "not_promising": 4,
+        "structured_claims_total": 7,
+        "scalar_metric_count": 0
+      },
+      "ledger": {
+        "lines": 57,
+        "promising": 3,
+        "mixed": 0,
+        "not_promising": 4,
+        "total_pathways": 7,
+        "graveyard_entries": 4,
+        "reusable_primitives": 4,
+        "audit_header": "`Sec 4.6, 5.2`"
+      }
+    },
+    {
+      "slug": "rabitq-seismic-retrieval",
+      "wave": "Wave 4 + Wave 10 (Loop 2)",
+      "audit_sections": [
+        "3",
+        "4.9"
+      ],
+      "code_lines": 4292,
+      "doc_lines": 130,
+      "lean_lines": 180,
+      "json_lines": 72,
+      "has_proofs_md": true,
+      "has_lean": true,
+      "lean_theorems": 9,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "canonical_v1",
+        "raw_audit_sections": [
+          "Sec 4.9.1-4.9.4"
+        ],
+        "promising": 6,
+        "mixed": 0,
+        "not_promising": 3,
+        "structured_claims_total": 9,
+        "scalar_metric_count": 0
+      },
+      "ledger": {
+        "lines": 86,
+        "promising": 7,
+        "mixed": 2,
+        "not_promising": 6,
+        "total_pathways": 15,
+        "graveyard_entries": 7,
+        "reusable_primitives": 6,
+        "audit_header": "`Section 4.9.1`, `Section 4.9.2`, `Section 4.9.3`, `Section 4.9.4`"
+      }
+    },
+    {
+      "slug": "randomized-sketching-svd",
+      "wave": "Wave 8",
+      "audit_sections": [
+        "3",
+        "4.3",
+        "5.4"
+      ],
+      "code_lines": 1203,
+      "doc_lines": 27,
+      "lean_lines": 0,
+      "json_lines": 57,
+      "has_proofs_md": false,
+      "has_lean": false,
+      "lean_theorems": 0,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "legacy_metrics",
+        "raw_audit_sections": [
+          "Section 5.4",
+          "Section 3.1",
+          "Section 4.3"
+        ],
+        "promising": 0,
+        "mixed": 0,
+        "not_promising": 0,
+        "structured_claims_total": 0,
+        "scalar_metric_count": 38
+      },
+      "ledger": {
+        "lines": 57,
+        "promising": 4,
+        "mixed": 0,
+        "not_promising": 4,
+        "total_pathways": 8,
+        "graveyard_entries": 4,
+        "reusable_primitives": 4,
+        "audit_header": "`Section 5.4` (with reductions to `Section 3.1` KV-Cache Compression & `Section 4.3` GaLore Gradient Projection)"
+      }
+    },
+    {
+      "slug": "rlvr-rollout-scheduling",
+      "wave": "Wave 3",
+      "audit_sections": [
+        "4.11"
+      ],
+      "code_lines": 2722,
+      "doc_lines": 119,
+      "lean_lines": 0,
+      "json_lines": 1542,
+      "has_proofs_md": false,
+      "has_lean": false,
+      "lean_theorems": 0,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "legacy_metrics",
+        "raw_audit_sections": [
+          "Section 4.11"
+        ],
+        "promising": 0,
+        "mixed": 0,
+        "not_promising": 0,
+        "structured_claims_total": 0,
+        "scalar_metric_count": 5
+      },
+      "ledger": {
+        "lines": 33,
+        "promising": 3,
+        "mixed": 4,
+        "not_promising": 1,
+        "total_pathways": 8,
+        "graveyard_entries": 0,
+        "reusable_primitives": 0,
+        "audit_header": "`Section 4.11`"
+      }
+    },
+    {
+      "slug": "second-order-kfac-shampoo",
+      "wave": "Wave 12",
+      "audit_sections": [
+        "3",
+        "4.5",
+        "5.4"
+      ],
+      "code_lines": 1898,
+      "doc_lines": 143,
+      "lean_lines": 168,
+      "json_lines": 1556,
+      "has_proofs_md": true,
+      "has_lean": true,
+      "lean_theorems": 9,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "canonical_v1",
+        "raw_audit_sections": [
+          "Sec 3, 4.5, 5.4"
+        ],
+        "promising": 4,
+        "mixed": 0,
+        "not_promising": 3,
+        "structured_claims_total": 7,
+        "scalar_metric_count": 0
+      },
+      "ledger": {
+        "lines": 64,
+        "promising": 4,
+        "mixed": 0,
+        "not_promising": 5,
+        "total_pathways": 9,
+        "graveyard_entries": 5,
+        "reusable_primitives": 4,
+        "audit_header": "`Sec 3, 4.5, 5.4`"
+      }
+    },
+    {
+      "slug": "sparse-training-rigl-24",
+      "wave": "Wave 12",
+      "audit_sections": [
+        "3",
+        "4.5",
+        "5.2"
+      ],
+      "code_lines": 1496,
+      "doc_lines": 157,
+      "lean_lines": 184,
+      "json_lines": 345,
+      "has_proofs_md": true,
+      "has_lean": true,
+      "lean_theorems": 13,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "canonical_v1",
+        "raw_audit_sections": [
+          "Sec 3, 4.5, 5.2"
+        ],
+        "promising": 3,
+        "mixed": 0,
+        "not_promising": 4,
+        "structured_claims_total": 7,
+        "scalar_metric_count": 0
+      },
+      "ledger": {
+        "lines": 57,
+        "promising": 4,
+        "mixed": 0,
+        "not_promising": 4,
+        "total_pathways": 8,
+        "graveyard_entries": 4,
+        "reusable_primitives": 4,
+        "audit_header": "`Sections 3, 4.5, 5.2`"
+      }
+    },
+    {
+      "slug": "speculative-tree-medusa-eagle",
+      "wave": "Wave 5",
+      "audit_sections": [
+        "4.2",
+        "4.4"
+      ],
+      "code_lines": 1940,
+      "doc_lines": 42,
+      "lean_lines": 0,
+      "json_lines": 52,
+      "has_proofs_md": false,
+      "has_lean": false,
+      "lean_theorems": 0,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "legacy_metrics",
+        "raw_audit_sections": [
+          "Section 4.2",
+          "Section 4.4",
+          "Section 4.4.1"
+        ],
+        "promising": 0,
+        "mixed": 0,
+        "not_promising": 0,
+        "structured_claims_total": 0,
+        "scalar_metric_count": 14
+      },
+      "ledger": {
+        "lines": 53,
+        "promising": 3,
+        "mixed": 2,
+        "not_promising": 3,
+        "total_pathways": 8,
+        "graveyard_entries": 4,
+        "reusable_primitives": 3,
+        "audit_header": "`Section 4.2`, `Section 4.4`, `Section 4.4.1`"
+      }
+    },
+    {
+      "slug": "speech-codec-streaming-lab",
+      "wave": "Wave 7",
+      "audit_sections": [
+        "4.10"
+      ],
+      "code_lines": 1495,
+      "doc_lines": 29,
+      "lean_lines": 0,
+      "json_lines": 1265,
+      "has_proofs_md": false,
+      "has_lean": false,
+      "lean_theorems": 0,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "list_v0",
+        "raw_audit_sections": [
+          "Section 4.10.4"
+        ],
+        "promising": 3,
+        "mixed": 1,
+        "not_promising": 5,
+        "structured_claims_total": 9,
+        "scalar_metric_count": 0
+      },
+      "ledger": {
+        "lines": 62,
+        "promising": 2,
+        "mixed": 2,
+        "not_promising": 5,
+        "total_pathways": 9,
+        "graveyard_entries": 5,
+        "reusable_primitives": 3,
+        "audit_header": "`Section 4.10.4`"
+      }
+    },
+    {
+      "slug": "ssm-hybrid-state-routing",
+      "wave": "Wave 5",
+      "audit_sections": [
+        "3",
+        "4.3"
+      ],
+      "code_lines": 1577,
+      "doc_lines": 102,
+      "lean_lines": 0,
+      "json_lines": 49,
+      "has_proofs_md": true,
+      "has_lean": false,
+      "lean_theorems": 0,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "legacy_metrics",
+        "raw_audit_sections": [
+          "Section 4.3"
+        ],
+        "promising": 0,
+        "mixed": 0,
+        "not_promising": 0,
+        "structured_claims_total": 0,
+        "scalar_metric_count": 32
+      },
+      "ledger": {
+        "lines": 63,
+        "promising": 3,
+        "mixed": 1,
+        "not_promising": 5,
+        "total_pathways": 9,
+        "graveyard_entries": 4,
+        "reusable_primitives": 5,
+        "audit_header": "`Section 4.3`"
+      }
+    },
+    {
+      "slug": "structured-linear-monarch",
+      "wave": "Wave 8",
+      "audit_sections": [
+        "5.1"
+      ],
+      "code_lines": 1684,
+      "doc_lines": 47,
+      "lean_lines": 0,
+      "json_lines": 1481,
+      "has_proofs_md": false,
+      "has_lean": false,
+      "lean_theorems": 0,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "legacy_metrics",
+        "raw_audit_sections": [
+          "Section 5.1"
+        ],
+        "promising": 0,
+        "mixed": 0,
+        "not_promising": 0,
+        "structured_claims_total": 0,
+        "scalar_metric_count": 20
+      },
+      "ledger": {
+        "lines": 60,
+        "promising": 2,
+        "mixed": 3,
+        "not_promising": 3,
+        "total_pathways": 8,
+        "graveyard_entries": 4,
+        "reusable_primitives": 4,
+        "audit_header": "`Section 5.1`"
+      }
+    },
+    {
+      "slug": "subquadratic-kernel-attn",
+      "wave": "Wave 12",
+      "audit_sections": [
+        "3",
+        "4.1",
+        "5.4"
+      ],
+      "code_lines": 1496,
+      "doc_lines": 139,
+      "lean_lines": 161,
+      "json_lines": 58,
+      "has_proofs_md": true,
+      "has_lean": true,
+      "lean_theorems": 7,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "canonical_v1",
+        "raw_audit_sections": [
+          "Sec 3, 4.1, 5.4"
+        ],
+        "promising": 2,
+        "mixed": 1,
+        "not_promising": 4,
+        "structured_claims_total": 7,
+        "scalar_metric_count": 0
+      },
+      "ledger": {
+        "lines": 59,
+        "promising": 2,
+        "mixed": 1,
+        "not_promising": 5,
+        "total_pathways": 8,
+        "graveyard_entries": 5,
+        "reusable_primitives": 4,
+        "audit_header": "`Section 3`, `Section 4.1`, `Section 5.4`"
+      }
+    },
+    {
+      "slug": "tmac-lut-gemv-kernel",
+      "wave": "Wave 8",
+      "audit_sections": [
+        "5.2"
+      ],
+      "code_lines": 2364,
+      "doc_lines": 64,
+      "lean_lines": 0,
+      "json_lines": 42,
+      "has_proofs_md": false,
+      "has_lean": false,
+      "lean_theorems": 0,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "legacy_metrics",
+        "raw_audit_sections": [
+          "Section 5.2"
+        ],
+        "promising": 0,
+        "mixed": 0,
+        "not_promising": 0,
+        "structured_claims_total": 0,
+        "scalar_metric_count": 22
+      },
+      "ledger": {
+        "lines": 54,
+        "promising": 1,
+        "mixed": 1,
+        "not_promising": 4,
+        "total_pathways": 6,
+        "graveyard_entries": 4,
+        "reusable_primitives": 3,
+        "audit_header": "`Section 5.2`"
+      }
+    },
+    {
+      "slug": "tool-graph-parallel-sched",
+      "wave": "Wave 9",
+      "audit_sections": [
+        "4.13"
+      ],
+      "code_lines": 1822,
+      "doc_lines": 35,
+      "lean_lines": 0,
+      "json_lines": 55,
+      "has_proofs_md": false,
+      "has_lean": false,
+      "lean_theorems": 0,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "legacy_metrics",
+        "raw_audit_sections": [
+          "Section 4.13"
+        ],
+        "promising": 0,
+        "mixed": 0,
+        "not_promising": 0,
+        "structured_claims_total": 0,
+        "scalar_metric_count": 30
+      },
+      "ledger": {
+        "lines": 61,
+        "promising": 5,
+        "mixed": 1,
+        "not_promising": 4,
+        "total_pathways": 10,
+        "graveyard_entries": 4,
+        "reusable_primitives": 6,
+        "audit_header": "`Section 4.13`"
+      }
+    },
+    {
+      "slug": "trellis-rate-distortion",
+      "wave": "Wave 3",
+      "audit_sections": [
+        "5.2"
+      ],
+      "code_lines": 2096,
+      "doc_lines": 128,
+      "lean_lines": 0,
+      "json_lines": 3031,
+      "has_proofs_md": false,
+      "has_lean": false,
+      "lean_theorems": 0,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "legacy_metrics",
+        "raw_audit_sections": [
+          "Section 5.2.1"
+        ],
+        "promising": 0,
+        "mixed": 0,
+        "not_promising": 0,
+        "structured_claims_total": 0,
+        "scalar_metric_count": 5
+      },
+      "ledger": {
+        "lines": 28,
+        "promising": 2,
+        "mixed": 1,
+        "not_promising": 1,
+        "total_pathways": 4,
+        "graveyard_entries": 0,
+        "reusable_primitives": 0,
+        "audit_header": "`Section 5.2.1`"
+      }
+    },
+    {
+      "slug": "ttc-budget-forcing-lab",
+      "wave": "Wave 6",
+      "audit_sections": [
+        "4.4"
+      ],
+      "code_lines": 1779,
+      "doc_lines": 35,
+      "lean_lines": 0,
+      "json_lines": 48,
+      "has_proofs_md": false,
+      "has_lean": false,
+      "lean_theorems": 0,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "legacy_metrics",
+        "raw_audit_sections": [
+          "Section 4.4",
+          "Section 4.4.4"
+        ],
+        "promising": 0,
+        "mixed": 0,
+        "not_promising": 0,
+        "structured_claims_total": 0,
+        "scalar_metric_count": 30
+      },
+      "ledger": {
+        "lines": 54,
+        "promising": 3,
+        "mixed": 1,
+        "not_promising": 4,
+        "total_pathways": 8,
+        "graveyard_entries": 4,
+        "reusable_primitives": 4,
+        "audit_header": "`Section 4.4`, `Section 4.4.4`"
+      }
+    },
+    {
+      "slug": "verifier-wave-5-to-8",
+      "wave": "Wave 9",
+      "audit_sections": [
+        "Cross-Cutting"
+      ],
+      "code_lines": 669,
+      "doc_lines": 126,
+      "lean_lines": 0,
+      "json_lines": 1516,
+      "has_proofs_md": false,
+      "has_lean": false,
+      "lean_theorems": 0,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "legacy_metrics",
+        "raw_audit_sections": [
+          "Cross-Cutting (Waves 4-8, Labs #14-38)"
+        ],
+        "promising": 0,
+        "mixed": 0,
+        "not_promising": 0,
+        "structured_claims_total": 0,
+        "scalar_metric_count": 15
+      },
+      "ledger": {
+        "lines": 32,
+        "promising": 4,
+        "mixed": 0,
+        "not_promising": 0,
+        "total_pathways": 4,
+        "graveyard_entries": 1,
+        "reusable_primitives": 3,
+        "audit_header": "Cross-Cutting (Waves 4\u20138, Labs #14\u201338)"
+      }
+    },
+    {
+      "slug": "verifier-wave-9-to-12",
+      "wave": "Wave 13",
+      "audit_sections": [
+        "Cross-Cutting"
+      ],
+      "code_lines": 908,
+      "doc_lines": 177,
+      "lean_lines": 132,
+      "json_lines": 1750,
+      "has_proofs_md": true,
+      "has_lean": true,
+      "lean_theorems": 8,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "canonical_v1",
+        "raw_audit_sections": [
+          "Cross-Cutting Independent Verification (Waves 9-12: 19 Labs + 15 Lean 4.36.0 Proof Suites)"
+        ],
+        "promising": 4,
+        "mixed": 0,
+        "not_promising": 2,
+        "structured_claims_total": 6,
+        "scalar_metric_count": 0
+      },
+      "ledger": {
+        "lines": 39,
+        "promising": 4,
+        "mixed": 0,
+        "not_promising": 2,
+        "total_pathways": 6,
+        "graveyard_entries": 2,
+        "reusable_primitives": 3,
+        "audit_header": "Cross-Cutting Independent Verification (Waves 9\u201312)"
+      }
+    },
+    {
+      "slug": "video-sparse-attn-lab",
+      "wave": "Wave 3",
+      "audit_sections": [
+        "4.10"
+      ],
+      "code_lines": 1991,
+      "doc_lines": 76,
+      "lean_lines": 0,
+      "json_lines": 1356,
+      "has_proofs_md": false,
+      "has_lean": false,
+      "lean_theorems": 0,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "legacy_metrics",
+        "raw_audit_sections": [
+          "Section 4.10.1",
+          "Section 4.10.2"
+        ],
+        "promising": 0,
+        "mixed": 0,
+        "not_promising": 0,
+        "structured_claims_total": 0,
+        "scalar_metric_count": 6
+      },
+      "ledger": {
+        "lines": 31,
+        "promising": 3,
+        "mixed": 2,
+        "not_promising": 3,
+        "total_pathways": 8,
+        "graveyard_entries": 0,
+        "reusable_primitives": 0,
+        "audit_header": "`Section 4.10.1`, `Section 4.10.2`"
+      }
+    },
+    {
+      "slug": "vlm-token-pruning-lab",
+      "wave": "Wave 4 + Wave 10 (Loop 2)",
+      "audit_sections": [
+        "3",
+        "4.10"
+      ],
+      "code_lines": 3546,
+      "doc_lines": 158,
+      "lean_lines": 155,
+      "json_lines": 8562,
+      "has_proofs_md": true,
+      "has_lean": true,
+      "lean_theorems": 9,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "canonical_v1",
+        "raw_audit_sections": [
+          "Sec 4.10.3"
+        ],
+        "promising": 4,
+        "mixed": 0,
+        "not_promising": 4,
+        "structured_claims_total": 8,
+        "scalar_metric_count": 0
+      },
+      "ledger": {
+        "lines": 91,
+        "promising": 4,
+        "mixed": 2,
+        "not_promising": 6,
+        "total_pathways": 12,
+        "graveyard_entries": 9,
+        "reusable_primitives": 5,
+        "audit_header": "`Section 4.10.3`"
+      }
+    },
+    {
+      "slug": "wafer-sram-dataflow-sim",
+      "wave": "Wave 8",
+      "audit_sections": [
+        "3",
+        "5.3"
+      ],
+      "code_lines": 1444,
+      "doc_lines": 35,
+      "lean_lines": 0,
+      "json_lines": 63,
+      "has_proofs_md": false,
+      "has_lean": false,
+      "lean_theorems": 0,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "legacy_metrics",
+        "raw_audit_sections": [
+          "Section 5.3",
+          "Section 5.3.1"
+        ],
+        "promising": 0,
+        "mixed": 0,
+        "not_promising": 0,
+        "structured_claims_total": 0,
+        "scalar_metric_count": 33
+      },
+      "ledger": {
+        "lines": 52,
+        "promising": 2,
+        "mixed": 1,
+        "not_promising": 3,
+        "total_pathways": 6,
+        "graveyard_entries": 3,
+        "reusable_primitives": 3,
+        "audit_header": "`Section 5.3`, `Section 5.3.1`"
+      }
+    },
+    {
+      "slug": "zero-fsdp-comm-overlap",
+      "wave": "Wave 11",
+      "audit_sections": [
+        "4.5",
+        "4.6",
+        "6"
+      ],
+      "code_lines": 1915,
+      "doc_lines": 130,
+      "lean_lines": 179,
+      "json_lines": 2022,
+      "has_proofs_md": true,
+      "has_lean": true,
+      "lean_theorems": 9,
+      "lean_sorries": 0,
+      "lean_axioms": 0,
+      "claim_json": {
+        "schema": "canonical_v1",
+        "raw_audit_sections": [
+          "Sec 4.5, 4.6"
+        ],
+        "promising": 2,
+        "mixed": 0,
+        "not_promising": 4,
+        "structured_claims_total": 6,
+        "scalar_metric_count": 0
+      },
+      "ledger": {
+        "lines": 55,
+        "promising": 2,
+        "mixed": 2,
+        "not_promising": 4,
+        "total_pathways": 8,
+        "graveyard_entries": 4,
+        "reusable_primitives": 3,
+        "audit_header": "`Section 4.5, 4.6`"
+      }
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "lab": "graveyard-meta-analysis",
+  "audit_section": "Cross-Cutting Synthesis (Waves 1–14)",
+  "verify_command": "python3 graveyard-meta-analysis/verify.py",
+  "exactness_contract": "Exact integer count parity across all 58 source labs (0 unparsed ledgers, 0 dropped entries in 7-archetype partition summing to 250) + Lean 4.36.0 machine-checked proofs (0 sorry, 0 custom axioms)",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Programmatic 58-Lab Graveyard Census & 7-Archetype Taxonomy",
+      "verdict": "PROMISING",
+      "metric": "100% coverage across 58/58 source labs: 250 graveyard entries (208 structured 5-field + 42 Wave 1-3 legacy bullets), 223/468 (47.6%) ledger [NOT PROMISING] rows, 106 claim.json NOT_PROMISING records; exact partition sum 64+43+14+34+43+23+29 = 250",
+      "regime": "Full repository corpus (Waves 1-13, deterministic CPU extraction in <1s)"
+    },
+    {
+      "id": "C2",
+      "pathway": "10 Universal Quantitative breaks_at Laws & Graveyard-Guard Risk Scorer",
+      "verdict": "PROMISING",
+      "metric": "100% separation on canonical benchmark suite: 6/6 historical catastrophic dead ends flagged HIGH/CRITICAL (scores 25-100) vs 4/4 verified promising regimes scored 0 (LOW_RISK_CLEAR)",
+      "regime": "Pre-deployment CPU screening (<1 ms per candidate configuration) across GPU compute, memory, interconnect, storage, and agentic pipelines"
+    },
+    {
+      "id": "C3",
+      "pathway": "Lean 4.36.0 Core Formalization of Universal Failure Laws",
+      "verdict": "PROMISING",
+      "metric": "7 universal failure-law theorems + 4 concrete corollaries type-checked in pure Lean 4.36.0 core with 0 sorry, 0 custom axioms, 0 Mathlib dependencies, and 0 warnings",
+      "regime": "Standalone /usr/bin/lean compilation (<5s on CPU)"
+    },
+    {
+      "id": "C4",
+      "pathway": "Naive claim.json-Only Graveyard Extraction (Ignoring Ledgers & Legacy Schemas)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Captures only 106/250 (42.4%) of logged dead ends and misses 38/58 labs that use legacy verified_claims or omit graveyard detail from claim.json",
+      "regime": "Multi-wave evolving research repositories with mixed v0/v1 claim schemas"
+    },
+    {
+      "id": "C5",
+      "pathway": "Structured-Header-Only Ledger Parser (Ignoring Wave 1-3 Legacy Dead-End Format)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Silently drops 10/58 labs (17.2%) and 42/250 graveyard entries (16.8%), including all MXFP4 Hadamard and RLVR Wave 1-3 falsifications",
+      "regime": "Full-corpus meta-analysis spanning Wave 1-3 legacy and Wave 4-13 canonical ledgers"
+    }
+  ]
+}

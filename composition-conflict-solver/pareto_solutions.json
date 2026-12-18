@@ -1,0 +1,1782 @@
+{
+  "schema_version": "1.0",
+  "solver": "StackCSP-Pareto",
+  "date": "2026-12-18",
+  "summary": {
+    "num_tiers": 5,
+    "num_guardrails_verified": 18,
+    "total_guardrails": 18,
+    "total_search_space": 83088,
+    "total_nodes_visited": 864,
+    "aggregate_node_reduction_factor": 96.17,
+    "all_tiers_exact_vs_brute_force": true,
+    "all_tiers_zero_violations_on_pareto": true,
+    "all_tiers_greedy_top1_violates": true
+  },
+  "tiers": {
+    "tier1_edge_cpu": {
+      "tier_name": "Tier 1: Edge / Workstation CPU",
+      "hardware_spec": "Sapphire Rapids AVX-512 / ARM (2-socket, 48 KiB L1d, 64 GB RAM)",
+      "workload_type": "inference",
+      "search_stats": {
+        "total_search_space": 1440,
+        "nodes_visited": 45,
+        "pruning_ratio": 0.9688,
+        "node_reduction_factor": 32.0,
+        "pruned_conflict": 18,
+        "pruned_resource": 0,
+        "pruned_dominance": 18,
+        "feasible_count": 8,
+        "solve_time_ms": 0.566,
+        "brute_force_time_ms": 19.124,
+        "wall_clock_speedup_vs_bf": 33.77,
+        "exact_match_vs_brute_force": true
+      },
+      "pareto_frontier": [
+        {
+          "stack_ids": [
+            "tmac_lut_gemv",
+            "jamba_hybrid_125",
+            "mxfp4_had32_safe",
+            "adaptive_eagle3_grammar",
+            "engram_hybrid_wand_cpu",
+            "mimi_causal_reflow2"
+          ],
+          "stack_names": [
+            "T-MAC SIMD LUT GEMV (1-bit/1.58-bit, B<=3)",
+            "Jamba 12.5% Global Attn / SSM Hybrid (1.0 NIAH)",
+            "MXFP4 2D Block-32x32 + Dual-Axis Hadamard + Bwd-SR",
+            "Batch-Adaptive EAGLE-3 Tree (N(B)<B*) + Grammar-Pruned SpecDec",
+            "Engram AVX-512 IFMA + Hybrid-WAND Co-Clustered Retrieval Sidecar",
+            "Mimi 12.5Hz Causal Split-RVQ + ReFlow-2 TaylorSeer (M=2) + ST-Submod-VLM"
+          ],
+          "labs": [
+            "hybrid-wand-bounds",
+            "mxfp4-hadamard-training",
+            "speculative-tree-medusa-eagle",
+            "speech-codec-streaming-lab",
+            "ssm-hybrid-state-routing",
+            "tmac-lut-gemv-kernel"
+          ],
+          "throughput": 109.49,
+          "cost_per_1m_tok": 2.1565,
+          "joules_per_tok": 1.5179,
+          "amdahl_speedup": 5.918,
+          "naive_product_speedup": 2892.39,
+          "naive_overprediction_ratio": 488.71,
+          "hbm_gb": 2.62,
+          "regs_per_thread": 0,
+          "smem_kb": 32.0,
+          "power_w": 166.2,
+          "accuracy_score": 0.99,
+          "slo_score": 0.99,
+          "ettr": 1.0,
+          "is_feasible": true,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "gemmini_ws_subarray",
+            "jamba_hybrid_125",
+            "mxfp4_had32_safe",
+            "adaptive_eagle3_grammar",
+            "engram_hybrid_wand_cpu",
+            "mimi_causal_reflow2"
+          ],
+          "stack_names": [
+            "Adaptive WS Sub-Arrays + XOR-Swizzle + Online FWHT",
+            "Jamba 12.5% Global Attn / SSM Hybrid (1.0 NIAH)",
+            "MXFP4 2D Block-32x32 + Dual-Axis Hadamard + Bwd-SR",
+            "Batch-Adaptive EAGLE-3 Tree (N(B)<B*) + Grammar-Pruned SpecDec",
+            "Engram AVX-512 IFMA + Hybrid-WAND Co-Clustered Retrieval Sidecar",
+            "Mimi 12.5Hz Causal Split-RVQ + ReFlow-2 TaylorSeer (M=2) + ST-Submod-VLM"
+          ],
+          "labs": [
+            "gemmini-subarray-dequant",
+            "hybrid-wand-bounds",
+            "mxfp4-hadamard-training",
+            "speculative-tree-medusa-eagle",
+            "speech-codec-streaming-lab",
+            "ssm-hybrid-state-routing"
+          ],
+          "throughput": 96.99,
+          "cost_per_1m_tok": 2.4345,
+          "joules_per_tok": 1.421,
+          "amdahl_speedup": 5.242,
+          "naive_product_speedup": 1720.83,
+          "naive_overprediction_ratio": 328.25,
+          "hbm_gb": 2.82,
+          "regs_per_thread": 0,
+          "smem_kb": 24.0,
+          "power_w": 137.8,
+          "accuracy_score": 0.99,
+          "slo_score": 0.99,
+          "ettr": 1.0,
+          "is_feasible": true,
+          "violations": []
+        }
+      ],
+      "greedy_top1_counterexample": {
+        "stack_ids": [
+          "gemmini_ksplit_os",
+          "pure_swa_deltanet",
+          "curvetq_zero_rot",
+          "adaptive_eagle3_grammar",
+          "engram_hybrid_wand_cpu",
+          "teacache_4step_flat75hz"
+        ],
+        "stack_names": [
+          "Gemmini K-Split OS (Collides C5 at T>=2)",
+          "Pure SWA / Pure DeltaNet (0.0-0.56 Multi-Needle, C13)",
+          "Zero-Rotation CurveTQ-LDL (25.1x MSE blowup on +-12s, C2)",
+          "Batch-Adaptive EAGLE-3 Tree (N(B)<B*) + Grammar-Pruned SpecDec",
+          "Engram AVX-512 IFMA + Hybrid-WAND Co-Clustered Retrieval Sidecar",
+          "TeaCache on 4-Step Flow + Flattened 75Hzx9 AR (C7/C8)"
+        ],
+        "labs": [
+          "diffusion-caching-step-distill",
+          "gemmini-subarray-dequant",
+          "hybrid-wand-bounds",
+          "speculative-tree-medusa-eagle",
+          "ssm-hybrid-state-routing",
+          "trellis-rate-distortion"
+        ],
+        "throughput": 140.73,
+        "cost_per_1m_tok": 1.6777,
+        "joules_per_tok": 1.9482,
+        "amdahl_speedup": 7.607,
+        "naive_product_speedup": 12094.12,
+        "naive_overprediction_ratio": 1589.83,
+        "hbm_gb": 2.63,
+        "regs_per_thread": 0,
+        "smem_kb": 24.0,
+        "power_w": 274.2,
+        "accuracy_score": 0.56,
+        "slo_score": 0.05,
+        "ettr": 1.0,
+        "is_feasible": false,
+        "violations": [
+          {
+            "id": "C2",
+            "severity": "HIGH",
+            "mechanism": "Zero-rotation CurveTQ-LDL on +-12sigma outliers causes 25.1x MSE blowup without online FWHT"
+          },
+          {
+            "id": "C5",
+            "severity": "MEDIUM",
+            "mechanism": "Gemmini K-Split OS crosses over at T*=2 and regresses 1.82x-8.86x at B/T=2"
+          },
+          {
+            "id": "C7",
+            "severity": "HIGH",
+            "mechanism": "TeaCache on 4-step consistency-distilled flow causes 13.0x worse FID proxy"
+          },
+          {
+            "id": "C8",
+            "severity": "HIGH",
+            "mechanism": "Flattened 75Hzx9 AR inflates KV 54.0x (RTF=4.488, p95=16,717 ms > 300 ms duplex SLO)"
+          },
+          {
+            "id": "C13",
+            "severity": "MEDIUM",
+            "mechanism": "Pure SWA (0.0) / Pure DeltaNet (0.56) fails N=64 multi-needle retrieval"
+          },
+          {
+            "id": "ACC_FLOOR",
+            "severity": "HIGH",
+            "mechanism": "Accuracy/recall 0.560 below floor 0.960"
+          },
+          {
+            "id": "SLO_FLOOR",
+            "severity": "HIGH",
+            "mechanism": "SLO/ETTR 0.050 below floor 0.950"
+          }
+        ]
+      },
+      "greedy_feasible": {
+        "stack_ids": [
+          "tmac_lut_gemv",
+          "jamba_hybrid_125",
+          "mxfp4_had32_safe",
+          "adaptive_eagle3_grammar",
+          "engram_hybrid_wand_cpu",
+          "mimi_causal_reflow2"
+        ],
+        "stack_names": [
+          "T-MAC SIMD LUT GEMV (1-bit/1.58-bit, B<=3)",
+          "Jamba 12.5% Global Attn / SSM Hybrid (1.0 NIAH)",
+          "MXFP4 2D Block-32x32 + Dual-Axis Hadamard + Bwd-SR",
+          "Batch-Adaptive EAGLE-3 Tree (N(B)<B*) + Grammar-Pruned SpecDec",
+          "Engram AVX-512 IFMA + Hybrid-WAND Co-Clustered Retrieval Sidecar",
+          "Mimi 12.5Hz Causal Split-RVQ + ReFlow-2 TaylorSeer (M=2) + ST-Submod-VLM"
+        ],
+        "labs": [
+          "hybrid-wand-bounds",
+          "mxfp4-hadamard-training",
+          "speculative-tree-medusa-eagle",
+          "speech-codec-streaming-lab",
+          "ssm-hybrid-state-routing",
+          "tmac-lut-gemv-kernel"
+        ],
+        "throughput": 109.49,
+        "cost_per_1m_tok": 2.1565,
+        "joules_per_tok": 1.5179,
+        "amdahl_speedup": 5.918,
+        "naive_product_speedup": 2892.39,
+        "naive_overprediction_ratio": 488.71,
+        "hbm_gb": 2.62,
+        "regs_per_thread": 0,
+        "smem_kb": 32.0,
+        "power_w": 166.2,
+        "accuracy_score": 0.99,
+        "slo_score": 0.99,
+        "ettr": 1.0,
+        "is_feasible": true,
+        "violations": []
+      }
+    },
+    "tier2_single_h100": {
+      "tier_name": "Tier 2: Single-GPU Server (1x H100-SXM5 80GB)",
+      "hardware_spec": "1x NVIDIA H100-SXM5 80GB (168 reg cliff, 228 KB SMEM, 700 W TDP)",
+      "workload_type": "inference",
+      "search_stats": {
+        "total_search_space": 43200,
+        "nodes_visited": 573,
+        "pruning_ratio": 0.9867,
+        "node_reduction_factor": 75.39,
+        "pruned_conflict": 366,
+        "pruned_resource": 0,
+        "pruned_dominance": 300,
+        "feasible_count": 78,
+        "solve_time_ms": 5.115,
+        "brute_force_time_ms": 651.194,
+        "wall_clock_speedup_vs_bf": 127.32,
+        "exact_match_vs_brute_force": true
+      },
+      "pareto_frontier": [
+        {
+          "stack_ids": [
+            "adastage_pingpong_fa3",
+            "mla_nsa_absorbed",
+            "nvfp4_mxfp8_grads",
+            "adaptive_eagle3_grammar",
+            "engram_hybrid_wand_cpu",
+            "tail_prune_split_crc",
+            "power_uncapped"
+          ],
+          "stack_names": [
+            "AdaStage-PingPong (S<=4) + L2-WaveSwizzle + setmaxnreg(40,232)",
+            "Absorbed Decoupled-RoPE MLA + AdaGroup-MLA-NSA + RoPE-Bound",
+            "NVFP4 (E4M3-B16) + MXFP8-E4M3 Grads (0.0% UF)",
+            "Batch-Adaptive EAGLE-3 Tree (N(B)<B*) + Grammar-Pruned SpecDec",
+            "Engram AVX-512 IFMA + Hybrid-WAND Co-Clustered Retrieval Sidecar",
+            "Tail-Only Pruning (A2) + CP-HEFT + SemCache(0.92) + Split-CRC 3T",
+            "Uncapped Default TDP Clocks"
+          ],
+          "labs": [
+            "cuda-persistent-warp-spec",
+            "dvfs-energy-pareto",
+            "fp8-fp4-microscaling-formats",
+            "hybrid-wand-bounds",
+            "mla-nsa-attention-lab",
+            "multi-agent-routing-cascades",
+            "speculative-tree-medusa-eagle"
+          ],
+          "throughput": 521.44,
+          "cost_per_1m_tok": 0.6712,
+          "joules_per_tok": 0.7649,
+          "amdahl_speedup": 5.489,
+          "naive_product_speedup": 6903.64,
+          "naive_overprediction_ratio": 1257.77,
+          "hbm_gb": 12.88,
+          "regs_per_thread": 152,
+          "smem_kb": 208.0,
+          "power_w": 398.9,
+          "accuracy_score": 0.995,
+          "slo_score": 1.0,
+          "ettr": 1.0,
+          "is_feasible": true,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "adastage_pingpong_fa3",
+            "mla_nsa_absorbed",
+            "nvfp4_mxfp8_grads",
+            "adaptive_eagle3_grammar",
+            "engram_hybrid_wand_cpu",
+            "tail_prune_split_crc",
+            "slo_aware_dvfs"
+          ],
+          "stack_names": [
+            "AdaStage-PingPong (S<=4) + L2-WaveSwizzle + setmaxnreg(40,232)",
+            "Absorbed Decoupled-RoPE MLA + AdaGroup-MLA-NSA + RoPE-Bound",
+            "NVFP4 (E4M3-B16) + MXFP8-E4M3 Grads (0.0% UF)",
+            "Batch-Adaptive EAGLE-3 Tree (N(B)<B*) + Grammar-Pruned SpecDec",
+            "Engram AVX-512 IFMA + Hybrid-WAND Co-Clustered Retrieval Sidecar",
+            "Tail-Only Pruning (A2) + CP-HEFT + SemCache(0.92) + Split-CRC 3T",
+            "Phase/SLO-Aware Ridge-Clamped Kernel DVFS (-29% J/tok)"
+          ],
+          "labs": [
+            "cuda-persistent-warp-spec",
+            "dvfs-energy-pareto",
+            "fp8-fp4-microscaling-formats",
+            "hybrid-wand-bounds",
+            "mla-nsa-attention-lab",
+            "multi-agent-routing-cascades",
+            "speculative-tree-medusa-eagle"
+          ],
+          "throughput": 520.59,
+          "cost_per_1m_tok": 0.6723,
+          "joules_per_tok": 0.544,
+          "amdahl_speedup": 5.48,
+          "naive_product_speedup": 6903.64,
+          "naive_overprediction_ratio": 1259.82,
+          "hbm_gb": 12.88,
+          "regs_per_thread": 152,
+          "smem_kb": 208.0,
+          "power_w": 283.2,
+          "accuracy_score": 0.995,
+          "slo_score": 0.994,
+          "ettr": 1.0,
+          "is_feasible": true,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "adastage_pingpong_fa3",
+            "mla_nsa_absorbed",
+            "mxfp4_had32_safe",
+            "adaptive_eagle3_grammar",
+            "engram_hybrid_wand_cpu",
+            "tail_prune_split_crc",
+            "slo_aware_dvfs"
+          ],
+          "stack_names": [
+            "AdaStage-PingPong (S<=4) + L2-WaveSwizzle + setmaxnreg(40,232)",
+            "Absorbed Decoupled-RoPE MLA + AdaGroup-MLA-NSA + RoPE-Bound",
+            "MXFP4 2D Block-32x32 + Dual-Axis Hadamard + Bwd-SR",
+            "Batch-Adaptive EAGLE-3 Tree (N(B)<B*) + Grammar-Pruned SpecDec",
+            "Engram AVX-512 IFMA + Hybrid-WAND Co-Clustered Retrieval Sidecar",
+            "Tail-Only Pruning (A2) + CP-HEFT + SemCache(0.92) + Split-CRC 3T",
+            "Phase/SLO-Aware Ridge-Clamped Kernel DVFS (-29% J/tok)"
+          ],
+          "labs": [
+            "cuda-persistent-warp-spec",
+            "dvfs-energy-pareto",
+            "hybrid-wand-bounds",
+            "mla-nsa-attention-lab",
+            "multi-agent-routing-cascades",
+            "mxfp4-hadamard-training",
+            "speculative-tree-medusa-eagle"
+          ],
+          "throughput": 512.82,
+          "cost_per_1m_tok": 0.6825,
+          "joules_per_tok": 0.5271,
+          "amdahl_speedup": 5.398,
+          "naive_product_speedup": 6316.09,
+          "naive_overprediction_ratio": 1170.05,
+          "hbm_gb": 12.31,
+          "regs_per_thread": 152,
+          "smem_kb": 208.0,
+          "power_w": 270.3,
+          "accuracy_score": 0.995,
+          "slo_score": 0.994,
+          "ettr": 1.0,
+          "is_feasible": true,
+          "violations": []
+        }
+      ],
+      "greedy_top1_counterexample": {
+        "stack_ids": [
+          "mpk_monolithic_spill",
+          "pure_swa_deltanet",
+          "curvetq_zero_rot",
+          "static_n64_specdec",
+          "engram_hybrid_wand_cpu",
+          "loose_semcache_uncal_ood",
+          "power_uncapped"
+        ],
+        "stack_names": [
+          "Monolithic Megakernel + Inline Sampling (208+ regs, C1)",
+          "Pure SWA / Pure DeltaNet (0.0-0.56 Multi-Needle, C13)",
+          "Zero-Rotation CurveTQ-LDL (25.1x MSE blowup on +-12s, C2)",
+          "Static N=64 SpecDec Tree (Collides C12 at B>=16)",
+          "Engram AVX-512 IFMA + Hybrid-WAND Co-Clustered Retrieval Sidecar",
+          "Loose SemCache (0.78) + Uncalibrated OOD + Unbudgeted Retries (C18)",
+          "Uncapped Default TDP Clocks"
+        ],
+        "labs": [
+          "dvfs-energy-pareto",
+          "hybrid-wand-bounds",
+          "mpk-megakernel-sched",
+          "speculative-tree-medusa-eagle",
+          "ssm-hybrid-state-routing",
+          "tool-graph-parallel-sched",
+          "trellis-rate-distortion"
+        ],
+        "throughput": 772.9,
+        "cost_per_1m_tok": 0.3774,
+        "joules_per_tok": 0.8903,
+        "amdahl_speedup": 8.136,
+        "naive_product_speedup": 68947.13,
+        "naive_overprediction_ratio": 8474.57,
+        "hbm_gb": 6.87,
+        "regs_per_thread": 212,
+        "smem_kb": 216.0,
+        "power_w": 688.1,
+        "accuracy_score": 0.22,
+        "slo_score": 0.025,
+        "ettr": 1.0,
+        "is_feasible": false,
+        "violations": [
+          {
+            "id": "C1",
+            "severity": "HIGH",
+            "mechanism": "Register pressure 212 > 168 regs/thread cliff (3.4x-6.1x L1/HBM spill collapse)"
+          },
+          {
+            "id": "C2",
+            "severity": "HIGH",
+            "mechanism": "Zero-rotation CurveTQ-LDL on +-12sigma outliers causes 25.1x MSE blowup without online FWHT"
+          },
+          {
+            "id": "C12",
+            "severity": "MEDIUM",
+            "mechanism": "Static N=64 SpecDec tree violates B*(64)=3.74-3.94 crossover at B=8"
+          },
+          {
+            "id": "C13",
+            "severity": "MEDIUM",
+            "mechanism": "Pure SWA (0.0) / Pure DeltaNet (0.56) fails N=64 multi-needle retrieval"
+          },
+          {
+            "id": "C18",
+            "severity": "HIGH",
+            "mechanism": "Loose SemCache (78.0% DAG errors) + Uncalibrated OOD (0.1732 risk) + Unbudgeted retries (<=2.5% goodput)"
+          },
+          {
+            "id": "ACC_FLOOR",
+            "severity": "HIGH",
+            "mechanism": "Accuracy/recall 0.220 below floor 0.970"
+          },
+          {
+            "id": "SLO_FLOOR",
+            "severity": "HIGH",
+            "mechanism": "SLO/ETTR 0.025 below floor 0.950"
+          }
+        ]
+      },
+      "greedy_feasible": {
+        "stack_ids": [
+          "adastage_pingpong_fa3",
+          "mla_nsa_absorbed",
+          "nvfp4_mxfp8_grads",
+          "adaptive_eagle3_grammar",
+          "engram_hybrid_wand_cpu",
+          "tail_prune_split_crc",
+          "power_uncapped"
+        ],
+        "stack_names": [
+          "AdaStage-PingPong (S<=4) + L2-WaveSwizzle + setmaxnreg(40,232)",
+          "Absorbed Decoupled-RoPE MLA + AdaGroup-MLA-NSA + RoPE-Bound",
+          "NVFP4 (E4M3-B16) + MXFP8-E4M3 Grads (0.0% UF)",
+          "Batch-Adaptive EAGLE-3 Tree (N(B)<B*) + Grammar-Pruned SpecDec",
+          "Engram AVX-512 IFMA + Hybrid-WAND Co-Clustered Retrieval Sidecar",
+          "Tail-Only Pruning (A2) + CP-HEFT + SemCache(0.92) + Split-CRC 3T",
+          "Uncapped Default TDP Clocks"
+        ],
+        "labs": [
+          "cuda-persistent-warp-spec",
+          "dvfs-energy-pareto",
+          "fp8-fp4-microscaling-formats",
+          "hybrid-wand-bounds",
+          "mla-nsa-attention-lab",
+          "multi-agent-routing-cascades",
+          "speculative-tree-medusa-eagle"
+        ],
+        "throughput": 521.44,
+        "cost_per_1m_tok": 0.6712,
+        "joules_per_tok": 0.7649,
+        "amdahl_speedup": 5.489,
+        "naive_product_speedup": 6903.64,
+        "naive_overprediction_ratio": 1257.77,
+        "hbm_gb": 12.88,
+        "regs_per_thread": 152,
+        "smem_kb": 208.0,
+        "power_w": 398.9,
+        "accuracy_score": 0.995,
+        "slo_score": 1.0,
+        "ettr": 1.0,
+        "is_feasible": true,
+        "violations": []
+      }
+    },
+    "tier3_single_node_rack": {
+      "tier_name": "Tier 3: Single-Node Rack (8x B200-SXM / 8x H100-SXM5)",
+      "hardware_spec": "8x B200-SXM (180 GB HBM3e/GPU, 6.0 kW GPU rack cap, 1.8 TB/s NVLink)",
+      "workload_type": "inference",
+      "search_stats": {
+        "total_search_space": 32400,
+        "nodes_visited": 135,
+        "pruning_ratio": 0.9958,
+        "node_reduction_factor": 240.0,
+        "pruned_conflict": 94,
+        "pruned_resource": 0,
+        "pruned_dominance": 56,
+        "feasible_count": 26,
+        "solve_time_ms": 1.724,
+        "brute_force_time_ms": 523.021,
+        "wall_clock_speedup_vs_bf": 303.46,
+        "exact_match_vs_brute_force": true
+      },
+      "pareto_frontier": [
+        {
+          "stack_ids": [
+            "adastage_pingpong_fa3",
+            "sa_fmm_attn",
+            "adaptive_eagle3_grammar",
+            "dynamic_pd_mooncake",
+            "tiergate_kv_lora_safe",
+            "tail_prune_split_crc",
+            "power_uncapped"
+          ],
+          "stack_names": [
+            "AdaStage-PingPong (S<=4) + L2-WaveSwizzle + setmaxnreg(40,232)",
+            "SA-FMM-Attn + RoPE-Bound-NSA (Subquadratic 64K-256K)",
+            "Batch-Adaptive EAGLE-3 Tree (N(B)<B*) + Grammar-Pruned SpecDec",
+            "Layer-Wise Pipelined Dynamic PD + Mooncake KV Pool (98.6% SLO)",
+            "Lookahead-CN-Belady + TierGate-KV (2MB) + RankCoalesce-LoRA",
+            "Tail-Only Pruning (A2) + CP-HEFT + SemCache(0.92) + Split-CRC 3T",
+            "Uncapped Default TDP Clocks"
+          ],
+          "labs": [
+            "cuda-persistent-warp-spec",
+            "disaggregated-pd-routing",
+            "dvfs-energy-pareto",
+            "kv-tiering-cxl-nvme",
+            "multi-agent-routing-cascades",
+            "speculative-tree-medusa-eagle",
+            "subquadratic-kernel-attn"
+          ],
+          "throughput": 4297.66,
+          "cost_per_1m_tok": 1.1169,
+          "joules_per_tok": 1.073,
+          "amdahl_speedup": 5.241,
+          "naive_product_speedup": 12494.7,
+          "naive_overprediction_ratio": 2384.01,
+          "hbm_gb": 44.11,
+          "regs_per_thread": 152,
+          "smem_kb": 208.0,
+          "power_w": 4611.5,
+          "accuracy_score": 0.995,
+          "slo_score": 0.986,
+          "ettr": 1.0,
+          "is_feasible": true,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "adastage_pingpong_fa3",
+            "sa_fmm_attn",
+            "adaptive_eagle3_grammar",
+            "dynamic_pd_mooncake",
+            "tiergate_kv_lora_safe",
+            "tail_prune_split_crc",
+            "slo_aware_dvfs"
+          ],
+          "stack_names": [
+            "AdaStage-PingPong (S<=4) + L2-WaveSwizzle + setmaxnreg(40,232)",
+            "SA-FMM-Attn + RoPE-Bound-NSA (Subquadratic 64K-256K)",
+            "Batch-Adaptive EAGLE-3 Tree (N(B)<B*) + Grammar-Pruned SpecDec",
+            "Layer-Wise Pipelined Dynamic PD + Mooncake KV Pool (98.6% SLO)",
+            "Lookahead-CN-Belady + TierGate-KV (2MB) + RankCoalesce-LoRA",
+            "Tail-Only Pruning (A2) + CP-HEFT + SemCache(0.92) + Split-CRC 3T",
+            "Phase/SLO-Aware Ridge-Clamped Kernel DVFS (-29% J/tok)"
+          ],
+          "labs": [
+            "cuda-persistent-warp-spec",
+            "disaggregated-pd-routing",
+            "dvfs-energy-pareto",
+            "kv-tiering-cxl-nvme",
+            "multi-agent-routing-cascades",
+            "speculative-tree-medusa-eagle",
+            "subquadratic-kernel-attn"
+          ],
+          "throughput": 4286.0,
+          "cost_per_1m_tok": 1.1199,
+          "joules_per_tok": 0.7639,
+          "amdahl_speedup": 5.227,
+          "naive_product_speedup": 12494.7,
+          "naive_overprediction_ratio": 2390.5,
+          "hbm_gb": 44.11,
+          "regs_per_thread": 152,
+          "smem_kb": 208.0,
+          "power_w": 3274.1,
+          "accuracy_score": 0.995,
+          "slo_score": 0.986,
+          "ettr": 1.0,
+          "is_feasible": true,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "adastage_pingpong_fa3",
+            "mla_nsa_absorbed",
+            "adaptive_eagle3_grammar",
+            "dynamic_pd_mooncake",
+            "tiergate_kv_lora_safe",
+            "tail_prune_split_crc",
+            "slo_aware_dvfs"
+          ],
+          "stack_names": [
+            "AdaStage-PingPong (S<=4) + L2-WaveSwizzle + setmaxnreg(40,232)",
+            "Absorbed Decoupled-RoPE MLA + AdaGroup-MLA-NSA + RoPE-Bound",
+            "Batch-Adaptive EAGLE-3 Tree (N(B)<B*) + Grammar-Pruned SpecDec",
+            "Layer-Wise Pipelined Dynamic PD + Mooncake KV Pool (98.6% SLO)",
+            "Lookahead-CN-Belady + TierGate-KV (2MB) + RankCoalesce-LoRA",
+            "Tail-Only Pruning (A2) + CP-HEFT + SemCache(0.92) + Split-CRC 3T",
+            "Phase/SLO-Aware Ridge-Clamped Kernel DVFS (-29% J/tok)"
+          ],
+          "labs": [
+            "cuda-persistent-warp-spec",
+            "disaggregated-pd-routing",
+            "dvfs-energy-pareto",
+            "kv-tiering-cxl-nvme",
+            "mla-nsa-attention-lab",
+            "multi-agent-routing-cascades",
+            "speculative-tree-medusa-eagle"
+          ],
+          "throughput": 4121.28,
+          "cost_per_1m_tok": 1.1647,
+          "joules_per_tok": 0.715,
+          "amdahl_speedup": 5.026,
+          "naive_product_speedup": 10882.48,
+          "naive_overprediction_ratio": 2165.26,
+          "hbm_gb": 35.77,
+          "regs_per_thread": 152,
+          "smem_kb": 208.0,
+          "power_w": 2946.7,
+          "accuracy_score": 0.995,
+          "slo_score": 0.986,
+          "ettr": 1.0,
+          "is_feasible": true,
+          "violations": []
+        }
+      ],
+      "greedy_top1_counterexample": {
+        "stack_ids": [
+          "overalloc_smem_ring",
+          "coupled_rope_mla",
+          "static_n64_specdec",
+          "dynamic_pd_mooncake",
+          "wafer_sram_offwafer",
+          "loose_semcache_uncal_ood",
+          "power_uncapped"
+        ],
+        "stack_names": [
+          "Over-Allocated S=5 SMEM Ring without setmaxnreg (C17)",
+          "Coupled-RoPE Materialized MLA (49.4x slowdown, C11)",
+          "Static N=64 SpecDec Tree (Collides C12 at B>=16)",
+          "Layer-Wise Pipelined Dynamic PD + Mooncake KV Pool (98.6% SLO)",
+          "Wafer-SRAM Off-Wafer Batched Deployment (86.2x Cost, C6)",
+          "Loose SemCache (0.78) + Uncalibrated OOD + Unbudgeted Retries (C18)",
+          "Uncapped Default TDP Clocks"
+        ],
+        "labs": [
+          "cuda-persistent-warp-spec",
+          "disaggregated-pd-routing",
+          "dvfs-energy-pareto",
+          "mla-nsa-attention-lab",
+          "speculative-tree-medusa-eagle",
+          "tool-graph-parallel-sched",
+          "wafer-sram-dataflow-sim"
+        ],
+        "throughput": 5593.21,
+        "cost_per_1m_tok": 61.6461,
+        "joules_per_tok": 1.1266,
+        "amdahl_speedup": 6.821,
+        "naive_product_speedup": 89211.16,
+        "naive_overprediction_ratio": 13078.91,
+        "hbm_gb": 46.6,
+        "regs_per_thread": 160,
+        "smem_kb": 256.0,
+        "power_w": 6301.1,
+        "accuracy_score": 0.22,
+        "slo_score": 0.025,
+        "ettr": 1.0,
+        "is_feasible": false,
+        "violations": [
+          {
+            "id": "C6",
+            "severity": "HIGH",
+            "mechanism": "Wafer-SRAM on batched/long-context serving incurs 86.2x cost blowup"
+          },
+          {
+            "id": "C11",
+            "severity": "HIGH",
+            "mechanism": "Coupled-RoPE breaks MLA absorption (3.9892 logit error, 49.4x decode slowdown)"
+          },
+          {
+            "id": "C12",
+            "severity": "MEDIUM",
+            "mechanism": "Static N=64 SpecDec tree violates B*(64)=3.74-3.94 crossover at B=32"
+          },
+          {
+            "id": "C17",
+            "severity": "HIGH",
+            "mechanism": "SMEM usage 256.0 KB > 228.0 KB cap (-46.2% spill crash)"
+          },
+          {
+            "id": "C18",
+            "severity": "HIGH",
+            "mechanism": "Loose SemCache (78.0% DAG errors) + Uncalibrated OOD (0.1732 risk) + Unbudgeted retries (<=2.5% goodput)"
+          },
+          {
+            "id": "POWER_CAP",
+            "severity": "HIGH",
+            "mechanism": "Power draw 6301.1 W exceeds 6000.0 W rack cap"
+          },
+          {
+            "id": "ACC_FLOOR",
+            "severity": "HIGH",
+            "mechanism": "Accuracy/recall 0.220 below floor 0.970"
+          },
+          {
+            "id": "SLO_FLOOR",
+            "severity": "HIGH",
+            "mechanism": "SLO/ETTR 0.025 below floor 0.950"
+          }
+        ]
+      },
+      "greedy_feasible": {
+        "stack_ids": [
+          "adastage_pingpong_fa3",
+          "sa_fmm_attn",
+          "adaptive_eagle3_grammar",
+          "dynamic_pd_mooncake",
+          "tiergate_kv_lora_safe",
+          "tail_prune_split_crc",
+          "power_uncapped"
+        ],
+        "stack_names": [
+          "AdaStage-PingPong (S<=4) + L2-WaveSwizzle + setmaxnreg(40,232)",
+          "SA-FMM-Attn + RoPE-Bound-NSA (Subquadratic 64K-256K)",
+          "Batch-Adaptive EAGLE-3 Tree (N(B)<B*) + Grammar-Pruned SpecDec",
+          "Layer-Wise Pipelined Dynamic PD + Mooncake KV Pool (98.6% SLO)",
+          "Lookahead-CN-Belady + TierGate-KV (2MB) + RankCoalesce-LoRA",
+          "Tail-Only Pruning (A2) + CP-HEFT + SemCache(0.92) + Split-CRC 3T",
+          "Uncapped Default TDP Clocks"
+        ],
+        "labs": [
+          "cuda-persistent-warp-spec",
+          "disaggregated-pd-routing",
+          "dvfs-energy-pareto",
+          "kv-tiering-cxl-nvme",
+          "multi-agent-routing-cascades",
+          "speculative-tree-medusa-eagle",
+          "subquadratic-kernel-attn"
+        ],
+        "throughput": 4297.66,
+        "cost_per_1m_tok": 1.1169,
+        "joules_per_tok": 1.073,
+        "amdahl_speedup": 5.241,
+        "naive_product_speedup": 12494.7,
+        "naive_overprediction_ratio": 2384.01,
+        "hbm_gb": 44.11,
+        "regs_per_thread": 152,
+        "smem_kb": 208.0,
+        "power_w": 4611.5,
+        "accuracy_score": 0.995,
+        "slo_score": 0.986,
+        "ettr": 1.0,
+        "is_feasible": true,
+        "violations": []
+      }
+    },
+    "tier4_large_cluster": {
+      "tier_name": "Tier 4: Large-Scale Cluster (128x-16Kx B200-SXM)",
+      "hardware_spec": "16,384x B200-SXM (180 GB HBM3e/GPU, 400G/800G IB, 16 MW cap)",
+      "workload_type": "training",
+      "search_stats": {
+        "total_search_space": 3456,
+        "nodes_visited": 44,
+        "pruning_ratio": 0.9873,
+        "node_reduction_factor": 78.55,
+        "pruned_conflict": 23,
+        "pruned_resource": 4,
+        "pruned_dominance": 16,
+        "feasible_count": 6,
+        "solve_time_ms": 0.465,
+        "brute_force_time_ms": 52.654,
+        "wall_clock_speedup_vs_bf": 113.15,
+        "exact_match_vs_brute_force": true
+      },
+      "pareto_frontier": [
+        {
+          "stack_ids": [
+            "nvfp4_mxfp8_grads",
+            "muon_pe3_int8",
+            "topohsdp_dualpipev_dpckpt",
+            "href_asym_dmsinkhorn",
+            "ft_elastic_p2p_coldpfs",
+            "sa_fmm_attn"
+          ],
+          "stack_names": [
+            "NVFP4 (E4M3-B16) + MXFP8-E4M3 Grads (0.0% UF)",
+            "Int8 Block-64 Muon-PE3 + Split Q/K/V (2.10x Conv, -43% State)",
+            "TopoHSDP-Q + OptBucket-FSDP + DualPipeV (1x W) + Hybrid-DP Ckpt",
+            "HR-EF-AllReduce + Asym-Q-A2A + DM-Sinkhorn-MoE (3.77x IB cut)",
+            "Elastic 0.5% Hot-Spare + Atomic CoW In-Mem P2P + Cold PFS (92.7% ETTR)",
+            "SA-FMM-Attn + RoPE-Bound-NSA (Subquadratic 64K-256K)"
+          ],
+          "labs": [
+            "async-checkpoint-recovery",
+            "fp8-fp4-microscaling-formats",
+            "muon-vs-adamw-opt",
+            "quantized-comm-collectives",
+            "subquadratic-kernel-attn",
+            "zero-fsdp-comm-overlap"
+          ],
+          "throughput": 1513259.73,
+          "cost_per_1m_tok": 18.1352,
+          "joules_per_tok": 7.6137,
+          "amdahl_speedup": 3.401,
+          "naive_product_speedup": 626.3,
+          "naive_overprediction_ratio": 184.16,
+          "hbm_gb": 17.53,
+          "regs_per_thread": 0,
+          "smem_kb": 0.0,
+          "power_w": 11521551.4,
+          "accuracy_score": 0.996,
+          "slo_score": 0.927,
+          "ettr": 0.927,
+          "is_feasible": true,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "nvfp4_mxfp8_grads",
+            "muon_pe3_int8",
+            "topohsdp_dualpipev_dpckpt",
+            "href_asym_dmsinkhorn",
+            "ft_elastic_p2p_coldpfs",
+            "mla_nsa_absorbed"
+          ],
+          "stack_names": [
+            "NVFP4 (E4M3-B16) + MXFP8-E4M3 Grads (0.0% UF)",
+            "Int8 Block-64 Muon-PE3 + Split Q/K/V (2.10x Conv, -43% State)",
+            "TopoHSDP-Q + OptBucket-FSDP + DualPipeV (1x W) + Hybrid-DP Ckpt",
+            "HR-EF-AllReduce + Asym-Q-A2A + DM-Sinkhorn-MoE (3.77x IB cut)",
+            "Elastic 0.5% Hot-Spare + Atomic CoW In-Mem P2P + Cold PFS (92.7% ETTR)",
+            "Absorbed Decoupled-RoPE MLA + AdaGroup-MLA-NSA + RoPE-Bound"
+          ],
+          "labs": [
+            "async-checkpoint-recovery",
+            "fp8-fp4-microscaling-formats",
+            "mla-nsa-attention-lab",
+            "muon-vs-adamw-opt",
+            "quantized-comm-collectives",
+            "zero-fsdp-comm-overlap"
+          ],
+          "throughput": 1496237.15,
+          "cost_per_1m_tok": 18.3415,
+          "joules_per_tok": 6.9303,
+          "amdahl_speedup": 3.363,
+          "naive_product_speedup": 545.49,
+          "naive_overprediction_ratio": 162.22,
+          "hbm_gb": 14.08,
+          "regs_per_thread": 0,
+          "smem_kb": 0.0,
+          "power_w": 10369396.2,
+          "accuracy_score": 0.996,
+          "slo_score": 0.927,
+          "ettr": 0.927,
+          "is_feasible": true,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "mxfp4_had32_safe",
+            "muon_pe3_int8",
+            "topohsdp_dualpipev_dpckpt",
+            "href_asym_dmsinkhorn",
+            "ft_elastic_p2p_coldpfs",
+            "mla_nsa_absorbed"
+          ],
+          "stack_names": [
+            "MXFP4 2D Block-32x32 + Dual-Axis Hadamard + Bwd-SR",
+            "Int8 Block-64 Muon-PE3 + Split Q/K/V (2.10x Conv, -43% State)",
+            "TopoHSDP-Q + OptBucket-FSDP + DualPipeV (1x W) + Hybrid-DP Ckpt",
+            "HR-EF-AllReduce + Asym-Q-A2A + DM-Sinkhorn-MoE (3.77x IB cut)",
+            "Elastic 0.5% Hot-Spare + Atomic CoW In-Mem P2P + Cold PFS (92.7% ETTR)",
+            "Absorbed Decoupled-RoPE MLA + AdaGroup-MLA-NSA + RoPE-Bound"
+          ],
+          "labs": [
+            "async-checkpoint-recovery",
+            "mla-nsa-attention-lab",
+            "muon-vs-adamw-opt",
+            "mxfp4-hadamard-training",
+            "quantized-comm-collectives",
+            "zero-fsdp-comm-overlap"
+          ],
+          "throughput": 1456887.78,
+          "cost_per_1m_tok": 18.8369,
+          "joules_per_tok": 6.794,
+          "amdahl_speedup": 3.274,
+          "naive_product_speedup": 499.06,
+          "naive_overprediction_ratio": 152.42,
+          "hbm_gb": 13.35,
+          "regs_per_thread": 0,
+          "smem_kb": 0.0,
+          "power_w": 9898060.0,
+          "accuracy_score": 0.995,
+          "slo_score": 0.927,
+          "ettr": 0.927,
+          "is_feasible": true,
+          "violations": []
+        }
+      ],
+      "greedy_top1_counterexample": {
+        "stack_ids": [
+          "nvfp4_raw_grads",
+          "bf16_cn_soap2s",
+          "topohsdp_dualpipev_dpckpt",
+          "hop_ring_int4_noef",
+          "ft_everystep_pfs_noncow",
+          "coupled_rope_mla"
+        ],
+        "stack_names": [
+          "Tensor-wise FP8-E4M3 / NVFP4 Grads (35.4% Underflow, C9)",
+          "BF16 Coupled-Newton p=4 + SOAP-2S (rel_err=8.01, C4/C14)",
+          "TopoHSDP-Q + OptBucket-FSDP + DualPipeV (1x W) + Hybrid-DP Ckpt",
+          "Hop-Ring-INT4 + No-EF + Cold T=20 RDMA Sinkhorn (C15)",
+          "Every-Step PFS (tau<t_flush) + Non-CoW Async D2H (2.16% ETTR, C9)",
+          "Coupled-RoPE Materialized MLA (49.4x slowdown, C11)"
+        ],
+        "labs": [
+          "async-checkpoint-recovery",
+          "fp8-fp4-microscaling-formats",
+          "mla-nsa-attention-lab",
+          "quantized-comm-collectives",
+          "second-order-kfac-shampoo",
+          "zero-fsdp-comm-overlap"
+        ],
+        "throughput": 43252.6,
+        "cost_per_1m_tok": 631.3301,
+        "joules_per_tok": 331.9107,
+        "amdahl_speedup": 4.096,
+        "naive_product_speedup": 6764.46,
+        "naive_overprediction_ratio": 1651.52,
+        "hbm_gb": 28.28,
+        "regs_per_thread": 0,
+        "smem_kb": 0.0,
+        "power_w": 14356000.0,
+        "accuracy_score": 0.25,
+        "slo_score": 0.022,
+        "ettr": 0.022,
+        "is_feasible": false,
+        "violations": [
+          {
+            "id": "C9",
+            "severity": "HIGH",
+            "mechanism": "Tensor-wise FP8-E4M3 / NVFP4 gradients suffer 30.6%-35.4% underflow"
+          },
+          {
+            "id": "C9",
+            "severity": "HIGH",
+            "mechanism": "Every-step PFS collapses ETTR to 2.16% and non-CoW D2H tears 75% of layers"
+          },
+          {
+            "id": "C11",
+            "severity": "HIGH",
+            "mechanism": "Coupled-RoPE breaks MLA absorption (3.9892 logit error, 49.4x decode slowdown)"
+          },
+          {
+            "id": "C14",
+            "severity": "HIGH",
+            "mechanism": "BF16 Coupled-Newton p=4 diverges catastrophically at kappa>=10^4 (rel_err=8.009)"
+          },
+          {
+            "id": "C15",
+            "severity": "HIGH",
+            "mechanism": "Hop-Ring-INT4 (5.64 dB SNR, 266x-2080x MSE) + No-EF stalls training (97.1% loss retained)"
+          },
+          {
+            "id": "ACC_FLOOR",
+            "severity": "HIGH",
+            "mechanism": "Accuracy/recall 0.250 below floor 0.980"
+          },
+          {
+            "id": "SLO_FLOOR",
+            "severity": "HIGH",
+            "mechanism": "SLO/ETTR 0.022 below floor 0.900"
+          }
+        ]
+      },
+      "greedy_feasible": {
+        "stack_ids": [
+          "nvfp4_mxfp8_grads",
+          "muon_pe3_int8",
+          "topohsdp_dualpipev_dpckpt",
+          "href_asym_dmsinkhorn",
+          "ft_elastic_p2p_coldpfs",
+          "sa_fmm_attn"
+        ],
+        "stack_names": [
+          "NVFP4 (E4M3-B16) + MXFP8-E4M3 Grads (0.0% UF)",
+          "Int8 Block-64 Muon-PE3 + Split Q/K/V (2.10x Conv, -43% State)",
+          "TopoHSDP-Q + OptBucket-FSDP + DualPipeV (1x W) + Hybrid-DP Ckpt",
+          "HR-EF-AllReduce + Asym-Q-A2A + DM-Sinkhorn-MoE (3.77x IB cut)",
+          "Elastic 0.5% Hot-Spare + Atomic CoW In-Mem P2P + Cold PFS (92.7% ETTR)",
+          "SA-FMM-Attn + RoPE-Bound-NSA (Subquadratic 64K-256K)"
+        ],
+        "labs": [
+          "async-checkpoint-recovery",
+          "fp8-fp4-microscaling-formats",
+          "muon-vs-adamw-opt",
+          "quantized-comm-collectives",
+          "subquadratic-kernel-attn",
+          "zero-fsdp-comm-overlap"
+        ],
+        "throughput": 1513259.73,
+        "cost_per_1m_tok": 18.1352,
+        "joules_per_tok": 7.6137,
+        "amdahl_speedup": 3.401,
+        "naive_product_speedup": 626.3,
+        "naive_overprediction_ratio": 184.16,
+        "hbm_gb": 17.53,
+        "regs_per_thread": 0,
+        "smem_kb": 0.0,
+        "power_w": 11521551.4,
+        "accuracy_score": 0.996,
+        "slo_score": 0.927,
+        "ettr": 0.927,
+        "is_feasible": true,
+        "violations": []
+      }
+    },
+    "tier5_geo_wan": {
+      "tier_name": "Tier 5: Geo-Distributed Multi-Region WAN (4x 256 H100)",
+      "hardware_spec": "4x 256 H100-SXM5 (1,024 GPUs) over 10 Gbps inter-region WAN",
+      "workload_type": "training",
+      "search_stats": {
+        "total_search_space": 2592,
+        "nodes_visited": 67,
+        "pruning_ratio": 0.9742,
+        "node_reduction_factor": 38.69,
+        "pruned_conflict": 28,
+        "pruned_resource": 5,
+        "pruned_dominance": 27,
+        "feasible_count": 8,
+        "solve_time_ms": 0.638,
+        "brute_force_time_ms": 41.312,
+        "wall_clock_speedup_vs_bf": 64.73,
+        "exact_match_vs_brute_force": true
+      },
+      "pareto_frontier": [
+        {
+          "stack_ids": [
+            "nvfp4_mxfp8_grads",
+            "muon_pe3_int8",
+            "topohsdp_dualpipev_dpckpt",
+            "hier_demo_diloco_int8",
+            "ft_elastic_p2p_coldpfs",
+            "guarded_blt_regmix"
+          ],
+          "stack_names": [
+            "NVFP4 (E4M3-B16) + MXFP8-E4M3 Grads (0.0% UF)",
+            "Int8 Block-64 Muon-PE3 + Split Q/K/V (2.10x Conv, -43% State)",
+            "TopoHSDP-Q + OptBucket-FSDP + DualPipeV (1x W) + Hybrid-DP Ckpt",
+            "Hierarchical DeMo + DiLoCo-INT8 + DC-StreamDiLoCo (388x-711x WAN cut)",
+            "Elastic 0.5% Hot-Spare + Atomic CoW In-Mem P2P + Cold PFS (92.7% ETTR)",
+            "Guarded Monotonic BLT + Calibrated RegMix + Bucketed Top-K (K=64)"
+          ],
+          "labs": [
+            "async-checkpoint-recovery",
+            "byte-latent-tokenizer-lab",
+            "diloco-demo-comms",
+            "fp8-fp4-microscaling-formats",
+            "muon-vs-adamw-opt",
+            "zero-fsdp-comm-overlap"
+          ],
+          "throughput": 118730.18,
+          "cost_per_1m_tok": 8.427,
+          "joules_per_tok": 4.4117,
+          "amdahl_speedup": 5.822,
+          "naive_product_speedup": 1193.03,
+          "naive_overprediction_ratio": 204.92,
+          "hbm_gb": 19.32,
+          "regs_per_thread": 0,
+          "smem_kb": 0.0,
+          "power_w": 523796.3,
+          "accuracy_score": 0.994,
+          "slo_score": 0.927,
+          "ettr": 0.927,
+          "is_feasible": true,
+          "violations": []
+        },
+        {
+          "stack_ids": [
+            "mxfp4_had32_safe",
+            "muon_pe3_int8",
+            "topohsdp_dualpipev_dpckpt",
+            "hier_demo_diloco_int8",
+            "ft_elastic_p2p_coldpfs",
+            "guarded_blt_regmix"
+          ],
+          "stack_names": [
+            "MXFP4 2D Block-32x32 + Dual-Axis Hadamard + Bwd-SR",
+            "Int8 Block-64 Muon-PE3 + Split Q/K/V (2.10x Conv, -43% State)",
+            "TopoHSDP-Q + OptBucket-FSDP + DualPipeV (1x W) + Hybrid-DP Ckpt",
+            "Hierarchical DeMo + DiLoCo-INT8 + DC-StreamDiLoCo (388x-711x WAN cut)",
+            "Elastic 0.5% Hot-Spare + Atomic CoW In-Mem P2P + Cold PFS (92.7% ETTR)",
+            "Guarded Monotonic BLT + Calibrated RegMix + Bucketed Top-K (K=64)"
+          ],
+          "labs": [
+            "async-checkpoint-recovery",
+            "byte-latent-tokenizer-lab",
+            "diloco-demo-comms",
+            "muon-vs-adamw-opt",
+            "mxfp4-hadamard-training",
+            "zero-fsdp-comm-overlap"
+          ],
+          "throughput": 116898.45,
+          "cost_per_1m_tok": 8.559,
+          "joules_per_tok": 4.2771,
+          "amdahl_speedup": 5.732,
+          "naive_product_speedup": 1091.49,
+          "naive_overprediction_ratio": 190.42,
+          "hbm_gb": 18.32,
+          "regs_per_thread": 0,
+          "smem_kb": 0.0,
+          "power_w": 499987.4,
+          "accuracy_score": 0.994,
+          "slo_score": 0.927,
+          "ettr": 0.927,
+          "is_feasible": true,
+          "violations": []
+        }
+      ],
+      "greedy_top1_counterexample": {
+        "stack_ids": [
+          "nvfp4_raw_grads",
+          "bf16_cn_soap2s",
+          "topohsdp_dualpipev_dpckpt",
+          "hop_ring_int4_noef",
+          "ft_everystep_pfs_noncow",
+          "unbounded_blt_naivetopk"
+        ],
+        "stack_names": [
+          "Tensor-wise FP8-E4M3 / NVFP4 Grads (35.4% Underflow, C9)",
+          "BF16 Coupled-Newton p=4 + SOAP-2S (rel_err=8.01, C4/C14)",
+          "TopoHSDP-Q + OptBucket-FSDP + DualPipeV (1x W) + Hybrid-DP Ckpt",
+          "Hop-Ring-INT4 + No-EF + Cold T=20 RDMA Sinkhorn (C15)",
+          "Every-Step PFS (tau<t_flush) + Non-CoW Async D2H (2.16% ETTR, C9)",
+          "Unbounded BLT + Naive Top-K (No Tail) + Uncalibrated DoReMi (C10)"
+        ],
+        "labs": [
+          "async-checkpoint-recovery",
+          "distill-onpolicy-logit-lab",
+          "fp8-fp4-microscaling-formats",
+          "quantized-comm-collectives",
+          "second-order-kfac-shampoo",
+          "zero-fsdp-comm-overlap"
+        ],
+        "throughput": 3277.23,
+        "cost_per_1m_tok": 303.7792,
+        "joules_per_tok": 201.2673,
+        "amdahl_speedup": 6.771,
+        "naive_product_speedup": 3344.12,
+        "naive_overprediction_ratio": 493.88,
+        "hbm_gb": 44.27,
+        "regs_per_thread": 0,
+        "smem_kb": 0.0,
+        "power_w": 659600.0,
+        "accuracy_score": 0.25,
+        "slo_score": 0.022,
+        "ettr": 0.022,
+        "is_feasible": false,
+        "violations": [
+          {
+            "id": "C9",
+            "severity": "HIGH",
+            "mechanism": "Tensor-wise FP8-E4M3 / NVFP4 gradients suffer 30.6%-35.4% underflow"
+          },
+          {
+            "id": "C9",
+            "severity": "HIGH",
+            "mechanism": "Every-step PFS collapses ETTR to 2.16% and non-CoW D2H tears 75% of layers"
+          },
+          {
+            "id": "C10",
+            "severity": "HIGH",
+            "mechanism": "Unbounded BLT (4.78x-8.44x Base64 slowdown) / Naive Top-K without tail bucket (36.5x worse FKL)"
+          },
+          {
+            "id": "C14",
+            "severity": "HIGH",
+            "mechanism": "BF16 Coupled-Newton p=4 diverges catastrophically at kappa>=10^4 (rel_err=8.009)"
+          },
+          {
+            "id": "C15",
+            "severity": "HIGH",
+            "mechanism": "Hop-Ring-INT4 (5.64 dB SNR, 266x-2080x MSE) + No-EF stalls training (97.1% loss retained)"
+          },
+          {
+            "id": "ACC_FLOOR",
+            "severity": "HIGH",
+            "mechanism": "Accuracy/recall 0.250 below floor 0.980"
+          },
+          {
+            "id": "SLO_FLOOR",
+            "severity": "HIGH",
+            "mechanism": "SLO/ETTR 0.022 below floor 0.900"
+          }
+        ]
+      },
+      "greedy_feasible": {
+        "stack_ids": [
+          "nvfp4_mxfp8_grads",
+          "muon_pe3_int8",
+          "topohsdp_dualpipev_dpckpt",
+          "hier_demo_diloco_int8",
+          "ft_elastic_p2p_coldpfs",
+          "guarded_blt_regmix"
+        ],
+        "stack_names": [
+          "NVFP4 (E4M3-B16) + MXFP8-E4M3 Grads (0.0% UF)",
+          "Int8 Block-64 Muon-PE3 + Split Q/K/V (2.10x Conv, -43% State)",
+          "TopoHSDP-Q + OptBucket-FSDP + DualPipeV (1x W) + Hybrid-DP Ckpt",
+          "Hierarchical DeMo + DiLoCo-INT8 + DC-StreamDiLoCo (388x-711x WAN cut)",
+          "Elastic 0.5% Hot-Spare + Atomic CoW In-Mem P2P + Cold PFS (92.7% ETTR)",
+          "Guarded Monotonic BLT + Calibrated RegMix + Bucketed Top-K (K=64)"
+        ],
+        "labs": [
+          "async-checkpoint-recovery",
+          "byte-latent-tokenizer-lab",
+          "diloco-demo-comms",
+          "fp8-fp4-microscaling-formats",
+          "muon-vs-adamw-opt",
+          "zero-fsdp-comm-overlap"
+        ],
+        "throughput": 118730.18,
+        "cost_per_1m_tok": 8.427,
+        "joules_per_tok": 4.4117,
+        "amdahl_speedup": 5.822,
+        "naive_product_speedup": 1193.03,
+        "naive_overprediction_ratio": 204.92,
+        "hbm_gb": 19.32,
+        "regs_per_thread": 0,
+        "smem_kb": 0.0,
+        "power_w": 523796.3,
+        "accuracy_score": 0.994,
+        "slo_score": 0.927,
+        "ettr": 0.927,
+        "is_feasible": true,
+        "violations": []
+      }
+    }
+  },
+  "subtier_variants": {
+    "tier3b_8x_h100": {
+      "name": "Tier 3b: Single-Node Rack (8x H100-SXM5, 4.4 kW cap)",
+      "pareto_count": 3,
+      "top_throughput": {
+        "stack_ids": [
+          "adastage_pingpong_fa3",
+          "sa_fmm_attn",
+          "adaptive_eagle3_grammar",
+          "dynamic_pd_mooncake",
+          "tiergate_kv_lora_safe",
+          "tail_prune_split_crc",
+          "power_uncapped"
+        ],
+        "stack_names": [
+          "AdaStage-PingPong (S<=4) + L2-WaveSwizzle + setmaxnreg(40,232)",
+          "SA-FMM-Attn + RoPE-Bound-NSA (Subquadratic 64K-256K)",
+          "Batch-Adaptive EAGLE-3 Tree (N(B)<B*) + Grammar-Pruned SpecDec",
+          "Layer-Wise Pipelined Dynamic PD + Mooncake KV Pool (98.6% SLO)",
+          "Lookahead-CN-Belady + TierGate-KV (2MB) + RankCoalesce-LoRA",
+          "Tail-Only Pruning (A2) + CP-HEFT + SemCache(0.92) + Split-CRC 3T",
+          "Uncapped Default TDP Clocks"
+        ],
+        "labs": [
+          "cuda-persistent-warp-spec",
+          "disaggregated-pd-routing",
+          "dvfs-energy-pareto",
+          "kv-tiering-cxl-nvme",
+          "multi-agent-routing-cascades",
+          "speculative-tree-medusa-eagle",
+          "subquadratic-kernel-attn"
+        ],
+        "throughput": 2148.83,
+        "cost_per_1m_tok": 1.303,
+        "joules_per_tok": 1.591,
+        "amdahl_speedup": 5.241,
+        "naive_product_speedup": 12494.7,
+        "naive_overprediction_ratio": 2384.01,
+        "hbm_gb": 21.46,
+        "regs_per_thread": 152,
+        "smem_kb": 208.0,
+        "power_w": 3418.9,
+        "accuracy_score": 0.995,
+        "slo_score": 0.986,
+        "ettr": 1.0,
+        "is_feasible": true,
+        "violations": []
+      },
+      "min_energy": {
+        "stack_ids": [
+          "adastage_pingpong_fa3",
+          "mla_nsa_absorbed",
+          "adaptive_eagle3_grammar",
+          "dynamic_pd_mooncake",
+          "tiergate_kv_lora_safe",
+          "tail_prune_split_crc",
+          "slo_aware_dvfs"
+        ],
+        "stack_names": [
+          "AdaStage-PingPong (S<=4) + L2-WaveSwizzle + setmaxnreg(40,232)",
+          "Absorbed Decoupled-RoPE MLA + AdaGroup-MLA-NSA + RoPE-Bound",
+          "Batch-Adaptive EAGLE-3 Tree (N(B)<B*) + Grammar-Pruned SpecDec",
+          "Layer-Wise Pipelined Dynamic PD + Mooncake KV Pool (98.6% SLO)",
+          "Lookahead-CN-Belady + TierGate-KV (2MB) + RankCoalesce-LoRA",
+          "Tail-Only Pruning (A2) + CP-HEFT + SemCache(0.92) + Split-CRC 3T",
+          "Phase/SLO-Aware Ridge-Clamped Kernel DVFS (-29% J/tok)"
+        ],
+        "labs": [
+          "cuda-persistent-warp-spec",
+          "disaggregated-pd-routing",
+          "dvfs-energy-pareto",
+          "kv-tiering-cxl-nvme",
+          "mla-nsa-attention-lab",
+          "multi-agent-routing-cascades",
+          "speculative-tree-medusa-eagle"
+        ],
+        "throughput": 2060.64,
+        "cost_per_1m_tok": 1.3588,
+        "joules_per_tok": 1.0602,
+        "amdahl_speedup": 5.026,
+        "naive_product_speedup": 10882.48,
+        "naive_overprediction_ratio": 2165.26,
+        "hbm_gb": 17.58,
+        "regs_per_thread": 152,
+        "smem_kb": 208.0,
+        "power_w": 2184.6,
+        "accuracy_score": 0.995,
+        "slo_score": 0.986,
+        "ettr": 1.0,
+        "is_feasible": true,
+        "violations": []
+      }
+    },
+    "tier4b_128x_b200": {
+      "name": "Tier 4b: Medium Cluster (128x B200-SXM)",
+      "pareto_count": 3,
+      "top_throughput": {
+        "stack_ids": [
+          "nvfp4_mxfp8_grads",
+          "muon_pe3_int8",
+          "topohsdp_dualpipev_dpckpt",
+          "href_asym_dmsinkhorn",
+          "ft_elastic_p2p_coldpfs",
+          "sa_fmm_attn"
+        ],
+        "stack_names": [
+          "NVFP4 (E4M3-B16) + MXFP8-E4M3 Grads (0.0% UF)",
+          "Int8 Block-64 Muon-PE3 + Split Q/K/V (2.10x Conv, -43% State)",
+          "TopoHSDP-Q + OptBucket-FSDP + DualPipeV (1x W) + Hybrid-DP Ckpt",
+          "HR-EF-AllReduce + Asym-Q-A2A + DM-Sinkhorn-MoE (3.77x IB cut)",
+          "Elastic 0.5% Hot-Spare + Atomic CoW In-Mem P2P + Cold PFS (92.7% ETTR)",
+          "SA-FMM-Attn + RoPE-Bound-NSA (Subquadratic 64K-256K)"
+        ],
+        "labs": [
+          "async-checkpoint-recovery",
+          "fp8-fp4-microscaling-formats",
+          "muon-vs-adamw-opt",
+          "quantized-comm-collectives",
+          "subquadratic-kernel-attn",
+          "zero-fsdp-comm-overlap"
+        ],
+        "throughput": 11822.34,
+        "cost_per_1m_tok": 18.1352,
+        "joules_per_tok": 7.6121,
+        "amdahl_speedup": 3.401,
+        "naive_product_speedup": 626.3,
+        "naive_overprediction_ratio": 184.16,
+        "hbm_gb": 17.53,
+        "regs_per_thread": 0,
+        "smem_kb": 0.0,
+        "power_w": 89992.7,
+        "accuracy_score": 0.996,
+        "slo_score": 0.927,
+        "ettr": 0.927,
+        "is_feasible": true,
+        "violations": []
+      }
+    },
+    "tier5_wan_1g": {
+      "wan_bw_gbps": 1.0,
+      "pareto_count": 2,
+      "top_throughput": {
+        "stack_ids": [
+          "nvfp4_mxfp8_grads",
+          "muon_pe3_int8",
+          "topohsdp_dualpipev_dpckpt",
+          "hier_demo_diloco_int8",
+          "ft_elastic_p2p_coldpfs",
+          "guarded_blt_regmix"
+        ],
+        "stack_names": [
+          "NVFP4 (E4M3-B16) + MXFP8-E4M3 Grads (0.0% UF)",
+          "Int8 Block-64 Muon-PE3 + Split Q/K/V (2.10x Conv, -43% State)",
+          "TopoHSDP-Q + OptBucket-FSDP + DualPipeV (1x W) + Hybrid-DP Ckpt",
+          "Hierarchical DeMo + DiLoCo-INT8 + DC-StreamDiLoCo (388x-711x WAN cut)",
+          "Elastic 0.5% Hot-Spare + Atomic CoW In-Mem P2P + Cold PFS (92.7% ETTR)",
+          "Guarded Monotonic BLT + Calibrated RegMix + Bucketed Top-K (K=64)"
+        ],
+        "labs": [
+          "async-checkpoint-recovery",
+          "byte-latent-tokenizer-lab",
+          "diloco-demo-comms",
+          "fp8-fp4-microscaling-formats",
+          "muon-vs-adamw-opt",
+          "zero-fsdp-comm-overlap"
+        ],
+        "throughput": 75599.9,
+        "cost_per_1m_tok": 13.2346,
+        "joules_per_tok": 6.9285,
+        "amdahl_speedup": 9.595,
+        "naive_product_speedup": 1193.03,
+        "naive_overprediction_ratio": 124.34,
+        "hbm_gb": 19.32,
+        "regs_per_thread": 0,
+        "smem_kb": 0.0,
+        "power_w": 523796.3,
+        "accuracy_score": 0.994,
+        "slo_score": 0.927,
+        "ettr": 0.927,
+        "is_feasible": true,
+        "violations": []
+      }
+    },
+    "tier5_wan_10g": {
+      "wan_bw_gbps": 10.0,
+      "pareto_count": 2,
+      "top_throughput": {
+        "stack_ids": [
+          "nvfp4_mxfp8_grads",
+          "muon_pe3_int8",
+          "topohsdp_dualpipev_dpckpt",
+          "hier_demo_diloco_int8",
+          "ft_elastic_p2p_coldpfs",
+          "guarded_blt_regmix"
+        ],
+        "stack_names": [
+          "NVFP4 (E4M3-B16) + MXFP8-E4M3 Grads (0.0% UF)",
+          "Int8 Block-64 Muon-PE3 + Split Q/K/V (2.10x Conv, -43% State)",
+          "TopoHSDP-Q + OptBucket-FSDP + DualPipeV (1x W) + Hybrid-DP Ckpt",
+          "Hierarchical DeMo + DiLoCo-INT8 + DC-StreamDiLoCo (388x-711x WAN cut)",
+          "Elastic 0.5% Hot-Spare + Atomic CoW In-Mem P2P + Cold PFS (92.7% ETTR)",
+          "Guarded Monotonic BLT + Calibrated RegMix + Bucketed Top-K (K=64)"
+        ],
+        "labs": [
+          "async-checkpoint-recovery",
+          "byte-latent-tokenizer-lab",
+          "diloco-demo-comms",
+          "fp8-fp4-microscaling-formats",
+          "muon-vs-adamw-opt",
+          "zero-fsdp-comm-overlap"
+        ],
+        "throughput": 118730.18,
+        "cost_per_1m_tok": 8.427,
+        "joules_per_tok": 4.4117,
+        "amdahl_speedup": 5.822,
+        "naive_product_speedup": 1193.03,
+        "naive_overprediction_ratio": 204.92,
+        "hbm_gb": 19.32,
+        "regs_per_thread": 0,
+        "smem_kb": 0.0,
+        "power_w": 523796.3,
+        "accuracy_score": 0.994,
+        "slo_score": 0.927,
+        "ettr": 0.927,
+        "is_feasible": true,
+        "violations": []
+      }
+    },
+    "tier5_wan_100g": {
+      "wan_bw_gbps": 100.0,
+      "pareto_count": 2,
+      "top_throughput": {
+        "stack_ids": [
+          "nvfp4_mxfp8_grads",
+          "muon_pe3_int8",
+          "topohsdp_dualpipev_dpckpt",
+          "hier_demo_diloco_int8",
+          "ft_elastic_p2p_coldpfs",
+          "guarded_blt_regmix"
+        ],
+        "stack_names": [
+          "NVFP4 (E4M3-B16) + MXFP8-E4M3 Grads (0.0% UF)",
+          "Int8 Block-64 Muon-PE3 + Split Q/K/V (2.10x Conv, -43% State)",
+          "TopoHSDP-Q + OptBucket-FSDP + DualPipeV (1x W) + Hybrid-DP Ckpt",
+          "Hierarchical DeMo + DiLoCo-INT8 + DC-StreamDiLoCo (388x-711x WAN cut)",
+          "Elastic 0.5% Hot-Spare + Atomic CoW In-Mem P2P + Cold PFS (92.7% ETTR)",
+          "Guarded Monotonic BLT + Calibrated RegMix + Bucketed Top-K (K=64)"
+        ],
+        "labs": [
+          "async-checkpoint-recovery",
+          "byte-latent-tokenizer-lab",
+          "diloco-demo-comms",
+          "fp8-fp4-microscaling-formats",
+          "muon-vs-adamw-opt",
+          "zero-fsdp-comm-overlap"
+        ],
+        "throughput": 199827.88,
+        "cost_per_1m_tok": 5.007,
+        "joules_per_tok": 2.6212,
+        "amdahl_speedup": 3.368,
+        "naive_product_speedup": 1193.03,
+        "naive_overprediction_ratio": 354.2,
+        "hbm_gb": 19.32,
+        "regs_per_thread": 0,
+        "smem_kb": 0.0,
+        "power_w": 523796.3,
+        "accuracy_score": 0.994,
+        "slo_score": 0.927,
+        "ettr": 0.927,
+        "is_feasible": true,
+        "violations": []
+      }
+    }
+  },
+  "guardrail_c1_to_c18_audit": {
+    "C1": {
+      "tier_id": "tier2_single_h100",
+      "adversarial_stack": [
+        "mpk_monolithic_spill",
+        "kivi2b_quest"
+      ],
+      "triggered": true,
+      "all_fired_guardrails": [
+        "C1"
+      ]
+    },
+    "C2": {
+      "tier_id": "tier2_single_h100",
+      "adversarial_stack": [
+        "curvetq_zero_rot",
+        "mpk_4way_safe"
+      ],
+      "triggered": true,
+      "all_fired_guardrails": [
+        "C2"
+      ]
+    },
+    "C3": {
+      "tier_id": "tier2_single_h100",
+      "adversarial_stack": [
+        "kivi2b_quest",
+        "eager_full_compaction"
+      ],
+      "triggered": true,
+      "all_fired_guardrails": [
+        "C3"
+      ]
+    },
+    "C4": {
+      "tier_id": "tier4_large_cluster",
+      "adversarial_stack": [
+        "dualpipe_2x_sync_offload",
+        "bf16_cn_soap2s"
+      ],
+      "triggered": true,
+      "all_fired_guardrails": [
+        "C14",
+        "C4",
+        "C9"
+      ]
+    },
+    "C5": {
+      "tier_id": "tier1_edge_cpu",
+      "adversarial_stack": [
+        "gemmini_ksplit_os",
+        "adaptive_eagle3_grammar"
+      ],
+      "triggered": true,
+      "all_fired_guardrails": [
+        "C5"
+      ]
+    },
+    "C6": {
+      "tier_id": "tier3_single_node_rack",
+      "adversarial_stack": [
+        "tmac_lut_gemv",
+        "wafer_sram_offwafer"
+      ],
+      "triggered": true,
+      "all_fired_guardrails": [
+        "C6"
+      ]
+    },
+    "C7": {
+      "tier_id": "tier1_edge_cpu",
+      "adversarial_stack": [
+        "teacache_4step_flat75hz"
+      ],
+      "triggered": true,
+      "all_fired_guardrails": [
+        "C7",
+        "C8"
+      ]
+    },
+    "C8": {
+      "tier_id": "tier1_edge_cpu",
+      "adversarial_stack": [
+        "teacache_4step_flat75hz"
+      ],
+      "triggered": true,
+      "all_fired_guardrails": [
+        "C7",
+        "C8"
+      ]
+    },
+    "C9": {
+      "tier_id": "tier4_large_cluster",
+      "adversarial_stack": [
+        "nvfp4_raw_grads",
+        "ft_everystep_pfs_noncow"
+      ],
+      "triggered": true,
+      "all_fired_guardrails": [
+        "C9"
+      ]
+    },
+    "C10": {
+      "tier_id": "tier5_geo_wan",
+      "adversarial_stack": [
+        "unbounded_blt_naivetopk"
+      ],
+      "triggered": true,
+      "all_fired_guardrails": [
+        "C10"
+      ]
+    },
+    "C11": {
+      "tier_id": "tier3_single_node_rack",
+      "adversarial_stack": [
+        "coupled_rope_mla",
+        "routing_static_44"
+      ],
+      "triggered": true,
+      "all_fired_guardrails": [
+        "C11"
+      ]
+    },
+    "C12": {
+      "tier_id": "tier3_single_node_rack",
+      "adversarial_stack": [
+        "static_n64_specdec",
+        "static_power_cap"
+      ],
+      "triggered": true,
+      "all_fired_guardrails": [
+        "C12"
+      ]
+    },
+    "C13": {
+      "tier_id": "tier2_single_h100",
+      "adversarial_stack": [
+        "pure_swa_deltanet",
+        "blind_s1_unnorm_coconut"
+      ],
+      "triggered": true,
+      "all_fired_guardrails": [
+        "C12",
+        "C13"
+      ]
+    },
+    "C14": {
+      "tier_id": "tier4_large_cluster",
+      "adversarial_stack": [
+        "bf16_cn_soap2s"
+      ],
+      "triggered": true,
+      "all_fired_guardrails": [
+        "C14"
+      ]
+    },
+    "C15": {
+      "tier_id": "tier4_large_cluster",
+      "adversarial_stack": [
+        "hop_ring_int4_noef"
+      ],
+      "triggered": true,
+      "all_fired_guardrails": [
+        "C15"
+      ]
+    },
+    "C16": {
+      "tier_id": "tier3_single_node_rack",
+      "adversarial_stack": [
+        "blocking_nvme_unbounded_lora"
+      ],
+      "triggered": true,
+      "all_fired_guardrails": [
+        "C16"
+      ]
+    },
+    "C17": {
+      "tier_id": "tier4_large_cluster",
+      "adversarial_stack": [
+        "greedy_t24_undamped"
+      ],
+      "triggered": true,
+      "all_fired_guardrails": [
+        "C17"
+      ]
+    },
+    "C18": {
+      "tier_id": "tier2_single_h100",
+      "adversarial_stack": [
+        "loose_semcache_uncal_ood",
+        "unconstrained_specdec_grammar"
+      ],
+      "triggered": true,
+      "all_fired_guardrails": [
+        "C18"
+      ]
+    }
+  },
+  "greedy_feasible_separation": {
+    "reg_cap": 168,
+    "greedy_top1": {
+      "regs": 204,
+      "feasible": false,
+      "amdahl_speedup": 2.0426,
+      "throughput": 204.26,
+      "cost_per_1m_tok": 4.7598,
+      "joules_per_tok": 3.1333
+    },
+    "greedy_feasible": {
+      "regs": 164,
+      "feasible": true,
+      "amdahl_speedup": 1.2,
+      "throughput": 120.0,
+      "cost_per_1m_tok": 8.1019,
+      "joules_per_tok": 5.3333
+    },
+    "csp_optimal": {
+      "regs": 164,
+      "feasible": true,
+      "amdahl_speedup": 1.9284,
+      "throughput": 192.84,
+      "cost_per_1m_tok": 5.0416,
+      "joules_per_tok": 3.3188
+    },
+    "csp_strictly_dominates_greedy_feasible": true,
+    "throughput_gain_over_greedy_feasible": 1.607
+  }
+}

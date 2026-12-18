@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "lab": "final-verifier-all-labs",
+  "audit_section": "Cross-Cutting Final Meta-Verification (Master Audit across ALL 58 committed labs from Waves 1-13)",
+  "verify_command": "python3 final-verifier-all-labs/verify.py",
+  "exactness_contract": "58/58 labs enumerated from knowledge/INDEX.md; 55/58 overall PASS (45/45 = 100% PASS across Waves 4-13); 58/58 valid claim.json; 58/58 valid ledgers (250 graveyard entries); 20/20 Wave 10-13 Lean 4.36.0 proof suites PASS (199 theorems, 0 sorry, 0 custom axioms); 12/12 Wave 14 Lean 4.36.0 meta-theorems PASS (211 total repo theorems); 46/47 pytest suites PASS (541 passed, 0 failed, 1 timeout at 45s in hybrid-wand-bounds, 11 early labs without pytest files); 0 stray ELF binaries in final-verifier-all-labs and across all 45 Wave 4-13 labs (7 pre-existing Wave 1-3 ELF binaries logged honestly).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Master 58-Lab Repository Verification Sweep (Waves 1-13)",
+      "verdict": "PROMISING",
+      "metric": "55/58 PASS (94.83%) overall in 202.25s; 45/45 PASS (100.0%) across all Wave 4-13 labs; 58/58 valid claim.json (922 claims, 169 NOT_PROMISING); 58/58 valid ledgers (250 graveyard entries: 208 SCHEMA.md v2 kind + 42 legacy v1); 58/58 README.md; 24/58 PROOFS.md; 44/58 verify.py",
+      "regime": "Full 58-lab enumeration from knowledge/INDEX.md on Python 3.11.2, pytest 9.2.0, Lean 4.36.0, 45s/lab timeout, 1 worker"
+    },
+    {
+      "id": "C2",
+      "pathway": "Repository-Wide Lean 4.36.0 Machine-Checked Proof Sweep (All 20 Wave 10-13 Labs)",
+      "verdict": "PROMISING",
+      "metric": "20/20 proofs.lean PASS (100.0% exit code 0) with 199 declared theorems (43 Wave 10 + 51 Wave 11 + 51 Wave 12 + 54 Wave 13), 0 lemmas, 0 active sorry tokens, and 0 custom axioms after comment stripping",
+      "regime": "All 20 committed Lean 4.36.0 proof files across Waves 10-13 verified with /usr/bin/lean"
+    },
+    {
+      "id": "C3",
+      "pathway": "Repository-Wide Pytest Execution Sweep (47 Pytest Suites + 11 Early Non-Pytest Labs)",
+      "verdict": "PROMISING",
+      "metric": "46/47 pytest suites PASS (541 tests passed, 0 failed, 0 errors, 0 skipped; 100% pass rate on all 46 completing suites); 11 early Wave 1-9 labs explicitly classified as NO_PYTEST_FILES rather than silently skipped",
+      "regime": "All 58 committed labs with clean per-lab PYTHONPATH and 45s per-lab timeout"
+    },
+    {
+      "id": "C4",
+      "pathway": "Pure Lean 4.36.0 Master Verification Soundness Meta-Proofs (final-verifier-all-labs/proofs.lean)",
+      "verdict": "PROMISING",
+      "metric": "12/12 theorems typechecked by Lean 4.36.0 (exit 0, 0 sorry, 0 custom axioms): global_zero_sorry_monotonicity, zero_sorry_append, global_zero_axiom_monotonicity, zero_axiom_append, elf_cleanliness_disjoint_union, elf_count_clean_suffix, reproducible_coverage_lower_bound, allMetadataValid_append, master_cohort_soundness_compose, wave_lab_count_certificate (58), wave_10_to_13_theorem_tally_certificate (199), and master_graveyard_and_pytest_tally_certificate (250 / 541); brings repository total to 211 Lean 4.36.0 theorems",
+      "regime": "Pure Lean 4.36.0 Init core (zero Mathlib or network dependencies)"
+    },
+    {
+      "id": "C5",
+      "pathway": "Pre-Existing Compiled ELF Binaries in Early Wave 1-3 C++ Labs",
+      "verdict": "NOT_PROMISING",
+      "metric": "7 stray compiled ELF binaries remain committed in 3 early Wave 1-3 C++ labs: engram-cpu-benchmark (4: benchmark, benchmark_loop2, test_parity, test_parity_loop2), hybrid-wand-bounds (1: hybrid_bmw_cpp), and trellis-rate-distortion (2: bench_decode, libtcq.so); 0 stray ELF binaries across all 45 Wave 4-13 labs",
+      "regime": "Repository-wide binary hygiene audit violating contribution.md Section 5 on Waves 1-3 prior to Wave 4 hygiene gates"
+    },
+    {
+      "id": "C6",
+      "pathway": "Heavy-Benchmark Pytest Suite Exceeding 45s Timeout (hybrid-wand-bounds) & Missing Pytest Suites (11 Early Labs)",
+      "verdict": "NOT_PROMISING",
+      "metric": "1/47 pytest suites (hybrid-wand-bounds) exceeded the 45s per-lab CPU timeout on a 2-vCPU VM, and 11/58 early Wave 1-9 labs lack pytest-collectible test_*.py files (relying on standalone verify.py / C++ binaries instead)",
+      "regime": "Automated CI / master verification sweeps enforcing <=45s per-lab CPU budgets"
+    },
+    {
+      "id": "C7",
+      "pathway": "Pre-Canonical claim.json (38/58) & Pre-SCHEMA.md v1 Ledger (10/58) Dialect Drift",
+      "verdict": "NOT_PROMISING",
+      "metric": "38/58 labs (Waves 1-9) use legacy verified_claims/verified_metrics claim.json dialects rather than canonical v1 (20/58 in Waves 10-13), and 10/58 early labs (labs 04-13) use legacy '## Dead Ends & Non-Promising Pathways' headings rather than SCHEMA.md v2 '## Structured Graveyard' + '## Reusable Verified Primitives' (48/58)",
+      "regime": "Automated cross-wave metadata auditing without backward-compatible schema parsers"
+    }
+  ]
+}
