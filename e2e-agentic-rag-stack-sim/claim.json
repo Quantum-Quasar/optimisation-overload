@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "lab": "e2e-agentic-rag-stack-sim",
+  "audit_section": "Cross-Cutting Synthesis (Sec 4.4, 4.9, 4.10.3, 4.13)",
+  "verify_command": "python3 e2e-agentic-rag-stack-sim/verify.py",
+  "exactness_contract": "KKT optimality residual <= 1.42e-14 and closed-form Cauchy-Schwarz parity <= 1.09e-11 across 3-stage and 4-stage convex error-budget curves; deterministic multi-turn DAG simulator (seed=20261218) grounded verbatim in 7 verified claim.json contracts; 7 Lean 4 core theorems machine-checked in proofs.lean with 0 sorry, 0 custom axioms, and 0 Mathlib imports.",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: RiskBudget-AgentRAG (Convex KKT End-to-End Error-Budget Allocator)",
+      "verdict": "PROMISING",
+      "metric": "Cuts analytical cost -32.90% on Text+Code RAG ($2.7645 vs $4.1200) and -37.08% on Multimodal VQA ($3.4057 vs $5.4130) vs equal-budget splitting at identical union-bound error budget eps_total=0.05 (KKT_res <= 1.42e-14, |KKT-ClosedForm| <= 1.09e-11); in E2E simulation cuts cost -17.9% vs equal-split on Enterprise RAG ($10.89 vs $13.27) and -11.0% on Multimodal VQA ($8.79 vs $9.88).",
+      "regime": "Multi-stage agentic RAG pipelines with asymmetric stage cost sensitivities (a_casc >> a_ret) and global union-bound risk budget eps_total <= 0.05"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2 + Conflict-Free Stack: RiskBudget-AgentRAG + CA-CP-Sched (Full E2E Synthesis)",
+      "verdict": "PROMISING",
+      "metric": "Enterprise RAG: 5.64x p50 / 2.22x p99 speedup (32.15s -> 14.51s), 10.74x cost cut ($116.93 -> $10.89/1K), 99.75% recall, 91.00% acc, 98.8% SLO (vs 0.0% baseline); Multimodal VQA: 2.05x p99 speedup, 6.82x-7.74x cost cut, 99.25%-100.0% OCR/BG recall, 98.8% SLO; Bursty Research (25% OOD, rho=0.85): 1.94x p99 speedup, 7.00x cost cut ($110.36 -> $15.76/1K), 98.5% SLO.",
+      "regime": "3 production workloads (10M-doc 6-turn RAG, 32-frame Multimodal VQA with Turn-2 BG, 6.2 req/s Zipf-1.2 Bursty Research)"
+    },
+    {
+      "id": "C3",
+      "pathway": "Machine-Checked Lean 4 Cross-Layer Proofs (proofs.lean)",
+      "verdict": "PROMISING",
+      "metric": "7 core theorems verified by /usr/bin/lean v4.36.0 with 0 sorry, 0 custom axioms, 0 Mathlib imports: union-bound accuracy preservation, 4-stage Cauchy-Schwarz equal-split suboptimality, DAG makespan monotonicity & work lower bound, prefix-cache invalidation penalty, cascade strict cost dominance, retry-budget stability inequality, and async XGrammar zero critical-path overhead.",
+      "regime": "Pure Lean 4 core (Init), deterministic compile < 5s"
+    },
+    {
+      "id": "C4",
+      "pathway": "Collision 1: Loose Semantic Cache (theta=0.78) + Uncalibrated 3T Cascade + c0=0 Retrieval",
+      "verdict": "NOT_PROMISING",
+      "metric": "Compounding silent failures collapse final task accuracy to 22.75% on Enterprise RAG (77.25% silent failures), 34.00% on Multimodal VQA (66.00% silent failures), and 17.75% on Bursty Research (80.50% silent failures) despite deceptively fast p50 latency.",
+      "regime": "Uncalibrated multi-stage stacking across 4-6 turn DAGs under 5%-25% OOD shift"
+    },
+    {
+      "id": "C5",
+      "pathway": "Collision 2: Naive VisionZip CLS Pruning (R=10%) Before Multimodal RAG/Reasoning",
+      "verdict": "NOT_PROMISING",
+      "metric": "Destroys Turn-1 OCR and Turn-2 background needles (0.00% OCR/BG survival in 400-task VQA sim), collapsing final multimodal task accuracy to 0.00% (100.00% silent failures) even with exact Hybrid-BMW retrieval and Split-CRC cascade downstream.",
+      "regime": "Multimodal Document/Video VQA (32 frames x 576 patches, R=10%)"
+    },
+    {
+      "id": "C6",
+      "pathway": "Collision 3: Periodic Full-Prefix Compaction (K=3 < R*=5.19) + Strict Parrot Prefix Routing",
+      "verdict": "NOT_PROMISING",
+      "metric": "On Bursty Research (6.2 req/s, Zipf skew 1.2), KV invalidation spikes + hot-replica skew blow up p99 latency 2.47x vs RiskBudget-AgentRAG (42,326.6 ms vs 17,169.8 ms — worse than unoptimized 33.39s baseline), collapse SLO to 20.0%, and inflate cost 2.61x ($41.10 vs $15.76/1K).",
+      "regime": "Bursty multi-tenant Zipfian arrivals with remaining turns R < R* = 5.19"
+    },
+    {
+      "id": "C7",
+      "pathway": "Collision 4: Blind Always-On PASTE Under Tight Rate Limits (rho=0.85) + Unbudgeted Retries",
+      "verdict": "NOT_PROMISING",
+      "metric": "Pushes effective API load past u=1.0 into metastable retry storms (u*=4.50 > u_crit=1.691), inflating Bursty Research p99 latency 2.36x (40,494.9 ms vs 17,169.8 ms), collapsing SLO to 34.5%, cutting task accuracy to 55.75% via timeouts, and inflating cost 2.22x ($34.94 vs $15.76/1K).",
+      "regime": "Rate-limited external tool APIs (rho >= 0.80) with transient brownouts"
+    }
+  ]
+}

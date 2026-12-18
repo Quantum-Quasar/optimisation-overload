@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "lab": "e2e-inference-stack-sim",
+  "audit_section": "Cross-Cutting Synthesis (Full-Stack LLM Inference)",
+  "verify_command": "python3 e2e-inference-stack-sim/verify.py",
+  "exactness_contract": "Deterministic discrete-event + roofline simulation (seed=42, bit-exact reproducibility); all constituent parameters grounded in verified repo claim.json contracts; 0 rack power-cap violations under OmniServe-Control; 8 core theorems machine-checked in pure Lean 4.36.0 core (e2e-inference-stack-sim/proofs.lean, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "OmniServe-Control Full Stack (Joint-SLO Controller: SpecDec-Coupled Dynamic PD + Rack-PD-PowerShift + Ridge-Clamped DVFS + Batch-Adaptive EAGLE-3 + Fused Top-p/XGrammar + TierGate-KV)",
+      "verdict": "PROMISING",
+      "metric": "Hits 100.0% SLO on B200 671B-MoE 64K-128K RAG (0.0% -> 100.0%, 36.4x lower J/tok 419.96 -> 11.53, 4.31x cheaper $63.98 -> $14.88/1M, 0 GB NVMe writes vs 2040 GB); 98.8% SLO on B200 671B-MoE Diurnal Shift (0.0% -> 98.8%, 7,120 tok/s, 1.404 GP/W vs 1.072 S4 [+31.0%]); 100.0% SLO on H100 70B Short Chat (-78.0% J/tok 1.945 -> 0.428, +53.5% GP/W 0.854 -> 1.311) with 0 rack power-cap violations",
+      "regime": "8x H100-SXM5 (4.4 kW GPU cap) & 8x B200-SXM (6.0 kW GPU cap), Llama-3.1-70B & DeepSeek-V3-671B-MoE, Short Chat / 64K-128K RAG / Diurnal Shift"
+    },
+    {
+      "id": "C2",
+      "pathway": "Amdahl Sub-Additive Composition & Bottleneck-Migration Audit",
+      "verdict": "PROMISING",
+      "metric": "Naive multiplicative speedup product overpredicts true composed decode speedup by 432x-1014x (H100 70B 64K B=8: 21,031.2x naive vs 20.74x true, ratio 0.0010; B200 671B-MoE 64K B=8: 6,845.1x naive vs 15.84x true, ratio 0.0023); bottleneck migrates across 4 stages: kv_attn -> launch_sync -> sampling -> tier_net",
+      "regime": "64K context, B=8, 8x H100 & 8x B200, Llama-3.1-70B & DeepSeek-V3-671B-MoE"
+    },
+    {
+      "id": "C3",
+      "pathway": "SpecDec-vs-DVFS Honest Energy Crossover Shift",
+      "verdict": "PROMISING",
+      "metric": "Evaluating SpecDec against ridge-DVFS-optimized AR shifts energy break-even alpha* upward by +0.2472 on H100 (0.4205 -> 0.6677) and +0.2323 on B200 (0.4393 -> 0.6715) at B=16, N=16, and saturates alpha*=0.990 at B>=32",
+      "regime": "Llama-3.1-70B-FP8 on H100/B200, B in {16, 32, 64}, N in {16, 32}"
+    },
+    {
+      "id": "C4",
+      "pathway": "X1: Naive 'Turn Everything On' Stack (Fixed N=64 + Static 4:4 PD + Static 350W/500W Cap + Blocking 100G + Unfiltered NVMe)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Collapses Joint SLO to 0.0% on H100 70B across all 3 workloads (TTFT p99 2,548 ms chat / 784s RAG) and 2.4%-3.3% on B200 671B-MoE Diurnal/RAG ($371.9-$1,612.1/1M tok vs $0.69-$14.88 OmniServe)",
+      "regime": "Naive uncoordinated stacking of all optimizations without collision guardrails"
+    },
+    {
+      "id": "C5",
+      "pathway": "X2: High-N SpecDec + Aggressive DVFS Underclocking Below f_ridge (Energy Inversion)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Triggers catastrophic energy inversion and TPOT collapse: H100 70B Short Chat J/tok explodes 48.2x (0.428 -> 20.63 J/tok, 0.0% SLO, TPOT p99 6,799 ms); B200 671B-MoE RAG J/tok inverts 3.39x (11.53 -> 39.09 J/tok, 14.4% SLO)",
+      "regime": "Fixed N=64 EAGLE-3 + f_D = 345 MHz (< f_ridge) at B >= 32, alpha = 0.58"
+    },
+    {
+      "id": "C6",
+      "pathway": "X3: Static 4:4 PD Disaggregation Under Diurnal Traffic Shift",
+      "verdict": "NOT_PROMISING",
+      "metric": "Collapses Diurnal Shift Joint SLO to 1.8% (H100 70B, 4.5 tok/s vs 1,290.7 OmniServe) and 7.9% (B200 671B-MoE, 86.1 tok/s vs 7,120.3 OmniServe, 82.7x goodput collapse) due to pool stranding",
+      "regime": "Diurnal 3-phase workload (32K-64K RAG -> Chat -> Long-Output Reasoning)"
+    },
+    {
+      "id": "C7",
+      "pathway": "X4: Blocking 100G Eth GQA-8 KV Transfer Without MLA",
+      "verdict": "NOT_PROMISING",
+      "metric": "Collapses 64K-128K RAG Joint SLO to 3.3% (H100 70B, TTFT p99 61.7s, 1,132 GB NVMe spill) and 6.7% (B200 671B, TTFT p99 40.2s vs 5.06s OmniServe MLA+pipelined 400G)",
+      "regime": "Disaggregated PD over 100G Eth (11 GB/s) with blocking GQA-8 BF16 KV transfer"
+    },
+    {
+      "id": "C8",
+      "pathway": "X5: Large Fixed N=64 SpecDec Tree at High Batch (B >= 32)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Violates hardware crossover B*(64)=3.74-3.94: regresses H100 70B Short Chat TPOT p99 13.0x (2.28 -> 29.74 ms), cuts goodput -61.3% (5,116 -> 1,980 tok/s), and inflates J/tok +52.1% (0.652 -> 0.991)",
+      "regime": "Fixed N=64 EAGLE-3 tree at B >= 32 on H100/B200"
+    }
+  ]
+}

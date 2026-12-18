@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "verifier-wave-9-to-12",
+  "audit_section": "Cross-Cutting Independent Verification (Waves 9-12: 19 Labs + 15 Lean 4.36.0 Proof Suites)",
+  "verify_command": "python3 verifier-wave-9-to-12/verify.py",
+  "exactness_contract": "15/15 Wave 10-12 labs pass verify.py + pytest + Lean 4.36.0 (145 theorems, 0 sorry, 0 custom axioms); 19/19 pytest suites pass (223/223 tests, 0 failures); 19/19 ledgers valid (95 graveyard entries); 0 stray ELF binaries; 8/8 Lean 4.36.0 meta-theorems in verifier-wave-9-to-12/proofs.lean pass with 0 sorry / 0 custom axioms; all live Stacks 10-14 and Collisions C14-C18 invariants pass.",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Independent Verification Sweep (Waves 10-12: 15 Labs + 15 Lean 4.36.0 Files)",
+      "verdict": "PROMISING",
+      "metric": "15/15 PASS (100.0%): 15/15 verify.py PASS, 15/15 pytest suites PASS (188/188 tests), 15/15 Lean 4.36.0 proofs.lean PASS (145 declared theorems, 0 sorry, 0 custom axioms), 15/15 strict canonical v1 claim.json, 15/15 valid ledgers (79 graveyard entries), 0 stray ELF binaries",
+      "regime": "Waves 10-12 (5 Loop-2 + 5 Systems + 5 Math/Algo labs), Python 3.11.2, pytest 9.2.0, Lean 4.36.0, 90s/step timeout"
+    },
+    {
+      "id": "C2",
+      "pathway": "Full 19-Lab Pytest, Ledger, and Binary Hygiene Audit (Waves 9-12)",
+      "verdict": "PROMISING",
+      "metric": "19/19 pytest suites PASS (223 passed, 0 failed), 19/19 valid SCHEMA.md ledgers (95 structured graveyard kind entries; 90 NOT_PROMISING/falsified claim.json entries), 19/19 valid semantically complete claim.json, 0 stray ELF binaries across all 19 lab directories; 17/19 overall full PASS (89.47%) in 474.56s",
+      "regime": "All 19 labs created or upgraded across Waves 9-12 on CPU VM"
+    },
+    {
+      "id": "C3",
+      "pathway": "Machine-Checked Lean 4.36.0 Meta-Verification Proofs (verifier-wave-9-to-12/proofs.lean)",
+      "verdict": "PROMISING",
+      "metric": "8/8 theorems verified by Lean 4.36.0 (exit 0, 0 sorry, 0 custom axioms): composed_stack_soundness, multiplicative_speedup_bounds, graveyard_monotonicity_zero_goodput, lean_theorem_count_additivity, zero_sorry_invariant_append, collision_guardrail_budget_violation, nat_mul_le_mul, and wave_10_to_12_theorem_tally (43+51+51=145)",
+      "regime": "Pure Lean 4.36.0 Init core (zero external dependencies)"
+    },
+    {
+      "id": "C4",
+      "pathway": "Cross-Wave Composition Addendum (Stacks 10-14 + Collision Guardrails C14-C18)",
+      "verdict": "PROMISING",
+      "metric": "5 newly synthesized multiplicative stacks (Stacks 10-14) and 5 destructive collision guardrails (C14-C18) audited against live Wave 9-12 claim.json contracts in verifier-wave-9-to-12/verify.py (<5s runtime)",
+      "regime": "Serving, multi-node FSDP/MoE training, long-context/matmul frontier, second-order+2:4 sparse training, and agentic/multimodal pipelines"
+    },
+    {
+      "id": "C5",
+      "pathway": "Wave 9 Hardcoded Wall-Clock & Heavy CPU Budget in verify.py (fsm-cfg-constrained-overhead & neural-pde-operator-lab)",
+      "verdict": "NOT_PROMISING",
+      "metric": "2/4 Wave 9 labs failed verify.py under 90s/step VM execution despite passing 100% of pytest unit tests: fsm-cfg-constrained-overhead hit hardcoded `assert elapsed < 20.0` at 70.19s (pytest 7/7 PASS in 26.61s), and neural-pde-operator-lab timed out at 90.13s > 90s (pytest 10/10 PASS in 6.17s)",
+      "regime": "Shared/contended CPU VM execution exposing non-deterministic wall-clock assertions and >30s CPU verification scripts"
+    },
+    {
+      "id": "C6",
+      "pathway": "Wave 9 Pre-Canonical claim.json Schema Dialect (4/19 Labs)",
+      "verdict": "NOT_PROMISING",
+      "metric": "4/19 labs (all 4 Wave 9 labs: tool-graph-parallel-sched, neural-pde-operator-lab, fsm-cfg-constrained-overhead, multi-agent-routing-cascades) use the pre-Wave-10 verified_claims/verified_metrics dialect rather than strict contribution.md canonical v1 keys (claims + verify_command + audit_section)",
+      "regime": "Cross-wave automated schema auditing prior to coordinator normalization"
+    }
+  ]
+}

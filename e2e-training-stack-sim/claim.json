@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "lab": "e2e-training-stack-sim",
+  "audit_section": "Cross-Cutting Synthesis (Sec 4.5, 4.6, 4.12, 5.2)",
+  "verify_command": "python3 e2e-training-stack-sim/verify.py",
+  "exactness_contract": "Exact FP64 parity (<1e-13 relative error) on multiplicative time-to-loss speedup identity; exact Lambert-W tau* optimality vs golden-section search (max ETTR diff 1.11e-16 < 1e-12); strict HBM feasibility (0 OOM on Pareto frontier); 6 core theorems (10 declarations) machine-checked in pure Lean 4.36.0 core (`proofs.lean`, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: TrainStack-Opt Joint 4D HBM-MFU-ETTR Pareto Co-Allocator",
+      "verdict": "PROMISING",
+      "metric": "Unlocks super-linear micro-batch MFU gains on top of conflict-free stack composition: 11.18x effective speedup (40.1d / $2.95M vs 447.8d / $33.02M, +8.0% over fixed Bm=1 via PP=1 Bm=2 at 56.5/80 GiB) on 1,024x H100 70B Dense; 22.13x (4.8d / $8.57M vs 107.2d / $189.61M, +6.6% over fixed Bm=1 via PP=1 Bm=4 at 168.8/192 GiB) on 16,384x B200 405B Dense; 28.53x (0.5d / $0.95M vs 15.3d / $27.05M) on 16,384x B200 671B MoE",
+      "regime": "1,024x H100-SXM5 (400G IB, 70B Dense) and 16,384x B200-SXM (800G IB, 405B Dense & 671B MoE), 15T tokens"
+    },
+    {
+      "id": "C2",
+      "pathway": "Composed Conflict-Free Datacenter Dense & MoE Stacks (Muon-PE3 + NVFP4/2D-Had + ZB-V/DualPipeV + TopoHSDP-Q + Hybrid-DP + Elastic-P2P)",
+      "verdict": "PROMISING",
+      "metric": "9.92x (70B H100, 45.1d, $3.33M), 18.42x (405B B200 Muon, 5.8d, $10.29M), 17.09x (405B B200 AdaFreq-SOAP, 6.3d, $11.09M), and 27.04x (671B MoE B200 + DualPipeV + Asym-Q-A2A + DM-Sinkhorn, 0.6d, $1.00M) over AdamW+BF16+1F1B+FlatZeRO3+FullCkpt+SyncPFS baseline at 0 collisions",
+      "regime": "Multi-node 1,024x H100 (70B) and 16,384x B200 (405B Dense & 671B MoE), 15T tokens"
+    },
+    {
+      "id": "C3",
+      "pathway": "Composed Geo-Distributed WAN Stack (DC-StreamDiLoCo + Hadamard-DeMo-DiLoCo + Muon-PE3 + MXFP8 + TopoHSDP-Q + InMem-P2P)",
+      "verdict": "PROMISING",
+      "metric": "Achieves 100.0% WAN hiding across uniform 1G/10G/100G and heterogeneous 1G/10G/10G/100G WAN with 0.65x straggler island: 93.9% BF16-equiv MFU, 43.3d / $3.20M for 15T tokens (2.66x faster than Loop-1 DiLoCo-BF16 at 115.4d / $8.50M, 200.3x-19,553.7x faster than Flat ZeRO-3 over WAN)",
+      "regime": "Geo-distributed 4x256 H100 (1,024 GPUs), 70B Dense, 1G/10G/100G & Het 1G/10G/10G/100G WAN"
+    },
+    {
+      "id": "C4",
+      "pathway": "Novel Algorithm 2: FaultAware-Adaptive-Stack Exact Hot-Spare Scale-Gating",
+      "verdict": "PROMISING",
+      "metric": "Identifies exact hot-spare crossover N*_spare = 6,080 GPUs (0.5% spares, 50K h GPU MTBF): avoids the -0.45 pp small-cluster inversion at 1K GPUs (selecting InMem-P2P 99.57% vs 99.12%) while capturing Elastic-P2P+HotSpare gains at 16K (97.79% vs 76.66% Sync PFS, 1.28x), 32K (96.89% vs 62.60%, 1.55x), and 100K GPUs (94.07% vs 30.02%, 3.13x)",
+      "regime": "Scale-out sweep N in [1024, 100000] GPUs, 12 TB checkpoint state, 50,000 h per-GPU MTBF"
+    },
+    {
+      "id": "F1",
+      "pathway": "Destructive Collision: Fast NVFP4 Kernels + Sync PFS at 98K-100K GPUs",
+      "verdict": "NOT_PROMISING",
+      "metric": "Sync PFS collapses ETTR to 52.32% (98K B200 405B) and 30.02% (100K 12TB), so slower MXFP8 kernels + Elastic P2P (94.51% ETTR) beat faster NVFP4 kernels + Sync PFS by 1.38x ($14.18M vs $19.62M), and NVFP4 + Elastic P2P beats it by 1.81x ($10.86M)",
+      "regime": "N >= 16K GPUs (catastrophic at 98K-100K B200 GPUs, 405B Dense)"
+    },
+    {
+      "id": "F2",
+      "pathway": "Destructive Collision: Unblocked SOAP + Original DualPipe + ZeRO++ hpZ",
+      "verdict": "NOT_PROMISING",
+      "metric": "Immediate 2.84x HBM OOM on 405B H100 N=128 (227.3 GiB peak vs 80.0 GiB cap)",
+      "regime": "405B Dense on 128x H100-80GB (PP=4, TP=4, Bm=1)"
+    },
+    {
+      "id": "F3",
+      "pathway": "Destructive Collision: BF16 Coupled Newton p=4 + NVFP4 & Muon-PE3 + Un-Damped MXFP4 RTNE (No Backward SR)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Complete convergence collapse (S_opt = 0): BF16 Coupled Newton diverges at kappa >= 1e4 (rel_err=8.009 vs 8.7e-6 FP32); un-damped MXFP4 RTNE without backward SR/Hadamard loses -2.92 dB SQNR and amplifies biased noise under Muon orthogonalization",
+      "regime": "Ill-conditioned 405B B200 training (kappa >= 1e4) or FP4 without backward SR + Hadamard"
+    },
+    {
+      "id": "F4",
+      "pathway": "Destructive Collision: Flat ZeRO-3 over 1G/10G/100G Geo-WAN Without DiLoCo",
+      "verdict": "NOT_PROMISING",
+      "metric": "Exposes 97.6%-100.0% WAN comm stall (0.0%-2.4% hiding), collapsing 15T-token 70B training to 8,679d (100G), 84,926d (10G), and 847,395d (1G) vs 43.3d with DC-StreamDiLoCo + Hadamard-DeMo-DiLoCo",
+      "regime": "Geo-distributed 4x256 H100 over 1G/10G/100G WAN"
+    }
+  ]
+}

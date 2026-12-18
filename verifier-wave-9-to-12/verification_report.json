@@ -1,0 +1,1699 @@
+{
+  "generated_at_utc": "2026-12-18T05:19:14.234034+00:00",
+  "date": "2026-12-18",
+  "verifier": "verifier-wave-9-to-12",
+  "scope": "Waves 9-12 (19 labs total; 15 Lean 4.36.0 proof files across Waves 10-12)",
+  "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "repo_root": "/working_dir/c_5db3a23a09fe01d7/artifacts/file_generation/ttl=63d/output/optimisation-overload",
+  "timeout_sec_per_step": 90,
+  "total_runtime_sec": 474.562,
+  "summary": {
+    "total_labs": 19,
+    "passed": 17,
+    "failed": 2,
+    "pass_rate_pct": 89.47,
+    "failed_labs": [
+      "neural-pde-operator-lab",
+      "fsm-cfg-constrained-overhead"
+    ],
+    "verify_py_passed_count": 17,
+    "pytest_suites_passed_count": 19,
+    "total_pytest_tests_passed": 223,
+    "total_pytest_tests_failed": 0,
+    "lean_files_expected": 15,
+    "lean_files_passed": 15,
+    "total_lean_theorems": 145,
+    "total_lean_lemmas": 0,
+    "total_lean_proofs": 145,
+    "total_lean_sorries": 0,
+    "total_lean_custom_axioms": 0,
+    "canonical_v1_claim_count": 15,
+    "legacy_dialect_claim_count": 4,
+    "legacy_dialect_claim_labs": [
+      "tool-graph-parallel-sched",
+      "neural-pde-operator-lab",
+      "fsm-cfg-constrained-overhead",
+      "multi-agent-routing-cascades"
+    ],
+    "semantically_complete_claim_count": 19,
+    "valid_ledger_count": 19,
+    "total_ledger_graveyard_entries": 95,
+    "total_claim_not_promising_entries": 90,
+    "stray_elf_binary_count": 0,
+    "stray_elf_binaries": [],
+    "by_wave": {
+      "wave_9": {
+        "total": 4,
+        "passed": 2,
+        "failed": 2,
+        "pytest_passed": 35,
+        "lean_files_passed": 0,
+        "lean_theorems": 0,
+        "ledger_graveyard_entries": 16,
+        "runtime_sec": 218.387
+      },
+      "wave_10": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0,
+        "pytest_passed": 105,
+        "lean_files_passed": 5,
+        "lean_theorems": 43,
+        "ledger_graveyard_entries": 36,
+        "runtime_sec": 153.542
+      },
+      "wave_11": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0,
+        "pytest_passed": 42,
+        "lean_files_passed": 5,
+        "lean_theorems": 51,
+        "ledger_graveyard_entries": 20,
+        "runtime_sec": 48.093
+      },
+      "wave_12": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0,
+        "pytest_passed": 41,
+        "lean_files_passed": 5,
+        "lean_theorems": 51,
+        "ledger_graveyard_entries": 23,
+        "runtime_sec": 54.299
+      }
+    }
+  },
+  "labs": [
+    {
+      "wave": 9,
+      "lab": "tool-graph-parallel-sched",
+      "expect_lean": false,
+      "status": "PASS",
+      "total_runtime_sec": 5.93,
+      "claim_json": {
+        "present": true,
+        "valid_json": true,
+        "canonical_v1_complete": false,
+        "semantically_complete": true,
+        "schema_dialect": "wave9_legacy_variant",
+        "missing_canonical_v1_keys": [
+          "audit_section",
+          "claims",
+          "verify_command"
+        ],
+        "total_claims_count": 30,
+        "not_promising_count": 4,
+        "flags": [
+          "legacy_claim_dialect_missing:audit_section,claims,verify_command"
+        ]
+      },
+      "ledger": {
+        "present": true,
+        "has_verdict_summary": true,
+        "has_primitives": true,
+        "has_graveyard": true,
+        "graveyard_kind_entries": 4,
+        "not_promising_tags": 4,
+        "valid": true
+      },
+      "verify_py": {
+        "present": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "runtime_sec": 1.691,
+        "passed": true,
+        "output_tail": [
+          "PASS: tool-graph-parallel-sched verified all 30 claims in 1.28s",
+          "  [CP-HEFT] Fanout C=3: 1600ms (ReAct) -> 1200ms (FIFO) -> 1000ms (CP-HEFT, 1.60x vs ReAct, 1.20x vs FIFO)",
+          "  [SpecPrefetch] p*=0.3636, p_stab(0.85)=0.8235 | Gated high-conf: 1.44x | Blind tight-cap: 14.78x slowdown (p99 16.17x)",
+          "  [SemCache] Exact-TTL: 63.6% hit (1.94x) | Sem(0.92): 84.2% hit, 1.5% DAG err (2.80x) | Sem(0.78): 23.3% FP -> 78.0% DAG err (1.30x SLOWER)",
+          "  [Retry/Hedge] Metastable u_crit=1.691, u*=4.50 | Fixed/Jitter post-goodput=0.010/0.025 vs Budget+CB=0.732 | Hedged p95: 2.13x p99 speedup @ +5.13% load"
+        ]
+      },
+      "pytest": {
+        "target": "tool-graph-parallel-sched/tests",
+        "exit_code": 0,
+        "timed_out": false,
+        "runtime_sec": 4.239,
+        "passed_count": 9,
+        "failed_count": 0,
+        "error_count": 0,
+        "passed": true,
+        "output_tail": [
+          "  The CallSpec2 alias will be removed in pytest 10.",
+          "  Update imports to use CallSpec instead.",
+          "  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed",
+          "    from _pytest.python import CallSpec2",
+          "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+          "9 passed, 1 warning in 0.96s"
+        ]
+      },
+      "lean": {
+        "present": false,
+        "expected": false,
+        "passed": true,
+        "theorem_count": 0,
+        "lemma_count": 0,
+        "total_proofs": 0,
+        "sorry_count": 0,
+        "axiom_count": 0,
+        "runtime_sec": 0.0
+      },
+      "stray_elf_binaries": [],
+      "flags": [
+        "legacy_claim_dialect_missing:audit_section,claims,verify_command"
+      ]
+    },
+    {
+      "wave": 9,
+      "lab": "neural-pde-operator-lab",
+      "expect_lean": false,
+      "status": "FAIL",
+      "total_runtime_sec": 96.295,
+      "claim_json": {
+        "present": true,
+        "valid_json": true,
+        "canonical_v1_complete": false,
+        "semantically_complete": true,
+        "schema_dialect": "wave9_legacy_variant",
+        "missing_canonical_v1_keys": [
+          "audit_section",
+          "claims",
+          "exactness_contract",
+          "lab",
+          "schema_version",
+          "verify_command"
+        ],
+        "total_claims_count": 49,
+        "not_promising_count": 0,
+        "flags": [
+          "legacy_claim_dialect_missing:audit_section,claims,exactness_contract,lab,schema_version,verify_command"
+        ]
+      },
+      "ledger": {
+        "present": true,
+        "has_verdict_summary": true,
+        "has_primitives": true,
+        "has_graveyard": true,
+        "graveyard_kind_entries": 4,
+        "not_promising_tags": 4,
+        "valid": true
+      },
+      "verify_py": {
+        "present": true,
+        "exit_code": null,
+        "timed_out": true,
+        "runtime_sec": 90.126,
+        "passed": false,
+        "output_tail": []
+      },
+      "pytest": {
+        "target": "neural-pde-operator-lab/tests",
+        "exit_code": 0,
+        "timed_out": false,
+        "runtime_sec": 6.169,
+        "passed_count": 10,
+        "failed_count": 0,
+        "error_count": 0,
+        "passed": true,
+        "output_tail": [
+          "  The CallSpec2 alias will be removed in pytest 10.",
+          "  Update imports to use CallSpec instead.",
+          "  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed",
+          "    from _pytest.python import CallSpec2",
+          "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+          "10 passed, 1 warning in 1.11s"
+        ]
+      },
+      "lean": {
+        "present": false,
+        "expected": false,
+        "passed": true,
+        "theorem_count": 0,
+        "lemma_count": 0,
+        "total_proofs": 0,
+        "sorry_count": 0,
+        "axiom_count": 0,
+        "runtime_sec": 0.0
+      },
+      "stray_elf_binaries": [],
+      "flags": [
+        "legacy_claim_dialect_missing:audit_section,claims,exactness_contract,lab,schema_version,verify_command",
+        "verify_py_failed:rc=None"
+      ]
+    },
+    {
+      "wave": 9,
+      "lab": "fsm-cfg-constrained-overhead",
+      "expect_lean": false,
+      "status": "FAIL",
+      "total_runtime_sec": 97.528,
+      "claim_json": {
+        "present": true,
+        "valid_json": true,
+        "canonical_v1_complete": false,
+        "semantically_complete": true,
+        "schema_dialect": "wave9_legacy_variant",
+        "missing_canonical_v1_keys": [
+          "audit_section",
+          "claims",
+          "verify_command"
+        ],
+        "total_claims_count": 37,
+        "not_promising_count": 4,
+        "flags": [
+          "legacy_claim_dialect_missing:audit_section,claims,verify_command"
+        ]
+      },
+      "ledger": {
+        "present": true,
+        "has_verdict_summary": true,
+        "has_primitives": true,
+        "has_graveyard": true,
+        "graveyard_kind_entries": 4,
+        "not_promising_tags": 4,
+        "valid": true
+      },
+      "verify_py": {
+        "present": true,
+        "exit_code": 1,
+        "timed_out": false,
+        "runtime_sec": 70.923,
+        "passed": false,
+        "output_tail": [
+          "  File \"/working_dir/c_5db3a23a09fe01d7/artifacts/file_generation/ttl=63d/output/optimisation-overload/fsm-cfg-constrained-overhead/verify.py\", line 367, in <module>",
+          "    run_all(emit_json=False)",
+          "  File \"/working_dir/c_5db3a23a09fe01d7/artifacts/file_generation/ttl=63d/output/optimisation-overload/fsm-cfg-constrained-overhead/verify.py\", line 323, in run_all",
+          "    assert elapsed < 20.0, f\"verify.py exceeded 20s budget ({elapsed:.2f}s)\"",
+          "           ^^^^^^^^^^^^^^",
+          "AssertionError: verify.py exceeded 20s budget (70.19s)"
+        ]
+      },
+      "pytest": {
+        "target": "fsm-cfg-constrained-overhead/tests",
+        "exit_code": 0,
+        "timed_out": false,
+        "runtime_sec": 26.605,
+        "passed_count": 7,
+        "failed_count": 0,
+        "error_count": 0,
+        "passed": true,
+        "output_tail": [
+          "  The CallSpec2 alias will be removed in pytest 10.",
+          "  Update imports to use CallSpec instead.",
+          "  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed",
+          "    from _pytest.python import CallSpec2",
+          "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+          "7 passed, 1 warning in 22.34s"
+        ]
+      },
+      "lean": {
+        "present": false,
+        "expected": false,
+        "passed": true,
+        "theorem_count": 0,
+        "lemma_count": 0,
+        "total_proofs": 0,
+        "sorry_count": 0,
+        "axiom_count": 0,
+        "runtime_sec": 0.0
+      },
+      "stray_elf_binaries": [],
+      "flags": [
+        "legacy_claim_dialect_missing:audit_section,claims,verify_command",
+        "verify_py_failed:rc=1"
+      ]
+    },
+    {
+      "wave": 9,
+      "lab": "multi-agent-routing-cascades",
+      "expect_lean": false,
+      "status": "PASS",
+      "total_runtime_sec": 18.634,
+      "claim_json": {
+        "present": true,
+        "valid_json": true,
+        "canonical_v1_complete": false,
+        "semantically_complete": true,
+        "schema_dialect": "wave9_legacy_variant",
+        "missing_canonical_v1_keys": [
+          "audit_section",
+          "claims",
+          "verify_command"
+        ],
+        "total_claims_count": 76,
+        "not_promising_count": 17,
+        "flags": [
+          "legacy_claim_dialect_missing:audit_section,claims,verify_command"
+        ]
+      },
+      "ledger": {
+        "present": true,
+        "has_verdict_summary": true,
+        "has_primitives": true,
+        "has_graveyard": true,
+        "graveyard_kind_entries": 4,
+        "not_promising_tags": 4,
+        "valid": true
+      },
+      "verify_py": {
+        "present": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "runtime_sec": 9.457,
+        "passed": true,
+        "output_tail": [
+          "  \"dead_end_cas_4t_p99_ms\": 22421.9,",
+          "  \"dead_end_cas_5t_p99_ms\": 27497.3,",
+          "  \"hyb_2t_p99_ms\": 15934.2,",
+          "  \"dead_end_cas_5t_vs_hyb2t_p99_inflation_x\": 1.73,",
+          "  \"dead_end_cas_5t_vs_3t_cost_change_pct\": -26.33",
+          "}"
+        ]
+      },
+      "pytest": {
+        "target": "multi-agent-routing-cascades/tests",
+        "exit_code": 0,
+        "timed_out": false,
+        "runtime_sec": 9.177,
+        "passed_count": 9,
+        "failed_count": 0,
+        "error_count": 0,
+        "passed": true,
+        "output_tail": [
+          "  The CallSpec2 alias will be removed in pytest 10.",
+          "  Update imports to use CallSpec instead.",
+          "  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed",
+          "    from _pytest.python import CallSpec2",
+          "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+          "9 passed, 1 warning in 4.03s"
+        ]
+      },
+      "lean": {
+        "present": false,
+        "expected": false,
+        "passed": true,
+        "theorem_count": 0,
+        "lemma_count": 0,
+        "total_proofs": 0,
+        "sorry_count": 0,
+        "axiom_count": 0,
+        "runtime_sec": 0.0
+      },
+      "stray_elf_binaries": [],
+      "flags": [
+        "legacy_claim_dialect_missing:audit_section,claims,verify_command"
+      ]
+    },
+    {
+      "wave": 10,
+      "lab": "diloco-demo-comms",
+      "expect_lean": true,
+      "status": "PASS",
+      "total_runtime_sec": 17.523,
+      "claim_json": {
+        "present": true,
+        "valid_json": true,
+        "canonical_v1_complete": true,
+        "semantically_complete": true,
+        "schema_dialect": "canonical_v1",
+        "missing_canonical_v1_keys": [],
+        "total_claims_count": 15,
+        "not_promising_count": 8,
+        "flags": []
+      },
+      "ledger": {
+        "present": true,
+        "has_verdict_summary": true,
+        "has_primitives": true,
+        "has_graveyard": true,
+        "graveyard_kind_entries": 8,
+        "not_promising_tags": 7,
+        "valid": true
+      },
+      "verify_py": {
+        "present": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "runtime_sec": 8.479,
+        "passed": true,
+        "output_tail": [
+          "  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed",
+          "    from _pytest.python import CallSpec2",
+          "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+          "17 passed, 1 warning in 3.26s",
+          "LEAN 4 MACHINE-CHECK: PASS (diloco-demo-comms/proofs.lean \u2014 0 sorry, 0 custom axioms)",
+          "VERIFICATION CONTRACT: PASS (Loop 1 + Loop 2 parity, analytical, systems, Lean 4, and claim v1 checks verified)"
+        ]
+      },
+      "pytest": {
+        "target": "diloco-demo-comms/tests",
+        "exit_code": 0,
+        "timed_out": false,
+        "runtime_sec": 7.084,
+        "passed_count": 17,
+        "failed_count": 0,
+        "error_count": 0,
+        "passed": true,
+        "output_tail": [
+          "  The CallSpec2 alias will be removed in pytest 10.",
+          "  Update imports to use CallSpec instead.",
+          "  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed",
+          "    from _pytest.python import CallSpec2",
+          "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+          "17 passed, 1 warning in 3.42s"
+        ]
+      },
+      "lean": {
+        "present": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "runtime_sec": 1.96,
+        "passed": true,
+        "theorem_count": 11,
+        "lemma_count": 0,
+        "total_proofs": 11,
+        "theorem_names": [
+          "delay_comp_exact_cancellation",
+          "delay_comp_mismatch_residual",
+          "staggered_overlap_hiding_sufficient",
+          "staggered_group_capacity_monotone",
+          "error_feedback_conservation",
+          "hadamard_mse_strictly_tighter",
+          "gauss_markov_gap_identity",
+          "int_sq_nonneg",
+          "int_sq_pos_of_ne_zero",
+          "gauss_markov_two_island_dominance",
+          "gauss_markov_strict_heterogeneity"
+        ],
+        "sorry_count": 0,
+        "axiom_count": 0,
+        "output_tail": []
+      },
+      "stray_elf_binaries": [],
+      "flags": []
+    },
+    {
+      "wave": 10,
+      "lab": "dvfs-energy-pareto",
+      "expect_lean": true,
+      "status": "PASS",
+      "total_runtime_sec": 55.105,
+      "claim_json": {
+        "present": true,
+        "valid_json": true,
+        "canonical_v1_complete": true,
+        "semantically_complete": true,
+        "schema_dialect": "canonical_v1",
+        "missing_canonical_v1_keys": [],
+        "total_claims_count": 9,
+        "not_promising_count": 4,
+        "flags": []
+      },
+      "ledger": {
+        "present": true,
+        "has_verdict_summary": true,
+        "has_primitives": true,
+        "has_graveyard": true,
+        "graveyard_kind_entries": 6,
+        "not_promising_tags": 5,
+        "valid": true
+      },
+      "verify_py": {
+        "present": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "runtime_sec": 42.235,
+        "passed": true,
+        "output_tail": [
+          "37 passed, 1 warning in 19.27s",
+          "[2/4] Verifying Lean 4 machine-checked proofs (proofs.lean)...",
+          "  [ok] Lean 4 machine-checked proofs verified (0 sorry, 0 custom axioms).",
+          "[3/4] Running deterministic Loop-1 & Loop-2 sweeps...",
+          "[4/4] Verifying canonical claim.json v1 assertions...",
+          "PASS: All Loop 1 & Loop 2 unit tests, Lean 4 proofs, sweeps, and claim.json v1 contracts verified."
+        ]
+      },
+      "pytest": {
+        "target": "dvfs-energy-pareto/tests",
+        "exit_code": 0,
+        "timed_out": false,
+        "runtime_sec": 12.397,
+        "passed_count": 37,
+        "failed_count": 0,
+        "error_count": 0,
+        "passed": true,
+        "output_tail": [
+          "  The CallSpec2 alias will be removed in pytest 10.",
+          "  Update imports to use CallSpec instead.",
+          "  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed",
+          "    from _pytest.python import CallSpec2",
+          "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+          "37 passed, 1 warning in 10.38s"
+        ]
+      },
+      "lean": {
+        "present": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "runtime_sec": 0.473,
+        "passed": true,
+        "theorem_count": 6,
+        "lemma_count": 0,
+        "total_proofs": 6,
+        "theorem_names": [
+          "ridge_dominance_energy_monotone",
+          "switching_crossover_infeasibility",
+          "rack_pd_powershift_cap_conservation",
+          "rack_pd_powershift_strict_headroom_gain",
+          "thermal_rc_mpc_safety_invariant",
+          "thermal_leakage_amplification_strict"
+        ],
+        "sorry_count": 0,
+        "axiom_count": 0,
+        "output_tail": []
+      },
+      "stray_elf_binaries": [],
+      "flags": []
+    },
+    {
+      "wave": 10,
+      "lab": "rabitq-seismic-retrieval",
+      "expect_lean": true,
+      "status": "PASS",
+      "total_runtime_sec": 56.614,
+      "claim_json": {
+        "present": true,
+        "valid_json": true,
+        "canonical_v1_complete": true,
+        "semantically_complete": true,
+        "schema_dialect": "canonical_v1",
+        "missing_canonical_v1_keys": [],
+        "total_claims_count": 9,
+        "not_promising_count": 3,
+        "flags": []
+      },
+      "ledger": {
+        "present": true,
+        "has_verdict_summary": true,
+        "has_primitives": true,
+        "has_graveyard": true,
+        "graveyard_kind_entries": 7,
+        "not_promising_tags": 6,
+        "valid": true
+      },
+      "verify_py": {
+        "present": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "runtime_sec": 25.483,
+        "passed": true,
+        "output_tail": [
+          "    \"adversarial_hv_cal_c0_35_recall10\": 0.85,",
+          "    \"adversarial_hv_uncal_c0_0_recall10\": 0.76",
+          "  },",
+          "  \"total_seconds\": 25.0,",
+          "  \"overall_status\": \"PASS\"",
+          "}"
+        ]
+      },
+      "pytest": {
+        "target": "rabitq-seismic-retrieval",
+        "exit_code": 0,
+        "timed_out": false,
+        "runtime_sec": 30.371,
+        "passed_count": 9,
+        "failed_count": 0,
+        "error_count": 0,
+        "passed": true,
+        "output_tail": [
+          "  The CallSpec2 alias will be removed in pytest 10.",
+          "  Update imports to use CallSpec instead.",
+          "  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed",
+          "    from _pytest.python import CallSpec2",
+          "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+          "9 passed, 1 warning in 28.82s"
+        ]
+      },
+      "lean": {
+        "present": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "runtime_sec": 0.76,
+        "passed": true,
+        "theorem_count": 9,
+        "lemma_count": 0,
+        "total_proofs": 9,
+        "theorem_names": [
+          "ar_rabitq_bit_budget_general",
+          "ar_rabitq_768_beats_2bit_budget",
+          "fastscan_uint16_no_overflow",
+          "fastscan_768_uint16_no_overflow",
+          "centroid_residual_ip_decomposition_exact",
+          "dot_add_left",
+          "dot_add_right",
+          "ar_rabitq_orthogonal_split_exact",
+          "hybrid_upper_bound_pruning_soundness"
+        ],
+        "sorry_count": 0,
+        "axiom_count": 0,
+        "output_tail": []
+      },
+      "stray_elf_binaries": [],
+      "flags": []
+    },
+    {
+      "wave": 10,
+      "lab": "vlm-token-pruning-lab",
+      "expect_lean": true,
+      "status": "PASS",
+      "total_runtime_sec": 14.659,
+      "claim_json": {
+        "present": true,
+        "valid_json": true,
+        "canonical_v1_complete": true,
+        "semantically_complete": true,
+        "schema_dialect": "canonical_v1",
+        "missing_canonical_v1_keys": [],
+        "total_claims_count": 8,
+        "not_promising_count": 4,
+        "flags": []
+      },
+      "ledger": {
+        "present": true,
+        "has_verdict_summary": true,
+        "has_primitives": true,
+        "has_graveyard": true,
+        "graveyard_kind_entries": 9,
+        "not_promising_tags": 6,
+        "valid": true
+      },
+      "verify_py": {
+        "present": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "runtime_sec": 3.383,
+        "passed": true,
+        "output_tail": [
+          "  PASS: Loop-1 exact parity, 64.0x ViT offload, hf_reversible_hybrid (OCR=100.0%, T2_BG=100.0%).",
+          "[Loop 2] Checking multi-frame video/multi-page VLM (T=16..64, N=9K..36K), ST-Submod-VLM, Rev-Delta-Paging & dead ends...",
+          "  PASS: Loop-2 T=64 (36,864 tok, R=5%): FLOPsCut=97.1% (34.4x), KVCut=95.0%, T1_OCR=100.0%, T2_BG=100.0%, SubRatio=0.987 (>=0.632), RevDelta=9.71x vs ViT (621.6x vs KV), FastPanBlur: naive=4.22 vs ST-Submod=0.00, O(N^2) wall=5184MB vs 1.41MB.",
+          "[Lean 4] Machine-checking proofs.lean with /usr/bin/lean...",
+          "  PASS: proofs.lean machine-checked (exit 0, 0 sorry, 0 custom axioms).",
+          "ALL VERIFICATION GATES PASSED in 3.21s."
+        ]
+      },
+      "pytest": {
+        "target": "vlm-token-pruning-lab/tests",
+        "exit_code": 0,
+        "timed_out": false,
+        "runtime_sec": 10.857,
+        "passed_count": 28,
+        "failed_count": 0,
+        "error_count": 0,
+        "passed": true,
+        "output_tail": [
+          "  The CallSpec2 alias will be removed in pytest 10.",
+          "  Update imports to use CallSpec instead.",
+          "  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed",
+          "    from _pytest.python import CallSpec2",
+          "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+          "28 passed, 1 warning in 10.06s"
+        ]
+      },
+      "lean": {
+        "present": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "runtime_sec": 0.419,
+        "passed": true,
+        "theorem_count": 9,
+        "lemma_count": 0,
+        "total_proofs": 9,
+        "theorem_names": [
+          "pre_llm_vit_offload_64x_exact",
+          "rev_delta_paging_monotone_in_active",
+          "rev_delta_paging_int8_ge_9x",
+          "rev_delta_paging_fp16_ge_6x",
+          "rev_delta_paging_vs_full_kv_ge_576x",
+          "facility_location_monotone",
+          "facility_location_diminishing_returns",
+          "st_submod_vlm_objective_submodular",
+          "block_local_vs_exact_n2_memory_wall"
+        ],
+        "sorry_count": 0,
+        "axiom_count": 0,
+        "output_tail": []
+      },
+      "stray_elf_binaries": [],
+      "flags": []
+    },
+    {
+      "wave": 10,
+      "lab": "mla-nsa-attention-lab",
+      "expect_lean": true,
+      "status": "PASS",
+      "total_runtime_sec": 9.641,
+      "claim_json": {
+        "present": true,
+        "valid_json": true,
+        "canonical_v1_complete": true,
+        "semantically_complete": true,
+        "schema_dialect": "canonical_v1",
+        "missing_canonical_v1_keys": [],
+        "total_claims_count": 12,
+        "not_promising_count": 6,
+        "flags": []
+      },
+      "ledger": {
+        "present": true,
+        "has_verdict_summary": true,
+        "has_primitives": true,
+        "has_graveyard": true,
+        "graveyard_kind_entries": 6,
+        "not_promising_tags": 6,
+        "valid": true
+      },
+      "verify_py": {
+        "present": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "runtime_sec": 3.821,
+        "passed": true,
+        "output_tail": [
+          "ALL LOOP-1 + LOOP-2 VERIFICATION CHECKS PASSED + Lean 4 proofs.lean PASS in 3.66s."
+        ]
+      },
+      "pytest": {
+        "target": "mla-nsa-attention-lab/tests",
+        "exit_code": 0,
+        "timed_out": false,
+        "runtime_sec": 4.82,
+        "passed_count": 14,
+        "failed_count": 0,
+        "error_count": 0,
+        "passed": true,
+        "output_tail": [
+          "  The CallSpec2 alias will be removed in pytest 10.",
+          "  Update imports to use CallSpec instead.",
+          "  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed",
+          "    from _pytest.python import CallSpec2",
+          "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+          "14 passed, 1 warning in 3.89s"
+        ]
+      },
+      "lean": {
+        "present": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "runtime_sec": 1.0,
+        "passed": true,
+        "theorem_count": 8,
+        "lemma_count": 0,
+        "total_proofs": 8,
+        "theorem_names": [
+          "mla_kv_compression_dominance",
+          "int_sq_nonneg",
+          "rope_so2_phase_invariance",
+          "cauchy_schwarz_2d_identity",
+          "cauchy_schwarz_2d_envelope_bound",
+          "adagroup_waterfill_le_uniform",
+          "adagroup_waterfill_strictly_beats_uniform",
+          "hopper_168_register_cliff_separation"
+        ],
+        "sorry_count": 0,
+        "axiom_count": 0,
+        "output_tail": []
+      },
+      "stray_elf_binaries": [],
+      "flags": []
+    },
+    {
+      "wave": 11,
+      "lab": "cuda-persistent-warp-spec",
+      "expect_lean": true,
+      "status": "PASS",
+      "total_runtime_sec": 7.135,
+      "claim_json": {
+        "present": true,
+        "valid_json": true,
+        "canonical_v1_complete": true,
+        "semantically_complete": true,
+        "schema_dialect": "canonical_v1",
+        "missing_canonical_v1_keys": [],
+        "total_claims_count": 7,
+        "not_promising_count": 4,
+        "flags": []
+      },
+      "ledger": {
+        "present": true,
+        "has_verdict_summary": true,
+        "has_primitives": true,
+        "has_graveyard": true,
+        "graveyard_kind_entries": 4,
+        "not_promising_tags": 4,
+        "valid": true
+      },
+      "verify_py": {
+        "present": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "runtime_sec": 4.609,
+        "passed": true,
+        "output_tail": [
+          "[PASS] Lean 4 proofs verified (0 sorry, 0 custom axioms, 0 errors)",
+          "[PASS] pytest suite passed (9 passed, 1 warning in 0.41s)",
+          "[PASS] GEMM 8192^3 FP16: H100=843.67 TFLOPS (3.458x vs non-persistent), B200=1960.07 TFLOPS (3.017x)",
+          "[PASS] FA3 Causal 8K: H100-FP8-Fwd=1507.07 TFLOPS (2.814x vs FA2, 1.844x vs lockstep), B200-FP8-Bwd=3702.33 TFLOPS (1.892x vs lockstep)",
+          "[PASS] All 4 adversarial falsifications verified (S>S* 0% gain & SMEM cliff @ S=5; uniform regs 56-reg spill / 1.361x loss; tiny grid 12.12% SM util -> AdaGrid 3.608x; row-major L2 thrash 2.755x DRAM blowup)",
+          "ALL CHECKS PASSED in 4.49s"
+        ]
+      },
+      "pytest": {
+        "target": "cuda-persistent-warp-spec/tests",
+        "exit_code": 0,
+        "timed_out": false,
+        "runtime_sec": 1.541,
+        "passed_count": 9,
+        "failed_count": 0,
+        "error_count": 0,
+        "passed": true,
+        "output_tail": [
+          "  The CallSpec2 alias will be removed in pytest 10.",
+          "  Update imports to use CallSpec instead.",
+          "  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed",
+          "    from _pytest.python import CallSpec2",
+          "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+          "9 passed, 1 warning in 0.41s"
+        ]
+      },
+      "lean": {
+        "present": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "runtime_sec": 0.985,
+        "passed": true,
+        "theorem_count": 7,
+        "lemma_count": 0,
+        "total_proofs": 7,
+        "theorem_names": [
+          "adastage_zero_stall_sufficiency",
+          "adastage_overalloc_strict_smem_penalty",
+          "setmaxnreg_conservation_and_spill_elimination",
+          "pingpong_sfu_wgmma_overlap_dominance",
+          "ceil_div_lt_self",
+          "l2_swizzle_b_traffic_reduction",
+          "persistent_tail_quantization_and_adagrid_recovery"
+        ],
+        "sorry_count": 0,
+        "axiom_count": 0,
+        "output_tail": []
+      },
+      "stray_elf_binaries": [],
+      "flags": []
+    },
+    {
+      "wave": 11,
+      "lab": "kv-tiering-cxl-nvme",
+      "expect_lean": true,
+      "status": "PASS",
+      "total_runtime_sec": 18.448,
+      "claim_json": {
+        "present": true,
+        "valid_json": true,
+        "canonical_v1_complete": true,
+        "semantically_complete": true,
+        "schema_dialect": "canonical_v1",
+        "missing_canonical_v1_keys": [],
+        "total_claims_count": 6,
+        "not_promising_count": 4,
+        "flags": []
+      },
+      "ledger": {
+        "present": true,
+        "has_verdict_summary": true,
+        "has_primitives": true,
+        "has_graveyard": true,
+        "graveyard_kind_entries": 4,
+        "not_promising_tags": 4,
+        "valid": true
+      },
+      "verify_py": {
+        "present": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "runtime_sec": 14.656,
+        "passed": true,
+        "output_tail": [
+          "[PASS] Lean 4.36.0 machine-checked proofs (`proofs.lean`, 0 sorry, 0 custom axioms)",
+          "[PASS] pytest suite: 7 passed, 1 warning in 4.27s",
+          "[PASS] All 6 benchmark & falsification claims verified (Zipf NVMe_W -74.1%, RAG NVMe_W -97.5%, Sync-NVMe 10.66x ITL blowup, 4KB IOPS collapse 11.39x)",
+          "[OVERALL PASS] kv-tiering-cxl-nvme verified in 14.54s"
+        ]
+      },
+      "pytest": {
+        "target": "kv-tiering-cxl-nvme/tests",
+        "exit_code": 0,
+        "timed_out": false,
+        "runtime_sec": 3.246,
+        "passed_count": 7,
+        "failed_count": 0,
+        "error_count": 0,
+        "passed": true,
+        "output_tail": [
+          "  The CallSpec2 alias will be removed in pytest 10.",
+          "  Update imports to use CallSpec instead.",
+          "  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed",
+          "    from _pytest.python import CallSpec2",
+          "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+          "7 passed, 1 warning in 2.55s"
+        ]
+      },
+      "lean": {
+        "present": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "runtime_sec": 0.546,
+        "passed": true,
+        "theorem_count": 8,
+        "lemma_count": 0,
+        "total_proofs": 8,
+        "theorem_names": [
+          "lookahead_hiding_sufficiency",
+          "lookahead_ceiling_minimality",
+          "fetch_vs_recompute_threshold_optimality",
+          "fetch_vs_recompute_strict_savings",
+          "admission_filter_net_savings_monotonicity",
+          "three_tier_capacity_bound",
+          "three_tier_migration_conservation",
+          "iops_wall_bandwidth_collapse"
+        ],
+        "sorry_count": 0,
+        "axiom_count": 0,
+        "output_tail": []
+      },
+      "stray_elf_binaries": [],
+      "flags": []
+    },
+    {
+      "wave": 11,
+      "lab": "zero-fsdp-comm-overlap",
+      "expect_lean": true,
+      "status": "PASS",
+      "total_runtime_sec": 7.925,
+      "claim_json": {
+        "present": true,
+        "valid_json": true,
+        "canonical_v1_complete": true,
+        "semantically_complete": true,
+        "schema_dialect": "canonical_v1",
+        "missing_canonical_v1_keys": [],
+        "total_claims_count": 6,
+        "not_promising_count": 4,
+        "flags": []
+      },
+      "ledger": {
+        "present": true,
+        "has_verdict_summary": true,
+        "has_primitives": true,
+        "has_graveyard": true,
+        "graveyard_kind_entries": 4,
+        "not_promising_tags": 4,
+        "valid": true
+      },
+      "verify_py": {
+        "present": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "runtime_sec": 5.453,
+        "passed": true,
+        "output_tail": [
+          "[PASS] Lean 4 proofs verified (`zero-fsdp-comm-overlap/proofs.lean`, 0 sorry, 0 custom axioms)",
+          "[PASS] pytest suite (10 passed, 1 warning in 1.32s)",
+          "[PASS] All 18 strategy-matrix configs + 4 adversarial falsification gates verified (max OptBucket speedup=1.1519x, max TopoHSDP-Q gain=+31.57pp)",
+          "[PASS] zero-fsdp-comm-overlap verification completed in 5.40s"
+        ]
+      },
+      "pytest": {
+        "target": "zero-fsdp-comm-overlap/tests",
+        "exit_code": 0,
+        "timed_out": false,
+        "runtime_sec": 1.935,
+        "passed_count": 10,
+        "failed_count": 0,
+        "error_count": 0,
+        "passed": true,
+        "output_tail": [
+          "  The CallSpec2 alias will be removed in pytest 10.",
+          "  Update imports to use CallSpec instead.",
+          "  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed",
+          "    from _pytest.python import CallSpec2",
+          "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+          "10 passed, 1 warning in 1.25s"
+        ]
+      },
+      "lean": {
+        "present": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "runtime_sec": 0.537,
+        "passed": true,
+        "theorem_count": 9,
+        "lemma_count": 0,
+        "total_proofs": 9,
+        "theorem_names": [
+          "zero_memory_strict_hierarchy",
+          "hsdp_internode_volume_reduction",
+          "hsdp_internode_beats_single_zero3_collective",
+          "int_sq_nonneg",
+          "four_mul_le_add_sq",
+          "alpha_beta_bucket_amgm_lower_bound",
+          "alpha_beta_bucket_amgm_equality",
+          "overlap_hiding_sufficiency",
+          "hpz_oom_trigger_theorem"
+        ],
+        "sorry_count": 0,
+        "axiom_count": 0,
+        "output_tail": []
+      },
+      "stray_elf_binaries": [],
+      "flags": []
+    },
+    {
+      "wave": 11,
+      "lab": "lora-multi-tenant-serving",
+      "expect_lean": true,
+      "status": "PASS",
+      "total_runtime_sec": 5.425,
+      "claim_json": {
+        "present": true,
+        "valid_json": true,
+        "canonical_v1_complete": true,
+        "semantically_complete": true,
+        "schema_dialect": "canonical_v1",
+        "missing_canonical_v1_keys": [],
+        "total_claims_count": 7,
+        "not_promising_count": 4,
+        "flags": []
+      },
+      "ledger": {
+        "present": true,
+        "has_verdict_summary": true,
+        "has_primitives": true,
+        "has_graveyard": true,
+        "graveyard_kind_entries": 4,
+        "not_promising_tags": 4,
+        "valid": true
+      },
+      "verify_py": {
+        "present": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "runtime_sec": 3.796,
+        "passed": true,
+        "output_tail": [
+          "[PASS] Falsification #1 (Merged OOM): H100 70B-FP8 & B200 70B-BF16 OOM at A>=2 (H100 8B-BF16 OOM at A>=5)",
+          "[PASS] Falsification #2 (Uniform Padding): 8.0x on r=8, 3.37x uniform mixed, 3.96x Zipf(1.2)",
+          "[PASS] RankCoalesce-LoRA + CSF-Pin (A=1000, s=1.2): H100 8B 1.69x vs S-LoRA (1824.0 tok/s), B200 70B 1.62x vs S-LoRA (449.5 tok/s)",
+          "[PASS] Falsification #3 (Unbounded Affinity): p99=5772.7ms (38.5x blowup) vs bounded RankCoalesce p99=149.9ms (100.0% SLO)",
+          "[PASS] Falsification #4 (Belady LRU Thrashing): LRU hit=0.0% vs CSF-Pin hit=94.12% (17.0x fewer PCIe swaps)",
+          "ALL VERIFICATION GATES PASSED in 3.67s"
+        ]
+      },
+      "pytest": {
+        "target": "lora-multi-tenant-serving/tests",
+        "exit_code": 0,
+        "timed_out": false,
+        "runtime_sec": 1.064,
+        "passed_count": 9,
+        "failed_count": 0,
+        "error_count": 0,
+        "passed": true,
+        "output_tail": [
+          "  The CallSpec2 alias will be removed in pytest 10.",
+          "  Update imports to use CallSpec instead.",
+          "  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed",
+          "    from _pytest.python import CallSpec2",
+          "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+          "9 passed, 1 warning in 0.39s"
+        ]
+      },
+      "lean": {
+        "present": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "runtime_sec": 0.565,
+        "passed": true,
+        "theorem_count": 17,
+        "lemma_count": 0,
+        "total_proofs": 17,
+        "theorem_names": [
+          "sumN_zero_fn",
+          "sumN_add",
+          "sumN_mul_left",
+          "sumN_mul_right",
+          "sumN_swap",
+          "lora_merged_additive_exact",
+          "shared_base_hbm_dominance",
+          "shared_base_hbm_exact_savings",
+          "sumNat_const",
+          "sumNat_le",
+          "sumNat_mul_right",
+          "heterogeneous_padding_waste_bound",
+          "affinity_coalescing_intensity_gain",
+          "ridge_crossover_monotone",
+          "csf_pinning_monotonicity",
+          "csf_exchange_optimality",
+          "cyclic_thrashing_separation"
+        ],
+        "sorry_count": 0,
+        "axiom_count": 0,
+        "output_tail": []
+      },
+      "stray_elf_binaries": [],
+      "flags": []
+    },
+    {
+      "wave": 11,
+      "lab": "quantized-comm-collectives",
+      "expect_lean": true,
+      "status": "PASS",
+      "total_runtime_sec": 9.16,
+      "claim_json": {
+        "present": true,
+        "valid_json": true,
+        "canonical_v1_complete": true,
+        "semantically_complete": true,
+        "schema_dialect": "canonical_v1",
+        "missing_canonical_v1_keys": [],
+        "total_claims_count": 7,
+        "not_promising_count": 4,
+        "flags": []
+      },
+      "ledger": {
+        "present": true,
+        "has_verdict_summary": true,
+        "has_primitives": true,
+        "has_graveyard": true,
+        "graveyard_kind_entries": 4,
+        "not_promising_tags": 4,
+        "valid": true
+      },
+      "verify_py": {
+        "present": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "runtime_sec": 5.054,
+        "passed": true,
+        "output_tail": [
+          "[PASS] Deterministic benchmarks verified (1.345s)",
+          "[PASS] pytest suite passed: 7 passed, 1 warning in 1.80s",
+          "[PASS] Lean 4.36.0 proofs verified (0 sorry, 0 custom axioms)",
+          "ALL VERIFICATION GATES PASSED in 5.00s"
+        ]
+      },
+      "pytest": {
+        "target": "quantized-comm-collectives/tests",
+        "exit_code": 0,
+        "timed_out": false,
+        "runtime_sec": 3.172,
+        "passed_count": 7,
+        "failed_count": 0,
+        "error_count": 0,
+        "passed": true,
+        "output_tail": [
+          "  The CallSpec2 alias will be removed in pytest 10.",
+          "  Update imports to use CallSpec instead.",
+          "  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed",
+          "    from _pytest.python import CallSpec2",
+          "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+          "7 passed, 1 warning in 1.80s"
+        ]
+      },
+      "lean": {
+        "present": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "runtime_sec": 0.934,
+        "passed": true,
+        "theorem_count": 10,
+        "lemma_count": 0,
+        "total_proofs": 10,
+        "theorem_names": [
+          "ef_sum_conservation_step",
+          "ef_sum_conservation_T",
+          "ring_hop_error_dominates_single_quant",
+          "ring_hop_error_at_least_31x",
+          "ring_vs_sharp_volume_ratio",
+          "ring_volume_below_2x_sharp",
+          "latency_crossover_slowdown_iff",
+          "latency_crossover_speedup_iff",
+          "asym_a2a_strict_pareto_dominance",
+          "asym_a2a_strict_bit_saving"
+        ],
+        "sorry_count": 0,
+        "axiom_count": 0,
+        "output_tail": []
+      },
+      "stray_elf_binaries": [],
+      "flags": []
+    },
+    {
+      "wave": 12,
+      "lab": "fast-matmul-practical-crossover",
+      "expect_lean": true,
+      "status": "PASS",
+      "total_runtime_sec": 9.282,
+      "claim_json": {
+        "present": true,
+        "valid_json": true,
+        "canonical_v1_complete": true,
+        "semantically_complete": true,
+        "schema_dialect": "canonical_v1",
+        "missing_canonical_v1_keys": [],
+        "total_claims_count": 7,
+        "not_promising_count": 5,
+        "flags": []
+      },
+      "ledger": {
+        "present": true,
+        "has_verdict_summary": true,
+        "has_primitives": true,
+        "has_graveyard": true,
+        "graveyard_kind_entries": 5,
+        "not_promising_tags": 5,
+        "valid": true
+      },
+      "verify_py": {
+        "present": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "runtime_sec": 5.913,
+        "passed": true,
+        "output_tail": [
+          "[PASS] Gate 4: Roofline crossovers verified \u2014 H100 FP16 N*(1): Unfused=20544 -> SS-Strassen-TC=13312 -> LW-Winograd-TC=11712 (H100 FP8 Unfused=37504, B200 FP16 SS=14272, SPR AVX-512=1472)",
+          "[PASS] Gate 5: Decode wall verified (M=1..256 speedup <= 0.265x, >3.7x slower); Galactic 9/4-exp N*=10^12.93 (>10^12)",
+          "[PASS] Gate 6: Lean 4.36.0 core proofs compiled cleanly (exit 0, 7 theorems, 0 sorry, 0 custom axioms)",
+          "============================================================================",
+          "ALL GATES PASSED in 5.73s",
+          "============================================================================"
+        ]
+      },
+      "pytest": {
+        "target": "fast-matmul-practical-crossover/tests",
+        "exit_code": 0,
+        "timed_out": false,
+        "runtime_sec": 2.074,
+        "passed_count": 6,
+        "failed_count": 0,
+        "error_count": 0,
+        "passed": true,
+        "output_tail": [
+          "  The CallSpec2 alias will be removed in pytest 10.",
+          "  Update imports to use CallSpec instead.",
+          "  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed",
+          "    from _pytest.python import CallSpec2",
+          "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+          "6 passed, 1 warning in 0.84s"
+        ]
+      },
+      "lean": {
+        "present": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "runtime_sec": 1.295,
+        "passed": true,
+        "theorem_count": 8,
+        "lemma_count": 0,
+        "total_proofs": 8,
+        "theorem_names": [
+          "strassen_2x2_exact_identity",
+          "winograd_strassen_15add_exact_identity",
+          "strassen_mult_strict_dominance",
+          "crossover_threshold_iff",
+          "lw_winograd_workspace_closed_form",
+          "lw_winograd_workspace_dominance",
+          "diagonal_equilibration_exact_invariance",
+          "decode_memory_wall_strict_slowdown"
+        ],
+        "sorry_count": 0,
+        "axiom_count": 0,
+        "output_tail": []
+      },
+      "stray_elf_binaries": [],
+      "flags": []
+    },
+    {
+      "wave": 12,
+      "lab": "subquadratic-kernel-attn",
+      "expect_lean": true,
+      "status": "PASS",
+      "total_runtime_sec": 12.416,
+      "claim_json": {
+        "present": true,
+        "valid_json": true,
+        "canonical_v1_complete": true,
+        "semantically_complete": true,
+        "schema_dialect": "canonical_v1",
+        "missing_canonical_v1_keys": [],
+        "total_claims_count": 7,
+        "not_promising_count": 4,
+        "flags": []
+      },
+      "ledger": {
+        "present": true,
+        "has_verdict_summary": true,
+        "has_primitives": true,
+        "has_graveyard": true,
+        "graveyard_kind_entries": 5,
+        "not_promising_tags": 5,
+        "valid": true
+      },
+      "verify_py": {
+        "present": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "runtime_sec": 7.764,
+        "passed": true,
+        "output_tail": [
+          "    \"hedgehog\": 2836,",
+          "    \"hyper_attn\": 8952,",
+          "    \"sa_fmm\": 3747",
+          "  },",
+          "  \"failures\": []",
+          "}"
+        ]
+      },
+      "pytest": {
+        "target": "subquadratic-kernel-attn/tests",
+        "exit_code": 0,
+        "timed_out": false,
+        "runtime_sec": 3.894,
+        "passed_count": 9,
+        "failed_count": 0,
+        "error_count": 0,
+        "passed": true,
+        "output_tail": [
+          "  The CallSpec2 alias will be removed in pytest 10.",
+          "  Update imports to use CallSpec instead.",
+          "  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed",
+          "    from _pytest.python import CallSpec2",
+          "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+          "9 passed, 1 warning in 2.56s"
+        ]
+      },
+      "lean": {
+        "present": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "runtime_sec": 0.758,
+        "passed": true,
+        "theorem_count": 7,
+        "lemma_count": 0,
+        "total_proofs": 7,
+        "theorem_names": [
+          "linear_attn_prefix_factorization",
+          "subquadratic_flop_crossover",
+          "hardware_wallclock_crossover",
+          "positive_feature_convex_bounds",
+          "fmm_near_far_exact_decomposition",
+          "cauchy_schwarz_envelope_soundness",
+          "uniform_spike_dilution_bound"
+        ],
+        "sorry_count": 0,
+        "axiom_count": 0,
+        "output_tail": []
+      },
+      "stray_elf_binaries": [],
+      "flags": []
+    },
+    {
+      "wave": 12,
+      "lab": "optimal-transport-routing",
+      "expect_lean": true,
+      "status": "PASS",
+      "total_runtime_sec": 9.765,
+      "claim_json": {
+        "present": true,
+        "valid_json": true,
+        "canonical_v1_complete": true,
+        "semantically_complete": true,
+        "schema_dialect": "canonical_v1",
+        "missing_canonical_v1_keys": [],
+        "total_claims_count": 7,
+        "not_promising_count": 4,
+        "flags": []
+      },
+      "ledger": {
+        "present": true,
+        "has_verdict_summary": true,
+        "has_primitives": true,
+        "has_graveyard": true,
+        "graveyard_kind_entries": 4,
+        "not_promising_tags": 4,
+        "valid": true
+      },
+      "verify_py": {
+        "present": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "runtime_sec": 7.515,
+        "passed": true,
+        "output_tail": [
+          "[PASS] C3_DomainShift_FastRecovery: DM-T2 mean=1.5115x (rec=3,2), Cold-T2=4.0411x, ALF(0.02)=14.1615x",
+          "[PASS] C4_Causality_And_B1Decode: Leak(Cold=39.3%, EC=33.9%, DM=0.0%), B=1 spread=4.86e-17, DM_B1 imb=1.3125x aff=0.4499",
+          "[PASS] C5_NumericalStability_And_ScaleInvariance: LinFP32 NaN at eps<=0.10, LogDomain 0 NaNs to eps=0.001; scale=50x Fixed=10.625x vs EA=1.75x",
+          "[PASS] C6_DistributedRoofline_RDMAWall: H100 EP64 B=64 Cold20 sync=92.16%, DM2 speedup=5.836x; B200 DM2 speedup=6.63x",
+          "[PASS] C7_Lean4_MachineCheckedProofs: lean exit=0, sorry=False, custom_axiom=False",
+          "ALL 8 VERIFICATION CHECKS PASSED in 7.24s."
+        ]
+      },
+      "pytest": {
+        "target": "optimal-transport-routing/tests",
+        "exit_code": 0,
+        "timed_out": false,
+        "runtime_sec": 1.48,
+        "passed_count": 8,
+        "failed_count": 0,
+        "error_count": 0,
+        "passed": true,
+        "output_tail": [
+          "  The CallSpec2 alias will be removed in pytest 10.",
+          "  Update imports to use CallSpec instead.",
+          "  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed",
+          "    from _pytest.python import CallSpec2",
+          "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+          "8 passed, 1 warning in 0.14s"
+        ]
+      },
+      "lean": {
+        "present": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "runtime_sec": 0.77,
+        "passed": true,
+        "theorem_count": 14,
+        "lemma_count": 0,
+        "total_proofs": 14,
+        "theorem_names": [
+          "finSum_const",
+          "finSum_le_finSum",
+          "finSum_eq_imp_pointwise_eq",
+          "doubly_stochastic_exact_balance",
+          "max_load_imbalance_lower_bound",
+          "max_load_imbalance_equality_iff_uniform",
+          "sinkhorn_dual_bias_order_equivalence",
+          "sinkhorn_dual_bias_strict_order_equivalence",
+          "causal_vs_batch_coupled_separation",
+          "distributed_sinkhorn_comm_linear_in_T",
+          "warm_start_comm_strict_reduction",
+          "countActive_add_countDropped",
+          "countActive_le_finSum",
+          "expert_choice_token_drop_pigeonhole"
+        ],
+        "sorry_count": 0,
+        "axiom_count": 0,
+        "output_tail": []
+      },
+      "stray_elf_binaries": [],
+      "flags": []
+    },
+    {
+      "wave": 12,
+      "lab": "second-order-kfac-shampoo",
+      "expect_lean": true,
+      "status": "PASS",
+      "total_runtime_sec": 6.258,
+      "claim_json": {
+        "present": true,
+        "valid_json": true,
+        "canonical_v1_complete": true,
+        "semantically_complete": true,
+        "schema_dialect": "canonical_v1",
+        "missing_canonical_v1_keys": [],
+        "total_claims_count": 7,
+        "not_promising_count": 3,
+        "flags": []
+      },
+      "ledger": {
+        "present": true,
+        "has_verdict_summary": true,
+        "has_primitives": true,
+        "has_graveyard": true,
+        "graveyard_kind_entries": 5,
+        "not_promising_tags": 5,
+        "valid": true
+      },
+      "verify_py": {
+        "present": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "runtime_sec": 3.64,
+        "passed": true,
+        "output_tail": [
+          "[Gate 1] Lean 4 proofs: PASS (9 theorems checked, 0 sorry, 0 axioms)",
+          "[Gate 2] Exact FP64 & analytical parity: PASS (CN4 err=4.35e-13, drift err=2.2e-16, T*=17.146)",
+          "[Gate 3] AdaFreq-SOAP Pareto dominance: PASS (k=1e5 loss=3.0634e-02 vs T=10 3.7357e-02 & T=250 1.8660e-01; refreshes=2 vs 16; MLP loss=4.2333e-03)",
+          "[Gate 4] WS-NS-Inv K-FAC acceleration: PASS (Quad 2.77x iters: 346->125; MLP 2.33x iters: 484->208)",
+          "[Gate 5] Adversarial falsifications (F1-F5): PASS (BF16 k=1e4 err=8.01, d=8192 unblk=864GB, T=1 ratio=6.11x, T=250 loss deg=6.09x, naive WS-CN4 err=0.177)",
+          "=== ALL GATES PASSED in 3.43s ==="
+        ]
+      },
+      "pytest": {
+        "target": "second-order-kfac-shampoo/tests",
+        "exit_code": 0,
+        "timed_out": false,
+        "runtime_sec": 1.442,
+        "passed_count": 9,
+        "failed_count": 0,
+        "error_count": 0,
+        "passed": true,
+        "output_tail": [
+          "  The CallSpec2 alias will be removed in pytest 10.",
+          "  Update imports to use CallSpec instead.",
+          "  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed",
+          "    from _pytest.python import CallSpec2",
+          "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+          "9 passed, 1 warning in 0.13s"
+        ]
+      },
+      "lean": {
+        "present": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "runtime_sec": 1.176,
+        "passed": true,
+        "theorem_count": 9,
+        "lemma_count": 0,
+        "total_proofs": 9,
+        "theorem_names": [
+          "amortized_step_cost_strict_monotone",
+          "amortization_overhead_crossover",
+          "kronecker_memory_lt_full_hessian",
+          "block_diagonal_memory_identity",
+          "block_diagonal_flop_identity",
+          "coupled_newton_inv4_invariant",
+          "tikhonov_pd_preservation",
+          "tikhonov_condition_number_strict_improvement",
+          "offdiag_frobenius_pythagoras"
+        ],
+        "sorry_count": 0,
+        "axiom_count": 0,
+        "output_tail": []
+      },
+      "stray_elf_binaries": [],
+      "flags": []
+    },
+    {
+      "wave": 12,
+      "lab": "sparse-training-rigl-24",
+      "expect_lean": true,
+      "status": "PASS",
+      "total_runtime_sec": 16.578,
+      "claim_json": {
+        "present": true,
+        "valid_json": true,
+        "canonical_v1_complete": true,
+        "semantically_complete": true,
+        "schema_dialect": "canonical_v1",
+        "missing_canonical_v1_keys": [],
+        "total_claims_count": 7,
+        "not_promising_count": 4,
+        "flags": []
+      },
+      "ledger": {
+        "present": true,
+        "has_verdict_summary": true,
+        "has_primitives": true,
+        "has_graveyard": true,
+        "graveyard_kind_entries": 4,
+        "not_promising_tags": 4,
+        "valid": true
+      },
+      "verify_py": {
+        "present": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "runtime_sec": 10.857,
+        "passed": true,
+        "output_tail": [
+          "400-step val loss          : Dense=0.02324, Fwd24-SRSTE=0.09697, GreedyT24=0.14545, ExactT24-Undamped=0.14271",
+          "Novel methods val loss     : ExactT24-HystSTE=0.08445 (flip reduction=68.9x), DD-T24=0.07668",
+          "RigL val loss (50/75/90%)  : 0.04453 / 0.13229 / 0.26843",
+          "H100-SXM5 net speedup      : Fwd24=1.089x, ExactT24-Hyst=1.349x, DD-T24=1.261x, RigL50/75/90=0.118x/0.232x/0.553x (s*=94.83%)",
+          "B200-SXM net speedup       : Fwd24=1.091x, ExactT24-Hyst=1.350x, DD-T24=1.261x (s*=95.42%)",
+          "Lean 4 proofs.lean         : PASS (0 sorry, 0 custom axioms)"
+        ]
+      },
+      "pytest": {
+        "target": "sparse-training-rigl-24/tests",
+        "exit_code": 0,
+        "timed_out": false,
+        "runtime_sec": 2.414,
+        "passed_count": 9,
+        "failed_count": 0,
+        "error_count": 0,
+        "passed": true,
+        "output_tail": [
+          "  The CallSpec2 alias will be removed in pytest 10.",
+          "  Update imports to use CallSpec instead.",
+          "  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed",
+          "    from _pytest.python import CallSpec2",
+          "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+          "9 passed, 1 warning in 1.11s"
+        ]
+      },
+      "lean": {
+        "present": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "runtime_sec": 3.307,
+        "passed": true,
+        "theorem_count": 13,
+        "lemma_count": 0,
+        "total_proofs": 13,
+        "theorem_names": [
+          "amdahl_fprop_only_time",
+          "amdahl_transposable_time",
+          "amdahl_three_gemm_time",
+          "amdahl_strict_hierarchy",
+          "fwd_only_overhead_breakeven",
+          "nm_24_total_compression_9_16",
+          "nm_24_metadata_factor_9_8",
+          "validRowMasks_popcount_2",
+          "transposable_24_count_eq_90",
+          "transposable_24_cell_uniformity_45",
+          "transposable_24_transpose_invariant",
+          "greedy_t24_deadlock_witness",
+          "rigl_slower_than_dense_below_crossover"
+        ],
+        "sorry_count": 0,
+        "axiom_count": 0,
+        "output_tail": []
+      },
+      "stray_elf_binaries": [],
+      "flags": []
+    }
+  ]
+}

@@ -1,0 +1,278 @@
+{
+  "kkt_allocator": {
+    "Text+Code RAG (3 active stages)": {
+      "equal_cost": 4.12,
+      "kkt_cost": 2.7645,
+      "cost_saving_pct": 32.9,
+      "kkt_residual": 7.105427357601002e-15,
+      "cf_parity_err": 1.0871747946339383e-11,
+      "kkt_alloc": {
+        "retrieval": 0.003617,
+        "vlm_prune": 0.0,
+        "sem_cache": 0.009023,
+        "cascade": 0.03736
+      }
+    },
+    "Multimodal VQA RAG (4 active stages)": {
+      "equal_cost": 5.413,
+      "kkt_cost": 3.4057,
+      "cost_saving_pct": 37.08,
+      "kkt_residual": 1.4210854715202004e-14,
+      "cf_parity_err": 5.9401372709544376e-12,
+      "kkt_alloc": {
+        "retrieval": 0.003183,
+        "vlm_prune": 0.006002,
+        "sem_cache": 0.00794,
+        "cascade": 0.032875
+      }
+    }
+  },
+  "workloads": {
+    "enterprise_rag": {
+      "unoptimized_baseline": {
+        "p50_ms": 31437.94,
+        "p99_ms": 32151.14,
+        "mean_ms": 31446.34,
+        "cost_per_1k": 116.931,
+        "ret_ocr_recall": 1.0,
+        "final_accuracy": 0.94,
+        "silent_failure_rate": 0.06,
+        "slo_attainment": 0.0
+      },
+      "naive_equal_split": {
+        "p50_ms": 6939.92,
+        "p99_ms": 17564.65,
+        "mean_ms": 8963.45,
+        "cost_per_1k": 13.269,
+        "ret_ocr_recall": 0.9875,
+        "final_accuracy": 0.905,
+        "silent_failure_rate": 0.095,
+        "slo_attainment": 0.8025
+      },
+      "composed_conflict_free": {
+        "p50_ms": 6674.84,
+        "p99_ms": 17731.32,
+        "mean_ms": 8392.57,
+        "cost_per_1k": 11.198,
+        "ret_ocr_recall": 1.0,
+        "final_accuracy": 0.895,
+        "silent_failure_rate": 0.105,
+        "slo_attainment": 0.85
+      },
+      "riskbudget_agentrag": {
+        "p50_ms": 5573.19,
+        "p99_ms": 14506.17,
+        "mean_ms": 7571.9,
+        "cost_per_1k": 10.89,
+        "ret_ocr_recall": 0.9975,
+        "final_accuracy": 0.91,
+        "silent_failure_rate": 0.09,
+        "slo_attainment": 0.9875
+      },
+      "collision_loose_cache_uncal_cascade": {
+        "p50_ms": 4278.54,
+        "p99_ms": 16281.62,
+        "mean_ms": 6148.48,
+        "cost_per_1k": 5.475,
+        "ret_ocr_recall": 0.9375,
+        "final_accuracy": 0.2275,
+        "silent_failure_rate": 0.7725,
+        "slo_attainment": 0.925
+      },
+      "collision_visionzip_ocr_destroy": {
+        "p50_ms": 6674.84,
+        "p99_ms": 17731.32,
+        "mean_ms": 8392.57,
+        "cost_per_1k": 11.198,
+        "ret_ocr_recall": 1.0,
+        "final_accuracy": 0.895,
+        "silent_failure_rate": 0.105,
+        "slo_attainment": 0.85
+      },
+      "collision_full_compaction_parrot": {
+        "p50_ms": 8719.96,
+        "p99_ms": 19832.31,
+        "mean_ms": 10414.47,
+        "cost_per_1k": 28.132,
+        "ret_ocr_recall": 1.0,
+        "final_accuracy": 0.895,
+        "silent_failure_rate": 0.105,
+        "slo_attainment": 0.7925
+      },
+      "collision_blind_paste_retry_storm": {
+        "p50_ms": 6902.66,
+        "p99_ms": 17939.03,
+        "mean_ms": 8534.87,
+        "cost_per_1k": 18.398,
+        "ret_ocr_recall": 1.0,
+        "final_accuracy": 0.895,
+        "silent_failure_rate": 0.105,
+        "slo_attainment": 0.8475
+      }
+    },
+    "multimodal_vqa": {
+      "unoptimized_baseline": {
+        "p50_ms": 22773.71,
+        "p99_ms": 23703.01,
+        "mean_ms": 22789.78,
+        "cost_per_1k": 59.912,
+        "ret_ocr_recall": 1.0,
+        "final_accuracy": 0.94,
+        "silent_failure_rate": 0.06,
+        "slo_attainment": 0.0
+      },
+      "naive_equal_split": {
+        "p50_ms": 5578.06,
+        "p99_ms": 13093.82,
+        "mean_ms": 7112.71,
+        "cost_per_1k": 9.884,
+        "ret_ocr_recall": 0.985,
+        "final_accuracy": 0.9325,
+        "silent_failure_rate": 0.0675,
+        "slo_attainment": 0.75
+      },
+      "composed_conflict_free": {
+        "p50_ms": 4812.28,
+        "p99_ms": 13173.02,
+        "mean_ms": 6282.98,
+        "cost_per_1k": 7.744,
+        "ret_ocr_recall": 1.0,
+        "final_accuracy": 0.9125,
+        "silent_failure_rate": 0.0875,
+        "slo_attainment": 0.8525
+      },
+      "riskbudget_agentrag": {
+        "p50_ms": 5721.71,
+        "p99_ms": 11583.42,
+        "mean_ms": 6165.4,
+        "cost_per_1k": 8.786,
+        "ret_ocr_recall": 0.9925,
+        "final_accuracy": 0.875,
+        "silent_failure_rate": 0.125,
+        "slo_attainment": 0.9875
+      },
+      "collision_loose_cache_uncal_cascade": {
+        "p50_ms": 3069.03,
+        "p99_ms": 12849.0,
+        "mean_ms": 4630.46,
+        "cost_per_1k": 3.677,
+        "ret_ocr_recall": 0.925,
+        "final_accuracy": 0.34,
+        "silent_failure_rate": 0.66,
+        "slo_attainment": 0.965
+      },
+      "collision_visionzip_ocr_destroy": {
+        "p50_ms": 4907.91,
+        "p99_ms": 13256.66,
+        "mean_ms": 6394.58,
+        "cost_per_1k": 7.769,
+        "ret_ocr_recall": 0.0,
+        "final_accuracy": 0.0,
+        "silent_failure_rate": 1.0,
+        "slo_attainment": 0.83
+      },
+      "collision_full_compaction_parrot": {
+        "p50_ms": 6550.99,
+        "p99_ms": 15138.77,
+        "mean_ms": 8060.83,
+        "cost_per_1k": 16.814,
+        "ret_ocr_recall": 1.0,
+        "final_accuracy": 0.9125,
+        "silent_failure_rate": 0.0875,
+        "slo_attainment": 0.755
+      },
+      "collision_blind_paste_retry_storm": {
+        "p50_ms": 4957.62,
+        "p99_ms": 13349.16,
+        "mean_ms": 6376.14,
+        "cost_per_1k": 12.544,
+        "ret_ocr_recall": 1.0,
+        "final_accuracy": 0.9125,
+        "silent_failure_rate": 0.0875,
+        "slo_attainment": 0.8375
+      }
+    },
+    "bursty_research": {
+      "unoptimized_baseline": {
+        "p50_ms": 32293.0,
+        "p99_ms": 33389.74,
+        "mean_ms": 32294.11,
+        "cost_per_1k": 110.361,
+        "ret_ocr_recall": 1.0,
+        "final_accuracy": 0.91,
+        "silent_failure_rate": 0.085,
+        "slo_attainment": 0.0
+      },
+      "naive_equal_split": {
+        "p50_ms": 12433.23,
+        "p99_ms": 20890.36,
+        "mean_ms": 12309.82,
+        "cost_per_1k": 16.979,
+        "ret_ocr_recall": 0.99,
+        "final_accuracy": 0.895,
+        "silent_failure_rate": 0.0975,
+        "slo_attainment": 0.695
+      },
+      "composed_conflict_free": {
+        "p50_ms": 11371.03,
+        "p99_ms": 21029.24,
+        "mean_ms": 12028.58,
+        "cost_per_1k": 15.856,
+        "ret_ocr_recall": 1.0,
+        "final_accuracy": 0.8425,
+        "silent_failure_rate": 0.1425,
+        "slo_attainment": 0.6975
+      },
+      "riskbudget_agentrag": {
+        "p50_ms": 12066.86,
+        "p99_ms": 17169.81,
+        "mean_ms": 10727.71,
+        "cost_per_1k": 15.755,
+        "ret_ocr_recall": 0.9975,
+        "final_accuracy": 0.88,
+        "silent_failure_rate": 0.1075,
+        "slo_attainment": 0.985
+      },
+      "collision_loose_cache_uncal_cascade": {
+        "p50_ms": 7904.9,
+        "p99_ms": 18715.08,
+        "mean_ms": 8432.55,
+        "cost_per_1k": 6.599,
+        "ret_ocr_recall": 0.9175,
+        "final_accuracy": 0.1775,
+        "silent_failure_rate": 0.805,
+        "slo_attainment": 0.965
+      },
+      "collision_visionzip_ocr_destroy": {
+        "p50_ms": 11371.03,
+        "p99_ms": 21029.24,
+        "mean_ms": 12028.58,
+        "cost_per_1k": 15.856,
+        "ret_ocr_recall": 1.0,
+        "final_accuracy": 0.8425,
+        "silent_failure_rate": 0.1425,
+        "slo_attainment": 0.6975
+      },
+      "collision_full_compaction_parrot": {
+        "p50_ms": 25792.84,
+        "p99_ms": 42326.56,
+        "mean_ms": 26049.09,
+        "cost_per_1k": 41.097,
+        "ret_ocr_recall": 1.0,
+        "final_accuracy": 0.8425,
+        "silent_failure_rate": 0.1425,
+        "slo_attainment": 0.2
+      },
+      "collision_blind_paste_retry_storm": {
+        "p50_ms": 19808.64,
+        "p99_ms": 40494.9,
+        "mean_ms": 19726.8,
+        "cost_per_1k": 34.943,
+        "ret_ocr_recall": 1.0,
+        "final_accuracy": 0.5575,
+        "silent_failure_rate": 0.075,
+        "slo_attainment": 0.345
+      }
+    }
+  }
+}

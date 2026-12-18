@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0",
+  "lab": "e2e-rlvr-posttrain-sim",
+  "audit_section": "Cross-Cutting Synthesis (Sec 4.2, 4.4, 4.5.1, 4.11, 4.12)",
+  "verify_command": "python3 e2e-rlvr-posttrain-sim/verify.py",
+  "exactness_contract": "Lossless EAGLE-3 rejection sampling TVD < 1e-15 (FP64 exact marginal); Renewal-Reward Lambert-W tau* optimality parity < 1e-12; exact GRPO zero-advantage identity; 9 declarations / 6 core theorems machine-checked in pure Lean 4.36.0 core (`e2e-rlvr-posttrain-sim/proofs.lean`, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `StaleGuard-StreamRL` (Elastic Ratio + Bounded Queue tau<=2 + Straggler Preemption + Exact EAGLE-3 + Muon-PE3 + Async P2P + Async XGrammar)",
+      "verdict": "PROMISING",
+      "metric": "Sustains 93.9% (64x H100 70B), 95.1% (64x B200 70B), 95.6% (64x H100 32B), and 92.9% (64x B200 32B) cluster utilization under 3x CoT length growth with bounded staleness tau=1.10<=2 (0 collapses, 99.73%-99.76% ETTR), achieving 8.12x (H100 70B), 14.60x (B200 70B), 14.48x (H100 32B), and 26.14x (B200 32B) Time-to-Target-Pass@1 speedup over Colocated Sync GRPO, and 1.52x-1.56x faster (+23.3 to +31.5 pp utilization) than static 50/50 Composed StreamRL.",
+      "regime": "64x H100-SXM5 and 64x B200-SXM clusters, Llama-3-70B & Qwen-2.5-32B, Pareto(alpha=1.65) rollout lengths L in [256, 32768] with 3x CoT growth, B=128 prompts/step"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `VarOpt-AdaptiveG` (Cauchy-Schwarz Difficulty-Aware Rollout Allocator + Dr. GRPO)",
+      "verdict": "PROMISING",
+      "metric": "Redirects rollout budget from saturated Easy prompts (p>0.92, where uniform G=16 wastes >44% zero-advantage groups) to high-variance Medium/Hard prompts (G_d proportional to sqrt(p_d(1-p_d)/L_d)) at 0.75x token budget while eliminating Dr. GRPO 32x length bias.",
+      "regime": "Mixed-difficulty 50/30/20 math/code RLVR workload with verifiable binary rewards"
+    },
+    {
+      "id": "C3",
+      "pathway": "`StaleGuard-StreamRL` + `AdaFreq-SOAP-B1024` Trainer Variant",
+      "verdict": "PROMISING",
+      "metric": "Sustains 93.4%-95.5% cluster utilization and 99.68%-99.74% ETTR across all 4 cluster/model regimes, achieving 7.00x (H100 70B), 12.43x (B200 70B), 12.33x (H100 32B), and 22.57x (B200 32B) Time-to-Target-Pass@1 speedup over Colocated Sync GRPO (trailing Muon-PE3 by ~14%-16% due to 3.60 vs 1.06 B/param state & 1.58x vs 1.78x convergence).",
+      "regime": "64x H100-SXM5 & 64x B200-SXM, Llama-3-70B & Qwen-2.5-32B"
+    },
+    {
+      "id": "C4",
+      "pathway": "Destructive Collision F2: Unbounded Async Staleness (tau=6)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Importance-sampling variance explodes to 16.89-17.90 (vs 0.69 under StaleGuard tau<=2), collapsing Pass@1 to 4.0% (TTT = INF) across all 4 regimes despite 94.5%-96.9% raw GPU utilization.",
+      "regime": "Disaggregated StreamRL without queue-depth cap Q_max <= tau_max * B_train (tau in [4, 8])"
+    },
+    {
+      "id": "C5",
+      "pathway": "Destructive Collision F3: Lossy / Unverified Speculative Drafting (TVD > 0)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Skipping exact rejection sampling introduces TVD=0.154 per token, biasing RL log-probs and collapsing Pass@1 to 4.0% (TTT = INF) across all 4 regimes despite 95.8%-96.3% raw utilization.",
+      "regime": "RLVR rollout decoding with unverified draft tokens (TVD > 0.05)"
+    },
+    {
+      "id": "C6",
+      "pathway": "Destructive Collision F4: Static 50/50 Rollout:Trainer Split Without Straggler Preemption Under 3x CoT Growth",
+      "verdict": "NOT_PROMISING",
+      "metric": "Drops rollout utilization to 25.3%-29.5% and total cluster utilization to 62.5%-64.1% (vs 92.9%-95.6% for StaleGuard-StreamRL), losing 3.35x-3.50x Time-to-Target-Pass@1 vs S3 because EAGLE-3 shifts equilibrium r*_RT toward Trainer GPUs while 3x CoT growth drifts the ratio dynamically.",
+      "regime": "Static 50/50 disaggregated RLVR with EAGLE-3 SpecDec and 3x CoT length growth"
+    }
+  ],
+  "verified_metrics": {
+    "h100_70b_s0_ttt_h": 2.45,
+    "h100_70b_s2_ttt_h": 0.47,
+    "h100_70b_s3_ttt_h": 0.30,
+    "h100_70b_s3_speedup_vs_s0": 8.12,
+    "h100_70b_s3_cluster_util": 0.939,
+    "b200_70b_s0_ttt_h": 1.80,
+    "b200_70b_s3_ttt_h": 0.12,
+    "b200_70b_s3_speedup_vs_s0": 14.60,
+    "b200_70b_s3_cluster_util": 0.951,
+    "h100_32b_s3_speedup_vs_s0": 14.48,
+    "h100_32b_s3_cluster_util": 0.956,
+    "b200_32b_s3_speedup_vs_s0": 26.14,
+    "b200_32b_s3_cluster_util": 0.929,
+    "h100_70b_async_p2p_muon_ettr": 0.9973,
+    "h100_70b_sync_pfs_adamw_ettr": 0.9789,
+    "lossless_specdec_max_tvd": 1e-15,
+    "f2_tau6_is_variance_h100_70b": 17.90,
+    "lean4_theorems_proved": 9,
+    "lean4_sorry_count": 0
+  }
+}
