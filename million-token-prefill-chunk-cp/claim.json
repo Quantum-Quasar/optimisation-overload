@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0",
+  "lab": "million-token-prefill-chunk-cp",
+  "audit_section": "Sec 4.1 / Sec 4.2.4",
+  "verify_command": "python3 million-token-prefill-chunk-cp/verify.py",
+  "exactness_contract": "Exact FP64 parity (max abs err = 1.055e-15 < 1e-13) and FP32 parity (5.662e-07 < 1e-6) across all 6 distributed chunked-prefill CP variants (including Pass-KV and Pass-Q Stationary-KV online softmax); exact 1.000000x causal load balance across 512K-4M tokens and 0%-80% prefix cache hit rates; 9 core theorems machine-checked in pure Lean 4.36.0 core (`proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Method 1: `PrefixAware-ZigZag-ChunkCP` (Dynamic Uncached-Suffix 2*CP Micro-Block Zig-Zag Partitioner)",
+      "verdict": "PROMISING",
+      "metric": "Restores exact 1.000000x causal load balance on every chunk across 0%-80% prefix cache hits (vs 1.292x-2.767x for Static Global Zig-Zag and 1.875x-1.984x for Contiguous), achieving 2.69x TTFT speedup over Static Global Zig-Zag at L=1M, CP=8, rho=80% (41.17s vs 110.80s, 70.0% vs 26.0% MFU) and 1.875x-1.984x over Contiguous at rho=0%",
+      "regime": "8x B200 intra-node NVLink 5.0 (900 GB/s uni) or compute-bound multi-node chunks, Llama-3-70B GQA-8 BF16, L in {512K..4M}, rho in {0%..80%}"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Method 2: `Hier2D-PrefixZigZag-ChunkCP` (2D NVLink-Ulysses x IB-PrefixAware-ZigZag Ring + Adaptive Pass-KV/Pass-Q)",
+      "verdict": "PROMISING",
+      "metric": "Slashes IB ring overlap chunk threshold by exact factor U=8 (126,000 -> 15,750 tokens at CP=32), holds 1x KV HBM footprint (21.5 GB/GPU at L=4M, CP=64 vs Ulysses 171.8 GB OOM), and via Adaptive Pass-Q (P/C > 8.125) beats static 2D Pass-KV by 6.02x at L=1M, CP=32, rho=50%, C=2048 (21.55s vs 129.82s, 69.6% vs 11.6% MFU) and beats 1D Ring by 3.82x at L=2M, CP=32, C=32K (114.58s vs 437.56s, 69.9% vs 18.3% MFU)",
+      "regime": "16x-64x B200 multi-node (2-8 nodes, 900 GB/s NVLink 5.0 intra-node, 400G NDR IB inter-node), GQA-8 BF16, L in {512K..4M}, rho in {0%..80%}, C in {512..64K}"
+    },
+    {
+      "id": "C3",
+      "pathway": "Falsified Dead End 1: Contiguous Rank-Splitting under Causal Attention (`Contiguous-ChunkCP`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suffers exact (2 - 1/CP)x causal straggler imbalance (1.875x at CP=8, 1.938x at CP=16, 1.969x at CP=32, 1.984x at CP=64), slowing single-chunk L=1M prefill by 1.875x-1.984x (214.46s vs 114.38s at CP=8; 28.37s vs 14.30s at CP=64) and idling up to 49.6% of GPU compute cycles",
+      "regime": "Uncached causal prefill (rho=0%, large chunk C) across CP in {8, 16, 32, 64} on B200"
+    },
+    {
+      "id": "C4",
+      "pathway": "Falsified Dead End 2: Static Global Zig-Zag Ignoring Cached Prefixes (`Static-Global-ZigZag`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Prefix hits break static 2*CP Zig-Zag symmetry with asymptotic imbalance 1/(1 - rho^2): hits 1.292x-1.323x at rho=50%, 2.214x-2.268x at rho=75% (50% of cluster 100% idle), and 2.691x-2.767x at rho=80% (60% of cluster 100% idle), yielding zero TTFT reduction past rho=50% on compute-bound CP=8 (stuck at 110.80s, collapsing MFU to 26.0%)",
+      "regime": "Prefix-cached long-context serving (rho in {50%, 75%, 80%}), L in {512K..4M}, CP in {8..64}"
+    },
+    {
+      "id": "C5",
+      "pathway": "Falsified Dead End 3: Tiny Chunk Size C <= 512 over CP=32 Saturating Ring Alpha-Latency (`Tiny-Chunk-CP32`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "At L=1M, CP=32, rho=50%, C=512 (q_loc=16 << q*_IB=3,937.5), 1D Pass-KV Ring incurs 20.32s pure alpha-latency and 98.4% exposed IB comm, collapsing MFU to 0.3% (TTFT=5,137.3s vs 21.74s for Hier2D Adaptive Pass-Q, 236.3x slower; C=256 collapses to 0.1% MFU, 40.63s alpha-latency)",
+      "regime": "Multi-node 4x8 B200 (CP=32, 400G IB, alpha=8 us), L=1M, rho=50%, C in {256, 512}"
+    },
+    {
+      "id": "C6",
+      "pathway": "Falsified Dead End 4: Pure Ulysses All-to-All on GQA-8 for CP > H_kv (`Pure-Ulysses-GQA8`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Violates head divisibility whenever CP > H_kv=8, forcing R_rep = ceil(CP/8) KV-head replication (2x/4x/8x at CP=16/32/64) and pinning per-GPU KV HBM at L=4M to 171.8 GB > 152 GB available HBM3e (OOM across all of CP in {16, 32, 64}, whereas Hier2D scales to 85.9 / 43.0 / 21.5 GB with 0 OOM and 70.0% MFU)",
+      "regime": "Llama-3-70B GQA-8 (H_kv=8) BF16 at L=4M across CP in {16, 32, 64} on B200-SXM-192GB"
+    }
+  ],
+  "verified_metrics": {
+    "parity_max_abs_err_fp64": 1.055e-15,
+    "parity_max_abs_err_fp32": 5.662e-07,
+    "q_star_ib_pass_kv_tokens": 3937.5,
+    "q_star_nvl_pass_kv_tokens": 218.75,
+    "k_star_ib_pass_q_tokens": 31992.1875,
+    "pass_q_crossover_p_over_c": 8.125,
+    "prefix_aware_zigzag_imbalance_all_regimes": 1.0,
+    "contiguous_imbalance_cp8_to_cp64": [1.875, 1.9844],
+    "static_zigzag_imbalance_rho_50_75_80_cp32": [1.323, 2.268, 2.756],
+    "prefix_aware_vs_static_zz_speedup_cp8_rho80": 2.6916,
+    "hier2d_vs_1d_ring_speedup_2m_cp32_c32k": 3.8188,
+    "hier2d_adaptive_vs_static_passkv_speedup_1m_cp32_rho50_c2048": 6.0229,
+    "hier2d_vs_1d_tiny_chunk_speedup_1m_cp32_rho50_c512": 236.33,
+    "ulysses_4m_kv_hbm_gb_pinned": 171.8,
+    "hier2d_4m_cp64_kv_hbm_gb": 21.5,
+    "lean4_theorems_proved": 9,
+    "lean4_sorry_count": 0
+  }
+}

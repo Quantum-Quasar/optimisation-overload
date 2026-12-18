@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "graph-transformer-sparse-kernels",
+  "audit_section": "Sec 4.10, 5.2",
+  "verify_command": "python3 graph-transformer-sparse-kernels/verify.py",
+  "exactness_contract": "Exact FP64 parity (< 1e-12; empirically <= 9.24e-14 SpMM and <= 1.33e-15 Fused SDDMM-Softmax-SpMM across all 4 graph topologies), disjoint BSR+CSR edge partition invariant (0 dropped/duplicated edges), 10/10 machine-checked Lean 4.36.0 core theorems (Init-only, 0 sorry, 0 custom axioms), and 10/10 pytest checks PASS",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "HubSplit-BSR-GraphTC (Hub-Aware Community-RCM + Density-Gated 16x8 BSR + Hub-Split CSR Residual)",
+      "verdict": "PROMISING",
+      "metric": "Exact FP64 parity (<=9.24e-14); raises 16x8 BSR block density from 1.07-1.11% to 28.57% (power-law, 72.3% edge cov), 45.92% (citation SBM, 87.5% cov), and 60.37% (3D molecular, 99.9% cov); L2 gather hit rate jumps 6.7%->81.7% (5.11x HBM gather cut), 2.7%->86.1% (7.01x), and 2.4%->94.8% (18.71x); H100/B200 SpMM roofline speedup 27.34x (power-law), 10.86x (citation), 14.32x (3D molecular); million-node hub warp efficiency 20.2%->97.5% (4.84x makespan reduction)",
+      "regime": "Power-law community, modular citation, and 3D molecular radius graphs (N=4K empirical + N=10^5..10^7 scaling) on H100-SXM5 / B200-SXM; gracefully falls back to 0% BSR (0.98x parity, zero blowup) on structureless Erdos-Renyi graphs"
+    },
+    {
+      "id": "C2",
+      "pathway": "Fused-GraphTC-Attn (Tile-Fused 16x8 BSR SDDMM + Online Row-Max Softmax + SpMM + LogSumExp Hub Merge)",
+      "verdict": "PROMISING",
+      "metric": "Exact FP64 parity (<=1.33e-15) with unfused SDDMM->Softmax->SpMM; eliminates 100% of intermediate O(E) edge-logit HBM traffic (4*E*H*4B saved) for 2.90x-3.47x total attention HBM reduction across all 4 graph topologies",
+      "regime": "Graph Transformer sparse multi-head attention layers (H=8, D=128) on H100-SXM5 / B200-SXM"
+    },
+    {
+      "id": "C3",
+      "pathway": "Naive 16x8 BSR on Randomly Ordered Power-Law / Molecular Graphs",
+      "verdict": "NOT_PROMISING",
+      "metric": "Block density collapses to 1.07%-1.23%, inflating storage and Tensor Core FLOPs by 81.0x-93.6x (>98.7% wasted on zeros); H100 SpMM roofline slows to 0.18x-0.22x vs raw CSR on citation/molecular/ER graphs (0.99x on power-law)",
+      "regime": "Unreordered sparse graphs without Hub-Aware Community-RCM and without a hardware density gate (rho* = 6.77% H100 / 4.00% B200)"
+    },
+    {
+      "id": "C4",
+      "pathway": "Raw Row-per-Warp CSR SpMM on Power-Law Graphs",
+      "verdict": "NOT_PROMISING",
+      "metric": "Warp efficiency collapses to 6.7% on 4K power-law hubs (d_max=1035) and 20.2% on million-node hubs (N=1M, d_max=10^4, 4.84x makespan stall vs HubSplit), compounded by 2.4%-6.7% L2 cache hit rates on random neighbor gathers",
+      "regime": "Scale-free / power-law graphs where d_max >> avg_degree without hub-splitting or locality reordering"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dense O(N^2) Self-Attention Matrix Materialization",
+      "verdict": "NOT_PROMISING",
+      "metric": "At H=8 heads (FP16 logits + softmax = 4B/entry), memory hits 32.0 GiB at N=32,768 and 128.0 GiB at N=65,536 (hard OOM on 80 GB H100-SXM5), reaching 29.8 TB at N=1M vs 1.22 GB for HubSplit-BSR-GraphTC (24,390x separation)",
+      "regime": "Graph Transformers with N >= 32K nodes (hard H100 OOM at N >= 64K)"
+    },
+    {
+      "id": "C6",
+      "pathway": "Unsorted COO Edge-Parallel Atomics SpMM",
+      "verdict": "NOT_PROMISING",
+      "metric": "Global-memory atomicAdd serialization factor reaches 20.9x on power-law hubs (d_max=1035, avg_d=18.2), with 0.81x-0.86x H100 slowdown vs raw CSR on uniform-degree graphs and poor L2 gather locality",
+      "regime": "Unsorted edge-list COO SpMM kernels without row-segmented reduction or hub-splitting"
+    }
+  ]
+}

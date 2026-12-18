@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "formal-lean4-tactic-search-ttc",
+  "audit_section": "Sec 4.4.6",
+  "verify_command": "python3 formal-lean4-tactic-search-ttc/verify.py",
+  "exactness_contract": "Exact discrete Subgoal-LogConcave-Allocator optimality gap 0.00e+00 vs brute-force integer enumeration (alloc=[5,8,11]); exact analytical roofline GPU utilization parity (<1e-12); 12 pure Lean 4.36.0 core theorems/lemmas across 6 pillars in proofs.lean (Init only, 0 Mathlib, 0 sorry, 0 custom axioms, verified via /usr/bin/lean) machine-checking whole-proof vs step-level exponential separation, diamond DAG 2^r blowup, sync <15% GPU starvation & async W*=119 saturation threshold, subgoal decomposition multiplicative speedup (b^d1 + b^d2 < b^(d1+d2)), depth-compounding RAG recall lift, and greedy marginal-gain swap invariance.",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: AsyncProof-PUCT-RAG (Double-Buffered Async CPU/GPU Pipelined PUCT + Canonical Transposition Table + Hybrid Dense/Sparse+TypeHead Premise RAG)",
+      "verdict": "PROMISING",
+      "metric": "Achieves 100.0% weighted Pass@Budget across Easy/Medium/Hard/Competition tiers (2.494 Pass/GPU-sec, 11.15x vs Strong Baseline Sync-Batched-Dense at 35.0% / 0.224 Pass/GPU-sec), 92.1% Competition GPU utilization (100% steady-state saturation at W*=119 Lean CPU workers for B=32), and lifts Mathlib4-scale Premise Recall@16 from 74.5% (Dense) and 77.0% (Sparse-BM25) to 100.0% (MRR 0.988, 3.5 ms).",
+      "regime": "1x H100-SXM5 FP8 8B tactic LLM (t0=18ms, alpha=0.45ms/tactic, B=32) + W=128 Lean 4 CPU kernel workers (t_ver=120ms heavy-tailed), 120K-lemma premise library, 1.8s wall-clock GPU budget, Easy (d=3) to Competition-Hard (d=14) proof DAGs"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: Subgoal-LogConcave-Allocator (Conjunctive AND-Tree Subgoal Decomposition + Exact Discrete Marginal-Gain TTC Allocator)",
+      "verdict": "PROMISING",
+      "metric": "Exact 0.00e+00 optimality gap vs brute-force integer enumeration ([5,8,11] vs [5,8,11]), lifting heterogeneous 3-subgoal joint solve probability by +3.99pp (+17.3% relative) over uniform [8,8,8]; composed with AsyncProof-PUCT-RAG achieves 100.0% portfolio Pass@Budget at 2.665 Pass/GPU-sec (11.91x vs Strong Baseline), 2.08x faster wall time on Medium (0.247s vs 0.512s monolithic), and 22.1% fewer unique states on Competition (479.4 vs 615.3), with machine-checked b^d1 + b^d2 < b^(d1+d2) (>3,880x worst-case reduction at b=6, 5+5).",
+      "regime": "Decomposable multi-subgoal theorems (have / constructor / induction splits: 3+3, 5+5, 4+5+5) with heterogeneous subgoal solve-rate curves P_i(b_i) = 1 - exp(-mu_i * b_i * q)"
+    },
+    {
+      "id": "C3",
+      "pathway": "Dead End 1: Synchronous 1-Tactic GPU->Lean-CPU Round-Trip (`dead_end_1_sync_1tactic`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Starves H100 GPU utilization to 13.33% (<15% threshold; machine-checked <14% in proofs.lean), collapsing Pass@Budget to 0.0% on Medium, Hard, and Competition (35.0% portfolio, 0.258 Pass/GPU-sec, 10.32x worse than AsyncProof-PUCT-RAG+Subgoal).",
+      "regime": "Breaks whenever CPU Lean-kernel verification latency t_ver > 6 * T_gpu(1) (here 120ms vs 18.45ms) and GPU decodes B=1 synchronously below batch ridge B*=40"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End 2: Flat Whole-Proof Best-of-N Sampling (`dead_end_2_flat_best_of_n`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Open-loop whole-proof success decays exponentially as p^d, collapsing Competition (d=14, p^14=2.98e-4) to 8.33% empirical Pass@Budget and 3.75% analytical Pass@128 (and 53.99% analytical Pass@128 on Hard d=10), versus 100.0% for step-level AsyncProof-PUCT-RAG.",
+      "regime": "Breaks exponentially on deep multi-step formal proofs d >= 8 where per-step accuracy p < 0.70 (machine-checked >9x separation at d=10 and >130x at d=14)"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End 3: Proof Tree Search Without Canonical Transposition Deduplication (`dead_end_3_no_transposition`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Collapses Competition (d=14, r=6 diamonds) Pass@Budget to 0.0% with 2.65x unique state blowup vs monolithic dedup (1629.3 vs 615.3 states; 3.40x vs 479.4 subgoal-decomposed) and 1.90x slower Hard wall time (0.735s vs 0.386s).",
+      "regime": "Breaks whenever commutative Lean 4 rewrites create r >= 3 diamond layers (machine-checked 2r + 1 < 2^r for all r >= 3; >4.9x path blowup at r=6, >15x at r=8)"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End 4: Uncalibrated PUCT Exploration Constant c_puct -> 0 or c_puct -> inf (`dead_end_4a_puct_greedy_001`, `dead_end_4b_puct_uniform_50`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Exhibits severe U-shaped collapse on Competition (d=14): c_puct=0.01 locks into high-prior deceptive traps (0.0% Pass on Medium/Hard/Competition, 1621 trap expansions, 35.0% portfolio), while c_puct=50.0 degenerates to BFS width starvation (0.0% on Competition, 2.20x slower on Hard: 0.847s vs 0.386s), whereas calibrated c_puct=1.5 achieves 100.0%.",
+      "regime": "Breaks whenever c_puct <= 0.05 in proofs with high-prior deceptive trap subtrees or c_puct >= 5.0 in deep branching proofs d >= 10"
+    }
+  ]
+}

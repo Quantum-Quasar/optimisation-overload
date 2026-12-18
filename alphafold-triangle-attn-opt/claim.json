@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "lab": "alphafold-triangle-attn-opt",
+  "audit_section": "Sec 9.6",
+  "verify_command": "python3 alphafold-triangle-attn-opt/verify.py",
+  "exactness_contract": "Exact FP64 numerical parity (< 1e-13 max abs error, empirically <= 2.22e-15 across standard and +/-12-sigma adversarial outlier inputs) for Starting/Ending Triangle Attention, Outgoing/Incoming Triangle Multiplicative Update, and Chunked OuterProductMean; 8 core theorems machine-checked in pure Lean 4.36.0 core (`alphafold-triangle-attn-opt/proofs.lean`, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm: FlashTri-DP-Chunk (Online-Softmax + Axial Bias Broadcast + Fused SMEM Tile-Transpose)",
+      "verdict": "PROMISING",
+      "metric": "Eliminates O(N^3) memory (O(N^3) -> O(N^2)): fits N=5120 in 26.35 GB on H100-80GB (vs 8,642.62 GB naive), cuts ending-node HBM traffic 17.48x (10,791 -> 617 GB) and lifts arithmetic intensity 17.48x (6.77 -> 118.26 FLOP/B), reaching 364.48 TFLOPS on H100 (76.6x vs naive, 4.38x vs un-transposed FlashTri) and 870.40 TFLOPS on B200 with exact FP64 parity (< 1e-13)",
+      "regime": "AlphaFold3 / Pairformer scale (N in {512..5120}, c_z=128, H=4, d=32) on H100-SXM5-80GB and B200-SXM-192GB"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm: FusedTriMul-InPlace + Chunked OuterProductMean",
+      "verdict": "PROMISING",
+      "metric": "Cuts Triangle Multiplicative Update HBM traffic exact 3.50x (14 -> 4 N^2 c accesses) and peak activation memory 3.33x (67.11 -> 20.13 GB at N=5120); row-chunked OuterProductMean (B_i=80) cuts peak intermediate memory 64x (53.69 -> 0.84 GB, total 53.77 -> 0.92 GB) with exact FP64 parity (< 1e-13)",
+      "regime": "Pairformer Outgoing/Incoming TriMul (c_z=c=128) & OuterProductMean (S=128, c_p=32) at N=2048..5120"
+    },
+    {
+      "id": "C3",
+      "pathway": "Novel Algorithm: DP-Optimal 2D Dynamic Axial Parallelism (DAP-2D, P = P_r x P_c)",
+      "verdict": "PROMISING",
+      "metric": "Strictly cuts TriMul communication volume by exact (sqrt(P)+1)/2 on square meshes (1.5x at P=4, 2.5x at P=16, 4.5x at P=64) and eliminates global All-to-All transposes; at N=4096 on H100, cuts total block comm 2.66x at P=16 (4x4, 1.84x faster: 29.34 -> 15.99 ms) and 4.57x at P=64 (8x8, 2.77x faster: 19.35 -> 6.98 ms)",
+      "regime": "Multi-GPU Pairformer training/inference across P in {4, 8, 9, 16, 32, 64} H100/B200 NVLink GPUs"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: Materializing Full [H, N, N, N] Triangle Attention Logits",
+      "verdict": "NOT_PROMISING",
+      "metric": "OOMs 80 GB H100 in training at N=1024 (82.35 GB > 80 GB); at N=5120, even a single FP32 [4, 5120, 5120, 5120] tensor requires 2,147.48 GB (26.8x H100 HBM; 8,642.62 GB total autograd)",
+      "regime": "Standard PyTorch/JAX materialized Triangle Self-Attention on 80 GB H100 / 192 GB B200"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: Naive Column-Major Ending-Node Triangle Attention Without Fused Tile-Transpose",
+      "verdict": "NOT_PROMISING",
+      "metric": "Strided column reads (stride N*c_z*2 >= 512 KB at N >= 2048) collapse effective HBM bandwidth 3.83x (N=1024..3072) to 4.38x (N=4096..5120: 3.08 -> 0.70 TB/s), dragging FlashTri ending-node throughput down from 364.48 to 83.20 TFLOPS on H100",
+      "regime": "Ending-node (column-wise) Triangle Attention on row-major Z[N, N, c_z] at N >= 1024"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: Unchunked Pairformer LayerNorm + TriMul + OuterProductMean",
+      "verdict": "NOT_PROMISING",
+      "metric": "Even with FlashTri enabled, unchunked TriMul (67.11 GB) + unchunked OPM (53.77 GB) blows up combined activation memory to 120.88 GB at N=5120, OOMing 80 GB H100",
+      "regime": "AlphaFold3 / Pairformer N >= 4096 without fused in-place TriMul and row-chunked OPM"
+    },
+    {
+      "id": "C7",
+      "pathway": "Dead End D4: 1D-Only Axial Parallelism (DAP-1D) Past P >= 8 GPUs",
+      "verdict": "NOT_PROMISING",
+      "metric": "Per-GPU TriMul AllGather stays O(N^2 c) independent of P (~8.56 GB/block at N=4096), driving comm-to-comp ratio past 1.0 (0.82 at P=8, 1.67 at P=16, 6.75 at P=64) and stalling strong scaling",
+      "regime": "Multi-GPU Pairformer strong scaling at P >= 8 GPUs (N=2048..4096)"
+    }
+  ]
+}
