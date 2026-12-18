@@ -1,0 +1,7 @@
+build/
+*.o
+*.so
+tmac_bench
+test_tmac
+__pycache__/
+*.pyc

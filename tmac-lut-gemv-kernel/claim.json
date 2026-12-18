@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "lab": "tmac-lut-gemv-kernel",
+  "audit_sections": [
+    "Section 5.2"
+  ],
+  "date_verified": "2026-12-18",
+  "verification_command": "python3 verify.py",
+  "verification_commands": [
+    "python3 verify.py",
+    "python3 roofline_analysis.py"
+  ],
+  "hardware_or_sim_regime": "Intel Xeon Platinum 8481C (1-core AVX-512BW + FMA + AVX-512 VNNI, L1d=48 KiB, L2=2 MiB, L3=105 MiB) + analytical roofline for Xeon AMX-INT8 and NVIDIA H100 SXM5",
+  "exactness_contract": "20/20 LLM shape-format parity cases PASS (M,K in {2048, 4096, 8192, 11008} x {1bit, ternary_1.58b, int2, int4}): 0 exact integer error for Split-Byte INT16 T-MAC LUT and 2D-tiled VNNI GEMM, max_abs_err_vs_fp32 <= 8.583e-6 (< 1e-4), Dequant-FMA max_err = 0.0",
+  "verified_claims": {
+    "parity_cases_passed": 20,
+    "tmac_exact_int_err": 0,
+    "tmac_max_abs_err_vs_fp32": 8.583e-06,
+    "b1_4096x4096_1bit_speedup_vs_deq_fma": 13.17,
+    "b1_4096x4096_1bit_speedup_vs_fp32_simd": 40.63,
+    "b1_4096x4096_ternary_158b_speedup_vs_deq_fma": 5.82,
+    "b1_4096x4096_ternary_158b_speedup_vs_fp32_simd": 19.03,
+    "b1_4096x4096_int2_speedup_vs_deq_fma": 5.77,
+    "b1_4096x4096_int4_speedup_vs_deq_fma": 3.28,
+    "b1_11008x4096_1bit_speedup_vs_fp32_simd": 54.43,
+    "b1_11008x4096_ternary_lut_build_overhead_pct": 1.71,
+    "l1d_48kib_max_batch_k4096_split_i16": 1,
+    "l1d_48kib_max_batch_k4096_fast_i8": 3,
+    "measured_int4_vnni_crossover_B": 32,
+    "measured_int4_b32_vnni_speedup_over_tmac": 1.35,
+    "measured_int4_b64_vnni_speedup_over_tmac": 1.78,
+    "analytical_amx_int8_crossover_B_star": 2,
+    "analytical_h100_tc_int8_crossover_B_star_range": [
+      2,
+      3
+    ],
+    "dead_end_naive_rowmajor_lut_slowdown": 15.22,
+    "dead_end_8bit_256entry_lut_slowdown_vs_vnni": 67.29,
+    "dead_end_base3_5trit_unpack_fma_slowdown": 51.25,
+    "dead_end_base3_243entry_lut_slowdown": 10.13
+  }
+}

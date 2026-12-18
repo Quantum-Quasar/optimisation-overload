@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "lab": "structured-linear-monarch",
+  "audit_sections": [
+    "Section 5.1"
+  ],
+  "date_verified": "2026-12-18",
+  "verification_command": "python3 verify.py",
+  "verification_commands": [
+    "python3 verify.py",
+    "python3 -m pytest -q tests"
+  ],
+  "hardware_or_sim_regime": "CPU/NumPy FP64/FP32/FP16/BF16 operator & Winograd simulator + analytical H100-SXM5 (989 TFLOP/s, 3.35 TB/s) & B200-SXM (2250 TFLOP/s, 8.0 TB/s) Tensor Core roofline model",
+  "exactness_contract": "FP64 algebraic parity < 1e-12 across Monarch (b in {sqrt(N), 64, 128}), exact Block-SVD recovery, Butterfly/Kaleidoscope/WHT, Kronecker/Van Loan recovery, and Winograd F(2x2/4x4/6x6, 3x3); 9/9 pytest checks PASS",
+  "verified_claims": {
+    "monarch_fp64_max_abs_err": 6.22e-15,
+    "monarch_block_svd_exact_recovery_rel_err": 4.32e-16,
+    "monarch_posthoc_dense_gaussian_rel_fro_err_n256": 0.8865,
+    "kronecker_posthoc_random_orthogonal_rel_fro_err_n256": 0.9924,
+    "low_rank_identity_rel_fro_err_n256_r16": 0.9682,
+    "winograd_f2x2_fp64_max_abs_err": 1.44e-15,
+    "winograd_f2x2_bf16_rel_l2_err": 0.0068,
+    "winograd_f4x4_bf16_rel_l2_err": 0.0287,
+    "winograd_f6x6_opt_bf16_rel_l2_err": 0.0519,
+    "winograd_f6x6_int_fp16_rel_l2_err": 0.4058,
+    "winograd_f6x6_int_bf16_rel_l2_err": 3.5490,
+    "h100_asymptotic_crossover_N_sram_fused": 501.9,
+    "h100_asymptotic_crossover_N_unfused": 1003.8,
+    "h100_b1_unfused_crossover_N": 2688,
+    "b200_b1_unfused_crossover_N": 3840,
+    "h100_n4096_b1024_monarch_sram_fused_speedup": 4.81,
+    "h100_n4096_b1024_monarch_unfused_speedup": 2.45,
+    "h100_n16384_b1024_monarch_sram_fused_speedup": 24.80,
+    "h100_n8192_b1024_butterfly_unfused_speedup": 0.92,
+    "b200_n8192_b1024_butterfly_unfused_speedup": 0.75
+  }
+}

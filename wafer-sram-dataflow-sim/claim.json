@@ -1,0 +1,63 @@
+{
+  "problem_slug": "wafer-sram-dataflow-sim",
+  "title": "Wafer-Scale & SRAM-First (Cerebras WSE-3, Groq LPU) vs. HBM3e GPU (H100, B200) Dataflow & TCO Simulator",
+  "audit_sections": ["Section 5.3", "Section 5.3.1"],
+  "date": "2026-12-18",
+  "verification_command": "python3 wafer-sram-dataflow-sim/verify.py && pytest -q wafer-sram-dataflow-sim/tests/",
+  "regime": {
+    "hardware_profiles": [
+      "H100-SXM5 (80 GB HBM3 @ 3.35 TB/s, 989 FP16 / 1979 FP8 TFLOP/s, 700W TDP / 1.275 kW rack-amortized)",
+      "B200-SXM (192 GB HBM3e @ 8.0 TB/s, 2250 FP16 / 4500 FP8 / 9000 FP4 TFLOP/s, 1000W TDP / 1.67 kW rack-amortized)",
+      "Groq-LPU (230 MB SRAM @ 80 TB/s, 188 FP16 / 750 FP8 TFLOP/s, 285W TDP / 0.36 kW rack-amortized, 640 GB/s C2C fabric)",
+      "Cerebras-WSE3-Pinned (44 GB on-wafer SRAM @ 21 PB/s, 15625 FP16 / 31250 FP8 dense TFLOP/s, 26 kW system, multi-wafer pinned)",
+      "Cerebras-WSE3-MemoryX (single-wafer + 1.2 TB/s off-wafer MemoryX weight streaming; stress-tested down to 200 GB/s DDR5 and 64 GB/s PCIe Gen5)"
+    ],
+    "models": ["Llama-3-8B", "Llama-3-70B", "Llama-3-405B"],
+    "grid": {
+      "batch_sizes": [1, 4, 16, 64, 256],
+      "context_lengths": [1024, 8192, 32768, 131072]
+    },
+    "exactness": "Exact analytical roofline + deterministic collective/pipeline communication + closed-form SRAM capacity wall (zero stochasticity)"
+  },
+  "verified_metrics": {
+    "h100_fp8_ridge_point": 590.75,
+    "b200_fp8_ridge_point": 562.5,
+    "b200_fp4_ridge_point": 1125.0,
+    "groq_fp8_ridge_point": 9.38,
+    "wse3_fp8_ridge_point": 1.49,
+    "groq_to_b200_capex_per_gb_ratio": 371.0,
+    "wse3_to_b200_capex_per_gb_ratio": 193.9,
+    "llama3_70b_b1_1k_h100_tp2_tok_s": 73.1,
+    "llama3_70b_b1_1k_b200_1gpu_tok_s": 90.5,
+    "llama3_70b_b1_1k_b200_tp8_tpot_ms": 2.59,
+    "llama3_70b_b1_1k_b200_fp4_1gpu_tok_s": 177.9,
+    "llama3_70b_b1_1k_b200_fp4_tp4_tok_s": 452.6,
+    "llama3_70b_b1_1k_groq_tok_s": 500.7,
+    "llama3_70b_b1_1k_groq_chips": 385,
+    "llama3_70b_b1_1k_wse3_pinned_tok_s": 2486.2,
+    "llama3_70b_b1_1k_wse3_pinned_wafers": 3,
+    "groq_576_pod_70b_bmax_32k": 6,
+    "groq_576_pod_70b_bmax_128k": 1,
+    "groq_576_pod_70b_lmax_b1": 216249,
+    "groq_70b_b32_32k_chips": 1318,
+    "groq_70b_b64_32k_chips": 2251,
+    "groq_70b_b64_128k_chips": 7853,
+    "groq_vs_b200_70b_b64_32k_cost_ratio_x": 86.2,
+    "b200_vs_groq_70b_b64_32k_tok_s_per_kw_ratio_x": 43.8,
+    "wse3_memx_1200_b1_tpot_ms": 59.27,
+    "wse3_memx_1200_b1_slowdown_vs_pinned_x": 147.4,
+    "wse3_pcie5_64_b1_tpot_ms": 1102.88,
+    "wse3_pcie5_64_b1_slowdown_vs_pinned_x": 2741.9,
+    "crossover_bstar_h100_vs_wse3_kw_70b_1k": 34,
+    "crossover_bstar_h100_vs_wse3_kw_405b_1k": 17,
+    "crossover_bstar_h100_vs_wse3_kw_405b_32k": 7,
+    "crossover_lstar_h100_vs_wse3_kw_405b_b8": 8192,
+    "crossover_bstar_b200_vs_sram_cost_70b": 1
+  },
+  "pareto_dominance_claims": [
+    "SRAM-first architectures (Cerebras WSE-3 Pinned, Groq LPU) and HBM3e GPUs (B200 SXM) occupy disjoint ends of the (TPOT, $/1M tokens) Pareto frontier on Llama-3-70B FP8: WSE-3 Pinned anchors the sub-millisecond ultra-low-latency end (0.40 ms / 2,486 tok/s/user) while B200 SXM anchors the throughput-per-dollar end ($0.20/1M tok at B=64, L=1K).",
+    "Without a strict sub-2.5 ms TPOT SLO, B200 SXM surpasses both Groq LPU and Cerebras WSE-3 Pinned in $/1M tokens at B*=1 across Llama-3-8B/70B/405B due to a 194x-371x CapEx-per-GB advantage ($234/GB vs. $45.5K-$87.0K/GB).",
+    "Against H100 SXM5 in energy efficiency (tok/s/kW), Cerebras WSE-3 Pinned wins at low batch sizes until exact crossovers B*=34 (70B, L=1K), B*=17 (405B, L=1K), B*=7 (405B, L=32K), and L*=8192 (405B, B=8).",
+    "SRAM-only clusters hit a hard KV capacity wall at long context: a fixed 576-chip Groq pod caps Llama-3-70B FP8 at B_max(32K)=6 and B_max(128K)=1; elastic scaling to B=64, L=32K requires 2,251 chips (86.2x costlier and 43.8x less kW-efficient than 4x B200)."
+  ]
+}

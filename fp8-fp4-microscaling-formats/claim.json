@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0",
+  "lab": "fp8-fp4-microscaling-formats",
+  "audit_sections": [
+    "Section 4.5",
+    "Section 5.2",
+    "Section 5.2.1"
+  ],
+  "date_verified": "2026-12-18",
+  "verification_command": "python3 verify.py && python3 -m pytest -q",
+  "verification_commands": [
+    "python3 verify.py",
+    "python3 -m pytest -q"
+  ],
+  "hardware_or_sim_regime": "Exact bit-level CPU/NumPy IEEE/OCP format simulator (FP4 E2M1, FP6 E3M2/E2M3, FP8 E4M3FN/E5M2, E8M0) across 128x1024 (131,072-element) Gaussian, Laplace, Student-t (nu=3), +/-12sigma channel-outlier LLM tensors, LLM weights, and 7-decade wide-dynamic-range backward gradients",
+  "exactness_contract": "0 bit-level round-trip mismatches across all 901 finite codes (16 FP4 E2M1 + 64 FP6 E3M2 + 64 FP6 E2M3 + 254 FP8 E4M3 + 248 FP8 E5M2 + 255 E8M0); exact IEEE/OCP RTNE tie-to-even midpoints & special values (Inf/NaN); Rademacher-FWHT orthogonality & GEMM invariance max_err < 1e-12",
+  "verified_claims": {
+    "exhaustive_bit_roundtrip_mismatches": 0,
+    "exhaustive_finite_codes_verified": 901,
+    "analytical_e8m0_uniform_ceil_waste_db": 3.3527,
+    "nvfp4_vs_mxfp4_scale_gain_gaussian_b32_db": 1.1208,
+    "nvfp4_vs_mxfp4_scale_gain_laplace_b32_db": 2.1899,
+    "nvfp4_vs_mxfp4_scale_gain_student_t_b32_db": 3.2693,
+    "nvfp4_vs_mxfp4_scale_gain_outlier_12s_b32_db": 3.9899,
+    "nvfp4_vs_mxfp4_block_size_gain_e4m3_outlier_12s_db": 2.3063,
+    "nvfp4_vs_mxfp4_total_gain_gaussian_db": 1.7099,
+    "nvfp4_vs_mxfp4_total_gain_student_t_db": 4.7445,
+    "nvfp4_vs_mxfp4_total_gain_outlier_12s_db": 6.2962,
+    "mxfp4_b32_phase_ripple_db": 0.2744,
+    "nvfp4_b32_phase_ripple_db": 0.0,
+    "mxfp4_b32_raw_outlier_12s_sqnr_db": 14.3926,
+    "mxfp4_hadamard32_gain_outlier_12s_db": 4.8492,
+    "mxfp4_b32_raw_outlier_12s_gemm_rel_frob": 0.219933,
+    "mxfp4_b32_had32_outlier_12s_gemm_rel_frob": 0.155887,
+    "nvfp4_b16_raw_outlier_12s_gemm_rel_frob": 0.130351,
+    "mxfp6_e2m3_b32_gaussian_sqnr_db": 30.9238,
+    "mxfp6_e2m3_b32_gaussian_sqnr_per_bit": 4.9478,
+    "mxfp6_e3m2_b32_vs_mxfp8_e5m2_b32_gaussian_sqnr_db": 25.5682,
+    "dead_end_mxfp4_b8_eff_bits": 5.0,
+    "dead_end_mxfp4_b8_gaussian_sqnr_db": 19.139,
+    "dead_end_mxfp4_b8_gaussian_sqnr_per_bit": 3.8278,
+    "nvfp4_b16_eff_bits": 4.500244,
+    "nvfp4_b16_gaussian_sqnr_db": 20.4285,
+    "nvfp4_b16_gaussian_sqnr_per_bit": 4.5394,
+    "dead_end_fp8_e4m3_tensor_grad_underflow_rate": 0.353851,
+    "dead_end_fp8_e4m3_tensor_small_row_uf_rate": 0.633294,
+    "fp8_e5m2_tensor_grad_underflow_rate": 7.6e-05,
+    "mxfp8_e4m3_b32_grad_underflow_rate": 0.0,
+    "dead_end_nvfp4_b16_wide_grad_underflow_rate": 0.305656,
+    "dead_end_nvfp4_b16_wide_grad_small_row_uf_rate": 0.496286
+  }
+}
