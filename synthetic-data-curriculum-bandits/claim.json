@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "lab": "synthetic-data-curriculum-bandits",
+  "audit_section": "Sec 4.7",
+  "verify_command": "python3 synthetic-data-curriculum-bandits/verify.py",
+  "exactness_contract": "Exact FP64 additive-noise invariance (<1e-13), exact simplex probability conservation (<1e-14), exact 0.0000 nats forgetting drift whenever p_k >= p_crit, exact closed-form real-anchor steady-state variance parity (<1e-12), and 11 theorems machine-checked in pure Lean 4.36.0 core (proofs.lean, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 2: `Progress-D-UCB-AdaptiveFloor` (Discounted UCB on Reducible Progress + Cumulative-Progress-Gated Adaptive Floor)",
+      "verdict": "PROMISING",
+      "metric": "0.0725 nats final eval reducible loss (0.0675 reasoning loss), 1.41x compute speedup vs Static-Uniform (0.2032) and 1.17x vs hindsight Static-RegMix-Oracle (0.1182), 0.62% noise waste (7.3x lower than uniform-floor EXP3), and 3-step adaptation lag (0.1187 eval loss, 0.0000 forgetting) under abrupt mid-training phase shift",
+      "regime": "K=6 non-stationary curriculum (3 prerequisite-gated phases + high-entropy noise distractor E=3.80), T=450 (smooth) / T=400 (abrupt shift at t=220), p_crit=0.04, p_min=0.045, p_probe=0.004, tau_learned=0.04, seed=42"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 1: `LearnProgress-EXP3-Floor` (Discounted Non-Stationary Reducible-Progress EXP3 + Uniform Anti-Forgetting Floor + Real-Data Anchor)",
+      "verdict": "PROMISING",
+      "metric": "0.0809 nats eval reducible loss (0.0760 reasoning loss), 1.37x compute speedup vs Static-Uniform and 1.13x vs Static-RegMix-Oracle, exact 0.0000 nats max forgetting across both clean and noisy (obs_noise=0.002) telemetry, 11-step adaptation lag (0.1461 eval loss) on abrupt shift, and 0.7537 g=20 variance with 25% real-data anchor (exact steady floor 0.7536 vs 0.0994 unanchored)",
+      "regime": "K=6 non-stationary curriculum, gamma=0.93, eta=1.60, p_min=0.045 >= p_crit=0.04, alpha_real=0.25 (rho=0.891), clean and noisy (std=0.002) loss telemetry, seed=42"
+    },
+    {
+      "id": "C3",
+      "pathway": "Hindsight `Static-RegMix-Oracle` (Best Fixed Simplex Mixture over Full Horizon T)",
+      "verdict": "MIXED",
+      "metric": "0.1182 nats eval reducible loss (0.1714 reasoning loss), 1.21x speedup vs Static-Uniform (0.2032) with 0.0000 forgetting and 0.10% noise waste, but strictly dominated by online discounted curricula (1.13x-1.17x slower than LearnProgress-EXP3-Floor and Progress-D-UCB-AdaptiveFloor) because no single fixed vector can track shifting phases",
+      "regime": "K=6 non-stationary 3-phase curriculum, T=450, hindsight full-horizon static optimization, seed=42"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End 1: Raw-Loss-Maximizing Bandit (`RawLoss-EXP3` without Reducible-Progress Differencing)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Permanently trapped in unlearnable noisy_distractor (E=3.80), wasting 90.72% of total compute on noise and collapsing to 2.3818 nats eval reducible loss (0.02x efficiency vs Static-Uniform)",
+      "regime": "K=6 curriculum containing high-entropy unlearnable distractor E_noise=3.80 > E_learn + R_learn, T=450, seed=42"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End 2: Unfloored Reducible-Progress EXP3 (`p_min = 0`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Drives mastered foundation domains (web_syntax, world_knowledge) to 0.0% weight, triggering 2.4923 nats catastrophic forgetting (1.6674 nats under obs_noise=0.002) that re-locks prerequisite gates and collapses eval loss to 1.9763 nats (0.15x vs Static-Uniform)",
+      "regime": "K=6 curriculum with replay forgetting threshold p_crit=0.04 and unfloored bandit p_min=0.0, T=450, seed=42"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End 3: Static Early-Phase Proxy RegMix (`Static-RegMix-Early`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Allocates 78.7% static weight to early web_syntax + world_knowledge and starves math_reasoning and long_context to 0.1% each, leaving late reasoning loss at 2.4389 nats and eval loss at 0.9946 nats (0.49x vs Static-Uniform, 0.42x vs Static-RegMix-Oracle)",
+      "regime": "Static mixture fitted on early-phase proxy horizon (T_proxy=75) and frozen for full T=450 run, seed=42"
+    },
+    {
+      "id": "C7",
+      "pathway": "Dead End 4: Zero-Discount Stationary EXP3 (`gamma = 1.0`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suffers severe phase-transition inertia under abrupt mid-training synthetic unlock (t=220): 180-step adaptation lag (never crosses 50% post-shift reasoning weight; stuck at 9.0% floor), leaving post-shift reasoning loss at 1.6006 nats (19.1x worse than D-UCB 0.0840) and eval loss at 0.7001 nats (2.03x worse than Static-Uniform 0.3453)",
+      "regime": "Abrupt mid-training phase-shift curriculum (T=400, shift_at=220), zero-discount gamma=1.0, p_min=0.045, seed=42"
+    }
+  ]
+}

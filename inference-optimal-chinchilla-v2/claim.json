@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "lab": "inference-optimal-chinchilla-v2",
+  "audit_section": "Sec 4.7.2",
+  "verify_command": "python3 inference-optimal-chinchilla-v2/verify.py",
+  "exactness_contract": "Exact Geometric Program (GP) KKT optimality via 1D convex reduction (max KKT residual 9.02e-9 across all b in {2,3,4,6,8,16} and I_inf in [1e12, 1e15]; <1e-11 on non-asymptotic regimes; <1e-12 exact Chinchilla recovery at I_inf=0); exact USD/kWh/FLOPs (N*, D*) unit invariance (<1e-10); 9 pure Lean 4.36.0 core theorems in proofs.lean (0 sorry, 0 custom axioms) machine-checking log-space AM-GM convexity, demand crossover I*, 3x-8x+ Chinchilla waste, quantization-overtraining monotonicity, 4x/bit & 16x (4b vs 2b) penalty scaling, iso-byte 4-bit dominance over 2-bit PTQ, iso-loss 4-bit vs 8-bit Chinchilla dominance, KV-cache small-N strengthening, and MoE HBM capacity trade-off.",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: QuantAware-LifeOpt-Scale (Exact Log-Space GP Solver & Closed-Form Quantization/KV-Aware KKT Law)",
+      "verdict": "PROMISING",
+      "metric": "Reduces 2D joint pre-training + lifetime inference optimization to a strictly convex 1D root-finding problem with max KKT residual 9.02e-9 (<1e-11 away from vertical asymptote) and <1e-10 invariance across USD, Energy (kWh), and FLOPs; beats 8-bit Chinchilla (D/N=20) by 6.75x dense (6-bit QAT: $15.92M vs $107.40M) at I_inf=1e14 and 9.46x dense (8-bit QAT: $112.83M vs $1,067.44M) at I_inf=1e15, while proving exact quantization reversal where 4-bit PTQ flips optimal N* up 7.11x vs 8-bit at 1e15 tokens (31.18B vs 4.39B).",
+      "regime": "L_target=1.95 nats, H100-SXM5 80GB cluster ($2.50/GPU-hr, 700W, B_dec=32, S_ctx=4096-131072), lifetime demand I_inf in [1e12, 1e15], bitwidths b in {2,3,4,6,8,16}, PTQ & QAT"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: Pareto-Regime-Router (Joint Bitwidth x QAT/PTQ x MoE Active-Ratio Frontier & Exact Crossover Solver)",
+      "verdict": "PROMISING",
+      "metric": "Cuts total lifetime USD and Energy (kWh) vs 8-bit Chinchilla by 3.92x at 1e12, 5.92x at 1e13, 8.38x at 1e14 ($12.82M vs $107.40M, b=6 QAT MoE rho=0.125), and 10.52x at 1e15 ($101.44M vs $1,067.44M, b=8 QAT MoE rho=0.25); pinpoints exact 4-bit over-training vs 8-bit Chinchilla demand crossover at I*_4v8 = 5.88e11 (PTQ) / 2.79e9 (QAT), and characterizes the MoE coupon-collector batch trough where MoE wins at B_dec=1 (0.27x dense) and B_dec=64..256 (0.66x..0.44x) but loses at B_dec=16 (1.05x dense).",
+      "regime": "Joint discrete-continuous search over b in {2,3,4,6,8,16}, mode in {PTQ, QAT}, rho in {1.0, 0.5, 0.25, 0.125}, decode batch B_dec in [1, 256], optional HBM GPU-count caps"
+    },
+    {
+      "id": "C3",
+      "pathway": "Dead End 1: Classical Chinchilla (D/N=20) Applied to Production Serving Workloads (`chinchilla_dn20_prod_serving`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Wastes 6.75x lifetime USD/kWh vs dense QuantAware-LifeOpt-Scale and 8.38x vs MoE Pareto-Regime-Router at I_inf=1e14 tokens ($107.40M vs $15.92M / $12.82M; 9.81x for BF16 Chinchilla), escalating to 9.46x dense / 10.52x MoE waste at I_inf=1e15 tokens ($1,067.44M vs $112.83M / $101.44M).",
+      "regime": "Breaks whenever lifetime inference demand I_inf exceeds crossover I* (~5.88e11 for 4-bit PTQ, ~2.79e9 for 4-bit QAT); catastrophic above 1e13-1e15 tokens"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End 2: Extreme Over-Training (D/N > 1,000) with Post-Hoc 2-bit / 3-bit PTQ (`extreme_overtrain_lowbit_ptq`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "At D/N=1,200 on a fixed 4.0 GB weight budget, 2-bit PTQ (16B) suffers +2.195 nats quantization penalty (4.101 nats total) and 3-bit PTQ (10.67B) suffers +0.549 nats (2.485 nats total), losing decisively to a same-byte 4-bit model (8B, D/N=300, 2.061 nats, 8x cheaper to train); at iso-loss L=1.95 and I_inf=1e14, 2-bit PTQ costs 8.21x and 3-bit PTQ costs 2.42x more than 4-bit PTQ.",
+      "regime": "Breaks past the exact reversal barrier beta*B*D^(-beta) <= gamma*c_q*(D/N)^gamma / 2^(2b), especially for b <= 3 PTQ at D/N > 200-1,000"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End 3: KV-Cache-Blind Inference-Optimal Sizing (`kv_cache_blind_sizing`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "At 128K context (b=8, I_inf=1e13, B_dec=32), ignoring KV-cache cost (81.9% of true lifetime cost) oversizes N* by 1.74x (9.20B vs 5.29B), underestimates total lifetime dollars by 13.0x, and incurs +28.3% excess lifetime CapEx/OpEx (+11.6% at 32K context, 4.0x cost underestimation).",
+      "regime": "Breaks in long-context serving (S_ctx >= 32K-128K) whenever N* is not pinned to a low-bit PTQ quantization floor"
+    }
+  ]
+}

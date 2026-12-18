@@ -1,0 +1,104 @@
+{
+  "schema_version": "1.0",
+  "lab": "preference-opt-dpo-ipo-grpo-math",
+  "audit_section": "Sec 4.11 (Wave 21 / 7-Loop Extension 4/7: Post-Training Optimization Math)",
+  "verify_command": "python3 preference-opt-dpo-ipo-grpo-math/verify.py",
+  "exactness_contract": "Exact FP64 parity (<1e-14) on noise-contraction identity 2*p_eta - 1 = (1-2*eta)*(2*p-1), length-normalization k-fold scaling invariance, and pairwise translation invariance; exact central finite-difference gradient parity (<1e-7) across all 6 differentiable losses; 11 core theorems + 4 helper lemmas (15 declarations) machine-checked in pure Lean 4.36.0 core (preference-opt-dpo-ipo-grpo-math/proofs.lean, Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `LenNorm-RobustIPO-Anchor` (Content-Length-Normalized, Noise-Calibrated Quadratic-Margin IPO + Chosen-Likelihood Anchor + Per-Token KL Trust Region)",
+      "verdict": "PROMISING",
+      "metric": "Beats DPO, cDPO, and IPO across all noisy regimes (eta=0.15: 85.5% vs 81.8%/78.7%/71.5%; eta=0.25: 76.0% vs 73.8%/68.2%/62.5%; eta=0.30: 75.0% vs 68.5%/62.3%/61.8%) and ranks #1 overall (83.5% win-rate) under combined noise+length-bias+off-policy shift (vs DPO 79.0%, cDPO 72.0%, IPO 65.2%, KTO 82.5%, DrGRPO 70.8%, Anchor-DrGRPO 80.5%), while cutting per-token KL by 8.2x-13.0x vs DPO (0.063-0.124 vs 0.817-1.021), eliminating mean chosen-likelihood collapse (Disp -0.004 to +0.002 vs DPO -1.250 to -0.919), and keeping decoding length at 0.84x under length-bias confounding (vs DPO 3.32x) with higher true quality gain (+0.463 vs +0.437).",
+      "regime": "Autoregressive contextual token+EOS policy (V=10, d_x=12, L_max=192), N=240 preference pairs, 200 Adam steps (lr=0.03), label noise eta in {0.0, 0.15, 0.25, 0.30}, length-bias confounding lb=0.15, off-policy shift=0.5, 400-pair clean validation + 300-prompt OOD suite"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `Anchor-DrGRPO` (Length-Normalized, Off-Policy Clipped Unbiased Group-Relative Policy Optimization + Chosen-Likelihood Anchor)",
+      "verdict": "PROMISING",
+      "metric": "Achieves highest win-rate across clean (98.0%), length-bias (97.0%), and high-noise regimes (94.0% at eta=0.15, 90.5% at eta=0.25, 88.0% at eta=0.30) with lowest per-token KL of all 7 algorithms (0.042-0.074, 13x-20x lower than DPO), positive mean chosen log-ratio (+0.009 to +0.016 under noise), and outperforms unanchored DrGRPO by +9.7 pp win-rate (80.5% vs 70.8%) and +68.5% true quality gain (+0.187 vs +0.111) under combined off-policy shift.",
+      "regime": "Group rollouts N=120 prompts x G=8 responses, clip_eps=0.2, kl_coef=0.04, anchor_lambda=3.5 across eta in {0.0, 0.15, 0.25, 0.30}, length-bias lb=0.15, and off-policy shift=0.5"
+    },
+    {
+      "id": "C3",
+      "pathway": "Honest `breaks_at` Boundary: `LenNorm-RobustIPO-Anchor` at Extreme Noise (eta >= 0.45) or Excessive Anchor Weight (lambda_anc >= 50)",
+      "verdict": "MIXED",
+      "metric": "Near the information-theoretic noise wall (eta=0.45, contraction factor 1-2*eta=0.10), clean win-rate drops to 57.8% and quality gain to +0.022; at excessive anchor weight lambda_anc=50.0 (eta=0.30), over-anchoring degrades win-rate by -5.0 pp (75.0% -> 70.0%) and cuts quality gain by 36.8% (+0.163 -> +0.103), whereas lambda_anc=0.0 reintroduces chosen-likelihood collapse (Disp=-0.084, 70.5% collapsed). Optimal operating window is lambda_anc in [2.0, 5.0] and eta <= 0.35.",
+      "regime": "LenNorm-RobustIPO-Anchor sensitivity sweeps at eta=0.45 and lambda_anc in {0.0, 3.5, 15.0, 50.0}"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: Unregularized Sum-Log-Prob DPO Under Label Noise (eta = 0.25-0.30)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Unbounded logistic margins overfit flipped preference pairs, collapsing clean win-rate by -21.7 to -27.0 pp (95.5% -> 73.8% at eta=0.25 and 68.5% at eta=0.30) while inflating per-token KL to 0.817-0.843 (10x-13x higher than LenNorm-RobustIPO-Anchor) and collapsing 98.0%-98.5% of chosen responses below pi_ref.",
+      "regime": "Standard DPO (beta=0.1, sum-of-log-probs, no anchor) under symmetric label noise eta in {0.25, 0.30}"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: Sum-Log-Prob DPO Without Length Normalization Under Length-Bias Confounding",
+      "verdict": "NOT_PROMISING",
+      "metric": "Exploits linear L scaling of sum-of-log-probs and softmax EOS suppression to trigger a 3.32x decoding length explosion (cDPO 3.20x, IPO 2.81x) while delivering lower true per-token quality gain (+0.437) and lower clean win-rate (91.5%) than LenNorm-RobustIPO-Anchor (0.84x length, +0.463 quality gain, 94.0% win-rate).",
+      "regime": "Length-bias confounding (lb=0.15, L_max=192) comparing unnormalized DPO/cDPO/IPO vs content-length-normalized LenNorm-RobustIPO-Anchor"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: Pure Pairwise DPO Without Chosen-Likelihood Anchor (Likelihood Displacement)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Pairwise translation invariance h(Delta_w - c, Delta_l - c) = h(Delta_w, Delta_l) coupled with shared boilerplate tokens causes simultaneous chosen-and-rejected probability collapse even at zero label noise (eta=0.0): mean chosen per-token log-ratio drops to -1.250 with 98.8% of chosen responses strictly less probable than under pi_ref.",
+      "regime": "Standard DPO (beta=0.1, 45% shared SFT boilerplate overlap) at eta=0.0"
+    },
+    {
+      "id": "C7",
+      "pathway": "Dead End D4: Tiny KL-Regularization Coefficient (beta -> 0, beta = 0.005)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Reducing beta from 0.5 to 0.005 blows up per-token KL divergence 7.3x (0.270 -> 1.969; 23.2x higher than LenNorm-RobustIPO-Anchor's 0.085) and drives catastrophic chosen-likelihood displacement to -4.965 with 100.0% of chosen responses collapsed below pi_ref.",
+      "regime": "DPO beta sweep beta in {0.5, 0.1, 0.02, 0.005} at eta=0.25"
+    }
+  ],
+  "verified_metrics": {
+    "eta00_dpo_win_rate": 0.955,
+    "eta00_dpo_kl": 0.966,
+    "eta00_dpo_disp": -1.250,
+    "eta00_dpo_collapse_frac": 0.988,
+    "eta00_lennorm_ripo_win_rate": 0.963,
+    "eta00_lennorm_ripo_kl": 0.203,
+    "eta00_anchor_drgrpo_win_rate": 0.980,
+    "eta00_anchor_drgrpo_kl": 0.074,
+    "eta15_dpo_win_rate": 0.818,
+    "eta15_lennorm_ripo_win_rate": 0.855,
+    "eta15_anchor_drgrpo_win_rate": 0.940,
+    "eta25_dpo_win_rate": 0.738,
+    "eta25_dpo_kl": 0.843,
+    "eta25_dpo_disp": -1.071,
+    "eta25_dpo_collapse_frac": 0.985,
+    "eta25_cdpo_win_rate": 0.682,
+    "eta25_ipo_win_rate": 0.625,
+    "eta25_kto_win_rate": 0.800,
+    "eta25_lennorm_ripo_win_rate": 0.760,
+    "eta25_lennorm_ripo_kl": 0.085,
+    "eta25_lennorm_ripo_disp": -0.004,
+    "eta25_anchor_drgrpo_win_rate": 0.905,
+    "eta25_anchor_drgrpo_kl": 0.045,
+    "eta30_dpo_win_rate": 0.685,
+    "eta30_lennorm_ripo_win_rate": 0.750,
+    "eta30_lennorm_ripo_kl": 0.063,
+    "eta30_anchor_drgrpo_win_rate": 0.880,
+    "lb15_dpo_length_ratio": 3.32,
+    "lb15_dpo_quality_gain": 0.437,
+    "lb15_lennorm_ripo_length_ratio": 0.84,
+    "lb15_lennorm_ripo_quality_gain": 0.463,
+    "lb15_anchor_drgrpo_win_rate": 0.970,
+    "combined_dpo_win_rate": 0.790,
+    "combined_drgrpo_win_rate": 0.708,
+    "combined_lennorm_ripo_win_rate": 0.835,
+    "combined_anchor_drgrpo_win_rate": 0.805,
+    "d4_beta05_kl": 0.270,
+    "d4_beta005_kl": 1.969,
+    "d4_beta005_disp": -4.965,
+    "breaks_eta45_win_rate": 0.578,
+    "breaks_lam50_win_rate": 0.700,
+    "lean4_core_theorems": 11,
+    "lean4_total_declarations": 15,
+    "lean4_sorry_count": 0
+  }
+}

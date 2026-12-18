@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "lab": "long-horizon-agent-memory-gc",
+  "audit_section": "Sec 4.13 (Long-Horizon Agent Memory Extension)",
+  "verify_command": "python3 long-horizon-agent-memory-gc/verify.py",
+  "exactness_contract": "Exact EOQ closed-form E*=sqrt(2*C_gc/(alpha*w)) parity (<4% sim-vs-theory effective tokens, <2% hit-rate gap across E=1..64); 100.0% early-constraint retention invariance and 0.00% stale-fact retrieval under canonical key lineage (W1); 8 pure Lean 4.36.0 core theorems verified with 0 sorry, 0 custom axioms, and 0 Mathlib imports.",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: EpochGC-TriTierMem (Tier-0 Pinned Head + Tier-1 Append-Only Epoch WM + Tier-2 Tombstone Suffix)",
+      "verdict": "PROMISING",
+      "metric": "On W1 (1,000-turn coding agent): 49.65x raw-token reduction (606.19M -> 12.21M) and 15.82x dollar cost cut ($185.12 -> $11.70) vs Append-Only; 4.90x cost cut vs Rolling FIFO ($57.35 -> $11.70); 84.08% KV-prefix cache hit rate; 0 OOMs (peak 23,752 tokens); 100.00% early-constraint recall; 0.00% stale-fact rate (100.00% fact accuracy vs 61.08% strong baseline). Optimal epoch E*=15.81 -> E=16 confirmed as empirical global minimum.",
+      "regime": "1,000-turn autonomous multi-goal agents with canonical entity keys (eta=0.0), alpha=0.10 KV-cache discount, R*=5.19 break-even guardrail"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: Adaptive-Decay-HazardGC (R*-Guarded Phase-Boundary GC + Token-Cap + Similarity-Band-Gated Hazard Reranking)",
+      "verdict": "PROMISING",
+      "metric": "On W2 (high-churn 8% key-aliasing noise): slashes alias-induced stale-fact rate 4.80x vs static EpochGC (12.63% -> 2.63%, lifting fact accuracy 87.37% -> 97.37%) at 100.00% constraint recall and 83.55% KV hit rate. On W3 (bursty 4K-8K log dumps + 5% aliasing): cuts peak context -46.05% (50,305 -> 27,138), cuts raw tokens -25.80% (15.93M -> 11.82M), lowers cost ($13.92 -> $13.76), and achieves 0.00% stale-fact rate & 80.10% KV hit rate.",
+      "regime": "1,000-turn non-stationary bursty trajectories with key-aliasing noise (eta=0.05-0.08) and R*=5.19 cache-invalidation guardrail"
+    },
+    {
+      "id": "C3",
+      "pathway": "Machine-Checked Lean 4 Core Proofs (proofs.lean)",
+      "verdict": "PROMISING",
+      "metric": "8 core theorems verified by /usr/bin/lean v4.36.0 with 0 sorry, 0 custom axioms, 0 Mathlib imports: quadratic O(T^2) append-only identity, linear O(T*E) Epoch-GC & >40x 1,000-turn separation, structural 100% pinned-invariant multi-epoch invariance, rolling FIFO eviction counterexample, tombstone zero stale-fact exclusion, prefix-cache amortization (>80% at E=16 vs <45% at E=1), AM-GM optimality of EOQ E*, and R*-guarded hazard amortization.",
+      "regime": "Pure Lean 4 core (Init), deterministic verification"
+    },
+    {
+      "id": "C4",
+      "pathway": "Strong Baseline: PeriodicSummary+RecencyRAG (E=16, No Tier-0 Pin or Hard Tombstones)",
+      "verdict": "MIXED",
+      "metric": "Achieves low cost ($10.83-$13.57) and high KV hit rate (84.34%-85.63%), but iterative summarization drift collapses early-constraint recall to 41.05%-44.21% and soft recency weighting leaves 33.16%-38.92% stale-fact errors across W1-W3.",
+      "regime": "1,000-turn agents where unpinned summaries rewrite 62 times and superseded facts retain high cosine overlap"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End 1: Append-Only Raw Transcript",
+      "verdict": "NOT_PROMISING",
+      "metric": "Quadratic O(T^2) token explosion reaches 557.07M-795.80M raw tokens (49.65x bloat on W1), inflates cost 15.82x ($185.12 vs $11.70), and OOMs a 200K context window at Turn 121-179 (peak 1.11M-1.62M tokens).",
+      "regime": "Any long-horizon trajectory T > 150 turns with ~1.2K tokens/turn"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End 2: Rolling FIFO / Sliding Window (W=16)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Drops early Turn-1 constraints to 0.00% recall across all 3 workloads AND invalidates the entire working-memory KV prefix on every single turn once full, collapsing KV hit rate to 2.78%-4.00% and inflating cost 4.90x vs EpochGC ($57.35 vs $11.70 on W1) with 82.11%-85.56% stale/missing fact errors.",
+      "regime": "Any trajectory with horizon T > W + t_pin under prefix-cached serving"
+    },
+    {
+      "id": "C7",
+      "pathway": "Dead End 3: Unversioned Vector-Only Episodic RAG",
+      "verdict": "NOT_PROMISING",
+      "metric": "Semantic interference from obsolete versions of updated entity keys causes 92.51%-95.14% stale-fact hallucination rates (4.86%-7.49% fact accuracy) and 21.05%-35.79% early-constraint recall across W1-W3.",
+      "regime": "Mutable-state 1,000-turn trajectories where old and new fact versions share high embedding cosine similarity"
+    },
+    {
+      "id": "C8",
+      "pathway": "Dead End 4: Per-Turn Aggressive Compaction / Summarization (E=1 < R*)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Rewriting the summary prefix every turn violates R*=5.19, collapsing KV-prefix hit rate to 17.55%-20.64%, inflating cost 1.25x above EpochGC ($14.60 vs $11.70 on W1) despite tiny 3.4K context, and collapsing early-constraint recall to 1.05%-5.26% via iterative summarization drift.",
+      "regime": "Per-turn prefix mutation (E < R*=5.19) over multi-hundred-turn horizons"
+    }
+  ]
+}

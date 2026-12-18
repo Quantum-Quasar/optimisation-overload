@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "lab": "mechanistic-pruning-circuit-distill",
+  "audit_section": "Sec 4.7, 4.8",
+  "verify_command": "python3 mechanistic-pruning-circuit-distill/verify.py",
+  "exactness_contract": "Exact central finite-difference gradient parity < 1e-9 (2.805e-11 max abs error) on Generalized JSD(beta=0.5) GKD recovery; exact 100.0% induction-copying & relational-reasoning preservation; 0 KV-recompute layer-tokens under KVSync-EarlyExit; 10 theorems machine-checked in pure Lean 4.36.0 core (proofs.lean, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `CircuitGuard-WidthDepth-Prune` + Post-Prune On-Policy GKD (JSD beta=0.5, lambda=0.5)",
+      "verdict": "PROMISING",
+      "metric": "100.0% copying & 100.0% relational reasoning accuracy at 0.4993x structured FLOPs (2.00x speedup) and 0.4527x HBM footprint (2.21x HBM reduction); post-prune GKD cuts easy-LM KL 2.80x (0.2090 -> 0.0745 nats) in 45 steps, strictly dominating From-Scratch GKD (3.12% circuit acc, 0.7658 KL at identical 45-step budget) and ShortGPT-BI / Magnitude-Width (0.0% reasoning acc)",
+      "regime": "L=8, H=4, d_model=40, d_ff=64 FP64 mechanistic Transformer (seed=42, n=96, T=16) + H100-SXM5 70B BF16 roofline (2.00x structured decode speedup, 20x recovery token savings vs from-scratch GKD)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `KVSync-EarlyExit` (Calibrated Shallow-State KV Projection) & Multiplicative Composition with `CircuitGuard + GKD`",
+      "verdict": "PROMISING",
+      "metric": "100.0% mixed-sequence reasoning accuracy with 0 KV-recompute layer-tokens (eliminates 75/75 recompute stalls on Dense L=8 and 60/60 on Pruned L'=6), delivering 1.78x FLOP speedup on Dense L=8 (1.70x H100 70B decode speedup at 1.96% KV-projection overhead) and 3.95x multiplicative FLOP speedup (0.2531x eff FLOPs; 3.40x on H100 70B) when composed with CircuitGuard + GKD",
+      "regime": "Autoregressive decode on mixed easy-prefix + hard-reasoning-query sequences (T=16, exit at L=2 dense / L=1 pruned) + H100-SXM5 70B GQA (H_kv=8, T=2048, p_easy=0.70, l_e/L=0.40)"
+    },
+    {
+      "id": "C3",
+      "pathway": "Safe <= 25% Non-Circuit Depth Pruning (`uniform_depth_25pct` on non-circuit layers [2, 5])",
+      "verdict": "MIXED",
+      "metric": "Preserves 100.0% copying & reasoning accuracy (easy_kl = 0.1367), but caps FLOP/HBM reduction at 0.75x (1.33x speedup) because dropping >25% depth without circuit guards hits the induction/reasoning cliff",
+      "regime": "L=8 Transformer dropping <= 25% depth (2/8 layers) strictly outside circuit layers {1, 4, 6}"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End 1: Naive Uniform Depth Pruning (>25% depth) & Unprotected BI / Magnitude Pruning (`uniform_depth_37.5pct`, `uniform_depth_50pct`, `shortgpt_bi`, `magnitude_width_50pct`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Catastrophic induction/reasoning cliff: uniform depth drops combined circuit accuracy from 100.0% (25%) to 0.0% (37.5%) and 10.42% (50%); ShortGPT BI-only drops low-average-BI reasoning layer L6 immediately (reason_acc = 0.0%); magnitude width pruning destroys low-norm precision reasoning circuit (reason_acc = 0.0%, easy_kl = 0.5683)",
+      "regime": "L=8 Transformer with two-layer induction (L1.H0 -> L4.H0) and sparse reasoning (L6.H1 + FFN[0..15]) circuits"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End 2: Naive Unsynchronized Token-Level Early-Exit (`naive_recompute` & `naive_zerofill`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Lazy KV recompute forces 75 recomputed layer-tokens on Dense L=8 (60 on Pruned L'=6), erasing speedup to 0.95x (slower than no early-exit; 0.95x on H100 70B roofline); Zero-fill/skipping missing KVs avoids recompute but collapses reasoning accuracy to 0.0%",
+      "regime": "Autoregressive decode whenever any hard token occurs after early-exited prefix tokens"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End 3: Unstructured Elementwise Magnitude Pruning (50%–90% Sparsity on Tensor Core Hardware)",
+      "verdict": "NOT_PROMISING",
+      "metric": "At 50% empirical sparsity, 96.23% of 16x16 Tensor Core tiles remain active (raw speedup 1.039x, effective speedup 0.881x after +18% CSR/COO metadata overhead — slower than dense); at 70B i.i.d. scale, 16x16 tile occupancy is 1.000000000000 at 50% and 0.999999999998 at 90% sparsity",
+      "regime": "Dense 16x16 Tensor Core MMA hardware (H100-SXM5 BF16) without 2:4 hardware-structured sparsity"
+    },
+    {
+      "id": "C7",
+      "pathway": "Dead End 4: Structured Pruning Without Post-Prune On-Policy GKD Recovery (`circuitguard_no_gkd`) & Pure From-Scratch GKD at Equal Compute Budget",
+      "verdict": "NOT_PROMISING",
+      "metric": "Skipping post-prune GKD leaves 2.80x higher easy-LM KL divergence (0.2090 vs 0.0745 nats); conversely, training an identical 50% student from scratch with the same 45-step GKD budget collapses to 3.12% circuit accuracy and 0.7658 easy-LM KL (10.3x worse KL than CircuitGuard + GKD)",
+      "regime": "50% structured pruned model (L'=6) evaluated on LM calibration KL and equal-step GKD compute Pareto"
+    }
+  ]
+}
