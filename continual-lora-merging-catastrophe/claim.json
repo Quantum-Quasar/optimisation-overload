@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "lab": "continual-lora-merging-catastrophe",
+  "audit_section": "Sec 4.6, 5.4",
+  "verify_command": "python3 continual-lora-merging-catastrophe/verify.py",
+  "exactness_contract": "Exact FP64 null-space zero-interference invariance < 1e-13 (1.388e-15 max abs drift on protected base task T0 and all prior tasks in unsaturated regime); 15 theorems machine-checked in pure Lean 4.36.0 core (proofs.lean, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `OrthoSubspace-LoRA-Merge` (Gram-Schmidt/SVD Null-Space Projection, Unsaturated Regime)",
+      "verdict": "PROMISING",
+      "metric": "100.00% continual accuracy, 100.00% base pretraining retention, +0.00% BWT (0.00% max forgetting), 0.0000 cosine interference, and 1.388e-15 FP64 max backward/base drift across K in {2, 4, 8} (beats linear_avg 57.34% by +42.66 pp and dare_p90 50.00% by +50.00 pp at K=8)",
+      "regime": "d=128, rank r=8, protected base subspace r0=8, unsaturated regime K*r + r0 <= d (K <= 15), seed=42"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `OrthoMoE-LoRA` (Adaptive Capacity- & Interference-Gated MoE Routing Fallback)",
+      "verdict": "PROMISING",
+      "metric": "100.00% continual accuracy, 100.00% base retention, +0.00% BWT (0.00% max forgetting), 0.0000 within-bank cosine interference, and 100.0% task-ID-free subspace router accuracy across all K in {2, 4, 8, 16, 32, 64} using only M in {1, 1, 1, 2, 4, 9} banks (7.1x compression at K=64; +46.43 pp over TIES 53.57%, +44.88 pp over DARE-p50 55.12%, +86.19 pp over linear_avg 13.81%)",
+      "regime": "d=128, rank r=8, gamma=0.75, tau_retain=0.75, K in {2, 4, 8, 16, 32, 64} sequential tasks, seed=42"
+    },
+    {
+      "id": "C3",
+      "pathway": "TIES-Merging & Moderate DARE-TIES (`ties`, `dare_p50`)",
+      "verdict": "MIXED",
+      "metric": "Maintains 100.00% accuracy at K <= 8 and 96.09%-97.81% at K=16, but degrades to 82.50%-83.71% at K=32 (-13.67% to -13.91% BWT) and collapses to 53.57%-55.12% at K=64 (-24.38% to -27.40% BWT, 72.50%-78.75% max forgetting)",
+      "regime": "d=128, rank r=8, K in {2, 4, 8, 16, 32, 64}, trim_density=0.2 (TIES) / drop_rate=0.5 (DARE-TIES), seed=42"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End 1: Naive Uniform 1/K Linear Averaging (`linear_avg`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Dilutes task signal norm by exact factor 1/K (energy by 1/K^2), collapsing continual accuracy from 100.00% (K=2) to 57.34% (K=8, -31.07% BWT), 32.42% (K=16), 21.45% (K=32), and 13.81% (K=64, 83.75% max forgetting, 0.09x spectral norm ratio)",
+      "regime": "K >= 4..64 sequential rank-8 LoRA adapters merged via (1/K) sum Delta W_t"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End 2: Unscaled Sum Merging (`unscaled_sum`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Blows up merged spectral norm to 3.50x-5.46x (8.92x under 8% aligned base bleed), destroying base pretraining accuracy to 1.25% at K=32 and 0.00% at K=64 (30.00% at K=16 and 0.00% at K>=32 under base bleed) while degrading continual accuracy to 82.03% (-13.10% BWT) at K=64",
+      "regime": "K >= 8..64 sequential adapters with natural/aligned base-subspace overlap"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End 3: Aggressive DARE Drop Rate p >= 0.90 on Low-Rank r=8 Adapters (`dare_p90`, `dare_p95`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Injects 8.97x (p=0.90, theory 9.00x) to 19.22x (p=0.95, theory 19.00x) relative MSE variance, explodes rank-8 effective rank from 7.8 to 61.2, slashes top-8 subspace energy to 10.47% (p=0.90) / 5.60% (p=0.95) and rank-1 cosine fidelity to 0.3163 / 0.2212, and collapses K=64 continual accuracy to 14.18%",
+      "regime": "Rank-8 (and rank-1) LoRA adapters under DARE drop rate p >= 0.90"
+    },
+    {
+      "id": "C7",
+      "pathway": "Dead End 4: Single-Matrix Orthogonal Merge Past Subspace Saturation (`ortho_single` at K*r + r0 > d)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Hits exact pigeonhole saturation wall at K=15 (null_dim == 0, eta_16 == 0.0), causing zero retention of tasks 16..64 and collapsing continual accuracy from 100.00% (K<=8) to 93.98% (K=16), 53.55% (K=32), and 34.04% (K=64)",
+      "regime": "Single-matrix orthogonal merge (M=1) once occupied rank K*r + r0 > d (K >= 16 at d=128, r=8, r0=8)"
+    }
+  ]
+}

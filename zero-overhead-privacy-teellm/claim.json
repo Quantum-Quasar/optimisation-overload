@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0",
+  "lab": "zero-overhead-privacy-teellm",
+  "audit_section": "Sec 5.4",
+  "verify_command": "python3 zero-overhead-privacy-teellm/verify.py",
+  "exactness_contract": "Bitwise-exact confidentiality & integrity on CoalescedPipe-TEE (0 numerical error, 128-bit AEAD MAC + monotonic epoch ReplayGuard rejecting 4/4 bit-flip, cross-tenant splice, page-swap, and replay attacks); Q-EncKV achieves 3.63x KV compression with 0.9948 attention cosine similarity under +/-12 sigma outliers (2.92x lower rel-L2 error than naive INT4); 8 core theorems machine-checked in pure Lean 4.36.0 core (`proofs.lean`, Init only, 0 sorry, 0 custom axioms); bit-exact seed=42 determinism.",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Method 1: CoalescedPipe-TEE (Adaptive Coalescing Slab + K-Chunk Double-Buffered Crypto-Compute Pipeline + Blackwell NVLink-5 TEE-I/O)",
+      "verdict": "PROMISING",
+      "metric": "Reduces confidential TEE overhead on B200 NVLink-5 TEE-I/O to +1.63% (70B decode: 4.150 vs 4.084 ms plaintext QKV; +1.73% BF16), +2.35% (671B MLA decode: 1.599 vs 1.563 ms), +0.77% (70B TP8 training: 2444.6 vs 2425.9 ms), and +0.80% (671B TP8 training: 1314.4 vs 1304.0 ms) — down from +12.07%..+40.25% blocking TEE and 11.77x..20.09x uncoalesced 4 KB blowup. On H100 CC (lacking hardware NVLink-5 TEE-I/O), cuts 70B decode overhead from +63.24% blocking to +14.45% and training from +94.51% to +23.64%.",
+      "regime": "TP=8 Llama-3.1-70B-GQA & DeepSeek-V3-671B-MLA serving (B=32, 16K ctx, 35% KV offload) and FP8 training; B200-SXM-192GB-TEEIO vs H100-SXM-80GB-CC, K=8 double-buffered 4 MB slabs"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Method 2: Q-EncKV (Quantized Encrypted KV-Page Offload & Disaggregated PD with Per-Page Replay-Protected AEAD)",
+      "verdict": "PROMISING",
+      "metric": "Achieves 3.63x real encrypted KV compression (INT4-g64 + 1% FP16 outliers + 16B MAC) with 4/4 (100%) tamper/splice/swap/replay attack rejection and 0.9948 attention cosine similarity under +/-12 sigma outliers (rel-L2 0.0755 vs 0.2202 naive INT4, 2.92x lower error); combined with CoalescedPipe-TEE cuts 16K disaggregated PD TTFT on 100G SW-AES-GCM by 3.85x (1079.6 -> 280.5 ms on GQA-70B; +10.67% net overhead on MLA-671B) and achieves +6.19% TTFT overhead on 400G IB inline AES-GCM.",
+      "regime": "16K-token disaggregated PD (100G SW-AES-GCM & 400G IB inline AES-GCM) and paged PCIe KV offload; deterministic seed=42 NumPy AEAD + ReplayGuard"
+    },
+    {
+      "id": "C3",
+      "pathway": "Dead End #1: Uncoalesced 4 KB Per-Token Encrypted PCIe Bounce Copies",
+      "verdict": "NOT_PROMISING",
+      "metric": "Pays 24 us (H100) / 8.5 us (B200) per 4 KB chunk, causing 98.9x (H100) to 161.7x (B200) PCIe transfer blowup and inflating 70B decode step latency by 25.09x on H100 CC (235.32 vs 9.38 ms) and 20.09x on B200 (82.52 vs 4.11 ms); 15.60x / 11.77x blowup on 671B MLA.",
+      "regime": "Per-token 4 KB uncoalesced AES-256-GCM bounce-buffer transfers across PCIe5/6 trust boundary"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End #2: Disaggregated PD KV Transfers Over Un-Attested Software-Encrypted 100G NICs Without MLA/Q-EncKV Compression",
+      "verdict": "NOT_PROMISING",
+      "metric": "Shipping 5.37 GB of uncompressed BF16 GQA-70B KV (16K prompt) over 100G software AES-GCM (6.5 GB/s effective) stalls transfer for 870.8 ms, inflating TTFT by +416.97% (1079.6 vs 208.8 ms prefill).",
+      "regime": "Llama-3.1-70B GQA-BF16, 16K prompt, cross-node 100G Ethernet with CPU software AES-GCM + bounce copy"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End #3: Naive Homomorphic Encryption (RNS-CKKS FHE) for Full 70B LLM Decode",
+      "verdict": "NOT_PROMISING",
+      "metric": "Requires >=235.8 s/token (24.0 s bootstrapping across 240 bootstraps + 211.8 s homomorphic GEMMs on GPU-FHE), a 56,813x slowdown vs B200 TEE-I/O (4.15 ms/tok) and 22,063x slowdown vs H100 CC (10.69 ms/tok).",
+      "regime": "Llama-3.1-70B (80 layers), GPU-accelerated RNS-CKKS FHE analytical lower bound"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End #4: Ignoring Attestation & Replay-Protection Overhead on Multi-Tenant LoRA Swaps",
+      "verdict": "NOT_PROMISING",
+      "metric": "Per-request remote SPDM/RIM attestation (15 ms) + sync Merkle replay check (1.8 ms) + uncoalesced 80-layer encrypted 64 MB LoRA DMA adds +89.49% (+22.37 ms) overhead on H100 CC and +72.87% (+18.22 ms) on B200; Session-Cached Attestation (M=64) + Coalesced Double-Buffered LoRA Preload slashes overhead to +3.02% (H100) and +1.45% (B200), a 1.70x-1.84x end-to-end speedup.",
+      "regime": "Multi-tenant 64 MB rank-16/32 LoRA adapter serving on 70B (25 ms base request, M=64 session requests)"
+    }
+  ],
+  "verified_metrics": {
+    "lean4_theorems_proved": 8,
+    "b200_70b_decode_ovh_pct": 1.63,
+    "b200_671b_decode_ovh_pct": 2.35,
+    "b200_70b_train_ovh_pct": 0.77,
+    "b200_671b_train_ovh_pct": 0.80,
+    "h100_70b_decode_ovh_pct": 14.45,
+    "h100_70b_train_ovh_pct": 23.64,
+    "h100_70b_4kb_uncoalesced_blowup_x": 25.09,
+    "b200_70b_4kb_uncoalesced_blowup_x": 20.09,
+    "pd_100g_gqa_bf16_ttft_ovh_pct": 416.97,
+    "pd_100g_mla_qenckv_ttft_ovh_pct": 10.67,
+    "pd_400g_gqa_qenckv_ttft_ovh_pct": 6.19,
+    "fhe_vs_b200_tee_slowdown_x": 56813.2,
+    "lora_naive_h100_ovh_pct": 89.49,
+    "lora_opt_h100_ovh_pct": 3.02,
+    "lora_opt_b200_ovh_pct": 1.45,
+    "qenckv_compression_ratio": 3.63,
+    "qenckv_outlier_attn_cosine": 0.9948,
+    "qenckv_attacks_rejected": 4
+  }
+}

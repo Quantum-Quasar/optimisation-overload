@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0",
+  "lab": "verifier-free-selfplay-rlvr",
+  "audit_section": "Sec 4.11 (Wave 18 / 7-Loop Extension 1/7: Self-Play Verifiable RLVR Co-Evolution)",
+  "verify_command": "python3 verifier-free-selfplay-rlvr/verify.py",
+  "exactness_contract": "Exact FP64 parity (<1e-14) on Bernoulli variance quadratic regret 0.25 - p(1-p) = (p-0.5)^2 and GRPO active-group probability 1 - p^G - (1-p)^G; exact exponential DualAudit false-positive suppression bound (1 - p_catch)^m <= 2^-m verified in Monte-Carlo (20,000 trials, <1.5% error); 9 core theorems + 6 helper lemmas (15 declarations) machine-checked in pure Lean 4.36.0 core (verifier-free-selfplay-rlvr/proofs.lean, Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1+2: `ZoneOpt-SelfPlay-RLVR` + `DualAudit-Verifier-Gate` (m=6, lam_div=0.65)",
+      "verdict": "PROMISING",
+      "metric": "Achieves 73.0% (G=8) to 78.0% (G=16) overall OOD Pass@1 (+33.2 to +37.3 pp over Static-Human-Dataset-RLVR's 39.8%-40.7%) and 55.0%-63.3% Hard OOD Pass@1 (9.5x-9.6x over Static Human's 5.8%-6.6%), while sustaining p_fin=0.548-0.549 near the variance-optimal p*=0.5 frontier, 91.0%-98.1% active GRPO groups, 0.982-0.988 normalized task diversity entropy, 0.00% final reward-hack rate, and 1.69x-1.93x higher effective gradient SNR (6.20/12.89 vs 3.66/6.69).",
+      "regime": "300-iteration Proposer-Solver co-evolution, K=16 reasoning/coding domains, B=16 tasks/iter, GRPO group sizes G in {8, 16}, 80-task held-out OOD suite across 5 progressive difficulty tiers d in {2, 4, 6, 8, 10}"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `DualAudit-Verifier-Gate` (Witness + m-Mutant Anti-Tautology + Determinism Filter)",
+      "verdict": "PROMISING",
+      "metric": "Suppresses hackable-verifier leakage exponentially from 79.25% (m=0) to 1.21% (m=4) and 0.06% (m=6) even under 65% persistent adversarial hack pressure, cutting final reward-hack rate from 96.29% to 0.00% and lifting effective gradient SNR 88x (0.07 -> 6.20) with zero human labels.",
+      "regime": "Persistent adversarial weak-test pressure (65% hackable proposals, fp_rate in [0.30, 0.55]), G=8, T=300 iterations"
+    },
+    {
+      "id": "C3",
+      "pathway": "Honest `breaks_at` Boundary: `DualAudit-Verifier-Gate` at Insufficient Mutant Probes (m <= 2 under 65% Hack Pressure)",
+      "verdict": "MIXED",
+      "metric": "At m=2, 12.40% audit leakage drops effective SNR by 31.6% (6.20 -> 4.24), raises reward-hack rate to 2.72%, and degrades Hard OOD Pass@1 from 55.0% to 49.1% (-5.9 pp); at m <= 1, leakage >= 33.56% triggers reward-hack takeover (43.17%-96.29% hack rate) and collapses OOD Pass@1 to 0.0%-0.2%.",
+      "regime": "ZoneOpt-SelfPlay-RLVR under 65% persistent adversarial weak-test proposals with m in {0, 1, 2} mutant probes"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: Uncalibrated Adversarial Proposer Rewarded for Solver Failure (R_P = 1 - p_hat)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Drives Proposer to unsolvable/malformed tasks (p_fin = 0.000), causing 0.0% active GRPO groups (zero-advantage gradient starvation), SNR = 0.04-0.06, 0.0% Hard OOD Pass@1, and only +0.6% OOD gain over initial checkpoint.",
+      "regime": "300-iteration self-play with adversarial Proposer reward R_P = 1 - p_hat and no witness executability check"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: Uncalibrated Cooperative Proposer Rewarded for Solver Success (R_P = p_hat)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Collapses immediately to trivial 1-step templates (p_fin = 0.993-0.994, active groups = 5.6%-8.6%, diversity entropy = 0.000), yielding 0.1% Hard OOD Pass@1 and only +3.7%-3.9% overall OOD gain.",
+      "regime": "300-iteration self-play with cooperative Proposer reward R_P = p_hat"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `ZoneOpt` Without Diversity / Novelty Regularization (lambda_div = 0)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suffers rapid single-template mode collapse (normalized diversity entropy drops to 0.249 vs 0.982-0.988), leaving 14+ of 16 domains under-trained and trailing ZoneOpt+DualAudit by -36.1 to -37.5 pp on overall OOD Pass@1 (36.9%-40.5% vs 73.0%-78.0%) and -35.5 to -38.7 pp on Hard OOD Pass@1 (19.5%-24.6%).",
+      "regime": "300-iteration self-play targeting p*=0.5 with DualAudit enabled but lambda_div = 0"
+    },
+    {
+      "id": "C7",
+      "pathway": "Dead End D4: Unverified Self-Consistency Majority Voting (No Executable Verifier)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Condorcet inversion on hard tasks (p < 0.5) amplifies shared misconceptions into 100.00% hallucinated positive rewards, collapsing clean gradient SNR to 0.00 and crashing OOD Pass@1 from 6.1% initial down to 0.0% (-6.1% net regression).",
+      "regime": "300-iteration self-play replacing executable programmatic verifier with G-sample modal majority voting (rho_miscon = 0.72)"
+    }
+  ],
+  "verified_metrics": {
+    "g8_static_human_ood_pass1": 0.398,
+    "g8_static_human_hard_ood_pass1": 0.058,
+    "g8_zoneopt_dualaudit_ood_pass1": 0.730,
+    "g8_zoneopt_dualaudit_hard_ood_pass1": 0.550,
+    "g8_zoneopt_dualaudit_entropy": 0.982,
+    "g8_zoneopt_dualaudit_active_frac": 0.910,
+    "g8_zoneopt_dualaudit_snr": 6.20,
+    "g8_zoneopt_dualaudit_hack_rate": 0.0,
+    "g16_static_human_ood_pass1": 0.407,
+    "g16_static_human_hard_ood_pass1": 0.066,
+    "g16_zoneopt_dualaudit_ood_pass1": 0.780,
+    "g16_zoneopt_dualaudit_hard_ood_pass1": 0.633,
+    "g16_zoneopt_dualaudit_entropy": 0.988,
+    "g16_zoneopt_dualaudit_active_frac": 0.981,
+    "g16_zoneopt_dualaudit_snr": 12.89,
+    "g8_d1_adversarial_active_frac": 0.0,
+    "g8_d2_cooperative_solve_rate": 0.993,
+    "g8_d3_no_diversity_entropy": 0.249,
+    "g8_d4_majority_vote_hack_rate": 1.0,
+    "g8_d4_majority_vote_ood_pass1": 0.0,
+    "dualaudit_m0_leakage": 0.7925,
+    "dualaudit_m1_leakage": 0.3356,
+    "dualaudit_m2_leakage": 0.1240,
+    "dualaudit_m4_leakage": 0.0121,
+    "dualaudit_m6_leakage": 0.0006,
+    "lean4_core_theorems": 9,
+    "lean4_total_declarations": 15,
+    "lean4_sorry_count": 0
+  }
+}

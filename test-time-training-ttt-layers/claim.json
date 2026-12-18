@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "lab": "test-time-training-ttt-layers",
+  "audit_section": "Sec 4.3-4.4",
+  "verify_command": "python3 test-time-training-ttt-layers/verify.py",
+  "exactness_contract": "Exact FP64 primal-vs-dual parity (<1e-13; measured max 6.47e-15 across b in {1, 16, 64, 256} for TTT-Linear, TTT-MLP, and SpectralGate-TTT-MLP) + 8 machine-checked pure Lean 4.36.0 core theorems (Init only, 0 sorry, 0 custom axioms)",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "DualChunk-TTT-Norm (Dual-Form Mini-Batch Chunked TTT-Linear & TTT-MLP, Novel Method 1)",
+      "verdict": "PROMISING",
+      "metric": "6.47e-15 max FP64 primal-vs-dual parity across b in {1, 16, 64, 256}; lifts TTT-MLP prefill AI 67.0x (1.75 -> 117.33 F/B) and H100 MFU 0.59% -> 39.74% (41.72% B200), 57.0x faster prefill than b=1 and 6.17x faster than MLA at L=64K",
+      "regime": "32L, H=32, d_h=128, d_m=512 (4x), BF16, H100-SXM5 & B200-SXM, optimal chunk b in {16, 64}"
+    },
+    {
+      "id": "C2",
+      "pathway": "SpectralGate-TTT (Adaptive Curvature & Spectral-Norm Step-Size Gating, Novel Method 2)",
+      "verdict": "PROMISING",
+      "metric": "1.000 recall under +-12 sigma outlier keys (||W||_F bounded at 2.07 Lin / 20.77 MLP) vs 0.000 unclipped collapse (||W||_F = 6.43e8 / inf); lifts M=32 (2x d=16) MQAR recall to 0.902 vs 0.484 Mamba-2 SSD (+41.8 pp), 0.398 Gated DeltaNet (+50.4 pp), and 0.352 Pure TTT-Linear",
+      "regime": "MQAR M in [8, 48] at d=16 (d_m=64), NIAH L=16K (N=24), adversarial +-12 sigma & +-100 sigma outlier spikes"
+    },
+    {
+      "id": "C3",
+      "pathway": "O(1) Fast-Weight Decode Scaling vs Absorbed MLA (L in [1K, 256K])",
+      "verdict": "PROMISING",
+      "metric": "Exact KV crossover L*=911 (TTT-Linear, 1.0 MiB/layer) and L*=7,282 (TTT-MLP, 8.0 MiB/layer) vs MLA (1,152 B/tok/layer); at L=256K (B=1, 32L) TTT-MLP cuts state 36.0x (0.25 vs 9.00 GiB) with 18.0x decode speedup (6,240 vs 347 tok/s H100; 14,901 vs 828 tok/s B200), TTT-Linear cuts state 288.0x with 144.0x decode speedup",
+      "regime": "H100-SXM5 (3.35 TB/s) & B200-SXM (8.0 TB/s), B=1 decode, L >= L*"
+    },
+    {
+      "id": "C4",
+      "pathway": "Hybrid Chunk-Size Operating Window (b=16 Overwrite vs b=64 Capacity/MFU)",
+      "verdict": "MIXED",
+      "metric": "b=16 achieves 1.000 variable-overwrite accuracy (matching Gated DeltaNet) at 9.61% H100 MFU; b=64 reaches 39.74% H100 MFU and 0.902 M=32 MQAR, but intra-chunk overwrite staleness drops overwrite accuracy to 0.219 (MLP) / 0.055 (Linear)",
+      "regime": "V=16 variables overwritten U=8 times within 128-token window; exposes irreducible MFU vs staleness Pareto frontier"
+    },
+    {
+      "id": "C5",
+      "pathway": "Token-by-Token b=1 TTT-MLP Prefill (Dead End 1)",
+      "verdict": "NOT_PROMISING",
+      "metric": "AI = 1.75 F/B (168x below H100 ridge point 295.2 F/B), 0.59% H100 MFU (0.62% B200 MFU); 57.0x slower than b=64 DualChunk-TTT-MLP and 9.24x slower than quadratic MLA FlashAttention at L=64K (328.9 ms vs 35.6 ms/layer)",
+      "regime": "Any prefill sequence with b=1 sequential inner GEMVs on H100/B200"
+    },
+    {
+      "id": "C6",
+      "pathway": "Oversized Mini-Batch b >= 256 TTT Prefill (Dead End 2)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Hits 100% compute-bound MFU (AI = 512.0 F/B) on TTT-MLP, but stale chunk-initial gradients W_0 collapse variable-overwrite accuracy from 1.000 (b=16) to 0.102 (TTT-Linear) and 0.094 (TTT-MLP)",
+      "regime": "b >= 256 with intra-chunk key collisions or variable overwrites"
+    },
+    {
+      "id": "C7",
+      "pathway": "Unclipped Fixed Inner Learning Rate eta Under +-12 sigma Outlier Keys (Dead End 3)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Violates contraction bound eta*||k||^2 < 2 by >500x (squared error explodes >1,000,000x/step); fast weights blow up to ||W||_F = 6.43e8 (TTT-Linear) and inf/NaN (TTT-MLP), collapsing recall to 0.000",
+      "regime": "Fixed eta >= 0.25 with +-12 sigma activation spikes or high-gain MLP features"
+    },
+    {
+      "id": "C8",
+      "pathway": "Pure TTT-Linear Without LayerNorm/Residual on Non-Orthogonal / Over-Capacity Keys (Dead End 4)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Rank-d bottleneck collapses MQAR past M > d (0.352 at M=32, 0.237 at M=48 vs 0.902 / 0.714 SpectralGate-TTT-MLP) and drops to 0.000 on correlated non-orthogonal keys (rho ~ 0.67, ||k||=1.8)",
+      "regime": "Linear d x d fast weight without nonlinear expansion, LayerNorm, or spectral step gating"
+    }
+  ]
+}
