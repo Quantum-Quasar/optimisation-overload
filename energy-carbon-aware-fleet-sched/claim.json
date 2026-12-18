@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0",
+  "lab": "energy-carbon-aware-fleet-sched",
+  "audit_section": "Sec 5.3.2",
+  "verify_command": "python3 energy-carbon-aware-fleet-sched/verify.py",
+  "exactness_contract": "Exact offline OracleDP dynamic-programming lower bound verified <= all online policies; exact embodied-operational break-even equality (<1e-12 relative error); deterministic seeded 6-region 24h/7d traces (seed=42); 9 core theorems machine-checked in pure Lean 4.36.0 core (`proofs.lean`, Init only, zero Mathlib, zero sorry, zero custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Method 1: CarbonShift-HystOpt (Hysteresis-Gated Online Migration + Int8-Muon 100G Delta Checkpoints)",
+      "verdict": "PROMISING",
+      "metric": "Cuts 7d operational carbon by 39.77% (8,244.4 -> 4,965.9 kgCO2), total lifecycle CO2/Mtok by 29.37% (0.0592 -> 0.0418 kg/Mtok), and electricity+migration OPEX/Mtok by 32.21% ($0.0164 -> $0.0111/Mtok) vs StaticHome(us-east) with only 20 migrations (0.20h downtime) and 1.0226x competitive ratio vs exact offline OracleDP (1.0518x on 24h)",
+      "regime": "128-GPU B200-class elastic pod, 5 diurnal hyperscale regions, 7d (672 slots @ 15m), 4h noisy forecast (sigma=8%), 140 GB Int8-Muon delta over 100G WAN, seed=42"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Method 2: GeoCarbon-SLO (RTT-Gated Dual-Class Interactive+Batch Inference Load Balancer)",
+      "verdict": "PROMISING",
+      "metric": "Cuts 7d 6-region inference fleet carbon by 9.94% (0.12117 -> 0.10914 kgCO2/Mtok) and electricity OPEX by 9.27% ($0.05171 -> $0.04691/Mtok) vs NearestRegion while maintaining 100.0% interactive TTFT SLO (p99=174.3ms <= 180ms), 100.0% TPOT SLO (p99=26.6ms <= 35ms), max_rho=0.820, and 0.0% trans-oceanic interactive routing",
+      "regime": "6 global regions (no-west, us-west, us-east, eu-central, us-south, ap-east), 70B-FP8 serving, 7d diurnal interactive+batch trace, rho_max=0.82, seed=42"
+    },
+    {
+      "id": "C3",
+      "pathway": "Dead End #1: Myopic Greedy Follow-the-Sun Migration Without Hysteresis",
+      "verdict": "NOT_PROMISING",
+      "metric": "Thrashes 93 migrations in 7d (4.65x CarbonShift-HystOpt), burning 5.25x higher migration carbon (212.1 vs 40.4 kgCO2) and higher elec+mig $/Mtok ($0.0129 vs $0.0111) on Int8-Muon 100G; under FP32 AdamW 10G WAN, stalls 30.33h and increases lifecycle CO2/Mtok by +20.10% vs StaticHome(us-west)",
+      "regime": "15-minute real-time grid dispatch jitter (sigma=18 gCO2/kWh) with zero hysteresis (eta=0)"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End #2: Full 70B FP32 AdamW Checkpoint Migration (1,120 GB) Over 10G WAN",
+      "verdict": "NOT_PROMISING",
+      "metric": "80x slower WAN transfer than Int8-Muon 100G (1,054.1s vs 13.2s/hop; 19.6 min total stall + 67.2 kWh WAN energy + $22.40 egress/hop); myopic shifting explodes elec+mig OPEX 4.30x ($0.0706 vs $0.0164/Mtok) and even omniscient OracleDP can justify at most 1 migration in 7d",
+      "regime": "70B FP32 AdamW state (16 B/param = 1,120 GB), 10 Gbps WAN (85% eff), 120s cold NCCL restart"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End #3: Unconstrained Global-Greenest Inference Routing Across Oceans",
+      "verdict": "NOT_PROMISING",
+      "metric": "Routes 59.8% of interactive traffic across oceans (RTT >= 80ms) and saturates greenest regions to rho=0.985, collapsing interactive p99 TTFT SLO from 100.0% to 0.0% (p99=1,999.6ms vs 180ms target) and p99 TPOT SLO to 0.1% (p99=91.3ms vs 35ms target)",
+      "regime": "6-region global interactive inference with 180ms TTFT / 35ms TPOT SLO targets"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End #4: Ignoring Embodied Carbon Amortization When Idling GPUs to Wait for Green Windows",
+      "verdict": "NOT_PROMISING",
+      "metric": "Pausing us-west training whenever CI > 200 gCO2/kWh idles GPUs 114.8h/168h, INCREASING total lifecycle carbon by +78.77% (0.0447 -> 0.0800 kgCO2/Mtok) and total $/Mtok by 3.01x ($0.2229 -> $0.6721/Mtok); exact break-even wait for a 4h job (360->90 gCO2/kWh) is t_wait* = 6.25h",
+      "regime": "128-GPU B200-class pod with 4,500 kgCO2e/GPU embodied carbon over 4y (128.4 gCO2/GPU-h) and $1.80/GPU-h CAPEX depreciation"
+    }
+  ],
+  "verified_metrics": {
+    "lean4_theorems_proved": 9,
+    "training_7d_op_carbon_cut_pct": 39.77,
+    "training_7d_lifecycle_carbon_cut_pct": 29.37,
+    "training_7d_elec_opex_cut_pct": 32.21,
+    "training_7d_hystopt_migrations": 20,
+    "training_7d_myopic_migrations": 93,
+    "training_7d_competitive_ratio_vs_oracle_dp": 1.0226,
+    "training_24h_competitive_ratio_vs_oracle_dp": 1.0518,
+    "fp32_10g_transfer_sec": 1054.1,
+    "int8_muon_100g_transfer_sec": 13.2,
+    "fp32_10g_myopic_downtime_hours": 30.33,
+    "embodied_blind_lifecycle_carbon_inversion_pct": 78.77,
+    "embodied_blind_capex_blowup_x": 3.01,
+    "embodied_4h_job_breakeven_wait_hours": 6.25,
+    "inference_7d_geocarbon_co2_cut_pct": 9.94,
+    "inference_7d_geocarbon_opex_cut_pct": 9.27,
+    "inference_7d_geocarbon_p99_ttft_ms": 174.3,
+    "inference_7d_geocarbon_p99_tpot_ms": 26.6,
+    "inference_7d_geocarbon_ttft_slo_pct": 100.0,
+    "inference_7d_global_greenest_ttft_slo_pct": 0.0,
+    "inference_7d_global_greenest_p99_ttft_ms": 1999.6
+  }
+}

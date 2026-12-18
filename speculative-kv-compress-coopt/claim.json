@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "lab": "speculative-kv-compress-coopt",
+  "audit_section": "Sec 4.2 + Sec 4.4 (Wave 17 Extension Loop 3/5)",
+  "verify_command": "python3 speculative-kv-compress-coopt/verify.py",
+  "exactness_contract": "Exact target distribution parity (TVD < 1e-15; max single-step asymmetric TVD 2.446e-16 across all L in [8K, 128K], r in [0.10, 1.0], b in {2, 4, 8}; multi-step H=3 V=4 joint TVD 8.388e-17; 50K Monte Carlo chi2=14.6576, p=0.1987 PASS; 0/64 violations of TVD triangle and Pinsker acceptance-rate lower bounds); 10 core theorems machine-checked in pure Lean 4.36.0 core (`proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "ExactSync-SpecKV + BitPlane-DualView KV (Asymmetric Draft-Compressed / Target-Exact Rejection Sampling + KL-Guided Budget/Length Controller + Shared-Page Bitplane Zero-Copy KV)",
+      "verdict": "PROMISING",
+      "metric": "Preserves exact target distribution parity (max TVD 2.446e-16, 100% NIAH recall) while achieving 1.976x-2.486x exact speedup over Autoregressive decoding (1.903x-2.331x on NIAH) and +30.4% to +49.3% throughput over SpecDecode-Uncompressed at B=64 (+49.33% at B=64, L=128K: 1.977x vs 1.324x); cuts per-token HBM KV bandwidth 49.3%-54.2% (B>=8, L>=32K) and cuts B=64, L=128K HBM footprint to 488.4 GB (fits 576 GB Rubin-2027 TP=2 vs 635.2 GB shared / 1,870.0 GB unshared duplicated KV OOM)",
+      "regime": "Rubin-2027-HBM4 (TP=2, 576 GB, 26 TB/s) & B200-SXM (TP=2, 384 GB, 16 TB/s), Llama-3-70B FP8 target + 8B draft, L in [8K, 128K], B in [1, 64], 70% shared prefix, Standard & NIAH workloads"
+    },
+    {
+      "id": "C2",
+      "pathway": "Lossy-Target-Verify (Target Verifying Against Evicted H2O / StreamingLLM KV)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Permanently breaks exact target distribution parity: NIAH output TVD explodes to 0.9575-0.9728 (vs 2.446e-16 for ExactSync-SpecKV) and needle recall collapses from 100% to 9.4% (0.0% at 8K) across L in [8K, 128K]",
+      "regime": "Any long-context retrieval/NIAH task where target verification runs on permanently evicted KV (H2O / StreamingLLM)"
+    },
+    {
+      "id": "C3",
+      "pathway": "OverAggressive-DraftKV-10% (Fixed 10%-Budget 2-Bit Draft KV at Long Context)",
+      "verdict": "NOT_PROMISING",
+      "metric": "On NIAH at L in [32K, 128K], high KL(q_0 || q_r) collapses acceptance rate alpha to 0.060-0.096 (below latency break-even alpha*_lat), regressing throughput below plain Autoregressive decoding (0.719x-0.928x AR across B=1..64)",
+      "regime": "Fixed r=0.10, 2-bit draft KV without KL-guided budget adaptation on long-context needle/retrieval tasks (L >= 32K)"
+    },
+    {
+      "id": "C4",
+      "pathway": "Duplicated-DraftTarget-KV (Separate Full Draft and Target KV Caches)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Inflates HBM footprint to 635.2 GB (even with 70% prefix sharing) and 1,870.0 GB (without prefix sharing) at B=64, L=128K, OOMing 576 GB Rubin-2027 (TP=2) by 1.10x-3.25x (vs 488.4 GB fitting cleanly under BitPlane-DualView KV)",
+      "regime": "High-batch long-context serving (B=64, L=128K) storing independent draft and target KV pools"
+    },
+    {
+      "id": "C5",
+      "pathway": "Fixed-Gamma8-SpecDecode (Static Draft Length gamma=8 at High Batch + Long Context)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Crosses attention/FFN compute cliff while paying 8x sequential draft KV reads at B=64, L=128K, degrading throughput to 1.137x AR (-42.5% vs ExactSync-SpecKV 1.977x on Standard; -40.3% vs 1.903x on NIAH)",
+      "regime": "Static gamma=8 speculative decoding at high batch (B=32-64) and long context (L=32K-128K) without adaptive gamma*(L, B)"
+    }
+  ]
+}

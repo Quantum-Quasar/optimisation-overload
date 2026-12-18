@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "fp4-nvlink5-moe-alltoall",
+  "audit_section": "Sec 4.6, 5.2 (Wave 17 — 2027+ Silicon & Fabrics)",
+  "verify_command": "python3 fp4-nvlink5-moe-alltoall/verify.py",
+  "exactness_contract": "Exact FP64 parity (<1e-13) for Block-32 FWHT orthonormality/invertibility; exact FP64 associativity parity (<1e-13, observed 4.44e-16) for rail-aligned intra-rack NVLS-SHARP pre-combine; 8 theorems machine-checked in pure Lean 4.36.0 core (`fp4-nvlink5-moe-alltoall/proofs.lean`, Init only, 0 sorry, 0 custom axioms); lossy NVFP4/FP8/Hybrid collectives quantified by exact Combine-only & End-to-End BulkSNR (dB) and Rel-L2 vs. FP64 SwiGLU MoE reference under +/-12 sigma outliers.",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm: `NVL72-FusedHad-A2A` (Hardware-Fused Block-32 FWHT + NVFP4 Dispatch + NVLS-SHARP FP8/BF16-Outlier Hybrid Combine + Adaptive M*_NVL5 & Multicast Gates)",
+      "verdict": "PROMISING",
+      "metric": "Exact 2.49x bidirectional wire traffic reduction (1.6083 vs 4.0000 B/elem); 32.35 dB Combine BulkSNR (+21.61 dB vs Naive-FP4-Sym-Combine blk64, +16.68 dB vs unrotated NVFP4 blk16) and 17.14 dB E2E BulkSNR (within 0.12 dB of BF16 Combine, +6.41 dB over Reversed-Asym); 3.07x-3.22x speedup over Flat-BF16-A2A across EP in {8, 32, 72} at B=256 (424.93 vs 1369.74 us at EP=72) with zero tiny-packet decode regression (1.05x-1.19x at B<=4 via M*_fused_NVL5 = 0.992 MB gate)",
+      "regime": "Blackwell GB200 NVL72 (900 GB/s uni / 1.8 TB/s bidir NVLink-5, NVLS multicast/SHARP, TMA epilogue fusion), EP in {8, 32, 72}, top-8 SwiGLU MoE, Zipf s=1.2, +/-12 sigma post-SwiGLU outliers"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm: `RailAlign-NVL72-HierA2A` (Rail-Aligned Cross-Rack 800G IB Token Deduplication + Intra-Rack NVLS-SHARP Pre-Combine)",
+      "verdict": "PROMISING",
+      "metric": "Exact FP64 pre-combine associativity (4.44e-16 max abs err); cuts cross-rack 800G IB volume 3.90x at EP=144 (2x72) and 2.14x at EP=256 (4x64) under Zipf s=1.2 top-8 routing; delivers 14.56x (EP=144: 847.26 vs 12335.18 us) and 22.41x (EP=256: 1510.65 vs 33846.50 us) latency speedup over Flat-BF16-A2A, and 5.86x (EP=144) / 9.01x (EP=256) speedup over Flat-NVFP4-CrossRack",
+      "regime": "Multi-rack Blackwell NVL72 + 800G XDR IB (9:1 NVLink-5/IB bandwidth asymmetry), EP in {144, 256}, B=256 tokens/GPU, top-8, Zipf s=1.2"
+    },
+    {
+      "id": "C3",
+      "pathway": "Dead End D1: Naive Unrotated FP4 Combine (`Naive-FP4-Sym-Combine`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Collapses Combine-only BulkSNR to 10.74 dB (E2E BulkSNR 9.64 dB, Rel-L2 0.2174) on blk64 FP4 and 15.67 dB (E2E BulkSNR 13.24 dB) even on blk16 unrotated NVFP4 under +/-12 sigma post-SwiGLU outliers (-21.61 dB / -16.68 dB Combine BulkSNR loss vs NVL72-FusedHad-A2A); Reversed-Asym similarly collapses to 10.74 dB Combine BulkSNR despite 2.5156 B/elem",
+      "regime": "Falsified on unnormalized post-SwiGLU MoE Combine outputs with >=1.5% channels at +/-12 sigma"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D2: Software Hadamard + NVFP4 Codec on Tiny NVL72 Decode Packets (B <= 4, M < M*_NVL5)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Net slowdown of 0.36x (B=1: 21.80 vs 7.74 us), 0.55x (B=2: 23.95 vs 13.08 us), and 0.84x (B=4: 28.24 vs 23.76 us) vs uncompressed Flat-BF16-A2A on EP=72 NVL72 because 11.5 us standalone codec overhead imposes M*_sw_NVL5 = 12.672 MB (vs 0.115-0.459 MB decode payload)",
+      "regime": "Falsified for all intra-NVL72 decode traffic below M*_sw_NVL5 = 12.672 MB (and below M*_fused_NVL5 = 0.992 MB without adaptive gate)"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D3: Flat All-to-All Across NVL72 Boundaries (`Flat-NVFP4-CrossRack` / `Flat-BF16-A2A` at EP=144, 256)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Hitting the 9:1 NVLink-5/800G IB cliff without rail-aligned deduplication or intra-rack pre-combine wastes 3.90x (EP=144) and 2.14x (EP=256) IB bandwidth and exposes per-GPU Zipf straggler skew directly to 100 GB/s IB, causing 5.86x-9.01x slowdown vs RailAlign-NVL72-HierA2A (4965.89 vs 847.26 us at EP=144; 13614.95 vs 1510.65 us at EP=256)",
+      "regime": "Falsified for all multi-rack MoE EP > 72 (breaks_at: EP = 144 across 2 NVL72 racks)"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D4: Un-Gated NVLS Multicast on Sparse Top-2 Routing (`Ungated-NVLS-Top2`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Wastes 75.0% of NVLink-5 receive bandwidth on G=8 multicast groups when top-2 activates only 2 destinations, causing 2.23x (EP=8), 2.41x (EP=32), and 2.46x (EP=72: 285.75 vs 116.12 us) net latency slowdown vs density-gated NVL72-FusedHad-A2A",
+      "regime": "Falsified for sparse top-2 routing across NVL72 multicast groups G >= 8 (breaks_at: m_eff / G <= 0.25)"
+    }
+  ]
+}

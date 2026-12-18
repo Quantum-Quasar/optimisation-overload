@@ -1,0 +1,57 @@
+# Ledger: Photonic & Optical Interconnect Simulation (OCS & CPO vs Dynamic 3D/MoE Topology)
+- **Directory:** `photonic-optical-interconnect-sim/`
+- **Audit Section(s):** `Wave 17 Extension (2027+ Silicon & Photonic Fabrics)`
+- **Verification Contract:** `python3 photonic-optical-interconnect-sim/verify.py && pytest -q photonic-optical-interconnect-sim/tests && /usr/bin/lean photonic-optical-interconnect-sim/proofs.lean` (`PASS`)
+- **Last Updated:** Wave 17 / Loop 3 (2026-12-18)
+
+## Pathway Verdict Summary
+| Pathway | Verdict | Key Quantitative Result | Exact? | Why / Regime Limit |
+| :--- | :--- | :--- | :--- | :--- |
+| **`ShadowOCS-TopoOpt` (Multi-Plane Make-Before-Break + Weighted Multi-Port $b$-Matching)** | `[PROMISING]` | Matches 3-tier Electrical Fat-Tree MFU (**`55.0%`** across `1K–64K` GPUs, **`0.0 ms`** exposed reconf stall) while cutting energy **`11.9×–20.8×`** (`5.20` vs `62.0–108.0 pJ/bit`; `2.73` vs `56.62 MW` at 64K), CapEx **`82.6%–90.4%`** (`$430` vs `$2,470–$4,470/GPU`), and switch count **`20.0×`** (`256` OCS vs `5,120` 51.2T switches); **`+39.9` to `+51.1 pp`** MFU over Static 3D-Torus and **`+18.3` to `+27.5 pp`** over STW-K1 | Exact FP64 parity (`<1e-12`), Lean 4 proved (Thms 1, 3, 4, 5, 8) | Requires $T_{\text{epoch}} \ge P \cdot T_{\text{reconf}}$ (`100 ms >= 20–40 ms` for $P=4$) and active-plane capacity $(P-1)/P \ge \text{utilization}$ |
+| **`SyncSlot-CPO` (Guard-Banded Global TDMA Slot Scheduler for Fast Silicon-Photonic CPO)** | `[PROMISING]` | **`0.0%` packet drops** across `5–50 µs` slots (`T_guard = 1.00 µs`), achieving **`96.0%`** goodput at `25 µs` (`98.0%` at `50 µs`, `80.0%` at `5 µs`), **`5.81×`** higher goodput than Unbuffered Unsync Fast-OCS at `5 µs` (`2.22×` at `10 µs`) and `6.0–26.0 µs` vs `180.0–180.2 µs` tail latency | Exact guard-band efficiency identity, Lean 4 proved (Thm 6) | Requires sub-microsecond cluster clock sync ($\delta_{\text{skew}} \le 0.15\ \mu\text{s}$) and $T_{\text{slot}} \ge 10\text{–}25\ \mu\text{s}$ for $\ge 90\text{–}96\%$ efficiency |
+| **`FaultGuard-OCS` ($P$-Plane Disjoint Optical Striping + 1-Hop Bypass)** | `[PROMISING]` | Reduces single-OCS/transceiver fault blast radius from `100%` to **`0%` disconnected pods** (`0.0` restarts/day, bounded `<= 25%` temporary dip for $P=4$), lifting ETTR from `95.11%` to **`99.83%`** (`+4.71 pp`, 16K), `90.68%` to **`99.66%`** (`+8.97 pp`, 32K), and `82.96%` to **`99.32%`** (**`+16.36 pp`**, 64K) | Exact Renewal-Reward ETTR, Lean 4 proved (Thm 7) | Requires $P \ge 2$ physically disjoint OCS planes and 2-edge-connected spanning backbone |
+| **Stop-the-World MEMS-OCS Reconfiguration Every Micro-Batch (`K=1`)** | `[NOT PROMISING]` | Exposes full `5.0–10.0 ms` mirror settling stall every `10 ms` micro-batch, collapsing MFU from `55.0%` to **`36.7%`** (`-18.3 pp` at `5 ms`) and **`27.5%`** (`-27.5 pp` at `10 ms`) | Exact step-time identity, Lean 4 proved (Thm 2) | Synchronous all-port freeze destroys overlap whenever $T_{\text{reconf}} / (K T_{\text{step}}) \ge 0.1$ |
+| **Static Uniform 3D-Torus Under Zipfian MoE Expert Skew** | `[NOT PROMISING]` | Multi-hop routing (`2.13` hops at 1K $\to$ `5.00` at 16K $\to$ `8.04` at 64K) causes `7.22×` hot-link congestion at 16K and collapses MFU to **`15.1%`** (1K), **`7.6%`** (16K), and **`3.9%`** (64K) vs `55.0%` for `ShadowOCS-TopoOpt` | Exact XYZ dimension-order torus routing | Static uniform torus cannot match skewed non-local MoE affinity without direct optical circuits |
+| **Unbuffered Fast-OCS Switching Without Synchronized Global Slot Scheduling** | `[NOT PROMISING]` | Asynchronous `0.5 µs` switching truncates in-flight 4 KB RDMA packets (`16.8%` drops at `5 µs`, `8.4%` at `10 µs`), triggering `150 µs` Go-Back-N RTO storms that collapse goodput to **`13.8%`** (`5 µs`) and **`40.5%`** (`10 µs`) | Exact vulnerability-window + RTO goodput model | Unbuffered photonic switches lack packet buffers; unsynchronized cutovers inevitably drop in-flight frames |
+| **Unisolated Single-Plane Optical Fabric Ignoring Transceiver/OCS Faults** | `[NOT PROMISING]` | At `16K–64K` GPUs (`4.93–19.72` optical faults/day at `80K h` link MTBF), every single fault stalls `100%` of GPUs for `15 min` checkpoint restart, collapsing ETTR to **`95.11%`** (16K), **`90.68%`** (32K), and **`82.96%`** (64K) | Exact Renewal-Reward ETTR | Linear fault scaling with transceiver count makes single-plane optical topologies unviable at `>= 16K` GPUs |
+
+## Reusable Verified Primitives (For Other Problems)
+- **Make-Before-Break Zero-Stall Epoch Criterion (`PROOFS.md` Thm 1, `proofs.lean:make_before_break_zero_stall_epoch`)**: $T_{\text{epoch}} \ge P \cdot T_{\text{reconf}}$ with $V_{\text{comm}} \le T_{\text{comp}} (P-1) B_{\text{plane}}$ guarantees `0.0 ms` exposed optical reconfiguration stall.
+- **Weighted Multi-Port Maximum-Gain $b$-Matching (`photonic-optical-interconnect-sim/algorithms.py:demand_aware_b_matching`)**: Degree-constrained optical circuit allocator maximizing $\sum W_{uv}(h_{\text{torus}}(u,v) - 1)$ with proportional parallel-port bundling (`proofs.lean:direct_circuit_hop_count_reduction`).
+- **Exact Clos vs Direct CPO-OCS Energy & CapEx Model (`photonic-optical-interconnect-sim/fabric_model.py`, `proofs.lean:cpo_vs_electrical_fattree_energy_dominance`, `fattree_switch_radix_capex_saving`)**: Exact 2-tier/3-tier Clos switch-port, transceiver, `pJ/bit`, and MW fabric power calculator for 1K–64K GPUs.
+- **Guard-Banded Fast-CPO TDMA Efficiency Bound (`photonic-optical-interconnect-sim/algorithms.py:evaluate_syncslot_cpo`, `proofs.lean:tdma_guard_band_collision_immunity`)**: $T_{\text{guard}} \ge T_{\text{reconf}} + 2\delta_{\text{skew}} + T_{\text{prop},\Delta}$ guarantees `0.0%` drops with monotone efficiency $(T_{\text{slot}} - T_{\text{guard}}) / T_{\text{slot}}$.
+- **Plane-Disjoint Optical Fault-Isolation Bound (`photonic-optical-interconnect-sim/algorithms.py:evaluate_faultguard_ocs`, `proofs.lean:fault_isolation_blast_radius_bound`)**: Bounds single-fault blast radius to `0%` disconnected pods and `<= 1/P` temporary bandwidth dip.
+- **Pure Lean 4.36.0 Core Proof Suite (`photonic-optical-interconnect-sim/proofs.lean`)**: 8 core theorems, `Init` only, zero `Mathlib`, `0 sorry`, `0` custom axioms.
+
+## Structured Graveyard / Failure Reports (Do Not Repeat Without Changing `breaks_at`)
+- **`kind`:** `overhead_exceeds_gain`
+  - **`strategy`:** Stop-the-world MEMS-OCS topology reconfiguration every micro-batch (`K = 1`) freezing all optical ports during mirror settling.
+  - **`breaks_at`:** $T_{\text{reconf}} \in [1, 10]\ \text{ms}$ on `10 ms` micro-batches (`T_reconf / T_step >= 0.1`): MFU collapses from `55.0%` to `50.0%` (`1 ms`), `36.7%` (`5 ms`, `-18.3 pp`), and `27.5%` (`10 ms`, `-27.5 pp`).
+  - **`salvage`:** Demand-aware weighted $b$-matching circuit computation remains fully optimal once decoupled from synchronous freezes via `ShadowOCS-TopoOpt` multi-plane rolling reconfiguration (`T_epoch >= P * T_reconf`).
+  - **`closeness`:** Only viable if reconfiguration occurs at coarse epoch boundaries ($K \ge 100$ steps, $T_{\text{epoch}} \ge 1\ \text{s}$) or with sub-microsecond fast silicon-photonic switches (`SyncSlot-CPO`).
+
+- **`kind`:** `regime_inversion`
+  - **`strategy`:** Static uniform 3D-Torus MEMS-OCS topology (spreading all `64` pod ports evenly across 6 torus directions without demand-aware direct circuits) under Zipfian MoE All-to-All skew.
+  - **`breaks_at`:** `N >= 1,024` GPUs (`M >= 16` pods) under non-local Zipfian MoE skew ($\alpha \in \{0.8, 1.2, 1.5\}$): average hops climb to `2.13` (1K), `5.00` (16K), and `8.04` (64K), creating `7.22×` hot-link congestion at 16K and collapsing MFU to `15.1%` (1K), `7.6%` (16K), and `3.9%` (64K).
+  - **`salvage`:** Keeping a `12`-port 3D-Torus backbone (2 ports/direction) remains essential for guaranteed 2-edge-connected background routing when paired with `52` dynamic $b$-matching direct ports.
+  - **`closeness`:** Static 3D-Torus only stays competitive for purely nearest-neighbor structured collectives (pure 3D-parallel dense LLM with local TP/PP/DP rings and zero skewed All-to-All).
+
+- **`kind`:** `counterexample`
+  - **`strategy`:** Unbuffered fast silicon-photonic OCS (`0.5 µs` switching) operated asynchronously without global TDMA guard bands.
+  - **`breaks_at`:** Slot switching intervals $T_{\text{slot}} \le 25\ \mu\text{s}$ on 800G RDMA (`4 KB` frames, `150 µs` Go-Back-N RTO): switching boundaries truncate `16.8%` of frames at `5 µs` (`8.4%` at `10 µs`, `3.4%` at `25 µs`), collapsing effective goodput to `13.8%` (`5 µs`) and `40.5%` (`10 µs`) and inflating tail latency to `180 µs`.
+  - **`salvage`:** Fast silicon-photonic CPO hardware (`5.0 pJ/bit`, `0.5 µs` switching) achieves `96.0%–98.0%` goodput with `0.0%` drops once paired with `SyncSlot-CPO` guard-banded TDMA ($T_{\text{guard}} = 1.00\ \mu\text{s}$).
+  - **`closeness`:** Asynchronous optical switching only avoids drops if expensive electrical packet buffers are re-introduced at every switch hop (which restores O-E-O energy overhead and negates CPO savings).
+
+- **`kind`:** `hardware_wall`
+  - **`strategy`:** Unisolated single-plane optical ring/torus fabric ignoring optical transceiver/laser and OCS unit failures at hyperscale (`16K–64K` GPUs).
+  - **`breaks_at`:** `N >= 16,384` GPUs (`4.93` optical faults/day at 16K, `19.72`/day at 64K for `80K h` link MTBF): `100%` blast radius per fault triggers `15 min` cluster-wide checkpoint restarts, collapsing ETTR to `95.11%` (16K), `90.68%` (32K), and `82.96%` (64K).
+  - **`salvage`:** `FaultGuard-OCS` ($P = 4$ plane-disjoint striping + 1-hop bypass) eliminates job restarts completely (`0%` disconnected pods, `99.32%–99.83%` ETTR).
+  - **`closeness`:** Unisolated single-plane optical fabrics only maintain `>99.5%` ETTR at small scale (`N <= 1,024` GPUs, `0.31` faults/day) or if transceiver MTBF exceeds `>2M hours`.
+
+## Open Frontier (Reductions & Next Subgoals)
+- [ ] Couple `ShadowOCS-TopoOpt` with `e2e-training-stack-sim` (`TrainStack-Opt` + `FaultAware-Adaptive-Stack`) to quantify combined 100K-GPU TCO savings (optical fabric CapEx + power + `FaultGuard-OCS` ETTR).
+- [ ] Extend `demand_aware_b_matching` to time-varying non-stationary MoE expert drift (online EWMA traffic predictors with hysteresis thresholds to avoid unnecessary mirror actuations).
+
+## Proposed Master-Audit Annotations (for `docs/AI Compute Optimization Audit.md`)
+- **Wave 17 (Photonic/Optical Fabrics):** `[Empirical Note — Promising]` `photonic-optical-interconnect-sim` verifies that `ShadowOCS-TopoOpt` (4-plane make-before-break MEMS-OCS + weighted multi-port $b$-matching) matches 3-tier Electrical Fat-Tree MFU (`55.0%` across 1K–64K GPUs, `0.0 ms` exposed reconf stall) while cutting fabric energy `20.8×` (`5.20` vs `108.0 pJ/bit`), CapEx `90.4%` (`$430` vs `$4,470/GPU`), and switch count `20.0×` at 64K GPUs; paired with `SyncSlot-CPO` (`0.0%` drops, `96.0%` goodput at `25 µs`) and `FaultGuard-OCS` (`99.32%` vs `82.96%` ETTR at 64K GPUs). All 8 theorems machine-checked in pure Lean 4.36.0 (`proofs.lean`, `0 sorry`).
+- **Wave 17 (Optical Falsifications):** `[Empirical Note — Not Promising / Falsified]` Stop-the-world MEMS-OCS `K=1` collapses MFU to `27.5%–36.7%`; static uniform 3D-Torus collapses to `3.9%–7.6%` MFU at 16K–64K under Zipfian MoE skew; unbuffered unsynchronized Fast-OCS drops `8.4%–16.8%` of RDMA frames (`13.8%–40.5%` goodput); unisolated single-plane OCS collapses ETTR to `82.96%` at 64K GPUs.

@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "lab": "memory-centric-pim-hbm4-sim",
+  "audit_section": "Sec 5.3 (2027+ Silicon & Fabrics)",
+  "verify_command": "python3 memory-centric-pim-hbm4-sim/verify.py",
+  "exactness_contract": "Exact analytical roofline + thermal/energy physics (0 stochasticity); BankTileStream-PIM online tile-max streaming attention achieves 0.000e+00 (<1e-12) FP64 parity vs exact reference even under +/-12 sigma outlier logits (0 NaN/Inf); BankLocal-INT4-Dequant-GEMV achieves 8.882e-15 (<1e-13) FP64 parity vs dequantized reference; 9 theorems (10 Lean declarations) machine-checked in pure Lean 4.36.0 core (`proofs.lean`, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "RooflineDispatch-HBM4-PIM + BankTileStream-PIM (Thermal-Gated Hybrid GPU+HBM4-PIM Scheduler & Online Tile-Max Streaming)",
+      "verdict": "PROMISING",
+      "metric": "Speeds up Llama-3-70B FP16 decode 3.86x over Rubin HBM4 GPU (9.68 -> 2.51 ms) and 7.34x over B200 (18.41 ms) at B=1, L=8K with 9.93x lower energy/token (5481.9 -> 552.1 mJ/tok) while holding Tj <= 85.0C (0 thermal violations); at large-batch long-context (B=64, L=128K) strictly beats BOTH Rubin GPU (1.90x, 181.34 -> 95.28 ms, 4.39x energy) and Pure-PIM (120.54 ms); on DeepSeek-671B-MoE FP16 delivers 3.34x over Rubin (6.62x over B200, 6.86x energy) at B=32, L=1K and 2.19x (5.81x energy) at B=64, L=128K",
+      "regime": "8-stack HBM4 (2048-bit/stack, 16 TB/s pin BW, 4x-8x bank-internal BW, 15-25 W/stack base-die TDP, 256 TFLOP/s PIM vs 3600 TFLOP/s Rubin GPU), Llama-3-70B Dense & DeepSeek-671B-MoE (FP16 & INT4), B in [1, 64], L in [1K, 128K]"
+    },
+    {
+      "id": "C2",
+      "pathway": "Exact Batch-Size B*(L) & Context-Length L*(B) Crossover Characterization (Dense vs 671B-MoE)",
+      "verdict": "PROMISING",
+      "metric": "Closed-form I*_fp16 = 16.00 FLOP/B (B*_dense = 16) and I*_int4 = 18.40 FLOP/B (B*_dense = 4.89) under 20 W/stack TDP; empirical Pure-PIM vs Rubin GPU crossovers: 70B Dense FP16 B*(1K)=18, B*(8K)=21, B*(32K)=46 and L*(24)=15024, L*(32)=24338, L*(48)=33653; 70B Dense INT4 B*(1K)=7; DeepSeek-671B-MoE extends PIM-favorable batch regime 16.6x over 70B Dense to B*(1K)=299 (FP16) and B*(1K)=89 (INT4) due to sparse active-expert occupancy B_eff = B*k/E_active(B)",
+      "regime": "Rubin-HBM4-PIM (6x-int, 20 W/stack) vs Rubin HBM4 GPU (16 TB/s); bank-level thermal cap limits sustainable AI=1 BW to 66.34 TB/s (below 96.0 TB/s raw) and AI=8 KV attention to 32.00 TB/s"
+    },
+    {
+      "id": "C3",
+      "pathway": "BankTileStream-PIM (Bank-Local Online Tile-Max Softmax + Near-Bank INT4-to-FP16 Dequant Fusion)",
+      "verdict": "PROMISING",
+      "metric": "Reduces cross-stack HBM4 pin traffic 15.8x at L=16K (1040 vs 16384 words/head) and 126.0x at L=128K with 0.000e+00 (<1e-12) FP64 parity under +/-12 sigma adversarial outlier logits; near-bank output-stationary INT4 dequant GEMV achieves 8.882e-15 (<1e-13) FP64 parity with 0 partial-sum pin traffic",
+      "regime": "8-stack HBM4 (16-256 banks/stack), d_head=128, group-128 asymmetric INT4 weights"
+    },
+    {
+      "id": "C4",
+      "pathway": "Offload-Prefill-LargeB-PIM (Offloading Prefill or Large-Batch B>=32 Dense GEMMs to PIM Base Die)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suffers catastrophic 13.91x compute-bound slowdown vs Rubin GPU on 70B Dense FP16 prefill L=2048 (80.37 -> 1117.76 ms); on short-context large-batch decode (B=32/64, L=1K) regresses 1.75x-3.25x slower in FP16 (10.20 -> 17.84 ms, 10.88 -> 35.32 ms) and 3.98x-6.51x slower in INT4 (3.92 -> 15.61 ms, 4.74 -> 30.85 ms)",
+      "regime": "Compute-bound regimes exceeding I* = 16.0 FLOP/B (B >= 18 FP16 or B >= 7 INT4 dense, or any prefill)"
+    },
+    {
+      "id": "C5",
+      "pathway": "Ungated-Thermal-PIM (Sustained All-Bank MACs Ignoring HBM4 Base-Die Thermal Budget)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Sustained 6x-8x all-bank MACs drive HBM4 stack junction temperature to 97.2C-110.3C (>95C PROCHOT trip), triggering hardware duty-cycle clamp + DRAM 2x refresh and collapsing throughput 1.90x-2.11x vs thermally-gated RooflineDispatch-HBM4-PIM (e.g., 70B FP16 B=1, L=8K: 2.51 -> 5.30 ms)",
+      "regime": "HBM4 base-die TDP 15-25 W/stack with internal_bw_multiplier >= 6x and R_th = 1.6 C/W"
+    },
+    {
+      "id": "C6",
+      "pathway": "Unaligned-CrossStack-Reduction (Inner-K Split / Unaligned Score Reductions Over HBM4 Pins)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Floods 2048-bit external HBM4 pins with 512-pseudo-channel partial sums and breaks DRAM row-buffer locality, collapsing throughput 2.36x-5.18x vs RooflineDispatch-HBM4-PIM (70B FP16 B=1, L=8K: 2.51 -> 5.92 ms; B=32, L=32K: 20.08 -> 77.03 ms, 3.84x; 671B-MoE INT4 B=32, L=1K: 7.78 -> 40.28 ms, 5.18x), negating internal bank bandwidth",
+      "regime": "Unaligned K-dimension partitioning across 512 pseudo-channels without base-die tree reduction"
+    },
+    {
+      "id": "C7",
+      "pathway": "Naive-FP16-Softmax-PIM (2-Pass FP16 Attention Offload Without Online Tile-Max Streaming)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Causes complete numerical failure (Inf/NaN overflow in FP16 exp when max(score) > 11.09 under +/-12 sigma outlier logits) and inflates long-context latency 1.26x-1.45x (70B FP16 B=64, L=128K: 95.28 -> 136.90 ms, 1.44x; 671B-MoE INT4 B=64, L=128K: 142.29 -> 205.78 ms, 1.45x)",
+      "regime": "Long-context KV-cache attention (L >= 16K-128K) offloaded to HBM4-PIM without online tile-max streaming"
+    }
+  ]
+}
