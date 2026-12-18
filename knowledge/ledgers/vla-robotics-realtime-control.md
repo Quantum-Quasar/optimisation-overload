@@ -1,0 +1,52 @@
+# Ledger: Vision-Language-Action (VLA) Dual-Frequency Real-Time Control (`50–200 Hz` SLA vs 7B VLM Latency)
+- **Directory:** `vla-robotics-realtime-control/`
+- **Audit Section(s):** `Sec 4.10.6 (Wave 20 — 7-Loop Extension 3/7: Robotics & Embodied AI Frontiers)`
+- **Verification Contract:** `python3 vla-robotics-realtime-control/verify.py` (`PASS`)
+- **Last Updated:** Loop 20 (2026-12-18)
+
+## Pathway Verdict Summary
+| Pathway | Verdict | Key Quantitative Result | Exact? | Why / Regime Limit |
+| :--- | :--- | :--- | :--- | :--- |
+| **`AsyncRTC-FlowVLA`** (`async_rtc_flow_vla`: `AsyncRTC-PrefixBlend` + `FastFlow-Residual`) | `[PROMISING]` | **0.0%** deadline misses at `200 Hz` (`p95=1.42 ms < 5 ms`) & `50 Hz` (`< 20 ms`), **0** buffer starvation (`H=56`), **0** jerk violations (`PkTR 612–1020 N·m/s`), RMSE `0.0415–0.0505 rad` (**2.41x–3.63x** lower than baselines), peak disturbance error `0.0610–0.0753 rad` (`5–20 ms` recovery). | Exact SLA, horizon, box-bound, `1/W` jerk & ISS proofs in Lean 4.36.0 (`0 sorry`); FP64 deterministic sim | Requires $H \ge \lceil L_{\max} f_{\text{ctrl}} \rceil + P_{\text{slow}} + W$ and a fast proprioceptive head ($t_{\text{fast}} \le T_{\text{SLA}}$). |
+| `AsyncRTC-PrefixBlend` Only (`async_rtc_prefix_only`) | `[MIXED]` | **0.0%** deadline misses (`p95=0.93 ms`), **0** starvation, **0** jerk violations (`PkTR 394–753 N·m/s`); passes 2-DoF (`RMSE 0.0658`), but 6-DoF RMSE degrades to `0.0808–0.0839` and peak disturbance error rises **1.55x–1.68x** (`0.1021–0.1233`, recovery `540–2545 ms`). | Exact SLA & $C^1$ convex blend | Safe for quasi-static / low-disturbance motion; lacks fast proprioceptive disturbance contraction during `75–120 ms` VLM blind windows. |
+| Synchronous 7B VLM-in-the-Loop (`sync_vlm_7b`) | `[NOT PROMISING]` | **100.0%** deadline misses at both `200 Hz` (`p95=75.7–80.7 ms`) and `50 Hz` (`p95=89.2 ms`), `14–50` jerk violations (`PkTR 1057–3893 N·m/s`), RMSE `0.1133–0.1246 rad`. | Exact Lean 4 falsification | Hardware-latency wall: $L_{\min} = 40\text{ ms} > 20\text{ ms}$ (`50 Hz`) and $> 5\text{ ms}$ (`200 Hz`). |
+| Open-Loop Long Chunking `K=64` (`open_loop_chunk_k64`) | `[NOT PROMISING]` | `1.5%` boundary deadline misses, RMSE `0.1317–0.1668 rad` (**3.17x–3.30x** worse), peak disturbance error `0.1820–0.1950 rad` (**2.55x–3.20x** worse), `2–22` boundary jerk violations (`PkTR 2571–3455 N·m/s` at `200 Hz`). | Exact Lean 4 linear error growth proof | `320 ms` open-loop blind window accumulates mid-chunk disturbances and snaps at chunk boundaries. |
+| Uncompensated Async Chunking (`async_uncompensated`) | `[NOT PROMISING]` | `0.0%` misses, but `75–80 ms` latency phase lag degrades RMSE **3.21x–3.53x** (`0.1467–0.1622 rad`), peak disturbance error `0.1933–0.2443 rad`, and `1–31` jerk violations (`PkTR 2079–3571 N·m/s`). | Deterministic FP64 sim | Executing arrived chunks from index `0` instead of $j = t - t_k$ injects full VLM latency as phase lag. |
+| Hard-Switching Fixed-Delay Async (`async_hard_switch`) | `[NOT PROMISING]` | `12–31` torque-rate violations at `200 Hz` (`PkTR 2200–2928 N·m/s` = **2.86x–2.87x** higher), `3` buffer starvation ticks on 6-DoF, and `1.57x–1.94x` worse disturbance error (`0.1038–0.1326 rad`). | Exact Lean 4 jitter-phase error proof | Ignoring VLM latency jitter $\sigma_L$ (`d_nom` vs `d_act`) + `W=1` hard switch causes torque-rate spikes. |
+| Naive Unaligned EMA Ensembling (`naive_ema_unaligned`) | `[NOT PROMISING]` | Attenuates jerk (`0–3` violations), but creates worst tracking RMSE (`0.1505–0.1622 rad` = **3.20x–3.63x** worse) and worst disturbance error (`0.1875–0.2558 rad` = **2.84x–3.40x** worse). | Deterministic FP64 sim | Averaging stale unaligned chunks acts as a phase-lagging low-pass filter. |
+| Insufficient Chunk Horizon ($H < d_{\max} + P_{\text{slow}} + W$) | `[NOT PROMISING]` | At `200 Hz` ($L_{\max}=120\text{ ms} \Rightarrow d_{\max}=24$), `H=18` causes `969` starvation ticks (`RMSE 0.0997` = **3.07x** worse) and `H=24` causes `801` starvation ticks (`RMSE 0.0717`), vs `0` ticks (`RMSE 0.0325`) for `H=56`. | Exact Lean 4 starvation proof | Violating $H \ge d_{\max} + P_{\text{slow}} + W$ drains the action buffer before the next VLM chunk arrives. |
+
+## Reusable Verified Primitives (For Other Problems)
+- **`hard_realtime_sla_invariant` & `chunk_horizon_full_no_starvation`** (`vla-robotics-realtime-control/proofs.lean`): Machine-checked Lean 4.36.0 core invariants decoupling any slow foundation-model planner ($L_{\max}, P_{\text{slow}}$) from a hard real-time fast loop ($f_{\text{ctrl}}, T_{\text{SLA}}$) with zero buffer starvation whenever $H \ge \lceil L_{\max} f_{\text{ctrl}} \rceil + P_{\text{slow}} + W$. Reusable for autonomous driving, drone control, real-time audio-video streaming, and speculative prefetch buffers.
+- **`convex_blend_preserves_box_bounds` & `convex_temporal_ensemble_jerk_smoothing_bound`** (`vla-robotics-realtime-control/proofs.lean`, `simulator.py:raised_cosine_weight`): Proves convex blending over window $W$ strictly preserves actuator/safety box constraints $[u_{\min}, u_{\max}]$ and attenuates chunk-boundary discontinuity $G$ by an exact factor of $1/W$ relative to hard switching.
+- **`closed_loop_iss_tube_invariant` & `FastFlowResidualHead`** (`vla-robotics-realtime-control/proofs.lean`, `simulator.py`): 2-step deterministic Heun Conditional Flow-Matching (CFM) residual policy (`~0.45 ms`) paired with an inductive Lean 4 Input-to-State Stability (ISS) contraction certificate ($\rho = p/q < 1 \implies e_t \le E_{\max}\;\forall t$).
+
+## Structured Graveyard / Failure Reports (Do Not Repeat Without Changing `breaks_at`)
+- **`kind`:** `hardware_wall`
+  - **`strategy`:** `sync_vlm_7b` — Execute a 7B VLM backbone synchronously inside the `50–200 Hz` robot control loop.
+  - **`breaks_at`:** $L_{\min} = 40\text{ ms} > T_{\text{SLA}} \in \{5\text{ ms}, 20\text{ ms}\}$; fails **100.0%** of deadlines across all 3 scenarios (`p95 = 75.65–89.16 ms`, `14–50` torque-rate violations).
+  - **`salvage`:** 7B VLM semantic reasoning remains valuable as a decoupled `10 Hz` slow planner feeding a lock-free double buffer.
+  - **`closeness`:** Only viable if VLM inference drops below `< 3 ms` (e.g., sub-100M distilled edge policy or ultra-slow `< 10 Hz` quasi-static pick-and-place).
+- **`kind`:** `counterexample`
+  - **`strategy`:** `open_loop_chunk_k64` — Predict long open-loop chunks ($K=64$ steps = `320 ms` at `200 Hz`) and execute without mid-chunk replanning or fast proprioceptive feedback.
+  - **`breaks_at`:** Mid-chunk contact/force impulses (`24–28 N·m`) accumulate linear error $e_K = e_0 + K D$ across the `320 ms` blind window (`peak disturbance error = 0.1820–0.1950 rad`, `RMSE = 0.1317–0.1668 rad`) and produce `2–22` boundary torque-rate spikes (`2571–3455 N·m/s`).
+  - **`salvage`:** Multi-step action chunking is essential for hiding VLM latency when paired with async replanning (`10 Hz`), $C^1$ prefix blending, and a `200 Hz` proprioceptive residual head.
+  - **`closeness`:** Works only in perturbation-free, non-contact kinematics with low-speed trajectories.
+- **`kind`:** `false_step`
+  - **`strategy`:** `async_uncompensated` & `naive_ema_unaligned` — Run the 7B VLM asynchronously (or apply ACT-style EMA across overlapping chunks) without predictive measured-delay index alignment ($j = t - t_k$).
+  - **`breaks_at`:** Uncompensated arrival indexing (`idx = k - arrival_tick`) injects `75–80 ms` of latency phase lag (`RMSE = 0.1467–0.1622 rad`, `3.2x–3.6x` worse than `AsyncRTC-FlowVLA`, `peak disturbance error = 0.1875–0.2558 rad`).
+  - **`salvage`:** Asynchronous non-blocking execution achieves `0.0%` fast-loop deadline misses (`p95 = 0.83–0.98 ms`).
+  - **`closeness`:** Revived immediately by replacing arrival indexing with measured-delay predictive alignment (`idx = k - launch_tick`) + $C^1$ prefix blending + `FastFlow-Residual`.
+- **`kind`:** `regime_inversion`
+  - **`strategy`:** `async_hard_switch` — Align chunks with a fixed nominal delay $d_{\text{nom}}$ (ignoring VLM latency jitter $\sigma_L$) and hard-switch ($W=1$) upon arrival.
+  - **`breaks_at`:** Under stochastic VLM jitter $\sigma_L = 15\text{–}24\text{ ms}$ and multimodal chunk drift (`0.048–0.055 rad`), `W=1` hard switching triggers `12–31` torque-rate violations at `200 Hz` (`PkTR = 2200–2928 N·m/s`, `2.86x` higher) and `3` starvation ticks when $d_{\text{act}} > d_{\text{nom}}$.
+  - **`salvage`:** Predictive forward-indexing eliminates gross phase lag (`RMSE 0.0654–0.0808`).
+  - **`closeness`:** Revived by using exact measured delay $d_k = \lceil L_k f_{\text{ctrl}} \rceil$, convex $C^1$ blending over $W \ge 4\text{–}8$ ticks, and $H \ge d_{\max} + P_{\text{slow}} + W$.
+
+## Open Frontier (Reductions & Next Subgoals)
+- [ ] Extend `FastFlow-Residual` to learned tactile-array + 6-axis wrist F/T sensor fusion with online stiffness adaptation during unknown-surface contact transitions.
+- [ ] Compose `AsyncRTC-FlowVLA` with `vlm-token-pruning-lab` (`ST-Submod-VLM`) to shrink slow 7B VLM latency $L_{\max}$ from `120 ms` to `< 35 ms`, proportionally shrinking the required chunk horizon $H$ by `> 3x`.
+
+## Proposed Master-Audit Annotations (for `docs/AI Compute Optimization Audit.md`)
+- **Section 4.10.6:** `[Empirical Note — Promising]` `AsyncRTC-FlowVLA` (`vla-robotics-realtime-control/`) decouples a `10 Hz` 7B VLM semantic planner from a `200 Hz` (`5 ms` SLA) 2-step CFM proprioceptive residual head (`FastFlow-Residual`) via jitter-adaptive predictive horizon alignment ($H \ge \lceil L_{\max} f_{\text{ctrl}} \rceil + P_{\text{slow}} + W$) and $C^1$ raised-cosine convex prefix blending. Across 6-DoF and 2-DoF contact-rich benchmarks, it achieves `0.0%` deadline misses (`p95 = 1.42 ms`), `0` buffer starvation ticks, `0` torque-rate violations, `2.41x–3.63x` lower tracking RMSE, and `5–20 ms` disturbance recovery, backed by 8 pure Lean 4.36.0 core theorems (`proofs.lean`, `0 sorry`, `0` custom axioms).
+- **Section 4.10.6:** `[Empirical Note — Not Promising / Falsified]` Synchronous 7B VLM-in-the-loop misses `100.0%` of `50–200 Hz` deadlines (`p95 = 75.7–89.2 ms`); open-loop `K=64` chunking diverges under mid-chunk disturbances (`0.182–0.195 rad`) and spikes boundary torque-rate (`2571–3455 N·m/s`); uncompensated async and unaligned EMA suffer `3.2x–3.6x` phase-lag RMSE; and fixed-delay hard switching ignoring VLM latency jitter $\sigma_L$ triggers `12–31` torque-rate violations (`2200–2928 N·m/s`).

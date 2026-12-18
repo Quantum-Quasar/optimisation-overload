@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "lab": "vla-robotics-realtime-control",
+  "audit_section": "Sec 4.10.6 (Wave 20 — Robotics & Embodied AI Frontiers)",
+  "verify_command": "python3 vla-robotics-realtime-control/verify.py",
+  "exactness_contract": "Deterministic FP64 physics & dual-frequency VLA control simulation (0 bit-drift across repeated runs at seed=2026); 8 core theorems (hard 50-200 Hz SLA invariance, sync VLM 100% deadline-miss falsification, chunk-horizon latency-hiding lower bound H >= ceil(L_max * f_ctrl) + P_slow + W, jitter misalignment vs measured-delay alignment, convex actuator box-bound preservation, 1/W convex temporal-ensemble jerk-smoothing bound, closed-loop ISS disturbance contraction, and open-loop K-step disturbance divergence) machine-checked in pure Lean 4.36.0 core (proofs.lean, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "AsyncRTC-FlowVLA (`async_rtc_flow_vla`: AsyncRTC-PrefixBlend + FastFlow-Residual 200 Hz Head)",
+      "verdict": "PROMISING",
+      "metric": "Passes 3/3 contact-rich scenarios with 0.0% hard real-time deadline misses (p95 = 1.42 ms << 5.0 ms 200 Hz & 20.0 ms 50 Hz SLA), 0 buffer starvation ticks (H=56 >= 52), and 0 torque-rate/jerk violations (peak TR 612-1020 N*m/s). Cuts tracking RMSE to 0.0415-0.0505 rad (2.41x-2.73x lower than sync 7B VLM, 3.17x-3.30x lower than open-loop K=64, 3.21x-3.53x lower than uncompensated async, 3.20x-3.63x lower than naive unaligned EMA) and caps peak disturbance error at 0.0610-0.0753 rad with 5.0-20.0 ms recovery (1.55x-1.68x lower than prefix-only ablation and 2.55x-3.40x lower than dead ends).",
+      "regime": "6-DoF & 2-DoF contact-rich manipulators at 200 Hz (5 ms SLA) and 50 Hz (20 ms SLA), 10 Hz async 7B VLM planner (L in [40, 120] ms, sigma_L in [15, 24] ms), mid-chunk force impulses (24-28 N*m), seed=2026"
+    },
+    {
+      "id": "C2",
+      "pathway": "Ablation: AsyncRTC-PrefixBlend Without FastFlow-Residual (`async_rtc_prefix_only`)",
+      "verdict": "MIXED",
+      "metric": "Guarantees 0.0% deadline misses (p95 = 0.93 ms), 0 buffer starvation ticks, and 0 torque-rate violations (peak TR 394-753 N*m/s), passing 2-DoF peg-in-hole (RMSE 0.0658), but without the 200 Hz proprioceptive residual head, 6-DoF tracking RMSE degrades to 0.0808-0.0839 rad and peak disturbance error rises 1.55x-1.68x (0.1021-0.1233 rad, recovery 540-2545 ms on 6-DoF).",
+      "regime": "Same 3 contact-rich scenarios; suitable only for low-disturbance quasi-static tasks"
+    },
+    {
+      "id": "C3",
+      "pathway": "Dead End: Synchronous 7B VLM-in-the-Loop (`sync_vlm_7b`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Misses 100.0% of hard real-time deadlines at both 200 Hz (p95 = 75.65-80.65 ms > 5.0 ms) and 50 Hz (p95 = 89.16 ms > 20.0 ms), triggers 14-50 torque-rate violations (peak TR 1057-3893 N*m/s), and degrades RMSE 2.41x-2.73x (0.1133-0.1246 rad).",
+      "regime": "Any 50-200 Hz servo loop running a 7B-class VLM (L >= 40 ms) synchronously inline"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End: Naive Open-Loop Long Action Chunking K=64 (`open_loop_chunk_k64`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Fails all 3 scenarios: blocks at chunk fetch boundaries (1.5% deadline misses), degrades RMSE 3.17x-3.30x (0.1317-0.1668 rad), suffers 2.55x-3.20x larger peak disturbance error (0.1820-0.1950 rad, 305-500+ ms recovery), and causes 2-22 boundary torque-rate violations (peak TR 2571-3455 N*m/s at 200 Hz).",
+      "regime": "Open-loop K=64 chunking (320 ms blind window at 200 Hz) under mid-chunk external perturbations"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End: Uncompensated Asynchronous Chunking (`async_uncompensated`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Meets fast-loop timing (0.0% misses, p95 = 0.83 ms), but consuming newly arrived chunks from index 0 without latency alignment induces 75-80 ms phase lag: RMSE degrades 3.21x-3.53x (0.1467-0.1622 rad), peak disturbance error hits 0.1933-0.2443 rad, and hard switching triggers 1-31 torque-rate violations (peak TR 2079-3571 N*m/s at 200 Hz).",
+      "regime": "Async 10 Hz 7B VLM without measured-delay index offset j = t - t_k"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End: Hard-Switching Async Chunking Ignoring Jitter sigma_L (`async_hard_switch`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Aligning with fixed nominal delay d_nom (ignoring jitter sigma_L) and hard-switching (W=1) causes 12-31 torque-rate violations at 200 Hz (peak TR 2200-2928 N*m/s = 2.86x-2.87x higher than AsyncRTC-FlowVLA), 3 buffer starvation ticks on 6-DoF, and 1.57x-1.94x higher disturbance error (0.1038-0.1326 rad).",
+      "regime": "Async 10 Hz VLM under stochastic latency jitter sigma_L = 15-24 ms with W=1 hard chunk switching"
+    },
+    {
+      "id": "C7",
+      "pathway": "Dead End: Naive Unaligned EMA Temporal Ensembling (`naive_ema_unaligned`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Smoothing overlapping chunks via ACT-style EMA without predictive horizon alignment or fast residual attenuates jerk (0-3 violations), but acts as a heavy phase-lagging low-pass filter: worst tracking RMSE (0.1505-0.1622 rad = 3.20x-3.63x worse) and worst disturbance error (0.1875-0.2558 rad = 2.84x-3.40x worse).",
+      "regime": "Dynamic contact-rich tracking with 7B VLM latency 40-120 ms"
+    },
+    {
+      "id": "C8",
+      "pathway": "Dead End: Insufficient Chunk Horizon Below Latency-Hiding Lower Bound (H < d_max + P_slow + W)",
+      "verdict": "NOT_PROMISING",
+      "metric": "On 200 Hz high-jitter peg-in-hole (L_max = 120 ms => d_max = 24, P_slow = 20, W = 8), H=18 suffers 969 buffer starvation ticks (RMSE 0.0997 = 3.07x worse) and H=24 still suffers 801 starvation ticks (RMSE 0.0717 = 2.21x worse), vs 0 starvation ticks (RMSE 0.0325) for H=56 >= 52.",
+      "regime": "200 Hz async VLA under L_max = 120 ms latency spikes"
+    }
+  ]
+}

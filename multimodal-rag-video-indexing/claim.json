@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "multimodal-rag-video-indexing",
+  "audit_section": "Sec 4.10.4",
+  "verify_command": "python3 multimodal-rag-video-indexing/verify.py",
+  "exactness_contract": "Exact ColPali MaxSim batch vs single parity (<1e-5 max abs err; empirical 2.38e-7 on unit vectors); INT8 salient patch roundtrip cosine >0.999; 8 pure Lean 4.36.0 core theorems in proofs.lean (0 sorry, 0 custom axioms) machine-checking Nyquist 80% miss lower bound, mean-pool dilution, global-diff vs max-patch SNR separation, >100 GB 10h raw RAM wall, >=310x/155x/79x (>=50x) hierarchical compression, certified Stage-1->Stage-2 recall preservation, argmax-preserving exact MaxSim, and <15 ms (4.53 ms) two-stage query latency roofline.",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: HierVideo-MUVERA-RaBitQ (3-Tier Spatio-Temporal Event-Boundary + Salience-Anchored RaBitQ-FDE + Exact MaxSim Rerank)",
+      "verdict": "PROMISING",
+      "metric": "Achieves 99.50% Recall@10 (MRR@10=0.9950, 100.0% 2s OCR needle capture, 36.0x temporal shot compression: 100.0/3600 keyframes) on 5-seed brief 2-second OCR needle benchmark; at 10-hour 2 FPS scale (72,000 frames, P=1024 patches), reduces total index RAM to 119.87 MB (1.90 MB L3-resident Tier-1 2-bit RaBitQ-FDE + 117.96 MB Tier-2 INT8 salient patches) = 314.9x compression vs D=128 FP32 (157.5x vs FP16, 1259.7x vs D=512 FP32; 79.7x even with all 1024 patches INT8) at 4.53 ms two-stage query latency (<15 ms target).",
+      "regime": "10-hour video (72,000 frames @ 2 FPS, P=1024 patches, D=128/512) analytical roofline + 5-seed x 40 brief 2s OCR needle empirical workload (3,600 frames, P=64, D=64, M=48 rerank)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: PS-Anchor + Certified Early-Exit MaxSim (`PSAnchorCertMaxSimIndex`) & Salience-Anchored FDE",
+      "verdict": "PROMISING",
+      "metric": "Achieves 100.00% Recall@10 (MRR@10=1.0000) while affine-calibrated certified upper-bound early-exit cuts Stage-2 reranks from 48.0 to 41.8/query with zero recall loss; Salience-Anchored MUVERA FDE outperforms uniform-patch MUVERA FDE by +6.00 pp at tight rerank budget M=16 (97.50% vs 91.50% Recall@10, 5-seed; +6.25 pp over 10 seeds: 98.00% vs 91.75%) by eliminating background SimHash bucket dilution.",
+      "regime": "Multi-shot video with localized small-region (2-3% area) transient 2s OCR needles; 4-bit RaBitQ-FDE + affine upper-bound early exit"
+    },
+    {
+      "id": "C3",
+      "pathway": "Dead End 1: Uniform 0.1 FPS Subsampling (`uniform_0.1fps_subsample`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Exact Nyquist/coverage theorem (machine-checked in Lean 4) proves >=80.0% miss rate (<=20.0% Recall@10 ceiling) for 2-second needles at 0.1 FPS (dt=10s); empirically collapses to 24.00% Recall@10 (5-seed) / 20.50% Recall@10 (10-seed, 79.50% miss rate) even with exact oracle MaxSim on sampled frames.",
+      "regime": "Breaks whenever needle duration d < sampling period dt = 1/fps (here d=2s < dt=10s)"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End 2: Single Mean-Pooled Clip Embedding (`single_mean_pool_clip`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Collapses to 10.50% Recall@10 (MRR@10=0.0405) on 2-second small-region OCR needles (<15% failure threshold); Lean 4 dilution bound proves a 16-patch OCR needle on a 1024-patch grid is attenuated >=64x spatially (and >=320x across a 10s clip) relative to ColPali MaxSim.",
+      "regime": "Breaks on localized small-region OCR/object needles occupying fractional patch area rho << 1 (rho <= 0.05)"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End 3: Unquantized Per-Patch ColPali Late-Interaction Indexing (`unquantized_colpali_raw`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Explodes 10-hour (72,000 frames @ 2 FPS, P=1024) index RAM to 150.99 GB at D=512 FP32 / D=1024 FP16 (>100 GB RAM wall) and 37.75 GB raw / 56.62 GB with HNSW at projected D=128 FP32, with 9,437.2 ms brute-force scan latency (>600x above the 15 ms budget).",
+      "regime": "Breaks for any multi-hour video archive (>10M-73M visual patch tokens) without temporal shot compression and quantized late-interaction FDE"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End 4: Naive Global Frame-Difference Deduplication (`naive_global_frame_diff`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Collapses to 13.00% Recall@10 (13.0% needle capture rate, dropping 87.0% of 2-second OCR needles) at tau_global=0.08; global frame cosine diff scales as O(rho) and falls below the jitter threshold, whereas Channel-B Max-Patch Surprise is invariant to rho and achieves 100.0% capture (max BG diff 0.753 vs min OCR diff 1.351).",
+      "regime": "Breaks on stationary shots with localized small-region OCR overlays where rho * Delta < tau_global"
+    }
+  ]
+}

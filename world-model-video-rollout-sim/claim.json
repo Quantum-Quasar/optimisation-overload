@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "lab": "world-model-video-rollout-sim",
+  "audit_section": "Sec 4.10",
+  "verify_command": "python3 world-model-video-rollout-sim/verify.py",
+  "exactness_contract": "15/15 verify.py gates PASS and 9/9 pytest checks PASS; 10 theorems + 1 concrete B200 OOM instantiation machine-checked in pure Lean 4.36.0 core (`proofs.lean`, Init only, 0 sorry, 0 custom axioms); bit-exact seed=42 determinism; strict O(1) <= 2.00 GiB HBM invariant and global contractive L2 drift ceiling (<0.160) across T=1500-2000 frames.",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Method 1: AnchorLoop-WorldKV (Bounded Sliding Window W=16 + Topological 2x2-Pooled Spatial-Keyframe Anchor Bank K_max=64)",
+      "verdict": "PROMISING",
+      "metric": "Achieves 100.0% loop-closure recall (48/48 revisits across T=1,500 frames; 100% up to R=16 rooms / 64 viewpoints) within a strict O(1) 2.00 GiB FP8 HBM cap (1.50 GiB active on R=8 rooms), cutting HBM by 125.0x vs full BF16 attention at T=1,500 (187.50 GiB) and beating StreamingLLM Sink+Window (W=32) recall by +93.75 pp (100.0% vs 6.25%) while reducing effective attention context from 32 to 18 frame-equivalents.",
+      "regime": "Cosmos/Genie-3.2B DiT (L=32, GQA-8, 1024 tok/frame, 720p-class 3D VAE), FP8 KV + 2x2 pooled anchors, multi-room 3D environments with R*m_view <= K_max (graceful decay past R=16 rooms: 54.2% at R=24, 32.3% at R=32 while maintaining <=2.00 GiB HBM)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Method 2: DF-Anchor (4-Step Distilled Noise-Augmented Diffusion Forcing + Spectral Anchor Re-Grounding)",
+      "verdict": "PROMISING",
+      "metric": "Sustains real-time 36.73 FPS on NVIDIA B200 (27.14 ms avg / 27.22 ms p99 <= 33.33 ms 30 FPS budget; 16.54 FPS on H100), bounds long-horizon L2 drift globally to 0.0183 mean / 0.0345 max across T=1,500 frames (strictly below the 0.160 theoretical ceiling; 28.1% lower mean drift than un-regrounded DF and >2,400x lower than un-noised AR), with 0 OOM events and 100.0% loop-closure object permanence.",
+      "regime": "NVIDIA B200 (192GB HBM3e, 8.0 TB/s, 4500 TFLOPS FP8, 50% MFU) and H100 SXM (80GB HBM3); S=4 distilled consistency/rectified-flow NFEs in FP8, contractive spectral radius gamma=0.95, anchor re-grounding beta=0.65"
+    },
+    {
+      "id": "C3",
+      "pathway": "Strong Baseline: StreamingLLM Sink+Window (4 Sinks + 28 Recent Frames, W=32) + 4-Step DF",
+      "verdict": "MIXED",
+      "metric": "Maintains O(1) 2.00 GiB FP8 HBM and avoids OOM, but only achieves 6.25% loop-closure recall (remembering only the initial Room 0 viewpoint pinned in sinks), suffers 11.6x higher mean L2 drift (0.2114 vs 0.0183) due to room-revisit hallucinations, and runs at 26.68 FPS (37.24 ms/frame), missing the 30 FPS B200 real-time budget.",
+      "regime": "Cosmos/Genie-3.2B DiT on B200 FP8, multi-room exploration with revisit gaps > 32 frames"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End #1: Pure Sliding-Window KV Eviction (W=32 frames)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Yields exactly 0.00% loop-closure recall (0/48 revisits) whenever an agent leaves a room for >32 frames (~1.07s at 30 FPS), inflating mean L2 drift by 12.1x (0.2217 vs 0.0183) and running at 26.68 FPS on B200.",
+      "regime": "Any interactive multi-room rollout with revisit intervals Delta_t > W=32 frames"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End #2: Full Unpruned 3D Spatiotemporal Attention (BF16)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Breaches >120 GiB HBM past T=960 frames, hits OOM on H100 (48 GiB KV cap) at T_OOM=385 frames (12.8s) and on B200 (160 GiB KV cap) at T_OOM=1,281 frames (42.7s, peaking at 187.50 GiB at T=1,500), and collapses to 0.46 FPS steady-state (1,126.00 ms avg, 79.8x slower than DF-Anchor).",
+      "regime": "Cosmos/Genie-3.2B DiT BF16 (128 MiB/frame KV) on H100 80GB and B200 192GB past T=384 / T=1280 frames"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End #3: Un-noised Teacher-Forced Autoregressive Rollout (rho=1.035)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Exposure bias amplifies residual error exponentially as (1+eps)^T, crossing L2>1.0 divergence at frame T=89 (1.4854 at T=100, 46.25 at T=200) and saturating at 50.00 max / 44.21 mean L2 drift (>2,400x worse than DF-Anchor).",
+      "regime": "Free-running autoregressive video rollouts without noise-augmented Diffusion Forcing training past T~90 frames"
+    },
+    {
+      "id": "C7",
+      "pathway": "Dead End #4: Naive 50-Step DDPM Per-Frame Denoising (BF16)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Requires 630.28 ms/frame (1.58 FPS) on NVIDIA B200 even with AnchorLoop-WorldKV bounded context, missing the 30 FPS (33.33 ms) real-time budget by 18.91x (23.2x slower than 4-step FP8 DF-Anchor).",
+      "regime": "50-NFE BF16 iterative denoising per frame on B200 (1125 TFLOPS effective)"
+    }
+  ]
+}

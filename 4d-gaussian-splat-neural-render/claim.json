@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "lab": "4d-gaussian-splat-neural-render",
+  "audit_section": "Sec 6.3 / Wave 20 (Neural Rendering Frontiers)",
+  "verify_command": "python3 4d-gaussian-splat-neural-render/verify.py",
+  "exactness_contract": "Exact FP32 associative Porter-Duff depth-chunk parity (max diff 1.07e-6, 136.86 dB); certified transmittance early-exit channel error <= eps=0.005 (measured 0.000904, 99.67 dB); SpatioTemp-Tile4DGS end-to-end PSNR 40.21 dB (>=34.0 dB target) and Hybrid-4DGS-NRC smooth-bg PSNR 38.15 dB (>=34.0 dB target); 9 theorems machine-checked in pure Lean 4.36.0 core (`4d-gaussian-splat-neural-render/proofs.lean`, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm: `SpatioTemp-Tile4DGS` (Static/Dynamic Split Sort Cache + Transmittance Early-Exit + Adaptive SH Quantization + Depth-Chunked Tile Splitting)",
+      "verdict": "PROMISING",
+      "metric": "Cuts per-frame HBM traffic 3.50x-4.27x across 2M-10M splats (4K 10M: 10.65 GB -> 2.49 GB; 1080p 5M: 4.81 GB -> 1.23 GB), compresses SH bytes 13.49x (>=3.2x worst-case), raises SM utilization under localized 450x foreground skew from 21.0% to 99.9% (4.65x makespan speedup), and achieves 4.32x-9.25x FPS on RTX 4090 (5.14x-14.23x on H100-SXM5) at 40.21 dB PSNR (>=34 dB parity)",
+      "regime": "Dynamic 4DGS scenes with 2M-10M splats, 1080p/4K, dynamic fraction f_dyn <= 0.50 (exact split-sort crossover f_dyn <= 5/6 = 83.3% for P=6 radix passes), RTX-4090 & H100-SXM5"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm: `Hybrid-4DGS-NRC` (Depth-Partitioned Foreground SpatioTemp-Tile4DGS + Far-Field Neural Radiance Cache)",
+      "verdict": "MIXED",
+      "metric": "Cuts total per-frame HBM traffic 4.51x-8.05x (4K 10M: 10.65 GB -> 1.32 GB; 421.5 FPS RTX 4090 / 771.9 FPS H100) while preserving 38.15 dB PSNR on smooth far-field sky/environment shells, but drops to 27.81 dB (<34 dB) on high-frequency checkerboard/patterned far-walls",
+      "regime": "Outdoor or large-environment scenes with >=40% smooth far-field static background splats (z > z_cut); breaks on high-frequency or parallax-heavy backgrounds"
+    },
+    {
+      "id": "C3",
+      "pathway": "Dead End D1: Naive Per-Frame Global 64-Bit Radix Sort Over All Static + Dynamic Gaussians (`Full-4DGS-NaiveSort`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Re-sorting all 2M-10M static + dynamic splats (6 passes x 2 R/W x 12 B) saturates HBM bandwidth: 4K 10M moves 10.65 GB/frame (capping RTX 4090 at 48.8 FPS / H100 at 59.5 FPS) vs 2.49 GB/frame for SpatioTemp-Tile4DGS (4.27x excess traffic)",
+      "regime": "Any 4DGS scene with static background fraction >= 17% (f_dyn < 5/6 for 6-pass radix sort)"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D2: Uniform Degree-3 FP32 Spherical Harmonics on Sub-Pixel / Distant Splats (`Uniform-FP32-SH3`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Streaming 48 FP32 floats (192 B/splat) on all splats wastes 81.4% of raw splat state; dropping degrees 1-3 on all 55% sub-pixel splats (r < 1.35 px) retains 63.87 dB PSNR (0.00 dB perceptible loss) while adaptive SH achieves 13.49x SH byte compression (32x on sub-pixel splats)",
+      "regime": "All 4DGS scenes containing distant/sub-pixel background Gaussians (r < 1.35 px) or diffuse surfaces"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D3: Unsplit 16x16 Tiles Under Severe Localized Foreground Depth-Complexity Skew (`Unsplit-16x16-Tiles`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Under localized foreground depth skew (12 hotspot tiles << 128 SMs, 450x max/median load), 1-block-per-tile scheduling collapses mean SM utilization to 21.0% (makespan 780,427 vs 167,771 with depth-chunked splitting = 4.65x tail stall), dragging RTX 4090 from 553.6 FPS to 59.8 FPS",
+      "regime": "Close-up foreground subjects (hair, foliage, volumetric layers) where max_tile_load > W_total / N_SM"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D4: Aggressive Fixed-Threshold Opacity Pruning (`Aggressive-AlphaPrune`, alpha < 0.05-0.08)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Pruning splats with peak alpha < 0.05 drops PSNR to 31.16 dB and alpha < 0.08 collapses PSNR to 25.04 dB (failing the >=34 dB parity gate by 8.96 dB) by erasing thin semi-transparent edges (hair, glass, wisps), while pruning only 7.1%-12.0% of splats",
+      "regime": "Dynamic scenes with semi-transparent silhouettes, hair strands, glass reflections, or volumetric smoke (alpha in [0.02, 0.075])"
+    },
+    {
+      "id": "C7",
+      "pathway": "Dead End D5: Pure Neural Radiance Cache Ray-Marching Without Splat Frontend (`Pure-NRC-Raymarch`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "32-sample/pixel hash-grid + 2-layer width-64 MLP ray-marching collapses to 27.8 FPS at 4K on RTX 4090 (vs 271.1 FPS SpatioTemp-Tile4DGS, 9.75x slower) due to high per-pixel MLP FLOPs + 40% L2 hash misses, while blurring dynamic foreground detail to 26.65 dB PSNR",
+      "regime": "High-resolution (1080p/4K) 60-120 FPS dynamic neural rendering with sharp moving foreground geometry"
+    }
+  ]
+}

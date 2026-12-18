@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "lab": "audio-duplex-interrupt-bargein",
+  "audit_section": "Sec 4.10.6 (Wave 20: Real-Time Duplex Audio Frontiers)",
+  "verify_command": "python3 audio-duplex-interrupt-bargein/verify.py",
+  "exactness_contract": "100.0% exact KV-cache rollback state consistency (0 token mismatches, 0.000e+00 max FP64 causal attention error < 1e-13, 0 leaked KV pages across 64 randomized multi-turn trials with soft-ducks, hard-barges, and speculative EoT hits/misses); 10 theorems machine-checked in pure Lean 4.36.0 core (`proofs.lean`, Init only, 0 sorry, 0 custom axioms); deterministic seed=2026.",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Method 1+2 Full Stack: DualStream-BargeGuard (Hybrid NLMS+RES AEC + Neyman-Pearson Semantic-Prosodic Classifier + Soft-Duck/Hard-Barge FSM) + ZeroCopy-KVRingSpec (`dualstream_bargeguard_kvring`)",
+      "verdict": "PROMISING",
+      "metric": "Achieves p95 interrupt-to-silence = 105.5 ms (<120 ms) and p95 interrupt-to-response = 140.58 ms (<180 ms; 6.37x faster than naive full-prefill rollback and 6.04x faster than half-duplex turn-locked), with 0.00% self-echo FPR, 1.50% backchannel FPR, 0.75% combined FPR (<2%), 95.50% true interrupt recall, 0.00% mid-sentence pause truncation, 44.11 dB mean total ERLE (24.18 dB linear NLMS + RES), and 100.0% exact KV rollback consistency (0 mismatches, 0.0 FP64 error).",
+      "regime": "24 kHz 10 ms/20 ms causal micro-frame AEC/VAD + 12.5 Hz Mimi RVQ 7B-class GQA BF16 Temporal LLM + 180M Depth Transformer on H100 SXM5 (2.68 TB/s eff. HBM BW), 45 ms WAN RTT + Gamma(8 ms, 5 ms) jitter, 8 RIR rooms (ERL 6-11.5 dB, nonlinear speaker), N=1,400 duplex events, seed=2026"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Ablation: DualStream-BargeGuard + ZeroCopy-KVRingBuffer without Speculative EoT Prefetch (`dualstream_bargeguard_nospec`)",
+      "verdict": "PROMISING",
+      "metric": "Preserves identical 0.75% combined FPR, 95.50% interrupt recall, 0.00% pause truncation, 105.5 ms p95 silence latency, and 100.0% exact KV parity, while yielding p95 interrupt-to-response = 192.22 ms (<200 ms duplex SLA, but +51.64 ms slower than full speculative EoT prefetch, proving EoT prefetch is required to clear the <180 ms stretch bound).",
+      "regime": "Same H100 SXM5 7B BF16 + 12.5 Hz Mimi duplex regime with speculative EoT prefetch disabled"
+    },
+    {
+      "id": "C3",
+      "pathway": "Strong Baseline: Hybrid AEC + 120 ms Acoustic-Only Hangover VAD + ZeroCopy KV Ring (`aec_acoustic_120ms_kvring`)",
+      "verdict": "MIXED",
+      "metric": "Eliminates self-echo false interrupts (0.00% echo FPR) via Hybrid AEC and achieves 99.50% recall, but without semantic-prosodic backchannel gating suffers 85.75% backchannel false barge-in (42.88% combined FPR), 14.00% mid-sentence pause truncation, and 243.28 ms p95 response latency (>200 ms SLA).",
+      "regime": "Full-duplex conversation with natural user backchannels ('uh-huh', 'yeah') and mid-sentence pauses"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End #1: Energy-Only VAD Without Acoustic Echo Cancellation (`energy_vad_no_aec`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Agent speaker playback leaking through the room impulse response (ERL 6-11.5 dB) triggers 84.00% self-echo false barge-in (>60% cliff), 96.25% backchannel FPR (90.12% combined FPR), and 43.00% mid-sentence pause truncation, causing continuous self-interruption.",
+      "regime": "Open-speaker / hands-free full-duplex voice interaction without causal AEC"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End #2: Aggressive 50 ms Acoustic-Only VAD Threshold (`aggressive_50ms_vad`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Even with Hybrid AEC enabled (1.75% echo FPR), an aggressive 50 ms acoustic-only trigger mistakes 98.00% of backchannels for full interrupts (49.88% combined FPR) and truncates 80.00% of natural 120-340 ms mid-sentence user pauses.",
+      "regime": "Conversational speech with backchannels and natural intra-turn thinking pauses"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End #3: Naive Full-Prefill KV Recomputation on Barge-In Rollback (`naive_full_prefill_rollback`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Dropping and re-prefilling 5K-7.6K conversation history tokens on barge-in blows up p95 interrupt-to-response latency to 895.84 ms (p50 = 794.05 ms, >500 ms cliff; 6.37x slower than ZeroCopy-KVRingSpec) despite identical 105.5 ms silence latency and 0.75% FPR.",
+      "regime": "Multi-turn voice sessions (4K-8K context) on 7B BF16 GQA H100 SXM5 without O(1) KV ring rollback"
+    },
+    {
+      "id": "C7",
+      "pathway": "Dead End #4: Half-Duplex Turn-Locked Silence Timeout >700 ms (`half_duplex_turn_locked`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Muting mic input during agent playback with a 750 ms endpointing silence timeout yields 0.00% mid-utterance barge-in recall and inflates turn-taking latency to p95 silence = 756.0 ms and p95 response = 848.94 ms (>700 ms cliff; 6.04x slower than DualStream-BargeGuard + ZeroCopy-KVRingSpec).",
+      "regime": "Any interactive conversational voice agent requiring natural human-like turn-taking and interruption"
+    }
+  ]
+}
