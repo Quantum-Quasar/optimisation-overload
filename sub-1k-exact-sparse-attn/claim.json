@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "sub-1k-exact-sparse-attn",
+  "audit_section": "Sec 4.1, 4.3, 5.4 (Frontier #3)",
+  "verify_command": "python3 sub-1k-exact-sparse-attn/verify.py",
+  "exactness_contract": "Exact FP64 causal Softmax reference; 0 upper-bound certificate violations across all (query, block) pairs; 100.0% deterministic 1-needle (L=512) and 4-needle (L=1024) NIAH recall and <0.25% relative L2 error across beta in {1,4,8,12} including adversarial high-frequency RoPE phase cancellation; 8/8 pure Lean 4.36.0 core theorems + H100 sub-1K witness verified with 0 sorry and 0 custom axioms.",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Tensor-Core-Aligned 64x64 Block-Fused TC-RoPE-Multipole (Novel Method 1)",
+      "verdict": "PROMISING",
+      "metric": "Drives FA3 wall-clock crossover from L*=3,859/3,747 (SA-FMM-Attn) down to L*=895 (H100-SXM5) and L*=819 (B200-SXM) (4.32x-4.60x reduction, strictly <= 1,024); 1.14x (H100) / 1.23x (B200) speedup at L=1,024, 4.54x / 4.92x at L=4,096, and 73.21x / 80.00x at L=65,536; 100.0% 1-needle & 4-needle NIAH recall, 0.005%-0.019% rel L2 (0.006%-0.232% under RoPE phase cancellation), 0 certificate violations, 0.0% TC padding waste, 1.77% KV metadata overhead",
+      "regime": "Causal/prefill attention L in [512, 65536], B=8, H=32, d=64..128, sharp softmax temperatures beta in {1,4,8,12} on H100-SXM5 and B200-SXM"
+    },
+    {
+      "id": "C2",
+      "pathway": "Single-Pass Warp-Bitmask 64x64 Block-Sparse + Low-Rank Far-Field (WB-TC-Attn, Novel Method 2)",
+      "verdict": "PROMISING",
+      "metric": "Strictly O(L*d*r) subquadratic scaling with FA3 crossover L*=897 (H100-SXM5) and L*=821 (B200-SXM); 1.14x (H100) / 1.23x (B200) at L=1,024 and 73.03x / 79.80x at L=65,536; 100.0% 1-needle & 4-needle NIAH recall, 0.045%-0.144% rel L2 (0.015%-0.242% under RoPE phase cancellation), 0 certificate violations",
+      "regime": "Short-to-extreme context L in [512, 65536+] requiring strict O(L*d*r) far-field complexity and 100% deterministic multi-needle recall"
+    },
+    {
+      "id": "C3",
+      "pathway": "Unaligned Fine-Grained Token-Level Gathering on Tensor Cores (Dead End 1)",
+      "verdict": "NOT_PROMISING",
+      "metric": "87.5% (L=512) to 97.1% (L=4096) WGMMA 64x64 zero-padding waste (93.75% waste at L=1024 with 982 union keys/64q); loses badly to FA3 below L*=7,777 (H100) / L*=9,921 (B200) (0.16x/0.15x at L=1,024, 0.62x/0.57x at L=4,096)",
+      "regime": "Any Hopper/Blackwell WGMMA m64n64k16 attention kernel using per-query unaligned token top-k gathering"
+    },
+    {
+      "id": "C4",
+      "pathway": "Separate Two-Pass Top-k Sort + Scatter Kernel Launch (Dead End 2)",
+      "verdict": "NOT_PROMISING",
+      "metric": "3 kernel launches + extra HBM round-trip of Q and routing indices push crossover to L*=3,317 (H100) / L*=3,005 (B200); slower than FA3 across all L <= 2,048 (0.36x/0.39x at L=1,024, 0.67x/0.72x at L=2,048)",
+      "regime": "Short-to-medium sequences L <= 2,048 on H100/B200"
+    },
+    {
+      "id": "C5",
+      "pathway": "Mean-Pooled RoPE Block Summaries (Dead End 3)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Dirichlet kernel attenuates high-frequency RoPE norm by 98.20% at B=64 (factor 0.01797); adversarial 4-needle RoPE recall collapses to 25.0% (beta in {4,8}) and 0.0% (beta=12) with 37.7%-61.0% rel L2 error",
+      "regime": "Any block-sparse attention with block size B >= 64 using naive mean-pooled keys under standard RoPE"
+    },
+    {
+      "id": "C6",
+      "pathway": "Static Fixed-Sparsity Local + Strided Mask (Dead End 4)",
+      "verdict": "NOT_PROMISING",
+      "metric": "0.0% distant 1-needle recall (73.9%-84.2% rel L2) and 25.0% 4-needle recall (82.8%-96.0% rel L2) across beta in {1,4,8,12} on adversarial out-of-window needles",
+      "regime": "Content-dependent Needle-in-a-Haystack retrieval outside fixed local/strided windows"
+    }
+  ]
+}

@@ -1,0 +1,543 @@
+{
+  "model_params": 3288,
+  "sync_ddp_baseline": {
+    "final_global_loss": 1.3262121827974114,
+    "worst_domain_loss": 1.3940096247453229,
+    "domain_spread": 0.09830100485985604
+  },
+  "tau_sweep_adversarial": [
+    {
+      "tau": 1,
+      "algorithm": "byzguard_scaffold_diloco",
+      "final_global_loss": 2.5219328452733825,
+      "best_global_loss": 2.492371865594169,
+      "worst_domain_loss": 3.077729774468389,
+      "mean_gradient_drift": 3.8337807285431396,
+      "diverged": false,
+      "comm_reduction_vs_syncddp": 37.64705882352941
+    },
+    {
+      "tau": 1,
+      "algorithm": "geomed_hadamard_diloco",
+      "final_global_loss": 2.6089467017140837,
+      "best_global_loss": 2.553438403391888,
+      "worst_domain_loss": 3.1981265240773142,
+      "mean_gradient_drift": 3.750289351443726,
+      "diverged": false,
+      "comm_reduction_vs_syncddp": 37.64705882352941
+    },
+    {
+      "tau": 1,
+      "algorithm": "dc_stream_diloco",
+      "final_global_loss": 50.0,
+      "best_global_loss": 3.245845097807274,
+      "worst_domain_loss": 50.0,
+      "mean_gradient_drift": 5.827290199656583,
+      "diverged": true,
+      "comm_reduction_vs_syncddp": 10.0
+    },
+    {
+      "tau": 1,
+      "algorithm": "naive_mean_async",
+      "final_global_loss": 50.0,
+      "best_global_loss": 3.245845097807274,
+      "worst_domain_loss": 50.0,
+      "mean_gradient_drift": 6.43033505884643,
+      "diverged": true,
+      "comm_reduction_vs_syncddp": 10.0
+    },
+    {
+      "tau": 2,
+      "algorithm": "byzguard_scaffold_diloco",
+      "final_global_loss": 2.516936453395065,
+      "best_global_loss": 2.509263782777592,
+      "worst_domain_loss": 2.8407670126939717,
+      "mean_gradient_drift": 4.147264812490863,
+      "diverged": false,
+      "comm_reduction_vs_syncddp": 37.64705882352941
+    },
+    {
+      "tau": 2,
+      "algorithm": "geomed_hadamard_diloco",
+      "final_global_loss": 2.5894780150705103,
+      "best_global_loss": 2.5654000283889418,
+      "worst_domain_loss": 3.155253579026285,
+      "mean_gradient_drift": 4.045298264901674,
+      "diverged": false,
+      "comm_reduction_vs_syncddp": 37.64705882352941
+    },
+    {
+      "tau": 2,
+      "algorithm": "dc_stream_diloco",
+      "final_global_loss": 50.0,
+      "best_global_loss": 3.245845097807274,
+      "worst_domain_loss": 50.0,
+      "mean_gradient_drift": 5.916504322757367,
+      "diverged": true,
+      "comm_reduction_vs_syncddp": 10.0
+    },
+    {
+      "tau": 2,
+      "algorithm": "naive_mean_async",
+      "final_global_loss": 50.0,
+      "best_global_loss": 3.245845097807274,
+      "worst_domain_loss": 50.0,
+      "mean_gradient_drift": 6.455207993559859,
+      "diverged": true,
+      "comm_reduction_vs_syncddp": 10.0
+    },
+    {
+      "tau": 3,
+      "algorithm": "byzguard_scaffold_diloco",
+      "final_global_loss": 2.5374567897284717,
+      "best_global_loss": 2.5374567897284717,
+      "worst_domain_loss": 2.9301464129157626,
+      "mean_gradient_drift": 4.3898453041964505,
+      "diverged": false,
+      "comm_reduction_vs_syncddp": 37.64705882352941
+    },
+    {
+      "tau": 3,
+      "algorithm": "geomed_hadamard_diloco",
+      "final_global_loss": 2.5825701240056955,
+      "best_global_loss": 2.5825701240056955,
+      "worst_domain_loss": 3.2127742636628707,
+      "mean_gradient_drift": 4.294154832230126,
+      "diverged": false,
+      "comm_reduction_vs_syncddp": 37.64705882352941
+    },
+    {
+      "tau": 3,
+      "algorithm": "dc_stream_diloco",
+      "final_global_loss": 50.0,
+      "best_global_loss": 3.245845097807274,
+      "worst_domain_loss": 50.0,
+      "mean_gradient_drift": 6.0172419137928514,
+      "diverged": true,
+      "comm_reduction_vs_syncddp": 10.0
+    },
+    {
+      "tau": 3,
+      "algorithm": "naive_mean_async",
+      "final_global_loss": 50.0,
+      "best_global_loss": 3.245845097807274,
+      "worst_domain_loss": 50.0,
+      "mean_gradient_drift": 6.545333667745834,
+      "diverged": true,
+      "comm_reduction_vs_syncddp": 10.0
+    },
+    {
+      "tau": 4,
+      "algorithm": "byzguard_scaffold_diloco",
+      "final_global_loss": 2.58077525677321,
+      "best_global_loss": 2.58077525677321,
+      "worst_domain_loss": 2.963910423253191,
+      "mean_gradient_drift": 4.595621938775918,
+      "diverged": false,
+      "comm_reduction_vs_syncddp": 37.64705882352941
+    },
+    {
+      "tau": 4,
+      "algorithm": "geomed_hadamard_diloco",
+      "final_global_loss": 2.6275920588187573,
+      "best_global_loss": 2.6275920588187573,
+      "worst_domain_loss": 3.273423222920058,
+      "mean_gradient_drift": 4.504401309252984,
+      "diverged": false,
+      "comm_reduction_vs_syncddp": 37.64705882352941
+    },
+    {
+      "tau": 4,
+      "algorithm": "dc_stream_diloco",
+      "final_global_loss": 50.0,
+      "best_global_loss": 3.245845097807274,
+      "worst_domain_loss": 50.0,
+      "mean_gradient_drift": 6.0226998617237255,
+      "diverged": true,
+      "comm_reduction_vs_syncddp": 10.0
+    },
+    {
+      "tau": 4,
+      "algorithm": "naive_mean_async",
+      "final_global_loss": 50.0,
+      "best_global_loss": 3.245845097807274,
+      "worst_domain_loss": 50.0,
+      "mean_gradient_drift": 6.504566524747176,
+      "diverged": true,
+      "comm_reduction_vs_syncddp": 10.0
+    }
+  ],
+  "scale_16_regions": [
+    {
+      "algorithm": "byzguard_scaffold_diloco",
+      "final_global_loss": 2.5284478499980816,
+      "worst_domain_loss": 2.6441238018173827,
+      "diverged": false
+    },
+    {
+      "algorithm": "geomed_hadamard_diloco",
+      "final_global_loss": 2.487259598962262,
+      "worst_domain_loss": 2.7529318850192768,
+      "diverged": false
+    },
+    {
+      "algorithm": "dc_stream_diloco",
+      "final_global_loss": 50.0,
+      "worst_domain_loss": 50.0,
+      "diverged": true
+    }
+  ],
+  "alie_attack": [
+    {
+      "algorithm": "byzguard_scaffold_diloco",
+      "final_global_loss": 2.543651832146304,
+      "worst_domain_loss": 2.7014499552962015,
+      "diverged": false
+    },
+    {
+      "algorithm": "geomed_hadamard_diloco",
+      "final_global_loss": 2.4626812966095293,
+      "worst_domain_loss": 2.693990320806028,
+      "diverged": false
+    },
+    {
+      "algorithm": "dc_stream_diloco",
+      "final_global_loss": 131.08938675645476,
+      "worst_domain_loss": 138.75527166354064,
+      "diverged": true
+    }
+  ],
+  "falsifications": {
+    "F1_naive_mean_single_byz": {
+      "naive_mean_loss": 25891.322197024645,
+      "naive_mean_diverged": true,
+      "byzguard_loss": 1.4705450780813232,
+      "byzguard_diverged": false
+    },
+    "F2_uncompensated_high_tau_noniid": {
+      "dc_stream_tau3_loss": 55.39398140226558,
+      "dc_stream_tau4_loss": 64.71995136598423,
+      "byzguard_tau3_loss": 2.3785553001258255,
+      "byzguard_tau4_loss": 2.4677213916888316
+    },
+    "F3_drop_disconnected_bias": {
+      "drop_global_loss": 2.4190385448547342,
+      "drop_worst_domain_loss": 2.7364888036201647,
+      "drop_domain_spread": 0.5270445187124211,
+      "byzguard_global_loss": 2.3830715609793667,
+      "byzguard_worst_domain_loss": 2.6254448265802552,
+      "byzguard_domain_spread": 0.3842663061682443
+    },
+    "F4_unrotated_int4_median": {
+      "unrotated_int4_median_e2e_loss": 2.684722836949632,
+      "byzguard_e2e_loss": 2.516936453395065,
+      "mse_unrotated_int4_median": 0.011029229239482904,
+      "mse_wht_int4_trimmean": 0.0022952337013548525,
+      "wht_vs_unrotated_mse_improvement_x": 4.8052750501931305,
+      "mse_naive_mean_single_byz": 49.783517453344885
+    }
+  },
+  "wan_mfu_roofline": [
+    {
+      "method": "SyncDDP",
+      "topology": "8-Region 1G Geo-WAN (20% disc)",
+      "n_regions": 8,
+      "link_gbps": 1.0,
+      "tau": 0,
+      "wan_bw_reduction_vs_syncddp": 1.0,
+      "wan_comm_s_per_round": 40591.88,
+      "overlap_window_s": 0.0,
+      "wan_hiding_pct": 0.0,
+      "exposed_comm_s_per_round": 40591.88,
+      "agg_overhead_s_per_round": 0.0,
+      "effective_mfu_pct": 0.1972980242710536,
+      "speedup_vs_syncddp": 1.0
+    },
+    {
+      "method": "DC-StreamDiLoCo-BF16",
+      "topology": "8-Region 1G Geo-WAN (20% disc)",
+      "n_regions": 8,
+      "link_gbps": 1.0,
+      "tau": 1,
+      "wan_bw_reduction_vs_syncddp": 200.0,
+      "wan_comm_s_per_round": 224.56,
+      "overlap_window_s": 154.6,
+      "wan_hiding_pct": 68.84574278589241,
+      "exposed_comm_s_per_round": 72.36000000000001,
+      "agg_overhead_s_per_round": 0.64,
+      "effective_mfu_pct": 35.32161687170475,
+      "speedup_vs_syncddp": 179.02671353251316
+    },
+    {
+      "method": "ByzGuard-SCAFFOLD-DiLoCo",
+      "topology": "8-Region 1G Geo-WAN (20% disc)",
+      "n_regions": 8,
+      "link_gbps": 1.0,
+      "tau": 2,
+      "wan_bw_reduction_vs_syncddp": 752.9411764705882,
+      "wan_comm_s_per_round": 60.06,
+      "overlap_window_s": 309.2,
+      "wan_hiding_pct": 100.0,
+      "exposed_comm_s_per_round": 0.0,
+      "agg_overhead_s_per_round": 0.6,
+      "effective_mfu_pct": 51.798969072164944,
+      "speedup_vs_syncddp": 262.5417525773196
+    },
+    {
+      "method": "GeoMed-Hadamard-DiLoCo",
+      "topology": "8-Region 1G Geo-WAN (20% disc)",
+      "n_regions": 8,
+      "link_gbps": 1.0,
+      "tau": 2,
+      "wan_bw_reduction_vs_syncddp": 752.9411764705882,
+      "wan_comm_s_per_round": 60.06,
+      "overlap_window_s": 309.2,
+      "wan_hiding_pct": 100.0,
+      "exposed_comm_s_per_round": 0.0,
+      "agg_overhead_s_per_round": 0.97,
+      "effective_mfu_pct": 51.67577296393906,
+      "speedup_vs_syncddp": 261.91733624734843
+    },
+    {
+      "method": "SyncDDP",
+      "topology": "8-Region 10G Geo-WAN (15% disc)",
+      "n_regions": 8,
+      "link_gbps": 10.0,
+      "tau": 0,
+      "wan_bw_reduction_vs_syncddp": 1.0,
+      "wan_comm_s_per_round": 4158.85,
+      "overlap_window_s": 0.0,
+      "wan_hiding_pct": 0.0,
+      "exposed_comm_s_per_round": 4158.85,
+      "agg_overhead_s_per_round": 0.0,
+      "effective_mfu_pct": 1.8637517532369678,
+      "speedup_vs_syncddp": 1.0
+    },
+    {
+      "method": "DC-StreamDiLoCo-BF16",
+      "topology": "8-Region 10G Geo-WAN (15% disc)",
+      "n_regions": 8,
+      "link_gbps": 10.0,
+      "tau": 1,
+      "wan_bw_reduction_vs_syncddp": 200.0,
+      "wan_comm_s_per_round": 22.799999999999997,
+      "overlap_window_s": 154.6,
+      "wan_hiding_pct": 100.0,
+      "exposed_comm_s_per_round": 1.7999999999999998,
+      "agg_overhead_s_per_round": 0.64,
+      "effective_mfu_pct": 51.19205298013245,
+      "speedup_vs_syncddp": 27.4672058074376
+    },
+    {
+      "method": "ByzGuard-SCAFFOLD-DiLoCo",
+      "topology": "8-Region 10G Geo-WAN (15% disc)",
+      "n_regions": 8,
+      "link_gbps": 10.0,
+      "tau": 2,
+      "wan_bw_reduction_vs_syncddp": 752.9411764705882,
+      "wan_comm_s_per_round": 6.3500000000000005,
+      "overlap_window_s": 309.2,
+      "wan_hiding_pct": 100.0,
+      "exposed_comm_s_per_round": 0.0,
+      "agg_overhead_s_per_round": 0.6,
+      "effective_mfu_pct": 51.798969072164944,
+      "speedup_vs_syncddp": 27.792847938144337
+    },
+    {
+      "method": "GeoMed-Hadamard-DiLoCo",
+      "topology": "8-Region 10G Geo-WAN (15% disc)",
+      "n_regions": 8,
+      "link_gbps": 10.0,
+      "tau": 2,
+      "wan_bw_reduction_vs_syncddp": 752.9411764705882,
+      "wan_comm_s_per_round": 6.3500000000000005,
+      "overlap_window_s": 309.2,
+      "wan_hiding_pct": 100.0,
+      "exposed_comm_s_per_round": 0.0,
+      "agg_overhead_s_per_round": 0.97,
+      "effective_mfu_pct": 51.67577296393906,
+      "speedup_vs_syncddp": 27.72674680208267
+    },
+    {
+      "method": "SyncDDP",
+      "topology": "16-Region 1G Geo-WAN (25% disc)",
+      "n_regions": 16,
+      "link_gbps": 1.0,
+      "tau": 0,
+      "wan_bw_reduction_vs_syncddp": 1.0,
+      "wan_comm_s_per_round": 44093.0,
+      "overlap_window_s": 0.0,
+      "wan_hiding_pct": 0.0,
+      "exposed_comm_s_per_round": 44093.0,
+      "agg_overhead_s_per_round": 0.0,
+      "effective_mfu_pct": 0.1816866903515671,
+      "speedup_vs_syncddp": 1.0
+    },
+    {
+      "method": "DC-StreamDiLoCo-BF16",
+      "topology": "16-Region 1G Geo-WAN (25% disc)",
+      "n_regions": 16,
+      "link_gbps": 1.0,
+      "tau": 1,
+      "wan_bw_reduction_vs_syncddp": 200.0,
+      "wan_comm_s_per_round": 224.64,
+      "overlap_window_s": 154.6,
+      "wan_hiding_pct": 68.82122507122507,
+      "exposed_comm_s_per_round": 73.03999999999999,
+      "agg_overhead_s_per_round": 1.28,
+      "effective_mfu_pct": 35.11794513367115,
+      "speedup_vs_syncddp": 193.28848506028308
+    },
+    {
+      "method": "ByzGuard-SCAFFOLD-DiLoCo",
+      "topology": "16-Region 1G Geo-WAN (25% disc)",
+      "n_regions": 16,
+      "link_gbps": 1.0,
+      "tau": 2,
+      "wan_bw_reduction_vs_syncddp": 752.9411764705882,
+      "wan_comm_s_per_round": 60.14,
+      "overlap_window_s": 309.2,
+      "wan_hiding_pct": 100.0,
+      "exposed_comm_s_per_round": 0.0,
+      "agg_overhead_s_per_round": 0.78,
+      "effective_mfu_pct": 51.73896254344189,
+      "speedup_vs_syncddp": 284.77024070021884
+    },
+    {
+      "method": "GeoMed-Hadamard-DiLoCo",
+      "topology": "16-Region 1G Geo-WAN (25% disc)",
+      "n_regions": 16,
+      "link_gbps": 1.0,
+      "tau": 2,
+      "wan_bw_reduction_vs_syncddp": 752.9411764705882,
+      "wan_comm_s_per_round": 60.14,
+      "overlap_window_s": 309.2,
+      "wan_hiding_pct": 100.0,
+      "exposed_comm_s_per_round": 0.0,
+      "agg_overhead_s_per_round": 1.52,
+      "effective_mfu_pct": 51.49372277735076,
+      "speedup_vs_syncddp": 283.4204458109147
+    },
+    {
+      "method": "SyncDDP",
+      "topology": "16-Region 10G Geo-WAN (20% disc)",
+      "n_regions": 16,
+      "link_gbps": 10.0,
+      "tau": 0,
+      "wan_bw_reduction_vs_syncddp": 1.0,
+      "wan_comm_s_per_round": 4676.9,
+      "overlap_window_s": 0.0,
+      "wan_hiding_pct": 0.0,
+      "exposed_comm_s_per_round": 4676.9,
+      "agg_overhead_s_per_round": 0.0,
+      "effective_mfu_pct": 1.663913898375246,
+      "speedup_vs_syncddp": 1.0
+    },
+    {
+      "method": "DC-StreamDiLoCo-BF16",
+      "topology": "16-Region 10G Geo-WAN (20% disc)",
+      "n_regions": 16,
+      "link_gbps": 10.0,
+      "tau": 1,
+      "wan_bw_reduction_vs_syncddp": 200.0,
+      "wan_comm_s_per_round": 22.84,
+      "overlap_window_s": 154.6,
+      "wan_hiding_pct": 100.0,
+      "exposed_comm_s_per_round": 2.4000000000000004,
+      "agg_overhead_s_per_round": 1.28,
+      "effective_mfu_pct": 50.79100328531716,
+      "speedup_vs_syncddp": 30.52501895375284
+    },
+    {
+      "method": "ByzGuard-SCAFFOLD-DiLoCo",
+      "topology": "16-Region 10G Geo-WAN (20% disc)",
+      "n_regions": 16,
+      "link_gbps": 10.0,
+      "tau": 2,
+      "wan_bw_reduction_vs_syncddp": 752.9411764705882,
+      "wan_comm_s_per_round": 6.390000000000001,
+      "overlap_window_s": 309.2,
+      "wan_hiding_pct": 100.0,
+      "exposed_comm_s_per_round": 0.0,
+      "agg_overhead_s_per_round": 0.78,
+      "effective_mfu_pct": 51.73896254344189,
+      "speedup_vs_syncddp": 31.09473548719269
+    },
+    {
+      "method": "GeoMed-Hadamard-DiLoCo",
+      "topology": "16-Region 10G Geo-WAN (20% disc)",
+      "n_regions": 16,
+      "link_gbps": 10.0,
+      "tau": 2,
+      "wan_bw_reduction_vs_syncddp": 752.9411764705882,
+      "wan_comm_s_per_round": 6.390000000000001,
+      "overlap_window_s": 309.2,
+      "wan_hiding_pct": 100.0,
+      "exposed_comm_s_per_round": 0.0,
+      "agg_overhead_s_per_round": 1.52,
+      "effective_mfu_pct": 51.49372277735076,
+      "speedup_vs_syncddp": 30.94734819369716
+    },
+    {
+      "method": "SyncDDP",
+      "topology": "16-Region 40G Geo-WAN (10% disc)",
+      "n_regions": 16,
+      "link_gbps": 40.0,
+      "tau": 0,
+      "wan_bw_reduction_vs_syncddp": 1.0,
+      "wan_comm_s_per_round": 1251.45,
+      "overlap_window_s": 0.0,
+      "wan_hiding_pct": 0.0,
+      "exposed_comm_s_per_round": 1251.45,
+      "agg_overhead_s_per_round": 0.0,
+      "effective_mfu_pct": 5.717577611038014,
+      "speedup_vs_syncddp": 1.0
+    },
+    {
+      "method": "DC-StreamDiLoCo-BF16",
+      "topology": "16-Region 40G Geo-WAN (10% disc)",
+      "n_regions": 16,
+      "link_gbps": 40.0,
+      "tau": 1,
+      "wan_bw_reduction_vs_syncddp": 200.0,
+      "wan_comm_s_per_round": 5.84,
+      "overlap_window_s": 154.6,
+      "wan_hiding_pct": 100.0,
+      "exposed_comm_s_per_round": 1.2000000000000002,
+      "agg_overhead_s_per_round": 1.28,
+      "effective_mfu_pct": 51.17901706137001,
+      "speedup_vs_syncddp": 8.951171377641966
+    },
+    {
+      "method": "ByzGuard-SCAFFOLD-DiLoCo",
+      "topology": "16-Region 40G Geo-WAN (10% disc)",
+      "n_regions": 16,
+      "link_gbps": 40.0,
+      "tau": 2,
+      "wan_bw_reduction_vs_syncddp": 752.9411764705882,
+      "wan_comm_s_per_round": 1.7275,
+      "overlap_window_s": 309.2,
+      "wan_hiding_pct": 100.0,
+      "exposed_comm_s_per_round": 0.0,
+      "agg_overhead_s_per_round": 0.78,
+      "effective_mfu_pct": 51.73896254344189,
+      "speedup_vs_syncddp": 9.049105418972841
+    },
+    {
+      "method": "GeoMed-Hadamard-DiLoCo",
+      "topology": "16-Region 40G Geo-WAN (10% disc)",
+      "n_regions": 16,
+      "link_gbps": 40.0,
+      "tau": 2,
+      "wan_bw_reduction_vs_syncddp": 752.9411764705882,
+      "wan_comm_s_per_round": 1.7275,
+      "overlap_window_s": 309.2,
+      "wan_hiding_pct": 100.0,
+      "exposed_comm_s_per_round": 0.0,
+      "agg_overhead_s_per_round": 1.52,
+      "effective_mfu_pct": 51.49372277735076,
+      "speedup_vs_syncddp": 9.006213169356906
+    }
+  ],
+  "elapsed_s": 20.861491469999237
+}

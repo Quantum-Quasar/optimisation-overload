@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "fp4-hybrid-bwd-quant",
+  "audit_section": "Wave 15 Frontier #1 (Sec 4.5 / Sec 5.2.1 / Guardrail C9)",
+  "verify_command": "python3 fp4-hybrid-bwd-quant/verify.py",
+  "exactness_contract": "0 bit-level round-trip mismatches across 16 FP4 E2M1 codes and 251 SignBit-HyScale finite scale codes (127 UE4M3 + 124 UE5M2); VO-SR empirical bias 0.0006 and variance 0.232944 vs exact 0.2331; dual-axis Rademacher-Hadamard orthogonality max_err 1.11e-16 and 2D parity max_err 1.78e-15; 8 core theorems (10 declarations) machine-checked in pure Lean 4.36.0 core (fp4-hybrid-bwd-quant/proofs.lean, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "DynaBias-HyScale-FP4 + Dual-Axis Hadamard + VO-SR (Sign-Bit-Stolen UE4M3/UE5M2, B=16 & B=32)",
+      "verdict": "PROMISING",
+      "metric": "0.00% backward block-scale underflow and 0.00% overflow on 9-decade (10^-7..10^2) heavy-tailed gradients (vs 42.63% underflow for NVFP4 E4M3 B16; small-row SQNR 20.03 dB vs 1.51 dB, +18.52 dB gain) at exact 4.50 bits/elem (B=16) and 4.25 bits/elem (B=32, 0 extra bits); closes Transformer-MLP validation loss gap vs BF16 completely (-0.12% at B=16, -0.29% at B=32 vs +1.41% for 2D-Had MXFP4 E8M0 and +0.51% with 7.88% bwd underflow for NVFP4)",
+      "regime": "Wide-dynamic-range backward gradients up to 9.575 decades (3.758e9 block-max ratio), +/-12sigma outlier channels, and dense forward activations; exact breaks_at ceiling verified at 11 decades (15.48% scale underflow, requiring E8M0 fallback beyond 9.575 decades)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Machine-Checked Lean 4.36.0 Core Proof Suite (8 Theorems: Bit-Budget, 16,384x Dynamic Range, Underflow Elimination, Loss-Scale Impossibility, 3.16x SR Variance Reduction, VO-SR Optimality, Hadamard Parity)",
+      "verdict": "PROMISING",
+      "metric": "8 core theorems (10 Lean declarations) compiled cleanly with /usr/bin/lean (Lean 4.36.0 core Init only, 0 Mathlib, 0 sorry, 0 custom axioms), proving exact 4.50/4.25 b/e invariance, 16,384x E5M2/E4M3 range gain, 3.16x (256/81) worst-case SR variance reduction vs E8M0, and strict optimality of adjacent-bracket VO-SR",
+      "regime": "Exact integer/rational hardware format arithmetic over OCP FP4 E2M1, UE4M3FN, UE5M2, and E8M0"
+    },
+    {
+      "id": "C3",
+      "pathway": "Uniform E4M3 Block-16 (NVFP4) on Wide-Dynamic-Range Backward Gradients",
+      "verdict": "NOT_PROMISING",
+      "metric": "42.63% block-scale underflow and 1.51 dB small-row SQNR on 9-decade (10^-7..10^2) backward gradients; 7.88% mean backward scale underflow and +0.51% validation loss gap in Transformer-MLP training",
+      "regime": "Any backward gradient tensor exceeding E4M3FN's 5.36-decade (229,376x) representable scale window (Guardrail C9)"
+    },
+    {
+      "id": "C4",
+      "pathway": "Naive Global Loss Scaling on E4M3/NVFP4 Wide-Range Backward Gradients",
+      "verdict": "NOT_PROMISING",
+      "metric": "1000x global loss scale collapses 9-decade SQNR to 0.04 dB with 31.69% scale overflow while still leaving 8.79% underflow; Transformer-MLP training suffers 100.00% backward scale overflow and +14.63% validation loss degradation vs BF16 (mathematically impossible by Lean Theorem 4)",
+      "regime": "Any gradient distribution wider than 5.36 decades where scalar rescaling merely shifts the E4M3 window without widening it"
+    },
+    {
+      "id": "C5",
+      "pathway": "Unrotated FP4 Backward Quantization on +/-12sigma Outlier Gradients",
+      "verdict": "NOT_PROMISING",
+      "metric": "-4.80 dB SQNR collapse on +/-12sigma outlier gradients (14.62 dB unrotated MXFP4 B32 vs 19.42 dB DynaBias-HyScale B32 + Hadamard) and +4.23% Transformer-MLP validation loss degradation vs BF16",
+      "regime": "LLM/Transformer backward activations and gradients with +/-12sigma channel outliers"
+    },
+    {
+      "id": "C6",
+      "pathway": "Uniform E5M2 Micro-Exponents on Dense Forward Activations",
+      "verdict": "MIXED",
+      "metric": "Eliminates wide-range backward underflow (0.00%), but sacrifices 1 mantissa bit on 100% of dense Gaussian forward activation blocks (-0.96 dB SQNR loss: 18.98 dB vs 19.94 dB for DynaBias-HyScale B16 with 100% UE4M3 residency)",
+      "regime": "Dense well-conditioned forward activations where E4M3's 3-bit mantissa strictly dominates E5M2's 2-bit mantissa"
+    }
+  ]
+}

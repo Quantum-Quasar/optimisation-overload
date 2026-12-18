@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "blackwell-tmem-megakernel",
+  "audit_section": "Sec 5.2 / Frontier #2 (Wave 15)",
+  "verify_command": "python3 blackwell-tmem-megakernel/verify.py",
+  "exactness_contract": "Exact FP64 parity (<1e-12, observed 7.11e-15 across 16 ragged KIVI-2b/3b+Quest cases, 1.00 NIAH recall); TVD = 0.0 (max 1.35e-16 across 12 XGrammar top-p regimes, 0 illegal tokens); exact 0.0 us gap between SpillFree-PartitionDP and all 2,048 brute-force partitions; 8 theorems machine-checked in pure Lean 4.36.0 core (`blackwell-tmem-megakernel/proofs.lean`, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm: `TMEM-MegaFuse` (256 KB TMEM Double-Buffered 4-Role `setmaxnreg` + `AdaGrid` Monolithic Persistent Megakernel)",
+      "verdict": "PROMISING",
+      "metric": "B200 B=1 L=32K decode+sampling hits 136.93 us (0 spills, 256 TMEM cols = 2 CTAs/SM, 1 launch): 2.711x vs H100 4-way sub-MPK (371.20 us, 6 launches), 1.130x vs B200 2-way hybrid (154.67 us), 12.851x vs H100 spilling mono MPK (1759.69 us); scales to 2.729x (B=8), 3.013x (B=32), 2.709x (L=128K)",
+      "regime": "Blackwell B200-SXM (SM100: 148 SMs, 256 KB TMEM = 128 lanes x 512 cols, 228 KB SMEM, 65,536 regs/SM) vs Hopper H100-SXM5 (SM90), 70B-class GQA-8 ragged KIVI-2b/3b+Quest + Fused Top-p/XGrammar"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm: `SpillFree-PartitionDP` (Exact O(N^2) RF/SMEM/TMEM Operator-DAG Partitioner)",
+      "verdict": "PROMISING",
+      "metric": "0.0 us gap vs exhaustive 2^11 = 2,048 brute-force partitions on H100 (7-way <=156 regs, 192.53 us, 0 spills), B200 (1-way TMEM-MegaFuse <=128 regs, 256 TMEM cols, 71.87 us, 2.679x vs H100 DP), and adversarial 320-col B200 (auto-splits to 3-way, 79.26 us, 0 spills)",
+      "regime": "12-op Transformer decode + LM head + XGrammar DAG across B in {1..64}, L in {4K..128K} on SM90 and SM100"
+    },
+    {
+      "id": "C3",
+      "pathway": "Dead End D1: Naive Hopper Monolithic MPK Ported Without `tcgen05` TMEM Offload",
+      "verdict": "NOT_PROMISING",
+      "metric": "136 spilled regs/thread (288 req > 152 alloc & > 255 hardware cap) causes 4.741x collapse on H100 (1759.69 vs 371.20 us) and 5.397x collapse on B200 (739.04 vs 136.93 us)",
+      "regime": "Monolithic Attention+GEMV+Sampling MPK without TMEM accumulator offload on SM90/SM100"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D2: Over-Allocating TMEM Columns Past `256` (Occupancy Halving) or `512` (Hardware Overflow)",
+      "verdict": "NOT_PROMISING",
+      "metric": "384 cols/CTA halves CTA occupancy (2 -> 1 CTA/SM, 2.389x slower: 327.17 vs 136.93 us); triple-buffered 768 cols/CTA (>512) fails SM100 allocation and forces 120-reg RF fallback spills (10.034x slower: 1373.99 vs 136.93 us)",
+      "regime": "Blackwell SM100 128 lanes x 512 cols (256 KB) TMEM ceiling"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D3: Unpartitioned Epilogue Register Contention with XGrammar Bitsets & Full-Tile TMEM Drain",
+      "verdict": "NOT_PROMISING",
+      "metric": "Staging full 128-col TMEM tiles + XGrammar bitsets inside the consumer WG spikes demand to 272 regs/thread (120 spilled regs), slowing B200 execution 3.876x (530.72 vs 136.93 us) despite TMEM being enabled",
+      "regime": "Blackwell SM100 fused Attention+Sampling without 4-role `setmaxnreg` and <=32-col `tcgen05.ld` slicing"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D4: Tiny-Grid Static Persistent Launch (`T_tiles < 148` SMs on B200)",
+      "verdict": "NOT_PROMISING",
+      "metric": "At B=1, H_kv=8 (8 tiles < 148 B200 SMs), static persistent dispatch leaves 94.59% of SMs idle (5.41% util) and slows execution 10.224x (1400.03 vs 136.93 us); `AdaGrid` Split-KV/V recovers 86.49% SM util",
+      "regime": "Low-batch decode grids (B*H_kv < 148) on Blackwell B200-SXM"
+    }
+  ]
+}

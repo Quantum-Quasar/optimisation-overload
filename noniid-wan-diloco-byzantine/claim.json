@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "lab": "noniid-wan-diloco-byzantine",
+  "audit_section": "Sec 4.6.3 (Wave 15 Frontier #5)",
+  "verify_command": "python3 noniid-wan-diloco-byzantine/verify.py",
+  "exactness_contract": "Exact FP64 parity (<1e-13) for WHT orthonormality/Parseval norm preservation and Error-Feedback conservation; analytic backprop <1e-7 rel err vs. central finite differences; exact honest convex-hull containment for TrimMean-f (2f < k); 12 pure Lean 4.36.0 core theorems (Init only, 0 sorry, 0 custom axioms); approximate multi-region convergence quantified by exact validation cross-entropy loss (nats) vs. SyncDDP and DC-StreamDiLoCo.",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "ByzGuard-SCAFFOLD-DiLoCo (SD-TRDC + Robust SCAFFOLD + WHT-INT4-EF + TrimMean-f + Cached Disconnects)",
+      "verdict": "PROMISING",
+      "metric": "0% divergence across tau in {1,2,3,4} (2.5169-2.5808 nats, only +0.0589 nat spread tau=1->4) under skew=0.75, 15% disconnects, and f=2/8 100x sign-flip Byzantine workers where DC-StreamDiLoCo and NaiveMean diverge (50.0 nats); scales to 16 regions (f=4/16, 20% disc, tau=3: 2.5284 nats vs. 50.0 nats)",
+      "regime": "8-16 geo-WAN regions, tau in {1,2,3,4} full rounds, non-IID skew 0.40-0.85, 10%-25% disconnects, f < n/3 Byzantine"
+    },
+    {
+      "id": "C2",
+      "pathway": "GeoMed-Hadamard-DiLoCo (Weiszfeld L2 Geometric Median in Orthonormal WHT Space + SD-TRDC + SCAFFOLD)",
+      "verdict": "PROMISING",
+      "metric": "0% divergence across tau in {1,2,3,4} (2.5826-2.6276 nats on 8R sign-flip); beats ByzGuard by -0.0810 nats under coordinated ALIE attack (2.4627 vs. 2.5437 nats, DC-StreamDiLoCo explodes to 131.09 nats) and by -0.0411 nats on 16R tau=3 (2.4873 vs. 2.5284 nats)",
+      "regime": "8-16 geo-WAN regions, omnidirectional ALIE and 100x sign-flip Byzantine attacks, WHT-INT4-EF (block_size=64)"
+    },
+    {
+      "id": "C3",
+      "pathway": "Geo-WAN 1G/10G/40G Staggered Streaming Overlap + WHT-INT4-EF Roofline",
+      "verdict": "PROMISING",
+      "metric": "752.9x WAN bandwidth reduction vs. SyncDDP (H=200 x 3.76x WHT-INT4-EF), 100.0% WAN comm hiding across 1G/10G/40G links (8-16 regions, 10%-25% disconnects), 51.74%-51.80% effective MFU (vs. 0.18%-5.72% SyncDDP), yielding 262.5x-284.8x speedup on 1G, 27.8x-31.1x on 10G, and 9.0x on 40G WAN",
+      "regime": "7B LLM (32x H100/region), H=200, G=4 layer groups, tau=2 pipeline window, 1G/10G/40G geo-WAN"
+    },
+    {
+      "id": "F1",
+      "pathway": "Naive Arithmetic Mean Under a Single 100x Sign-Flip Byzantine Worker",
+      "verdict": "NOT_PROMISING",
+      "metric": "Catastrophic divergence to 25,891.32 nats (div=True) even at tau=0, IID (skew=0.0), 0% disconnects with f=1/8 Byzantine worker, vs. 1.4705 nats for ByzGuard-SCAFFOLD-DiLoCo",
+      "regime": "n=8 regions, f=1 (-100x sign-flip), tau=0, IID"
+    },
+    {
+      "id": "F2",
+      "pathway": "Uncompensated High-Staleness (tau >= 3) DC-StreamDiLoCo Under Non-IID Skew >= 0.40",
+      "verdict": "NOT_PROMISING",
+      "metric": "Even with ZERO Byzantine workers and ZERO disconnects, undamped DC-StreamDiLoCo diverges to 55.3940 nats (tau=3) and 64.7200 nats (tau=4) at skew=0.75, vs. 2.3786 / 2.4677 nats for ByzGuard-SCAFFOLD-DiLoCo",
+      "regime": "n=8 regions, f=0, disconnect=0%, skew=0.75, tau in {3, 4} full outer rounds"
+    },
+    {
+      "id": "F3",
+      "pathway": "Dropping Slow/Disconnected Regions Completely Under Asymmetric Non-IID Outages",
+      "verdict": "NOT_PROMISING",
+      "metric": "Permanent distribution bias: worst-domain validation loss degrades to 2.7365 nats with 0.5270 nat cross-domain spread, vs. 2.6254 nats (-0.1111 nats) and 0.3843 nat spread (-27.1% spread) with ByzGuard cached-disconnect + SCAFFOLD",
+      "regime": "n=8 regions, skew=0.85, 25% asymmetric regional disconnect rate, tau=2, f=0"
+    },
+    {
+      "id": "F4",
+      "pathway": "Unrotated INT4 Outer Pseudo-Gradients + Coordinate-Wise Median",
+      "verdict": "NOT_PROMISING",
+      "metric": "Degrades end-to-end training by +0.1678 nats (2.6847 vs. 2.5169 nats for ByzGuard at tau=2) and suffers 4.81x higher aggregation MSE on +-12 sigma heavy-tailed outlier tensors (0.011029 vs. 0.002295 for WHT-INT4 + TrimMean-f)",
+      "regime": "Blockwise INT4 (block_size=64) without Hadamard rotation, +-12 sigma outliers, f=2/8 Byzantine"
+    }
+  ]
+}
