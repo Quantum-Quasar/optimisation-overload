@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "heterogeneous-gpu-fleet-serving",
+  "audit_section": "Section 4.2.5 (Heterogeneous Fleet Serving & Disaggregated PD)",
+  "verify_command": "python3 heterogeneous-gpu-fleet-serving/verify.py",
+  "exactness_contract": "Exact discrete minimax optimality of HeteroPP-DP (0.0 ms gap vs exhaustive brute-force integer search over L=80 layers); exact global MILP optimality (mip_rel_gap=0.0) satisfying 100% of GPU inventory, capacity, and NIC link-BW constraints; bit-exact discrete-event simulation determinism (seed=42); 8 core theorems machine-checked in pure Lean 4.36.0 core (heterogeneous-gpu-fleet-serving/proofs.lean, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "HeteroPP-DP (Exact Minimax Non-Uniform Pipeline-Parallel Layer Partitioning)",
+      "verdict": "PROMISING",
+      "metric": "4.45x decode throughput speedup over Uniform-PP on B200+H100+L40S (391.3 -> 1,741.5 tok/s; bottleneck 40.893 -> 9.187 ms; splits 53/22/5 vs 27/27/26; cuts B200 idle waste 88.2% -> 10.9%) and 2.10x speedup on B200+H100+A100 (913.0 -> 1,913.4 tok/s; splits 48/20/12; cuts B200 idle 72.5% -> 0.9%) with 0 optimality gap vs exhaustive search",
+      "regime": "Llama-3.1-70B-FP8 (L=80 layers), B=16, 4K avg context, 3-stage heterogeneous PP chains"
+    },
+    {
+      "id": "C2",
+      "pathway": "HeteroPD-MILP-Flow + KVFlow-Router (Comparative-Advantage Heterogeneous Disaggregated PD + Link-Aware Routing)",
+      "verdict": "PROMISING",
+      "metric": "Hits 100.0% Joint SLO on mixed production traffic (Short Chat + 4K Reasoning + 64K RAG) while slashing $/1M goodput tokens by 34.3% vs Homogeneous H100-Only ($2.435 -> $1.599/1M; +52.3% tok/s/$ from 114.1 -> 173.7) and 26.6% vs Homogeneous B200-Only ($2.179 -> $1.599/1M; +36.3% tok/s/$ from 127.5 -> 173.7) via B200/H100/L40S prefill + depreciated A100(TP=4) decode",
+      "regime": "Mixed fleet (4x B200 + 8x H100 + 32x A100 + 12x L40S), Llama-3.1-70B-FP8, 60s Poisson trace (seed=42)"
+    },
+    {
+      "id": "C3",
+      "pathway": "D1: Naive Uniform Pipeline-Parallel Layer Split Across Heterogeneous GPUs (B200+H100+L40S)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Bottlenecks entire pipeline on slowest L40S stage (40.893 ms vs 9.187 ms HeteroPP-DP, 4.45x throughput collapse) and leaves B200 idle 88.2% of the time (72.5% idle on B200+H100+A100)",
+      "regime": "Uniform 27/27/26 layer split across B200+H100+L40S (or A100) for Llama-3.1-70B-FP8"
+    },
+    {
+      "id": "C4",
+      "pathway": "D2: Placing Long-Context 64K Prefill on Low-FLOPS Depreciated L40S",
+      "verdict": "NOT_PROMISING",
+      "metric": "Collapses 64K RAG Joint SLO to 0.0% (TTFT p99 31,731.6 ms = 2.88x above 11s SLO; 0.0 tok/s goodput) vs 100.0% SLO on B200 Prefill -> A100 Decode control (TTFT p99 7,021.4 ms, 4.52x lower)",
+      "regime": "64K prompt RAG (TTFT SLO 11.0s, 0.16 rps), 6x L40S(TP=2) prefill vs 3x B200(TP=1) prefill"
+    },
+    {
+      "id": "C5",
+      "pathway": "D3: Naive Round-Robin Routing Across Heterogeneous Replicas",
+      "verdict": "NOT_PROMISING",
+      "metric": "Inflates TTFT p99 by 10.65x (1,692.7 -> 18,022.8 ms) and TPOT p99 by 2.12x (23.4 -> 49.7 ms), dropping Joint SLO from 100.0% to 81.4% and inflating $/1M goodput tokens by +21.1% ($2.198 -> $2.662/1M)",
+      "regime": "Mixed heterogeneous PD pool (B200+H100+L40S prefill, H100+A100+L40S decode), mixed production traffic"
+    },
+    {
+      "id": "C6",
+      "pathway": "D4: Link-Oblivious Cross-Tier KV Transfer (Blocking 100G Eth / PCIe Serialization)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Collapses Joint SLO from 81.1% to 37.1% (-44.0pp), inflates TTFT p99 by 2.46x (1,928.1 -> 4,735.9 ms), and slashes goodput 2.17x (492.5 -> 227.1 tok/s; $/1M inflates $31.36 -> $68.01)",
+      "regime": "16K prompt BF16-KV (5.24 GB/req, 2.4 rps), B200 prefill -> mixed H100(400G IB)/L40S(100G Eth) decode"
+    }
+  ]
+}

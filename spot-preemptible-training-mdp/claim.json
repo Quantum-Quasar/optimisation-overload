@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "spot-preemptible-training-mdp",
+  "audit_section": "Sec 4.12.2",
+  "verify_command": "python3 spot-preemptible-training-mdp/verify.py",
+  "exactness_contract": "Exact finite-horizon Bellman DP optimality residual 1.46e-11 (<1e-9) with monotone value function V(w) and inductive deadline-feasibility guarantee; exact Multi-AZ variance-reduction parity (<1e-12 vs matrix quadratic form); exact cross-AZ buddy-ring bijection (0 intra-AZ drains); 9 pure Lean 4.36.0 core theorem groups (14 theorems/lemmas in proofs.lean, Init only, 0 Mathlib, 0 sorry, 0 custom axioms) machine-checking 30s-notice async peer-drain feasibility, sync PFS bandwidth infeasibility, elastic vs static survival dominance, static world-size exponential decay, multi-AZ variance reduction, single-AZ wave collapse & 3x fan-in saturation, cost-per-goodput dominance, and Bellman deadline invariance.",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: CorrelatedSpot-MDP-Elastic (Bellman-Optimal Checkpoint, Elastic Rank & On-Demand Fallback MDP + 30s-Notice Async Peer-Drain)",
+      "verdict": "PROMISING",
+      "metric": "Reduces $/useful-GPU-hr by 3.05x (-67.3%) vs Pure On-Demand ($1.148 vs $3.508) across 12-seed correlated Hawkes + Weibull AZ-wave traces (2.25x-3.40x+ across 60%-75% spot discounts), sustaining 95.0% goodput, 100.0% deadline compliance (126.4h vs 132h SLA), 99.98% 30s-notice drain success (14.20s < 30s, 0.08 SIGKILLs/run), and 2.9% On-Demand fallback, while beating strong Heuristic-Threshold-Spot ($1.176, 92.6% goodput) at max Bellman residual 1.46e-11.",
+      "regime": "64 nodes x 8 H100 (512 GPUs), 160 GB/node deduplicated FSDP/ZeRO-3 shard, 30s preemption notice, 70% spot discount ($1.05 vs $3.50/GPU-hr), Hawkes eta=0.72 + Weibull beta=0.75 AZ waves (80% AZ eviction, 40-min drought), 132h SLA for 7,680 useful node-hrs"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: MultiAZ-CorrSpread (Pareto Multi-AZ Spot Portfolio & Cross-AZ Buddy-Ring Peer-Drain Allocator)",
+      "verdict": "PROMISING",
+      "metric": "Analytically identifies Pareto-optimal AZ count M*=2 (1.90x variance reduction, 1.74% cross-AZ AllReduce overhead, 60% single-wave survival > 50% N_min, 14.20s fan-in<=1 drain) beating both M=1 Single-AZ ($1.247/uGPU-hr, 20.1 SIGKILLs/run) and over-fragmented M=4 ($1.208/uGPU-hr, 3.86% comm overhead), while exact 4-AZ diversification achieves 3.48x variance reduction (parity err <1e-12) and M*=1 recovers cleanly in the zero-wave limit.",
+      "regime": "M in {1..6} AZs, cross-AZ correlation rho=0.05, 80% single-AZ wave eviction, hierarchical DP/FSDP cross-AZ AllReduce overhead 1.74%-6.20%"
+    },
+    {
+      "id": "C3",
+      "pathway": "Dead End 1: Classical Young-Daly Poisson Checkpoint Interval Under Correlated Hawkes Waves (`young_daly_poisson_under_hawkes`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Collapses goodput to 62.6% (1,748.1 node-hrs lost to rollback, 58x higher than MDP), breaches 132h deadline 100% of the time (191.8h wall time, 0% SLA), and costs 1.67x more $/useful-GPU-hr than CorrelatedSpot-MDP-Elastic ($1.922 vs $1.148).",
+      "regime": "Breaks whenever cloud evictions arrive in self-exciting Hawkes clusters (eta=0.72) with 30s preemption notices that Poisson Young-Daly ignores"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End 2: Static Fixed-World-Size Spot Training (`static_fixed_rank_spot`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Loses 64.0% of progress (36.0% goodput, 4,080.0 node-hrs rollback, 334.1h wall time vs 132h SLA -> 0% deadline compliance) and costs 2.39x more $/useful-GPU-hr than elastic MDP ($2.740 vs $1.148); analytical single-step survival collapses to 0.2745 vs 1.0000 elastic at N=64, p=0.98.",
+      "regime": "Breaks whenever N >= 16 nodes under spot preemption because fixed-rank survival decays exponentially as p^N and any 1-of-N preemption stalls the entire cluster"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End 3: Synchronous PFS Emergency Checkpointing on 30s Cloud Preemption Notice (`sync_pfs_exceeds_30s_notice`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Exceeds the 30s cloud preemption notice window whenever >= 8 nodes flush concurrently (38.7s @ 8 nodes, 84.8s @ 16 nodes, 319.7s @ 51 nodes >> 30s), causing 47.4 SIGKILL-corrupted checkpoints/run, 699.9 node-hrs rollback, 0% deadline compliance (140.4h wall time), and 1.22x higher $/useful-GPU-hr ($1.401 vs $1.148).",
+      "regime": "Breaks deterministically whenever n_evict * S_node > W_notice * B_pfs (e.g., >= 10 nodes @ 160 GB/node on 50 GB/s PFS, or >= 8 nodes with log2 metadata contention)"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End 4: Single-AZ Spot Replica Placement Under 80% Correlated AZ Waves (`single_az_spot_placement`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Drops surviving spot capacity to 20% < 50% N_min during every 80% AZ wave and drives peer-drain receiver NIC fan-in to 3.92x (41.93s > 30s notice), causing 20.1 SIGKILL-corrupted wave drains/run, 251.6 node-hrs rollback (8.4x MDP), 2.17x higher On-Demand fallback burn (6.3% vs 2.9%), 3.48x higher capacity variance vs 4-AZ, +8.6% $/useful-GPU-hr ($1.247 vs $1.148), and deadline failures under tight 127h SLAs (83.3% vs 100%).",
+      "regime": "Breaks whenever az_wave_evict_frac > 1 - n_min_frac (e.g., 80% wave with 50% elastic floor) or receiver fan-in q/(N-q) pushes peer-drain past W_notice"
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0",
+  "lab": "cooling-liquid-thermal-throttling",
+  "audit_section": "Sec 5.3.3",
+  "verify_command": "python3 cooling-liquid-thermal-throttling/verify.py",
+  "exactness_contract": "RK4 2-node Cauer/Foster thermal-RC ODE parity < 1e-6 K (6.53e-7 K junction, 9.18e-8 K cold-plate verified vs exact matrix-exponential solution); exact O(N) closed-form 120 kW rack power-cap conservation (< 1e-4 W residual); 8 core theorems machine-checked in pure Lean 4.36.0 core (`proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Method 1: `ThermoMPC-NVL72` (Smith-Predictor Coolant Feed-Forward + Iso-Pace 2-Node RC MPC)",
+      "verdict": "PROMISING",
+      "metric": "Eliminates 100% of PROCHOT straggler cascades (231 -> 0 events, straggler ratio 2.50x -> 1.00x, max T_j = 79.69 C < 85 C) and 100% of 120 kW breaker violations (1,216 -> 0, peak P = 119.75 kW), raising rack goodput +8.95% (109.21 -> 118.98 PFLOPS) and goodput/watt +15.01% (1,062.77 -> 1,222.26 TFLOPS/kW) vs Reactive PROCHOT",
+      "regime": "72-GPU GB200 NVL72 liquid-cooled rack, 120 kW breaker cap, tau_coolant = 45 s, tau_delay = 8 s, 180 s trace, seed = 42"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Method 2: `ThermoMPC-NVL72 + PhaseStagger-SlewGuard` (G=6 Tray-Aligned Micro-Batch Power Smoothing)",
+      "verdict": "PROMISING",
+      "metric": "Cuts peak rack power ramp dP/dt by 6.152x vs Reactive PROCHOT (23.221 -> 3.774 kW/ms; pure PhaseStagger cuts 40 -> 130 kW ramp 5.418x at G=6 and 7.224x at G=8) with only 17.5 ms/step stagger, holding 0 PROCHOT events, 0 breaker violations, +7.99% goodput (117.94 PFLOPS), and +17.63% goodput/watt (1,250.18 vs 1,062.77 TFLOPS/kW)",
+      "regime": "72-GPU NVL72 synchronous All-Reduce -> GEMM transitions (40 -> 130 kW in <5 ms), G = 6 groups x 12 GPUs, 3.5 ms stagger"
+    },
+    {
+      "id": "C3",
+      "pathway": "Falsified Dead End 1: Reactive Hardware PROCHOT Throttling (Uncapped Max-Clock Baseline)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Hot-spot GPUs breach 85 C (86.15 C) triggering 231 PROCHOT events that turn 1 throttled GPU into a 2.50x synchronous barrier straggler across all 72 GPUs, while surging to 133.97 kW (1,216 breaker violations > 120 kW) and 23.221 kW/ms ramp, collapsing efficiency to 1,062.77 TFLOPS/kW",
+      "regime": "72-GPU synchronous barrier training with TIM/manifold resistance tail (R_tot up to 0.034 K/W)"
+    },
+    {
+      "id": "C4",
+      "pathway": "Falsified Dead End 2: Static Conservative Uniform Power Capping (`nvidia-smi -pl 680W`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Wastes 26.43% steady-state rack TFLOPS vs ThermoMPC-NVL72 (87.54 vs 118.98 PFLOPS), leaving max T_j = 58.28 C (26.7 C unused thermal margin) and idling ~58 kW of paid 120 kW rack power capacity",
+      "regime": "Static worst-case uniform cap sized for summer inlet + TIM degradation margin across all 72 GPUs"
+    },
+    {
+      "id": "C5",
+      "pathway": "Falsified Dead End 3: Delay-Blind Thermal PID Ignoring Coolant-Loop Transport Delay `tau_delay`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Induces severe thermal limit-cycle oscillation growing monotonically with pipe delay (step-peak swing 15.98 C -> 21.65 C -> 28.01 C -> 33.13 C across tau_delay = 0, 4, 8, 12 s) with 7 PROCHOT crossings at tau_delay = 8 s, whereas Smith-predictor ThermoMPC holds ripple <= 1.18 C and 0 PROCHOT across all delays",
+      "regime": "Liquid coolant loop with tau_coolant = 45 s and manifold transport delay tau_delay in {0, 4, 8, 12} s"
+    },
+    {
+      "id": "C6",
+      "pathway": "Falsified Dead End 4: Air-Cooling Extrapolation Past 70 kW/Rack",
+      "verdict": "NOT_PROMISING",
+      "metric": "Dense 1U/2U air cooling with hot-aisle recirculation (0.1925 K/kW, R_air = 0.062 K/W) breaches 85 C PROCHOT at 63.27 kW/rack and undergoes exact saddle-node leakage thermal runaway at 74.68 kW/rack, while direct-to-chip liquid cooling remains stable through 120-130 kW/rack",
+      "regime": "72-GPU rack power sweep 40..130 kW/rack with exponential temperature-dependent leakage (beta = ln(2)/25 K^-1)"
+    }
+  ],
+  "verified_metrics": {
+    "rk4_max_abs_err_t_j_k": 6.526e-07,
+    "reactive_prochot_events": 231,
+    "reactive_prochot_straggler_ratio": 2.5,
+    "reactive_breaker_violations": 1216,
+    "reactive_peak_dp_dt_kw_per_ms": 23.2207,
+    "reactive_goodput_pflops": 109.212,
+    "reactive_goodput_tflops_per_kw": 1062.771,
+    "static_cap_goodput_pflops": 87.537,
+    "static_cap_wasted_tflops_vs_mpc_pct": 26.43,
+    "delay_blind_pid_step_p2p_c_8s": 28.01,
+    "delay_blind_pid_prochot_events_8s": 7,
+    "thermomp_goodput_pflops": 118.983,
+    "thermomp_goodput_tflops_per_kw": 1222.263,
+    "thermomp_ps_goodput_pflops": 117.939,
+    "thermomp_ps_goodput_tflops_per_kw": 1250.175,
+    "thermomp_ps_peak_dp_dt_kw_per_ms": 3.7745,
+    "thermomp_ps_ramp_reduction_vs_reactive_x": 6.152,
+    "thermomp_ps_goodput_per_kw_gain_vs_reactive_pct": 17.63,
+    "thermomp_ps_step_p2p_c_8s": 0.997,
+    "air_prochot_breach_kw": 63.27,
+    "air_saddle_node_runaway_kw": 74.68
+  }
+}

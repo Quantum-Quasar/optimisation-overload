@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "nvme-zns-cxl-checkpoint-tiering",
+  "audit_section": "Sec 4.2 / Sec 4.12 (Wave 22 Storage & Checkpoint Systems)",
+  "verify_command": "python3 nvme-zns-cxl-checkpoint-tiering/verify.py",
+  "exactness_contract": "Exact lossless byte conservation (flash_written == host_written + gc_written + padding_written, 0 data integrity errors); exact WAF = 1.0000 and open_zones <= max_open_zones (14) with 0 controller rejections across all workloads; exact closed-form endurance multiplier WAF_conv / 1 and CXL ring capacity bound C_ring* = S_ckpt * (1 - R_zns / R_burst) + C * A_zns; 9 core theorems machine-checked in pure Lean 4.36.0 core (`proofs.lean`, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "ZoneSeg-CXL-ZNS + CXL-CoalesceRing (Lifetime-Segregated Bounded-Open-Zone ZNS + CXL 3.1 Append-Aligned Burst Ring)",
+      "verdict": "PROMISING",
+      "metric": "Achieves exact WAF = 1.000 (vs 2.955-3.129 Conventional FTL NVMe), 0 GC stalls (vs 2,259-5,972), 0 open-zone rejections (max_open <= 14 even at 48 ranks), 2.96x-3.13x SSD endurance lifetime (3.00 vs 0.96-1.01 DWPD; 5.76 vs 1.84-1.95 yr), 52.8x-62.8x lower concurrent dataset-read p99 latency (0.131-0.157 ms vs 8.225-8.290 ms; 100.0% sub-1ms SLO), 3.18x-5.19x higher effective checkpoint throughput (12.00-18.00 vs 3.47-4.30 GB/s), and 0.00 s GPU checkpoint stall (vs 16.48-78.12 s)",
+      "regime": "15.36 TB Gen5 Enterprise ZNS NVMe (1 GB zones, 256 KB ZASL, max_open_zones=14, 3 DWPD) + 64 GB CXL 3.1 DRAM ring (64 GB/s) under concurrent async checkpointing + KV spills + dataset reads (seeds 42, 101, 202)"
+    },
+    {
+      "id": "C2",
+      "pathway": "ZoneSeg-ZNS-NoCXL (Standalone Lifetime-Segregated ZNS without CXL Burst Ring)",
+      "verdict": "PROMISING",
+      "metric": "Preserves exact WAF = 1.000 (3.00 DWPD, 5.76 yr), 0 GC stalls, 0 open-zone rejections, and 0.142-0.178 ms read p99 (46.6x-57.9x lower than Conventional FTL), but caps checkpoint bursts at 10.00 GB/s ZNS write ceiling, incurring 3.68 s (Workload A) to 13.68 s (Workload B) GPU stalls and 0.907-0.926 ms write p99 (vs 0.00 s stall and 0.014 ms write p99 with CXL-CoalesceRing)",
+      "regime": "Host-DRAM 256 KB coalesced writes to ZNS NVMe without CXL 3.1 burst absorption when R_burst (12-18 GB/s) > R_zns (10 GB/s)"
+    },
+    {
+      "id": "C3",
+      "pathway": "Mixed-Stream ZNS (Mixing Short-Lived KV Pages and Long-Lived Checkpoints in Shared Zones)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Recreates host-side GC with WAF = 2.881 (Workload A) to 2.983 (Workload C; 1.892 Workload B), 2,340-3,780 GC stalls, 52.3x-63.1x read p99 tail-latency blowup (8.218-8.267 ms vs 0.131-0.157 ms), and 2.88x-2.98x endurance loss (3.00 -> 1.01-1.04 DWPD; 5.76 -> 1.93-2.00 yr)",
+      "regime": "Shared append-only ZNS zones mixing short-TTL KV pages (4-7s) with long-lived checkpoint generations (~14% OP namespace)"
+    },
+    {
+      "id": "C4",
+      "pathway": "Unbounded Open-Zone ZNS Allocation (Exceeding Controller max_open_zones = 14)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Triggers 384 controller NVME_SC_ZONE_TOO_MANY_OPEN rejections at 24 streams and 3,640 rejections at 48 concurrent GPU ranks (96 stream-rank pairs), inflating write p99 to 21.00-21.79 ms (>1,500x over CXL ring) and collapsing 48-rank checkpoint throughput 12.6x (12.00 -> 0.95 GB/s, 166.22 s GPU stall)",
+      "regime": "Uncoordinated per-rank / per-stream ZNS zone opening exceeding NVMe ZNS hardware limit max_open_zones = 14"
+    },
+    {
+      "id": "C5",
+      "pathway": "Unaligned <64 KB Random Writes over Conventional FTL NVMe During Concurrent Dataset Reads",
+      "verdict": "NOT_PROMISING",
+      "metric": "Collapses 4 KB FTL write bandwidth 8.48x (10.0 -> 1.18 GB/s), inflates WAF to 3.939-4.174 (0.72-0.76 DWPD, 1.38-1.46 yr lifetime), triggers 3,490-8,945 GC stalls, blows up concurrent dataset-read p99 93.9x-113.0x (14.74-14.81 ms vs 0.131-0.157 ms), and collapses checkpoint throughput to 0.34-0.44 GB/s",
+      "regime": "Sub-64 KB unaligned random writes on Conventional 14%-OP FTL NVMe under concurrent 5.5-7.5 GB/s dataset streaming"
+    },
+    {
+      "id": "C6",
+      "pathway": "Direct Uncoalesced ZNS Writes Bypassing CXL-CoalesceRing",
+      "verdict": "NOT_PROMISING",
+      "metric": "Zero-padding native 16-64 KB writes to 256 KB ZNS append granularity causes 4x-16x per-write padding (64x at 4 KB) and blended WAF = 10.694-13.600, destroying SSD endurance (0.22-0.28 DWPD; 0.42-0.54 yr lifetime), collapsing checkpoint throughput to 1.08-1.18 GB/s, and incurring 527.7-1,016.9 s GPU stalls",
+      "regime": "Direct sub-256 KB application writes to ZNS NVMe without CXL-RAM append-aligned write coalescing"
+    }
+  ]
+}

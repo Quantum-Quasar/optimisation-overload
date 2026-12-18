@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "lab": "silent-data-corruption-sdc-guard",
+  "audit_section": "Wave 22 (Reliability & Fault Tolerance Frontiers / Sec 4.5 / Sec 9)",
+  "verify_command": "python3 silent-data-corruption-sdc-guard/verify.py",
+  "exactness_contract": "18 machine-checked theorems in pure Lean 4.36.0 core (silent-data-corruption-sdc-guard/proofs.lean, Init only, 0 Mathlib, 0 sorry, 0 custom axioms); exact integer checksum linearity (u^T A)B = u^T(AB) (0 mismatches); 0.0000% (<0.01%) clean false-positive rate across FP8-E4M3/FP4-E2M1/BF16 over 4 decades of tensor scales; 100.00% (>=99.9%) sign/exponent bit-flip detection on FP8-E4M3 and FP4-E2M1 Tensor Core GEMMs; 100.00% bit-exact tile rollback recovery on TileGuard-ABFT.",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "RandProj-FP32-ABFT (Rademacher-Continuous FP32 Checksum + Adaptive Higham-RMS Threshold)",
+      "verdict": "PROMISING",
+      "metric": "0.1465% FLOP overhead at N=4096, r=2 (682.7x cheaper than DMR; 0.2930% at N=2048, 0.5859% at N=1024, 1.1719% at N=512); 100.00% (1000/1000 each) detection of sign/exponent SDC bit-flips on FP8-E4M3->FP32 and FP4-E2M1->FP32 Tensor Core GEMMs; 0.0000% (0/300) clean false-positive rate across 4 decades of tensor scales; 100.0% (200/200) detection on anti-symmetric dual bit-flips",
+      "regime": "Pre-epilogue FP32-accumulated FP8-E4M3 / FP4-E2M1 Tensor Core GEMMs (M, N, K >= 512, r=2, z_alpha=6.0)"
+    },
+    {
+      "id": "C2",
+      "pathway": "TileGuard-ABFT + Online Rollback-on-Detect (Block-Tiled Post-Cast Checksum + Micro-Recompute)",
+      "verdict": "PROMISING",
+      "metric": "0.4883% FLOP overhead at N=4096, r=2, T=8 tiles (204.8x cheaper than DMR); 100.00% (200/200) detection and 200/200 bit-exact tile-only rollback recovery of catastrophic sign/upper-exponent flips on FP8->BF16 GEMMs (B_M=64); 99.85% effective cluster goodput at 100K-GPU scale (164.8 wasted GPU-h vs 24,333.3 for loss-spike-only rollback and 111,111.1 for DMR)",
+      "regime": "Post-cast quantized BF16/FP8 GEMMs (black-box cuBLAS/CUTLASS) and 16K-100K GPU training clusters; breaks_at small-magnitude BF16 LSB exponent flips below output-cast rounding noise floor 6*u_out*sqrt(B_M/3)*rms(C)"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Formal Verification Suite (18 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "18 theorems compiled cleanly via /usr/bin/lean (Init only, 0 Mathlib, 0 sorry, 0 custom axioms) certifying O(1/N) ABFT FLOP overhead, strict DMR dominance, exact (u^T A)B = u^T(AB) linearity, all-ones anti-symmetric blind spot, distinct-weight detection, zero-FP above Higham bound, single-bit-flip reverse-triangle separation, and >263x rollback advantage",
+      "regime": "Exact integer / natural-number arithmetic over arbitrary Fin-indexed matrices"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dual Modular Redundancy (DMR) 2x GEMM Recomputation",
+      "verdict": "NOT_PROMISING",
+      "metric": "100.0% FLOP overhead permanently wasting 50.0% of total cluster capacity (50,000 idle-equivalent GPUs and 111,111.1 wasted GPU-h on a 100K-GPU 2,000-step run — 682.7x higher compute overhead than RandProj-FP32-ABFT at N=4096)",
+      "regime": "Large-scale 16K-100K GPU LLM pretraining where compute utilization is the primary bottleneck"
+    },
+    {
+      "id": "C5",
+      "pathway": "Deterministic All-Ones Checksum (e^T A B = e^T C)",
+      "verdict": "NOT_PROMISING",
+      "metric": "0.0% (0/200) detection on anti-symmetric opposite-sign dual bit-flips (+delta, -delta in same column), formally proven as exact zero-residual blind spot in Lean Theorem 6 (vs 100.0% detection for RandProj-FP32-ABFT)",
+      "regime": "Coupled SRAM row/wordline disturb or opposing sign flips in the same output column"
+    },
+    {
+      "id": "C6",
+      "pathway": "Uncalibrated Fixed-Threshold ABFT (Static tau Ignoring K, u, and Norms)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Tight static tau=1e-2 triggers 100.0% (20/20 > 40%) false alarms on clean K=8192 BF16 GEMMs; loose static tau=10.0 misses 100.0% (100/100) of sign bit-flips on small-scale layers (sigma=0.05)",
+      "regime": "Multi-layer transformer training with varying K in [128, 8192] and multi-decade activation/gradient scales"
+    },
+    {
+      "id": "C7",
+      "pathway": "Loss-Spike-Only Reactive Checkpoint Rollback (No Per-Layer GEMM SDC Check)",
+      "verdict": "NOT_PROMISING",
+      "metric": "82.03% effective goodput (21.90% compute wasted, 24,333.3 wasted GPU-h on 100K-GPU run — 147.7x more wasted GPU-hours than RandProj-FP32-ABFT + Online Rollback) due to multi-hundred-step lag before silent gradient corruption triggers a macroscopic loss spike",
+      "regime": "16K-100K GPU clusters with non-trivial fleet SDC rate (2e-5 SDC/GPU-hr) and 200-step checkpoint intervals"
+    }
+  ]
+}
