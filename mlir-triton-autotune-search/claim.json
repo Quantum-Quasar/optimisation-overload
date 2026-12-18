@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "mlir-triton-autotune-search",
+  "audit_section": "Sec 5.3 / Wave 19 (Compiler & Codegen Frontiers)",
+  "verify_command": "python3 mlir-triton-autotune-search/verify.py",
+  "exactness_contract": "Bitwise-identical deterministic schedule simulation across all 70,000 (BM, BN, BK, num_warps, num_stages, swizzle, split_k) schedules and 12 H100/B200 workloads; 100% exact global oracle retention (12/12) inside HardwareCliff-ParetoPruner frontier; 0 invalid/cliff evaluations in FeasibleRoofline-BO; 8 theorems machine-checked in pure Lean 4.36.0 core (`mlir-triton-autotune-search/proofs.lean`, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm: `HardwareCliff-ParetoPruner` (2-Level Factored Hierarchical Tensor Pruner)",
+      "verdict": "PROMISING",
+      "metric": "Prunes 98.31%--99.54% (mean 99.04%) of the 70,000-config schedule space down to 324--1,186 feasible frontier candidates while retaining 12/12 (100.0%) exact global oracles with 0 false-negative cliff drops (O(N/20) factored base pruning)",
+      "regime": "Hopper H100-SXM5 (132 SMs, 228 KB SMEM, 168-reg cliff, 50 MB L2) & Blackwell B200-SXM (148 SMs, 228 KB SMEM + 256 KB TMEM, 126 MB L2) across GEMM, FA3, and Ragged MoE"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm: `FeasibleRoofline-BO` (Physics-Informed Residual Matérn-5/2 GP-BO on Pruned Frontier)",
+      "verdict": "PROMISING",
+      "metric": "Reaches 98.74%--100.00% (mean 99.90%) of true 70,000-config oracle peak TFLOPS in 14 (<15) evaluations with 0.0% invalid/cliff trials across all 12 H100/B200 GEMM, FA3, and Ragged MoE workloads (5,000x fewer evals than exhaustive grid)",
+      "regime": "12 H100-SXM5 & B200-SXM workloads spanning square/prefill/skinny-decode GEMM, causal/decode-adjacent FA3, and Zipfian ragged MoE grouped GEMM"
+    },
+    {
+      "id": "C3",
+      "pathway": "Dead End D1: Unconstrained Random & Black-Box GP-BO Search Over Raw Schedule Space",
+      "verdict": "NOT_PROMISING",
+      "metric": "Raw 70,000-config space has 73.1% invalid/cliff configs; Unconstrained Random(15) wastes 69.4% of trials on cliffs (46.53% mean oracle) and Unconstrained Black-Box BO(15) wastes 58.3% (100% invalid -> 0.0% oracle on 3/4 FA3 workloads; 28.49% mean oracle)",
+      "regime": "Unpruned 7-D MLIR/Triton schedule space with sharp 228 KB SMEM, 65,536-reg, Hopper 168-reg, TMEM 512-col, and 4-warp WGMMA/UMMA cliffs"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D2: Pure Analytical FLOPs-Only Tile Ranking (Ignoring L2 & Wave-Quantization Cliffs)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Averages only 68.97% of true oracle TFLOPS across 12 workloads, collapsing to 16.80% on B200 skinny decode (16x8192), 23.8% on H100 skinny decode (32x8192), and 41.9% on B200 FA3 decode-adjacent by missing wave-quantization tails and L2 swizzle thrashing",
+      "regime": "Any GPU workload with small output grids (T_out < N_SM), L2 working-set overflow, or ragged per-expert padding"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D3: Static Single-Tile Default `(BM=128, BN=128, BK=64, warps=8, stages=3, swizzle=1, split_k=1)`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Averages 54.55% oracle TFLOPS: loses 2.60x (H100 32x8192) to 3.52x (B200 16x8192) on skinny decode GEMM, 1.34x--1.51x on ragged MoE, and crashes with 228 KB SMEM overflow (0.0 TFLOPS) on both FP16 FA3 workloads (2/12)",
+      "regime": "Dynamic LLM serving shapes (rectangular decode, Zipfian MoE experts, FP16 FlashAttention-3)"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D4: Exhaustive Grid Search Across Dynamic Serving Shapes",
+      "verdict": "NOT_PROMISING",
+      "metric": "Across 100 dynamic shapes (seq-len/batch/MoE buckets), exhaustive search requires 7,000,000 kernel compile+benchmark trials (29.17 GPU-hours at 15 ms/trial) vs 1,400 trials (21.0 s) for FeasibleRoofline-BO (5,000x combinatorial blowup)",
+      "regime": "Dynamic-shape LLM/MoE deployment requiring per-bucket MLIR/Triton schedule specialization"
+    }
+  ]
+}

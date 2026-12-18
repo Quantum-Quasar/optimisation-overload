@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "sparse-kv-paged-attention-v4",
+  "audit_section": "Sec 4.2, 4.3, 5.1 (Wave 19 Memory-Hierarchy Frontiers)",
+  "verify_command": "python3 sparse-kv-paged-attention-v4/verify.py",
+  "exactness_contract": "Bit-exact KV gather (0.0 max error) and FP64 online causal Softmax parity (<1e-13 max abs and rel L2 error, measured <=1.39e-16) across non-aligned branching zero-copy radix sequences; 8/8 pure Lean 4.36.0 core theorems + 2 calibrated witnesses verified with 0 sorry and 0 custom axioms.",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "BuddySlab-PagedKV Two-Tier Superpage (64) + Tail-Slab (8) Allocator with Zero-Copy Radix Coalescing (Novel Method 1)",
+      "verdict": "PROMISING",
+      "metric": "Cuts worst-case internal fragmentation 9x vs Bp=64 (63->7 tokens) and >36x vs Bp=256 (255->7 tokens): 2.00% frag & 96.00% prefix hit on Short-Chat (vs 3.77%/85.33% vLLM Bp=16 and 36.20%/0.00% Bp=256), 0.45% frag & 99.54% prefix hit on Agentic Tree-Search, 0.00% frag & 99.99% prefix hit on 128K RAG; delivers 86.38%-94.09% (H100) / 80.88%-91.40% (B200) effective HBM3e bandwidth (+7.0 to +18.7 pp over vLLM Bp=16, 4.7x-6.4x over Bp=1); eliminates sparse zombie pages (0.02% zombie waste & 54.30% HBM reclaimed on 128K RAG vs 58.20%/0.93% for Bp=64) with 0.00 ms compaction stalls",
+      "regime": "Llama-3-70B/Qwen-72B GQA-8 BF16 KV-cache across Short-Chat (L~176), Agentic Tree-Search (L~771, 55% sparse), and 128K RAG (L<=128K, 65% sparse) on H100-SXM5 and B200-SXM"
+    },
+    {
+      "id": "C2",
+      "pathway": "Exact-PageSize-Opt Closed-Form AM-GM Optimal Page Size B_p* & Two-Tier Decoupling Bound (Novel Method 2)",
+      "verdict": "PROMISING",
+      "metric": "Closed-form B_p* = sqrt(gamma/alpha) with exact discrete power-of-two midpoint rule achieves optimal single-tier page size (B*=32 Short-Chat, B*=64 Agentic Tree, B*=256 dense 128K RAG); proves two-tier BuddySlab(64,8) strictly breaks the single-tier AM-GM floor 2*sqrt(alpha*gamma) by 36.0%-48.5% (H100) / 27.0%-37.4% (B200) on Short-Chat & Agentic Tree workloads",
+      "regime": "Analytical workload-adaptive page-size selection across any GPU burst-setup constant c_burst, sequence length L, and prefix-branching weight beta_prefix"
+    },
+    {
+      "id": "C3",
+      "pathway": "Token-Level Paging Bp=1 (Dead End 1)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Collapses HBM3e burst efficiency to 19.79%-19.97% (0.66-0.67 TB/s on H100) and 14.18%-14.27% (1.13-1.14 TB/s on B200) — a 4.73x-6.45x bandwidth collapse vs BuddySlab(64,8); explodes high-batch 128K (B=256) page tables to 512.0 KiB/seq (overflows 228/256 KiB SMEM) and 128.00 MiB/layer (overflows 50 MiB H100 L2 & 96 MiB B200 L2)",
+      "regime": "Any Hopper/Blackwell HBM3/HBM3e decode kernel using per-token non-contiguous page tables"
+    },
+    {
+      "id": "C4",
+      "pathway": "Fixed Superpages Bp=256 (Dead End 2)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suffers 36.20% internal fragmentation and 0.00% radix prefix-tree hit rate on Short-Chat (mean L=176.1), 13.96% frag & 80.79% prefix hit on Agentic Tree-Search, and 62.02%-69.64% zombie-page waste (0.00% sparse HBM reclamation) under Quest/NSA sparse eviction",
+      "regime": "Short-chat, multi-turn agentic rollouts (L < 1024), or any sparse-eviction KV serving"
+    },
+    {
+      "id": "C5",
+      "pathway": "Naive Contiguous Slab Compaction / Stop-the-World Defragmentation (Dead End 3)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Stalls decode with 44.76 ms (H100) / 18.74 ms (B200) p99 ITL pauses on 128K RAG by copying 100.55 GiB of live KV across 80 layers (+100.0% HBM traffic amplification per compaction cycle)",
+      "regime": "Latency-sensitive LLM decode serving with live KV pools >= 50 GiB"
+    },
+    {
+      "id": "C6",
+      "pathway": "Unaligned Sparse Block Eviction on Fixed Pages Bp=64..256 (Dead End 4)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Leaves 48.69%-69.64% zombie-page waste on Agentic Tree and 58.20%-62.02% zombie-page waste on 128K RAG, yielding only 0.00%-4.81% actual HBM reclamation despite 55%-65% logical token eviction",
+      "regime": "Quest/NSA fine-grained sparse KV eviction layered on fixed-page vLLM allocators without sub-page buddy reclamation"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "fp6-int3-weight-dequant-lut",
+  "audit_section": "Sec 5.2 + Sec 5.2.1 (Wave 19 — 7-Loop Extension 2/7)",
+  "verify_command": "python3 fp6-int3-weight-dequant-lut/verify.py",
+  "exactness_contract": "0 bit-level pack/unpack mismatches across all 64 FP6-E3M2 (4+2), 8 INT3 (2+1), and 32 INT5 (4+1) codes; 0.0 max abs error for branchless WarpRecon-FP16 (2^12 scale fusion) and WarpRecon-BF16 (2^124 scale fusion) across all 64 FP6-E3M2 codes including subnormals and +/-0, and 0.0 error for Magic-Bias FP16 across all 8 INT3 and 32 INT5 codes; FWHT-64 self-inverse max err < 1e-13; 13 theorems machine-checked in pure Lean 4.36.0 core (proofs.lean, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "SplitPlane-BitPack (4+2 / 2+1 / 4+1) + WarpRecon-FP16/BF16 (Branchless Bias-Fused Bit-Reconstruct Dequantizer)",
+      "verdict": "PROMISING",
+      "metric": "100% 128-bit LDG.128 coalesced alignment (0 cross-word straddles) and 2.0 ALU ops/wt (0 LUTs, 0 SMEM, 0 branches); FP6-E3M2 sustains 88.0% HBM3/HBM3e utilization across B in [1, 64] on H100 (17.44-18.14 us vs 23.13-23.48 us FP8, 1.29x-1.33x faster) and B200 (7.30-7.60 us vs 9.68-9.83 us FP8, 1.29x-1.33x faster); achieves 29.06 dB SQNR on +/-12sigma outliers (+18.93 dB vs INT4, +14.20 dB vs MXFP4, +8.50 dB vs NVFP4) and 4-layer Transformer PPL 43.180 vs 42.898 FP16 (+0.66%, KL=0.00656 nats)",
+      "regime": "W6A16 / W5A16 / W3A16 GEMM (8192x8192) on H100-SXM5 & B200-SXM, memory-bound decode B in [1, 64] (up to B*=109 H100 / B*=104 B200); Gaussian, Student-t (nu=3), and +/-12sigma channel-outlier LLM weights"
+    },
+    {
+      "id": "C2",
+      "pathway": "Had-INT3 (FWHT-64 + SplitPlane 2+1 + Magic-Bias FP16) & RooflineRD-Selector",
+      "verdict": "PROMISING",
+      "metric": "Had-INT3 (3.125 eff bits/wt) recovers +5.62 dB SQNR on +/-12sigma outliers (12.32 vs 6.70 dB naive INT3) and cuts 4-layer Transformer KL divergence 2.88x (0.280 vs 0.805 nats; PPL 56.758 vs 95.979 naive INT3, beating raw INT4 PPL 66.143 at 24% fewer bits) while running 2.60x faster than FP8 on H100 at B=1 (8.90 vs 23.13 us); RooflineRD-Selector auto-routes B < B* to SplitPlane FP6/INT3 and B >= B* to Native FP8 TC",
+      "regime": "Extreme memory-constrained decode (B in [1, 64]) on H100-SXM5 & B200-SXM with Hadamard-rotated linear layers (G=64) and dynamic batch-aware format dispatch"
+    },
+    {
+      "id": "C3",
+      "pathway": "Naive-Contiguous-BitStream (Contiguous 3-Bit / 5-Bit / 6-Bit Packing)",
+      "verdict": "NOT_PROMISING",
+      "metric": "12.50% (FP6/INT5) and 6.25% (INT3) of weights straddle 32-bit words (3.125% / 1.56% straddle 128-bit LDG boundaries), inflating ALU cost to 7.23-8.50 ops/wt and collapsing into ALU-bound stalls: 1.36x slower than SplitPlane on H100 (23.77 vs 17.44 us, losing even to FP8) and 2.44x slower on B200 (17.83 vs 7.30 us, 1.84x slower than FP8)",
+      "regime": "Any non-power-of-two weight width (b in {3, 5, 6}) packed contiguously across 32-bit/128-bit GPU memory boundaries on H100/B200"
+    },
+    {
+      "id": "C4",
+      "pathway": "SMEM-Scalar-LUT-Dequant (64-Entry FP16 Lookup Table in Shared Memory)",
+      "verdict": "NOT_PROMISING",
+      "metric": "4-group per-warp Gaussian FP6 accesses trigger 4.06x avg (p95=5.0x, max=7x; up to 32-way worst-case) SMEM bank-conflict serialization (~14.5 effective cycles/wt), collapsing HBM utilization to 37.8% on H100 (40.54 us, 2.32x slower than WarpRecon) and 21.1% on B200 (30.41 us, 4.16x slower than WarpRecon)",
+      "regime": "Warp-parallel GPU weight-only FP6-E3M2 dequantization using SMEM lookup tables on H100-SXM5 & B200-SXM"
+    },
+    {
+      "id": "C5",
+      "pathway": "FP6-Dequant-Past-Batch-Crossover (Weight-Only FP6-to-FP16 Dequant Past B*_dequant)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Past exact batch crossover B*=109 (H100) and B*=104 (B200), weight-only FP6 feeding FP16 Tensor Cores hits the 2x lower FP16-TC compute ceiling and loses strictly to Native W8A8 FP8 Tensor Cores: at B=128 it is 1.18x slower on H100 (28.02 vs 23.83 us) and 1.23x slower on B200 (12.32 vs 9.98 us); at B=256 it is 2.28x slower on H100 (56.04 vs 24.54 us) and 2.40x slower on B200 (24.63 vs 10.28 us)",
+      "regime": "Compute-bound batched decode or prefill (B > 109 on H100-SXM5, B > 104 on B200-SXM) where 2x native FP8 Tensor-Core peak throughput dominates"
+    },
+    {
+      "id": "C6",
+      "pathway": "Naive-Uniform-INT3-NoHadamard (Uniform INT3 Without Hadamard Scaling on +/-12sigma Outliers)",
+      "verdict": "NOT_PROMISING",
+      "metric": "SQNR collapses to 6.70 dB on +/-12sigma channel-outlier tensors (7.17 dB on Student-t nu=3; 7.05 dB in 4-layer Transformer) and blows up Transformer perplexity 2.237x (PPL 95.979 vs 42.898 FP16, KL=0.80531 nats), making unrotated uniform INT3 unusable on outlier-bearing LLMs",
+      "regime": "Uniform 3-bit integer quantization (8 levels) on heavy-tailed or +/-12sigma channel-outlier LLM layers without FWHT/channel-group rotation"
+    }
+  ]
+}
