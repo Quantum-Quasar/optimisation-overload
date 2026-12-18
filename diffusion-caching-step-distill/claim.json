@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "lab": "diffusion-caching-step-distill",
+  "audit_sections": [
+    "Section 4.10"
+  ],
+  "date_verified": "2026-12-18",
+  "verification_command": "python3 -m pytest -q tests/test_diffusion_caching_distill.py",
+  "verification_commands": [
+    "python3 verify.py",
+    "python3 -m pytest -q tests/test_diffusion_caching_distill.py"
+  ],
+  "hardware_or_sim_regime": "Multi-modal analytic GMM Flow-Matching + nonlinear DiT residual ODE benchmark (D=32: 16 structural + 16 high-frequency, K=6 modes, N_test=512, N_train=1024, T=50 Euler/Heun/DPM-Solver++ 2M vs RK4-200 GT)",
+  "exactness_contract": "9/9 verify.py checks PASS and 9/9 pytest checks PASS (singularity-free analytic FM velocity exact to 1e-10 at t=1, U-shaped curvature profile, TaylorSeer/TeaCache/Distillation Pareto bounds, and 3 falsified dead ends)",
+  "verified_claims": {
+    "dpm2m_50_vs_euler_50_l2_improvement_x": 21.67,
+    "curvature_late_hf_vs_interior_hf_ratio": 11.59,
+    "taylorseer_m2_n4_speedup": 3.79,
+    "taylorseer_m2_n4_l2_vs_uniform_s4_cut_x": 2.34,
+    "taylorseer_m2_n4_fid_vs_teacache_13nfe_cut_x": 3.04,
+    "curv_prot_taylorseer_m2_n6_speedup": 2.48,
+    "curv_prot_taylorseer_m2_n6_fid_proxy": 0.0032,
+    "curv_prot_taylorseer_fid_vs_teacache_18nfe_cut_x": 4.59,
+    "consistency_distill_s8_speedup": 6.25,
+    "consistency_distill_s8_fid_proxy": 0.0058,
+    "consistency_distill_s4_speedup": 12.5,
+    "consistency_distill_s4_fid_proxy": 0.0304,
+    "reflow2_curvature_reduction_x": 3.67,
+    "hybrid_reflow2_s12_taylorseer_m2_n2_nfe": 8,
+    "hybrid_reflow2_s12_taylorseer_m2_n2_speedup": 6.23,
+    "dead_end_uniform_stride_s5_fid_proxy": 0.1308,
+    "dead_end_unaligned_taylor_bf16_m4_n5_theory_amp_x": 297.0,
+    "dead_end_unaligned_taylor_bf16_m4_n5_l2_vs_m1_ratio": 1.79,
+    "dead_end_teacache_on_4step_distill_d005_skips": 0,
+    "dead_end_teacache_on_4step_distill_d045_fid_vs_native_2step_ratio": 13.0
+  }
+}

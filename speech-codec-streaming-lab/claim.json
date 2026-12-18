@@ -1,0 +1,93 @@
+{
+  "problem_slug": "speech-codec-streaming-lab",
+  "audit_sections": ["Section 4.10.4"],
+  "date": "2026-12-18",
+  "status": "PASS",
+  "regime": {
+    "sample_rate_hz": 24000,
+    "signal_regimes": ["clean_speech", "rapid_transients", "multispeaker_nonspeech"],
+    "frame_rates_hz": [12.5, 25.0, 40.0, 50.0, 75.0],
+    "codebook_depths": [1, 4, 8, 9, 12],
+    "llm_hardware_model": "7B-class GQA BF16 Temporal LLM (L=32, H_kv=8, d_h=128, 128 KiB/tok, 14.0 GB weights) + 180M Depth Transformer (0.36 GB) on H100 SXM5 (2.68 TB/s eff. HBM BW), 45 ms WAN RTT + Gamma(mean=12ms, std=8ms) jitter, p95 adaptive jitter buffer (27.0 ms)",
+    "duplex_slo_ms": "200-300 ms mouth-to-ear turn-taking",
+    "seed": 2026
+  },
+  "reproduction_commands": {
+    "verify": "cd speech-codec-streaming-lab && python3 verify.py",
+    "benchmark": "cd speech-codec-streaming-lab && python3 -m src.benchmark",
+    "tests": "cd speech-codec-streaming-lab && pytest -v"
+  },
+  "verified_claims": [
+    {
+      "id": "exact_causal_dct_roundtrip_parity",
+      "verdict": "VERIFIED",
+      "statement": "Unquantized causal frame DCT-II -> IDCT-II roundtrip across all frame strides (1920, 960, 480, 320 samples at 24 kHz) achieves >100 dB SI-SDR and <1e-6 dB Mel-LSD.",
+      "exact": true
+    },
+    {
+      "id": "mimi_split_semantic_depth_duplex_breakthrough",
+      "verdict": "PROMISING",
+      "statement": "Mimi-style 12.5 Hz / 8-codebook Split Semantic-Acoustic RVQ (1.10 kbps, 100 tok/s) paired with a Moshi-style Temporal + Depth Transformer achieves 96.0% RVQ-1 phoneme linear-probe accuracy on clean speech (vs. 24.4%-31.7% for acoustic-only codecs), cuts temporal LLM KV-cache growth by exactly 54.0x vs. flattened 75 Hz x 9 (93.75 MiB/min vs. 5,062.50 MiB/min; 43.69 min vs. 0.81 min in 32K context) and 8.0x vs. flattened 12.5 Hz x 8, sustains RTF=0.221 (B=1), and passes the 200-300 ms duplex SLO at p95=171.7 ms (tau=0) and p95=251.7 ms (tau=1 acoustic delay).",
+      "exact": false,
+      "metrics": {
+        "rvq1_phoneme_acc_pct": 96.0,
+        "kv_mib_per_min": 93.75,
+        "kv_compression_vs_75hz_q9_flat": 54.0,
+        "kv_compression_vs_12.5hz_q8_flat": 8.0,
+        "max_audio_min_32k_ctx": 43.69,
+        "rtf_b1_with_codec": 0.221,
+        "m2e_p95_tau0_ms": 171.7,
+        "m2e_p95_tau1_ms": 251.7
+      }
+    },
+    {
+      "id": "hybrid_25hz_depth_ultra_low_latency",
+      "verdict": "PROMISING",
+      "statement": "A 25 Hz / 8-codebook Temporal + Depth pipeline cuts framing stride in half (80 ms -> 40 ms), reaching p95=131.7 ms mouth-to-ear latency (RTF=0.443, 187.50 MiB/min KV, 21.85 min in 32K context), comfortably beating the 200 ms conversational stretch SLO.",
+      "exact": false,
+      "metrics": {
+        "m2e_p50_ms": 129.9,
+        "m2e_p95_ms": 131.7,
+        "rtf_b1_with_codec": 0.443,
+        "kv_mib_per_min": 187.50,
+        "max_audio_min_32k_ctx": 21.85
+      }
+    },
+    {
+      "id": "dead_end_75hz_q9_flattened_ar_saturation",
+      "verdict": "NOT_PROMISING",
+      "statement": "Flattened autoregressive modeling of 75 Hz x 9-codebook audio (675 tok/s, 40,500 tok/min) consumes 5,062.50 MiB/min KV cache (exhausting 32K context in 0.81 min / 48.5 s) and hits RTF=3.888x LLM-only (4.488x with codec) on 7B BF16 H100, causing unbounded queueing (p95=16,716.7 ms over a 5 s utterance). Even 50 Hz x 8 flattened AR (400 tok/s) hits RTF=2.704x and p95=8,241.6 ms.",
+      "exact": true
+    },
+    {
+      "id": "dead_end_noncausal_lookahead_slo_violation",
+      "verdict": "NOT_PROMISING",
+      "statement": "Non-causal encoder/vocoder lookahead >100 ms (simulated at 80 ms encoder + 80 ms vocoder = 160 ms total) pushes Mimi 12.5 Hz + Depth (tau=1) mouth-to-ear latency to p95=411.7 ms despite healthy RTF=0.221, breaking the 300 ms conversational turn-taking SLO.",
+      "exact": true
+    },
+    {
+      "id": "dead_end_dropping_semantic_distillation_collapse",
+      "verdict": "NOT_PROMISING",
+      "statement": "Dropping semantic codebook distillation and EMA dead-code expiry in 12.5 Hz / Q=8 RVQ collapses average codebook utilization from 59.0% to 15.6% (perplexity 32.1% -> 14.1%), collapses RVQ-1 phoneme accuracy from 96.0% to 20.0%, and degrades clean-speech SI-SDR by -2.56 dB (-3.17 -> -5.73 dB).",
+      "exact": false
+    },
+    {
+      "id": "dead_end_zero_delay_parallel_incoherence",
+      "verdict": "NOT_PROMISING",
+      "statement": "Zero-delay independent parallel codebook prediction without Depth-Transformer conditioning saves only 3.96 ms/frame (p95 171.7 -> 167.3 ms) while losing inter-codebook residual coherence (0.677 -> 0.604), degrading clean-speech SI-SDR by -1.74 dB (-3.17 -> -4.91 dB) and worsening Mel-LSD by +0.92 dB (18.37 -> 19.29 dB).",
+      "exact": false
+    },
+    {
+      "id": "dead_end_musicgen_linear_delay_at_12.5hz",
+      "verdict": "NOT_PROMISING",
+      "statement": "Applying a MusicGen-style staggered linear delay pattern (Delta_q = q frames) to 12.5 Hz / Q=8 audio introduces (Q-1)*80 ms = 560.0 ms of pure algorithmic latency, pushing p95 M2E latency to 727.3 ms and disqualifying it from full-duplex conversation.",
+      "exact": true
+    },
+    {
+      "id": "sub1kbps_nonspeech_transient_cliff",
+      "verdict": "MIXED",
+      "statement": "Sub-1 kbps 12.5 Hz / Q=4 Mimi (0.55 kbps) preserves clean-speech RVQ-1 semantics (96.0%) at 50 tok/s, but suffers severe acoustic degradation on overlapping multi-speaker/non-speech audio (-20.26 dB SI-SDR vs. -1.70 dB for 75 Hz x 9 EnCodec/DAC) and rapid phonetic transients (-12.44 dB vs. -0.89 dB).",
+      "exact": false
+    }
+  ]
+}
