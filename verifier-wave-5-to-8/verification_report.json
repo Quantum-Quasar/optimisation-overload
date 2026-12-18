@@ -1,0 +1,1486 @@
+{
+  "generated_at_utc": "2026-12-18T03:58:11.581439+00:00",
+  "date": "2026-12-18",
+  "verifier": "verifier-wave-5-to-8",
+  "scope": "Waves 4-8 (Labs #14-38, 25 labs total; cross-problem-verifier verified non-recursively)",
+  "repo_root": "/working_dir/c_5db3a23a09fe01d7/artifacts/file_generation/ttl=63d/output/optimisation-overload",
+  "timeout_sec_per_lab": 90,
+  "total_runtime_sec": 112.476,
+  "summary": {
+    "total_labs": 25,
+    "passed": 25,
+    "failed": 0,
+    "timeout": 0,
+    "other": 0,
+    "pass_rate_pct": 100.0,
+    "failed_labs": [],
+    "timeout_labs": [],
+    "missing_readme_count": 0,
+    "missing_claim_json_count": 0,
+    "missing_verify_py_count": 3,
+    "missing_verify_py_labs": [
+      "rabitq-seismic-retrieval",
+      "vlm-token-pruning-lab",
+      "cross-problem-verifier"
+    ],
+    "missing_ledger_count": 0,
+    "stray_elf_binary_count": 0,
+    "stray_elf_binaries": [],
+    "canonical_claim_schema_count": 16,
+    "non_canonical_claim_schema_count": 9,
+    "non_canonical_claim_schema_labs": [
+      "diloco-demo-comms",
+      "dvfs-energy-pareto",
+      "rabitq-seismic-retrieval",
+      "vlm-token-pruning-lab",
+      "moe-ep-alltoall-overlap",
+      "async-checkpoint-recovery",
+      "context-parallel-ring-attn",
+      "speech-codec-streaming-lab",
+      "wafer-sram-dataflow-sim"
+    ],
+    "semantically_complete_claim_count": 25,
+    "by_wave": {
+      "wave_4": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0,
+        "timeout": 0,
+        "runtime_sec": 25.626
+      },
+      "wave_5": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0,
+        "timeout": 0,
+        "runtime_sec": 13.167
+      },
+      "wave_6": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0,
+        "timeout": 0,
+        "runtime_sec": 14.757
+      },
+      "wave_7": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0,
+        "timeout": 0,
+        "runtime_sec": 30.192
+      },
+      "wave_8": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0,
+        "timeout": 0,
+        "runtime_sec": 28.714
+      }
+    }
+  },
+  "labs": [
+    {
+      "lab_number": 14,
+      "wave": 4,
+      "lab": "diloco-demo-comms",
+      "status": "PASS",
+      "exit_code": 0,
+      "runtime_sec": 0.903,
+      "discovery_source": "claim.json:reproduce_verify_command",
+      "commands": [
+        "python3 diloco-demo-comms/verify.py"
+      ],
+      "per_step_runs": [
+        {
+          "cmd": "python3 diloco-demo-comms/verify.py",
+          "cwd": ".",
+          "exit_code": 0,
+          "runtime_sec": 0.903
+        }
+      ],
+      "files": {
+        "dir_present": true,
+        "readme_present": true,
+        "claim_json_present": true,
+        "verify_py_present": true,
+        "ledger_present": true
+      },
+      "claim_schema": {
+        "valid_json": true,
+        "canonical_complete": false,
+        "semantically_complete": true,
+        "missing_canonical_keys": [
+          "exactness_contract",
+          "lab",
+          "schema_version",
+          "verification_command"
+        ],
+        "schema_dialect": "legacy_variant",
+        "flags": [
+          "claim_schema_missing_canonical:exactness_contract,lab,schema_version,verification_command"
+        ]
+      },
+      "stray_elf_binaries": [],
+      "parsed_metrics": {
+        "pytest_passed": 8,
+        "pytest_failed": 0
+      },
+      "flags": [
+        "claim_schema_missing_canonical:exactness_contract,lab,schema_version,verification_command"
+      ],
+      "output_tail": [
+        "  /opt/spark/local/lib/python3.11/dist-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.",
+        "  The CallSpec2 alias will be removed in pytest 10.",
+        "  Update imports to use CallSpec instead.",
+        "  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed",
+        "    from _pytest.python import CallSpec2",
+        "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+        "8 passed, 1 warning in 0.22s",
+        "VERIFICATION CONTRACT: PASS (all parity, analytical, and claim checks verified)"
+      ]
+    },
+    {
+      "lab_number": 15,
+      "wave": 4,
+      "lab": "dvfs-energy-pareto",
+      "status": "PASS",
+      "exit_code": 0,
+      "runtime_sec": 11.549,
+      "discovery_source": "claim.json:verification_command",
+      "commands": [
+        "python3 dvfs-energy-pareto/verify.py"
+      ],
+      "per_step_runs": [
+        {
+          "cmd": "python3 dvfs-energy-pareto/verify.py",
+          "cwd": ".",
+          "exit_code": 0,
+          "runtime_sec": 11.549
+        }
+      ],
+      "files": {
+        "dir_present": true,
+        "readme_present": true,
+        "claim_json_present": true,
+        "verify_py_present": true,
+        "ledger_present": true
+      },
+      "claim_schema": {
+        "valid_json": true,
+        "canonical_complete": false,
+        "semantically_complete": true,
+        "missing_canonical_keys": [
+          "exactness_contract",
+          "lab",
+          "schema_version",
+          "verified_claims"
+        ],
+        "schema_dialect": "legacy_variant",
+        "flags": [
+          "claim_schema_missing_canonical:exactness_contract,lab,schema_version,verified_claims"
+        ]
+      },
+      "stray_elf_binaries": [],
+      "parsed_metrics": {
+        "pytest_passed": 29,
+        "pytest_failed": 0
+      },
+      "flags": [
+        "claim_schema_missing_canonical:exactness_contract,lab,schema_version,verified_claims"
+      ],
+      "output_tail": [
+        "  Update imports to use CallSpec instead.",
+        "  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed",
+        "    from _pytest.python import CallSpec2",
+        "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+        "29 passed, 1 warning in 4.72s",
+        "[2/3] Running deterministic Pareto & SpecDec sweeps...",
+        "[3/3] Verifying claim.json assertions against results/summary.json...",
+        "PASS: All unit tests, sweeps, and claim.json contracts verified."
+      ]
+    },
+    {
+      "lab_number": 16,
+      "wave": 4,
+      "lab": "rabitq-seismic-retrieval",
+      "status": "PASS",
+      "exit_code": 0,
+      "runtime_sec": 7.599,
+      "discovery_source": "claim.json:verification_commands",
+      "commands": [
+        "pytest -v rabitq-seismic-retrieval/test_verification.py"
+      ],
+      "per_step_runs": [
+        {
+          "cmd": "pytest -v rabitq-seismic-retrieval/test_verification.py",
+          "cwd": ".",
+          "exit_code": 0,
+          "runtime_sec": 7.599
+        }
+      ],
+      "files": {
+        "dir_present": true,
+        "readme_present": true,
+        "claim_json_present": true,
+        "verify_py_present": false,
+        "ledger_present": true
+      },
+      "claim_schema": {
+        "valid_json": true,
+        "canonical_complete": false,
+        "semantically_complete": true,
+        "missing_canonical_keys": [
+          "exactness_contract",
+          "lab",
+          "schema_version",
+          "verification_command"
+        ],
+        "schema_dialect": "legacy_variant",
+        "flags": [
+          "claim_schema_missing_canonical:exactness_contract,lab,schema_version,verification_command"
+        ]
+      },
+      "stray_elf_binaries": [],
+      "parsed_metrics": {
+        "pytest_passed": 6,
+        "pytest_failed": 0
+      },
+      "flags": [
+        "claim_schema_missing_canonical:exactness_contract,lab,schema_version,verification_command",
+        "no_verify_py_uses_alt_test_entrypoint"
+      ],
+      "output_tail": [
+        "../../../../../../../opt/spark/local/lib/python3.11/dist-packages/anyio/pytest_plugin.py:14",
+        "  /opt/spark/local/lib/python3.11/dist-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.",
+        "  The CallSpec2 alias will be removed in pytest 10.",
+        "  Update imports to use CallSpec instead.",
+        "  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed",
+        "    from _pytest.python import CallSpec2",
+        "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+        "========================= 6 passed, 1 warning in 6.84s ========================="
+      ]
+    },
+    {
+      "lab_number": 17,
+      "wave": 4,
+      "lab": "vlm-token-pruning-lab",
+      "status": "PASS",
+      "exit_code": 0,
+      "runtime_sec": 5.547,
+      "discovery_source": "claim.json:reproduction_commands",
+      "commands": [
+        "pytest -v"
+      ],
+      "per_step_runs": [
+        {
+          "cmd": "pytest -v",
+          "cwd": "vlm-token-pruning-lab",
+          "exit_code": 0,
+          "runtime_sec": 5.547
+        }
+      ],
+      "files": {
+        "dir_present": true,
+        "readme_present": true,
+        "claim_json_present": true,
+        "verify_py_present": false,
+        "ledger_present": true
+      },
+      "claim_schema": {
+        "valid_json": true,
+        "canonical_complete": false,
+        "semantically_complete": true,
+        "missing_canonical_keys": [
+          "exactness_contract",
+          "lab",
+          "schema_version",
+          "verification_command"
+        ],
+        "schema_dialect": "legacy_variant",
+        "flags": [
+          "claim_schema_missing_canonical:exactness_contract,lab,schema_version,verification_command"
+        ]
+      },
+      "stray_elf_binaries": [],
+      "parsed_metrics": {
+        "pytest_passed": 14,
+        "pytest_failed": 0
+      },
+      "flags": [
+        "claim_schema_missing_canonical:exactness_contract,lab,schema_version,verification_command",
+        "no_verify_py_uses_alt_test_entrypoint"
+      ],
+      "output_tail": [
+        "../../../../../../../../opt/spark/local/lib/python3.11/dist-packages/anyio/pytest_plugin.py:14",
+        "  /opt/spark/local/lib/python3.11/dist-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.",
+        "  The CallSpec2 alias will be removed in pytest 10.",
+        "  Update imports to use CallSpec instead.",
+        "  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed",
+        "    from _pytest.python import CallSpec2",
+        "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+        "======================== 14 passed, 1 warning in 4.97s ========================="
+      ]
+    },
+    {
+      "lab_number": 18,
+      "wave": 4,
+      "lab": "cross-problem-verifier",
+      "status": "PASS",
+      "exit_code": 0,
+      "runtime_sec": 0.028,
+      "discovery_source": "non_recursive_contract",
+      "commands": [
+        "python3 composition_audit.py"
+      ],
+      "per_step_runs": [
+        {
+          "cmd": "python3 composition_audit.py",
+          "cwd": "cross-problem-verifier",
+          "exit_code": 0,
+          "runtime_sec": 0.028
+        }
+      ],
+      "files": {
+        "dir_present": true,
+        "readme_present": true,
+        "claim_json_present": true,
+        "verify_py_present": false,
+        "ledger_present": true
+      },
+      "claim_schema": {
+        "valid_json": true,
+        "canonical_complete": true,
+        "semantically_complete": true,
+        "missing_canonical_keys": [],
+        "schema_dialect": "canonical_v1",
+        "flags": []
+      },
+      "stray_elf_binaries": [],
+      "parsed_metrics": {
+        "wave1_to_3_recorded_pass": "12/13"
+      },
+      "flags": [
+        "non_recursive_contract_check:skipped_run_verification_py_to_avoid_rerunning_waves_1_to_3"
+      ],
+      "output_tail": [
+        "      ],",
+        "      \"severity\": \"MEDIUM\",",
+        "      \"mechanism\": \"K-Split OS systolic dataflow hits an exact crossover at T*=2 and regresses 1.82x-8.86x for T>=2, colliding directly with speculative decoding (EAGLE-3, T=4..8).\",",
+        "      \"mitigation\": \"Use Adaptive WS Sub-Arrays d*(T) with XOR-swizzled SRAM (0.0% bank stalls, 79%-99% MAC utilization at T=4..16).\"",
+        "    }",
+        "  ],",
+        "  \"all_invariants_passed\": true",
+        "}"
+      ]
+    },
+    {
+      "lab_number": 19,
+      "wave": 5,
+      "lab": "mla-nsa-attention-lab",
+      "status": "PASS",
+      "exit_code": 0,
+      "runtime_sec": 1.317,
+      "discovery_source": "claim.json:verification_command",
+      "commands": [
+        "python3 verify.py",
+        "python3 -m pytest -q tests/test_attention_lab.py"
+      ],
+      "per_step_runs": [
+        {
+          "cmd": "python3 verify.py",
+          "cwd": "mla-nsa-attention-lab",
+          "exit_code": 0,
+          "runtime_sec": 0.459
+        },
+        {
+          "cmd": "python3 -m pytest -q tests/test_attention_lab.py",
+          "cwd": "mla-nsa-attention-lab",
+          "exit_code": 0,
+          "runtime_sec": 0.859
+        }
+      ],
+      "files": {
+        "dir_present": true,
+        "readme_present": true,
+        "claim_json_present": true,
+        "verify_py_present": true,
+        "ledger_present": true
+      },
+      "claim_schema": {
+        "valid_json": true,
+        "canonical_complete": true,
+        "semantically_complete": true,
+        "missing_canonical_keys": [],
+        "schema_dialect": "canonical_v1",
+        "flags": []
+      },
+      "stray_elf_binaries": [],
+      "parsed_metrics": {
+        "pytest_passed": 7,
+        "pytest_failed": 0
+      },
+      "flags": [],
+      "output_tail": [
+        "../../../../../../../../opt/spark/local/lib/python3.11/dist-packages/anyio/pytest_plugin.py:14",
+        "  /opt/spark/local/lib/python3.11/dist-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.",
+        "  The CallSpec2 alias will be removed in pytest 10.",
+        "  Update imports to use CallSpec instead.",
+        "  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed",
+        "    from _pytest.python import CallSpec2",
+        "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+        "7 passed, 1 warning in 0.27s"
+      ]
+    },
+    {
+      "lab_number": 20,
+      "wave": 5,
+      "lab": "disaggregated-pd-routing",
+      "status": "PASS",
+      "exit_code": 0,
+      "runtime_sec": 3.129,
+      "discovery_source": "claim.json:verification_command",
+      "commands": [
+        "python3 -m pytest -q verify.py"
+      ],
+      "per_step_runs": [
+        {
+          "cmd": "python3 -m pytest -q verify.py",
+          "cwd": "disaggregated-pd-routing",
+          "exit_code": 0,
+          "runtime_sec": 3.129
+        }
+      ],
+      "files": {
+        "dir_present": true,
+        "readme_present": true,
+        "claim_json_present": true,
+        "verify_py_present": true,
+        "ledger_present": true
+      },
+      "claim_schema": {
+        "valid_json": true,
+        "canonical_complete": true,
+        "semantically_complete": true,
+        "missing_canonical_keys": [],
+        "schema_dialect": "canonical_v1",
+        "flags": []
+      },
+      "stray_elf_binaries": [],
+      "parsed_metrics": {
+        "pytest_passed": 9,
+        "pytest_failed": 0
+      },
+      "flags": [],
+      "output_tail": [
+        "../../../../../../../../opt/spark/local/lib/python3.11/dist-packages/anyio/pytest_plugin.py:14",
+        "  /opt/spark/local/lib/python3.11/dist-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.",
+        "  The CallSpec2 alias will be removed in pytest 10.",
+        "  Update imports to use CallSpec instead.",
+        "  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed",
+        "    from _pytest.python import CallSpec2",
+        "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+        "9 passed, 1 warning in 2.54s"
+      ]
+    },
+    {
+      "lab_number": 21,
+      "wave": 5,
+      "lab": "ssm-hybrid-state-routing",
+      "status": "PASS",
+      "exit_code": 0,
+      "runtime_sec": 1.805,
+      "discovery_source": "claim.json:verification_command",
+      "commands": [
+        "python3 ssm-hybrid-state-routing/verify.py"
+      ],
+      "per_step_runs": [
+        {
+          "cmd": "python3 ssm-hybrid-state-routing/verify.py",
+          "cwd": ".",
+          "exit_code": 0,
+          "runtime_sec": 1.805
+        }
+      ],
+      "files": {
+        "dir_present": true,
+        "readme_present": true,
+        "claim_json_present": true,
+        "verify_py_present": true,
+        "ledger_present": true
+      },
+      "claim_schema": {
+        "valid_json": true,
+        "canonical_complete": true,
+        "semantically_complete": true,
+        "missing_canonical_keys": [],
+        "schema_dialect": "canonical_v1",
+        "flags": []
+      },
+      "stray_elf_binaries": [],
+      "parsed_metrics": {},
+      "flags": [],
+      "output_tail": [
+        "ALL CHECKS PASSED in 1.63s",
+        "Max algebraic parity error: 9.770e-15"
+      ]
+    },
+    {
+      "lab_number": 22,
+      "wave": 5,
+      "lab": "moe-ep-alltoall-overlap",
+      "status": "PASS",
+      "exit_code": 0,
+      "runtime_sec": 4.059,
+      "discovery_source": "claim.json:verification_command",
+      "commands": [
+        "python3 moe-ep-alltoall-overlap/verify.py"
+      ],
+      "per_step_runs": [
+        {
+          "cmd": "python3 moe-ep-alltoall-overlap/verify.py",
+          "cwd": ".",
+          "exit_code": 0,
+          "runtime_sec": 4.059
+        }
+      ],
+      "files": {
+        "dir_present": true,
+        "readme_present": true,
+        "claim_json_present": true,
+        "verify_py_present": true,
+        "ledger_present": true
+      },
+      "claim_schema": {
+        "valid_json": true,
+        "canonical_complete": false,
+        "semantically_complete": true,
+        "missing_canonical_keys": [
+          "lab"
+        ],
+        "schema_dialect": "canonical_problem_slug_variant",
+        "flags": [
+          "claim_schema_missing_canonical:lab"
+        ]
+      },
+      "stray_elf_binaries": [],
+      "parsed_metrics": {
+        "pass_tag_count": 8
+      },
+      "flags": [
+        "claim_schema_missing_canonical:lab"
+      ],
+      "output_tail": [
+        "  [PASS] test_2_aux_loss_vs_aux_loss_free_bias",
+        "  [PASS] test_3_bias_gamma_oscillation_256_experts",
+        "  [PASS] test_4_node_limited_routing_hard_invariant",
+        "  [PASS] test_5_eplb_exact_output_parity_and_balance",
+        "  [PASS] test_6_deepep_roofline_identities_and_overlap_speedup",
+        "  [PASS] test_7_straggler_tail_amplification_monotonic_and_eplb_recovery",
+        "  [PASS] test_8_fp8_dispatch_bf16_combine_precision",
+        "ALL 8/8 DETERMINISTIC CHECKS PASSED in 3.99s."
+      ]
+    },
+    {
+      "lab_number": 23,
+      "wave": 5,
+      "lab": "speculative-tree-medusa-eagle",
+      "status": "PASS",
+      "exit_code": 0,
+      "runtime_sec": 2.857,
+      "discovery_source": "claim.json:verification_command",
+      "commands": [
+        "python3 verify.py",
+        "python3 -m pytest -q"
+      ],
+      "per_step_runs": [
+        {
+          "cmd": "python3 verify.py",
+          "cwd": "speculative-tree-medusa-eagle",
+          "exit_code": 0,
+          "runtime_sec": 1.841
+        },
+        {
+          "cmd": "python3 -m pytest -q",
+          "cwd": "speculative-tree-medusa-eagle",
+          "exit_code": 0,
+          "runtime_sec": 1.016
+        }
+      ],
+      "files": {
+        "dir_present": true,
+        "readme_present": true,
+        "claim_json_present": true,
+        "verify_py_present": true,
+        "ledger_present": true
+      },
+      "claim_schema": {
+        "valid_json": true,
+        "canonical_complete": true,
+        "semantically_complete": true,
+        "missing_canonical_keys": [],
+        "schema_dialect": "canonical_v1",
+        "flags": []
+      },
+      "stray_elf_binaries": [],
+      "parsed_metrics": {
+        "pytest_passed": 17,
+        "pytest_failed": 0
+      },
+      "flags": [],
+      "output_tail": [
+        "../../../../../../../../opt/spark/local/lib/python3.11/dist-packages/anyio/pytest_plugin.py:14",
+        "  /opt/spark/local/lib/python3.11/dist-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.",
+        "  The CallSpec2 alias will be removed in pytest 10.",
+        "  Update imports to use CallSpec instead.",
+        "  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed",
+        "    from _pytest.python import CallSpec2",
+        "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+        "17 passed, 1 warning in 0.47s"
+      ]
+    },
+    {
+      "lab_number": 24,
+      "wave": 6,
+      "lab": "ttc-budget-forcing-lab",
+      "status": "PASS",
+      "exit_code": 0,
+      "runtime_sec": 2.302,
+      "discovery_source": "claim.json:verification_command",
+      "commands": [
+        "python3 verify.py",
+        "python3 -m pytest -q"
+      ],
+      "per_step_runs": [
+        {
+          "cmd": "python3 verify.py",
+          "cwd": "ttc-budget-forcing-lab",
+          "exit_code": 0,
+          "runtime_sec": 1.679
+        },
+        {
+          "cmd": "python3 -m pytest -q",
+          "cwd": "ttc-budget-forcing-lab",
+          "exit_code": 0,
+          "runtime_sec": 0.623
+        }
+      ],
+      "files": {
+        "dir_present": true,
+        "readme_present": true,
+        "claim_json_present": true,
+        "verify_py_present": true,
+        "ledger_present": true
+      },
+      "claim_schema": {
+        "valid_json": true,
+        "canonical_complete": true,
+        "semantically_complete": true,
+        "missing_canonical_keys": [],
+        "schema_dialect": "canonical_v1",
+        "flags": []
+      },
+      "stray_elf_binaries": [],
+      "parsed_metrics": {
+        "pytest_passed": 11,
+        "pytest_failed": 0,
+        "pass_tag_count": 1
+      },
+      "flags": [],
+      "output_tail": [
+        "../../../../../../../../opt/spark/local/lib/python3.11/dist-packages/anyio/pytest_plugin.py:14",
+        "  /opt/spark/local/lib/python3.11/dist-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.",
+        "  The CallSpec2 alias will be removed in pytest 10.",
+        "  Update imports to use CallSpec instead.",
+        "  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed",
+        "    from _pytest.python import CallSpec2",
+        "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+        "11 passed, 1 warning in 0.09s"
+      ]
+    },
+    {
+      "lab_number": 25,
+      "wave": 6,
+      "lab": "latent-reasoning-coconut",
+      "status": "PASS",
+      "exit_code": 0,
+      "runtime_sec": 3.137,
+      "discovery_source": "claim.json:verification_command",
+      "commands": [
+        "python3 verify.py",
+        "python3 -m pytest -q"
+      ],
+      "per_step_runs": [
+        {
+          "cmd": "python3 verify.py",
+          "cwd": "latent-reasoning-coconut",
+          "exit_code": 0,
+          "runtime_sec": 1.251
+        },
+        {
+          "cmd": "python3 -m pytest -q",
+          "cwd": "latent-reasoning-coconut",
+          "exit_code": 0,
+          "runtime_sec": 1.886
+        }
+      ],
+      "files": {
+        "dir_present": true,
+        "readme_present": true,
+        "claim_json_present": true,
+        "verify_py_present": true,
+        "ledger_present": true
+      },
+      "claim_schema": {
+        "valid_json": true,
+        "canonical_complete": true,
+        "semantically_complete": true,
+        "missing_canonical_keys": [],
+        "schema_dialect": "canonical_v1",
+        "flags": []
+      },
+      "stray_elf_binaries": [],
+      "parsed_metrics": {
+        "pytest_passed": 8,
+        "pytest_failed": 0,
+        "pass_tag_count": 1
+      },
+      "flags": [],
+      "output_tail": [
+        "../../../../../../../../opt/spark/local/lib/python3.11/dist-packages/anyio/pytest_plugin.py:14",
+        "  /opt/spark/local/lib/python3.11/dist-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.",
+        "  The CallSpec2 alias will be removed in pytest 10.",
+        "  Update imports to use CallSpec instead.",
+        "  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed",
+        "    from _pytest.python import CallSpec2",
+        "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+        "8 passed, 1 warning in 1.27s"
+      ]
+    },
+    {
+      "lab_number": 26,
+      "wave": 6,
+      "lab": "async-checkpoint-recovery",
+      "status": "PASS",
+      "exit_code": 0,
+      "runtime_sec": 1.406,
+      "discovery_source": "claim.json:reproduce_verify_command",
+      "commands": [
+        "python3 async-checkpoint-recovery/verify.py"
+      ],
+      "per_step_runs": [
+        {
+          "cmd": "python3 async-checkpoint-recovery/verify.py",
+          "cwd": ".",
+          "exit_code": 0,
+          "runtime_sec": 1.406
+        }
+      ],
+      "files": {
+        "dir_present": true,
+        "readme_present": true,
+        "claim_json_present": true,
+        "verify_py_present": true,
+        "ledger_present": true
+      },
+      "claim_schema": {
+        "valid_json": true,
+        "canonical_complete": false,
+        "semantically_complete": true,
+        "missing_canonical_keys": [
+          "exactness_contract",
+          "lab",
+          "schema_version",
+          "verification_command"
+        ],
+        "schema_dialect": "legacy_variant",
+        "flags": [
+          "claim_schema_missing_canonical:exactness_contract,lab,schema_version,verification_command"
+        ]
+      },
+      "stray_elf_binaries": [],
+      "parsed_metrics": {
+        "pass_tag_count": 8
+      },
+      "flags": [
+        "claim_schema_missing_canonical:exactness_contract,lab,schema_version,verification_command"
+      ],
+      "output_tail": [
+        "[PASS] V2_sync_pfs_collapse_and_yd_error: sync_pfs_100k_ettr=32.56%, yd_overestimate=+6.35pp",
+        "[PASS] V3_async_2stage_and_every_step_bp: async_16k=91.57% vs sync=78.04%, every_step=2.16% (bp=93.5%)",
+        "[PASS] V4_inmem_p2p_and_cold_pfs_tier: p2p_with_pfs_32k=87.63% vs no_pfs=19.50% (10 resets)",
+        "[PASS] V5_elastic_hot_spare_and_1k_inv: 100k: elastic=92.94% (rho*=0.50%) vs p2p=62.30%; 1k inversion: p2p=99.38% > elastic=99.06%",
+        "[PASS] V6_naive_async_weight_tearing: cow_err=0.0e+00, naive_torn=24/32 layers (max_err=0.2688)",
+        "[PASS] V7_elastic_shrink_convergence: naive_loss=0.0160 (2.67x vs exact 0.0060; rescaled=0.0051)",
+        "[PASS] V8_weibull_invariance_and_claim: weibull_100k_spread=0.53pp ([93.04, 92.91, 92.51]%); claim.json OK (10 claims)",
+        "ALL 8/8 VERIFICATION CHECKS PASSED in 1.09s"
+      ]
+    },
+    {
+      "lab_number": 27,
+      "wave": 6,
+      "lab": "activation-checkpointing-dp",
+      "status": "PASS",
+      "exit_code": 0,
+      "runtime_sec": 7.629,
+      "discovery_source": "claim.json:verification_command",
+      "commands": [
+        "python3 -m pytest -q verify.py"
+      ],
+      "per_step_runs": [
+        {
+          "cmd": "python3 -m pytest -q verify.py",
+          "cwd": "activation-checkpointing-dp",
+          "exit_code": 0,
+          "runtime_sec": 7.629
+        }
+      ],
+      "files": {
+        "dir_present": true,
+        "readme_present": true,
+        "claim_json_present": true,
+        "verify_py_present": true,
+        "ledger_present": true
+      },
+      "claim_schema": {
+        "valid_json": true,
+        "canonical_complete": true,
+        "semantically_complete": true,
+        "missing_canonical_keys": [],
+        "schema_dialect": "canonical_v1",
+        "flags": []
+      },
+      "stray_elf_binaries": [],
+      "parsed_metrics": {
+        "pytest_passed": 25,
+        "pytest_failed": 0
+      },
+      "flags": [],
+      "output_tail": [
+        "../../../../../../../../opt/spark/local/lib/python3.11/dist-packages/anyio/pytest_plugin.py:14",
+        "  /opt/spark/local/lib/python3.11/dist-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.",
+        "  The CallSpec2 alias will be removed in pytest 10.",
+        "  Update imports to use CallSpec instead.",
+        "  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed",
+        "    from _pytest.python import CallSpec2",
+        "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+        "25 passed, 1 warning in 7.07s"
+      ]
+    },
+    {
+      "lab_number": 28,
+      "wave": 6,
+      "lab": "context-parallel-ring-attn",
+      "status": "PASS",
+      "exit_code": 0,
+      "runtime_sec": 0.283,
+      "discovery_source": "claim.json:verification_command",
+      "commands": [
+        "python3 context-parallel-ring-attn/verify.py"
+      ],
+      "per_step_runs": [
+        {
+          "cmd": "python3 context-parallel-ring-attn/verify.py",
+          "cwd": ".",
+          "exit_code": 0,
+          "runtime_sec": 0.283
+        }
+      ],
+      "files": {
+        "dir_present": true,
+        "readme_present": true,
+        "claim_json_present": true,
+        "verify_py_present": true,
+        "ledger_present": true
+      },
+      "claim_schema": {
+        "valid_json": true,
+        "canonical_complete": false,
+        "semantically_complete": true,
+        "missing_canonical_keys": [
+          "lab"
+        ],
+        "schema_dialect": "canonical_problem_slug_variant",
+        "flags": [
+          "claim_schema_missing_canonical:lab"
+        ]
+      },
+      "stray_elf_binaries": [],
+      "parsed_metrics": {
+        "pass_tag_count": 8
+      },
+      "flags": [
+        "claim_schema_missing_canonical:lab"
+      ],
+      "output_tail": [
+        "[PASS] 2. Naive Ring Exact 2x Imbalance & 50% Bubble: CP=64 naive max/mean=1.9841x (theory 1.9844x), bubble=49.60% (~50%)",
+        "[PASS] 3. Zig-Zag Exact 1.000x Balance & 0% Bubble: ZigZag exact 1.000000x max/mean & 0.0000% step-sync bubble across CP in {4..64}",
+        "[PASS] 4. Varlen Packed-Doc: Global ZZ Fail vs Per-Doc Fix: Skewed 8K+32x256 (CP=16): Global ZZ breaks to 1.909x (47.6% bubble) -> Per-Doc ZZ restores 1.000000x (0.0% bubble)",
+        "[PASS] 5. Ulysses GQA-8 Ceiling & KV-Head Replication: GQA-8 L=128K Ulysses: CP=8 (rep=1, NVLink) comm=1.17ms -> CP=16 (rep=2, RDMA) comm=3.15ms -> CP=64 (rep=8) comm=2.31ms",
+        "[PASS] 6. Analytical Overlap Thresholds (L/CP)*: 400G RDMA fwd (L/CP)*: MHA=27692, GQA-8=3462, MLA=389 (MLA is 8.9x lower than GQA-8)",
+        "[PASS] 7. Short-Seq 400G RDMA Ring Comm Wall: GQA-8 L=32K CP=64 (L/CP=512): Pure ZigZag Ring 85.0% exposed comm (10.5% MFU) vs. USP 2D 6.11x faster (64.1% MFU)",
+        "[PASS] 8. USP 2D Multi-Node GQA-8 Dominance: Multi-node GQA-8 (12 configs): USP kv_rep=1, beats Ulysses & Naive Ring 12/12 (1.81x-6.12x vs Naive Ring), beats/matches ZigZag Ring 12/12",
+        "ALL 8/8 VERIFICATION CHECKS PASSED in 0.21s."
+      ]
+    },
+    {
+      "lab_number": 29,
+      "wave": 7,
+      "lab": "byte-latent-tokenizer-lab",
+      "status": "PASS",
+      "exit_code": 0,
+      "runtime_sec": 4.349,
+      "discovery_source": "claim.json:verification_command",
+      "commands": [
+        "python3 verify.py",
+        "python3 -m pytest -q"
+      ],
+      "per_step_runs": [
+        {
+          "cmd": "python3 verify.py",
+          "cwd": "byte-latent-tokenizer-lab",
+          "exit_code": 0,
+          "runtime_sec": 1.86
+        },
+        {
+          "cmd": "python3 -m pytest -q",
+          "cwd": "byte-latent-tokenizer-lab",
+          "exit_code": 0,
+          "runtime_sec": 2.489
+        }
+      ],
+      "files": {
+        "dir_present": true,
+        "readme_present": true,
+        "claim_json_present": true,
+        "verify_py_present": true,
+        "ledger_present": true
+      },
+      "claim_schema": {
+        "valid_json": true,
+        "canonical_complete": true,
+        "semantically_complete": true,
+        "missing_canonical_keys": [],
+        "schema_dialect": "canonical_v1",
+        "flags": []
+      },
+      "stray_elf_binaries": [],
+      "parsed_metrics": {
+        "pytest_passed": 5,
+        "pytest_failed": 0
+      },
+      "flags": [],
+      "output_tail": [
+        "../../../../../../../../opt/spark/local/lib/python3.11/dist-packages/anyio/pytest_plugin.py:14",
+        "  /opt/spark/local/lib/python3.11/dist-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.",
+        "  The CallSpec2 alias will be removed in pytest 10.",
+        "  Update imports to use CallSpec instead.",
+        "  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed",
+        "    from _pytest.python import CallSpec2",
+        "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+        "5 passed, 1 warning in 1.93s"
+      ]
+    },
+    {
+      "lab_number": 30,
+      "wave": 7,
+      "lab": "distill-onpolicy-logit-lab",
+      "status": "PASS",
+      "exit_code": 0,
+      "runtime_sec": 5.711,
+      "discovery_source": "claim.json:verification_command",
+      "commands": [
+        "python3 verify.py",
+        "python3 -m pytest -q"
+      ],
+      "per_step_runs": [
+        {
+          "cmd": "python3 verify.py",
+          "cwd": "distill-onpolicy-logit-lab",
+          "exit_code": 0,
+          "runtime_sec": 2.629
+        },
+        {
+          "cmd": "python3 -m pytest -q",
+          "cwd": "distill-onpolicy-logit-lab",
+          "exit_code": 0,
+          "runtime_sec": 3.082
+        }
+      ],
+      "files": {
+        "dir_present": true,
+        "readme_present": true,
+        "claim_json_present": true,
+        "verify_py_present": true,
+        "ledger_present": true
+      },
+      "claim_schema": {
+        "valid_json": true,
+        "canonical_complete": true,
+        "semantically_complete": true,
+        "missing_canonical_keys": [],
+        "schema_dialect": "canonical_v1",
+        "flags": []
+      },
+      "stray_elf_binaries": [],
+      "parsed_metrics": {
+        "pytest_passed": 6,
+        "pytest_failed": 0
+      },
+      "flags": [],
+      "output_tail": [
+        "../../../../../../../../opt/spark/local/lib/python3.11/dist-packages/anyio/pytest_plugin.py:14",
+        "  /opt/spark/local/lib/python3.11/dist-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.",
+        "  The CallSpec2 alias will be removed in pytest 10.",
+        "  Update imports to use CallSpec instead.",
+        "  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed",
+        "    from _pytest.python import CallSpec2",
+        "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+        "6 passed, 1 warning in 2.55s"
+      ]
+    },
+    {
+      "lab_number": 31,
+      "wave": 7,
+      "lab": "data-mixing-scaling-laws",
+      "status": "PASS",
+      "exit_code": 0,
+      "runtime_sec": 1.024,
+      "discovery_source": "claim.json:verification_command",
+      "commands": [
+        "python3 -m pytest -q verify.py"
+      ],
+      "per_step_runs": [
+        {
+          "cmd": "python3 -m pytest -q verify.py",
+          "cwd": "data-mixing-scaling-laws",
+          "exit_code": 0,
+          "runtime_sec": 1.024
+        }
+      ],
+      "files": {
+        "dir_present": true,
+        "readme_present": true,
+        "claim_json_present": true,
+        "verify_py_present": true,
+        "ledger_present": true
+      },
+      "claim_schema": {
+        "valid_json": true,
+        "canonical_complete": true,
+        "semantically_complete": true,
+        "missing_canonical_keys": [],
+        "schema_dialect": "canonical_v1",
+        "flags": []
+      },
+      "stray_elf_binaries": [],
+      "parsed_metrics": {
+        "pytest_passed": 11,
+        "pytest_failed": 0
+      },
+      "flags": [],
+      "output_tail": [
+        "  /opt/spark/local/lib/python3.11/dist-packages/scipy/optimize/_slsqp_py.py:439: RuntimeWarning: Values in x were outside bounds during a minimize step, clipping to bounds",
+        "    g = append(wrapped_grad(x), 0.0)",
+        "verify.py::test_smooth_proxy_to_target_transfer_10x_and_100x",
+        "verify.py::test_miscalibrated_doremi_collapses_onto_noisy_domain",
+        "  /opt/spark/local/lib/python3.11/dist-packages/scipy/optimize/_slsqp_py.py:493: RuntimeWarning: Values in x were outside bounds during a minimize step, clipping to bounds",
+        "    a_eq = vstack([con['jac'](x, *con['args'])",
+        "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+        "11 passed, 8 warnings in 0.46s"
+      ]
+    },
+    {
+      "lab_number": 32,
+      "wave": 7,
+      "lab": "diffusion-caching-step-distill",
+      "status": "PASS",
+      "exit_code": 0,
+      "runtime_sec": 4.579,
+      "discovery_source": "claim.json:verification_command",
+      "commands": [
+        "python3 -m pytest -q tests/test_diffusion_caching_distill.py"
+      ],
+      "per_step_runs": [
+        {
+          "cmd": "python3 -m pytest -q tests/test_diffusion_caching_distill.py",
+          "cwd": "diffusion-caching-step-distill",
+          "exit_code": 0,
+          "runtime_sec": 4.579
+        }
+      ],
+      "files": {
+        "dir_present": true,
+        "readme_present": true,
+        "claim_json_present": true,
+        "verify_py_present": true,
+        "ledger_present": true
+      },
+      "claim_schema": {
+        "valid_json": true,
+        "canonical_complete": true,
+        "semantically_complete": true,
+        "missing_canonical_keys": [],
+        "schema_dialect": "canonical_v1",
+        "flags": []
+      },
+      "stray_elf_binaries": [],
+      "parsed_metrics": {
+        "pytest_passed": 9,
+        "pytest_failed": 0
+      },
+      "flags": [],
+      "output_tail": [
+        "../../../../../../../../opt/spark/local/lib/python3.11/dist-packages/anyio/pytest_plugin.py:14",
+        "  /opt/spark/local/lib/python3.11/dist-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.",
+        "  The CallSpec2 alias will be removed in pytest 10.",
+        "  Update imports to use CallSpec instead.",
+        "  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed",
+        "    from _pytest.python import CallSpec2",
+        "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+        "9 passed, 1 warning in 4.02s"
+      ]
+    },
+    {
+      "lab_number": 33,
+      "wave": 7,
+      "lab": "speech-codec-streaming-lab",
+      "status": "PASS",
+      "exit_code": 0,
+      "runtime_sec": 14.529,
+      "discovery_source": "claim.json:reproduction_commands",
+      "commands": [
+        "python3 verify.py",
+        "pytest -v"
+      ],
+      "per_step_runs": [
+        {
+          "cmd": "python3 verify.py",
+          "cwd": "speech-codec-streaming-lab",
+          "exit_code": 0,
+          "runtime_sec": 7.944
+        },
+        {
+          "cmd": "pytest -v",
+          "cwd": "speech-codec-streaming-lab",
+          "exit_code": 0,
+          "runtime_sec": 6.585
+        }
+      ],
+      "files": {
+        "dir_present": true,
+        "readme_present": true,
+        "claim_json_present": true,
+        "verify_py_present": true,
+        "ledger_present": true
+      },
+      "claim_schema": {
+        "valid_json": true,
+        "canonical_complete": false,
+        "semantically_complete": true,
+        "missing_canonical_keys": [
+          "exactness_contract",
+          "lab",
+          "schema_version",
+          "verification_command"
+        ],
+        "schema_dialect": "legacy_variant",
+        "flags": [
+          "claim_schema_missing_canonical:exactness_contract,lab,schema_version,verification_command"
+        ]
+      },
+      "stray_elf_binaries": [],
+      "parsed_metrics": {
+        "pytest_passed": 16,
+        "pytest_failed": 0
+      },
+      "flags": [
+        "claim_schema_missing_canonical:exactness_contract,lab,schema_version,verification_command"
+      ],
+      "output_tail": [
+        "../../../../../../../../opt/spark/local/lib/python3.11/dist-packages/anyio/pytest_plugin.py:14",
+        "  /opt/spark/local/lib/python3.11/dist-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.",
+        "  The CallSpec2 alias will be removed in pytest 10.",
+        "  Update imports to use CallSpec instead.",
+        "  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed",
+        "    from _pytest.python import CallSpec2",
+        "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+        "========================= 8 passed, 1 warning in 5.57s ========================="
+      ]
+    },
+    {
+      "lab_number": 34,
+      "wave": 8,
+      "lab": "tmac-lut-gemv-kernel",
+      "status": "PASS",
+      "exit_code": 0,
+      "runtime_sec": 12.382,
+      "discovery_source": "claim.json:verification_command",
+      "commands": [
+        "python3 verify.py"
+      ],
+      "per_step_runs": [
+        {
+          "cmd": "python3 verify.py",
+          "cwd": "tmac-lut-gemv-kernel",
+          "exit_code": 0,
+          "runtime_sec": 12.382
+        }
+      ],
+      "files": {
+        "dir_present": true,
+        "readme_present": true,
+        "claim_json_present": true,
+        "verify_py_present": true,
+        "ledger_present": true
+      },
+      "claim_schema": {
+        "valid_json": true,
+        "canonical_complete": true,
+        "semantically_complete": true,
+        "missing_canonical_keys": [],
+        "schema_dialect": "canonical_v1",
+        "flags": []
+      },
+      "stray_elf_binaries": [],
+      "parsed_metrics": {},
+      "flags": [],
+      "output_tail": [
+        "  \"max_deq_fma_err\": 0.0,",
+        "  \"min_fast_i8_sqnr_db\": 34.16,",
+        "  \"base3_max_err\": 4.77e-07,",
+        "  \"vnni_int8_max_err\": 0,",
+        "  \"compile_s\": 4.2,",
+        "  \"parity_s\": 8.14,",
+        "  \"total_s\": 12.34",
+        "}"
+      ]
+    },
+    {
+      "lab_number": 35,
+      "wave": 8,
+      "lab": "structured-linear-monarch",
+      "status": "PASS",
+      "exit_code": 0,
+      "runtime_sec": 1.201,
+      "discovery_source": "claim.json:verification_command",
+      "commands": [
+        "python3 verify.py"
+      ],
+      "per_step_runs": [
+        {
+          "cmd": "python3 verify.py",
+          "cwd": "structured-linear-monarch",
+          "exit_code": 0,
+          "runtime_sec": 1.201
+        }
+      ],
+      "files": {
+        "dir_present": true,
+        "readme_present": true,
+        "claim_json_present": true,
+        "verify_py_present": true,
+        "ledger_present": true
+      },
+      "claim_schema": {
+        "valid_json": true,
+        "canonical_complete": true,
+        "semantically_complete": true,
+        "missing_canonical_keys": [],
+        "schema_dialect": "canonical_v1",
+        "flags": []
+      },
+      "stray_elf_binaries": [],
+      "parsed_metrics": {
+        "pytest_passed": 9,
+        "pytest_failed": 0
+      },
+      "flags": [],
+      "output_tail": [
+        "  /opt/spark/local/lib/python3.11/dist-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.",
+        "  The CallSpec2 alias will be removed in pytest 10.",
+        "  Update imports to use CallSpec instead.",
+        "  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed",
+        "    from _pytest.python import CallSpec2",
+        "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+        "9 passed, 1 warning in 0.21s",
+        "ALL VERIFICATION CHECKS PASSED (claim.json <-> benchmark_results.json <-> pytest)."
+      ]
+    },
+    {
+      "lab_number": 36,
+      "wave": 8,
+      "lab": "fp8-fp4-microscaling-formats",
+      "status": "PASS",
+      "exit_code": 0,
+      "runtime_sec": 0.698,
+      "discovery_source": "claim.json:verification_command",
+      "commands": [
+        "python3 verify.py",
+        "python3 -m pytest -q"
+      ],
+      "per_step_runs": [
+        {
+          "cmd": "python3 verify.py",
+          "cwd": "fp8-fp4-microscaling-formats",
+          "exit_code": 0,
+          "runtime_sec": 0.085
+        },
+        {
+          "cmd": "python3 -m pytest -q",
+          "cwd": "fp8-fp4-microscaling-formats",
+          "exit_code": 0,
+          "runtime_sec": 0.612
+        }
+      ],
+      "files": {
+        "dir_present": true,
+        "readme_present": true,
+        "claim_json_present": true,
+        "verify_py_present": true,
+        "ledger_present": true
+      },
+      "claim_schema": {
+        "valid_json": true,
+        "canonical_complete": true,
+        "semantically_complete": true,
+        "missing_canonical_keys": [],
+        "schema_dialect": "canonical_v1",
+        "flags": []
+      },
+      "stray_elf_binaries": [],
+      "parsed_metrics": {
+        "pytest_passed": 11,
+        "pytest_failed": 0
+      },
+      "flags": [],
+      "output_tail": [
+        "../../../../../../../../opt/spark/local/lib/python3.11/dist-packages/anyio/pytest_plugin.py:14",
+        "  /opt/spark/local/lib/python3.11/dist-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.",
+        "  The CallSpec2 alias will be removed in pytest 10.",
+        "  Update imports to use CallSpec instead.",
+        "  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed",
+        "    from _pytest.python import CallSpec2",
+        "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+        "11 passed, 1 warning in 0.06s"
+      ]
+    },
+    {
+      "lab_number": 37,
+      "wave": 8,
+      "lab": "wafer-sram-dataflow-sim",
+      "status": "PASS",
+      "exit_code": 0,
+      "runtime_sec": 0.776,
+      "discovery_source": "claim.json:verification_command",
+      "commands": [
+        "python3 wafer-sram-dataflow-sim/verify.py",
+        "pytest -q wafer-sram-dataflow-sim/tests/"
+      ],
+      "per_step_runs": [
+        {
+          "cmd": "python3 wafer-sram-dataflow-sim/verify.py",
+          "cwd": ".",
+          "exit_code": 0,
+          "runtime_sec": 0.05
+        },
+        {
+          "cmd": "pytest -q wafer-sram-dataflow-sim/tests/",
+          "cwd": ".",
+          "exit_code": 0,
+          "runtime_sec": 0.726
+        }
+      ],
+      "files": {
+        "dir_present": true,
+        "readme_present": true,
+        "claim_json_present": true,
+        "verify_py_present": true,
+        "ledger_present": true
+      },
+      "claim_schema": {
+        "valid_json": true,
+        "canonical_complete": false,
+        "semantically_complete": true,
+        "missing_canonical_keys": [
+          "exactness_contract",
+          "lab",
+          "schema_version",
+          "verified_claims"
+        ],
+        "schema_dialect": "legacy_variant",
+        "flags": [
+          "claim_schema_missing_canonical:exactness_contract,lab,schema_version,verified_claims"
+        ]
+      },
+      "stray_elf_binaries": [],
+      "parsed_metrics": {
+        "pytest_passed": 9,
+        "pytest_failed": 0
+      },
+      "flags": [
+        "claim_schema_missing_canonical:exactness_contract,lab,schema_version,verified_claims"
+      ],
+      "output_tail": [
+        "../../../../../../../opt/spark/local/lib/python3.11/dist-packages/anyio/pytest_plugin.py:14",
+        "  /opt/spark/local/lib/python3.11/dist-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.",
+        "  The CallSpec2 alias will be removed in pytest 10.",
+        "  Update imports to use CallSpec instead.",
+        "  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed",
+        "    from _pytest.python import CallSpec2",
+        "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+        "9 passed, 1 warning in 0.03s"
+      ]
+    },
+    {
+      "lab_number": 38,
+      "wave": 8,
+      "lab": "randomized-sketching-svd",
+      "status": "PASS",
+      "exit_code": 0,
+      "runtime_sec": 13.657,
+      "discovery_source": "claim.json:verification_command",
+      "commands": [
+        "python3 -m pytest -q verify.py"
+      ],
+      "per_step_runs": [
+        {
+          "cmd": "python3 -m pytest -q verify.py",
+          "cwd": "randomized-sketching-svd",
+          "exit_code": 0,
+          "runtime_sec": 13.657
+        }
+      ],
+      "files": {
+        "dir_present": true,
+        "readme_present": true,
+        "claim_json_present": true,
+        "verify_py_present": true,
+        "ledger_present": true
+      },
+      "claim_schema": {
+        "valid_json": true,
+        "canonical_complete": true,
+        "semantically_complete": true,
+        "missing_canonical_keys": [],
+        "schema_dialect": "canonical_v1",
+        "flags": []
+      },
+      "stray_elf_binaries": [],
+      "parsed_metrics": {
+        "pytest_passed": 6,
+        "pytest_failed": 0
+      },
+      "flags": [],
+      "output_tail": [
+        "../../../../../../../../opt/spark/local/lib/python3.11/dist-packages/anyio/pytest_plugin.py:14",
+        "  /opt/spark/local/lib/python3.11/dist-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.",
+        "  The CallSpec2 alias will be removed in pytest 10.",
+        "  Update imports to use CallSpec instead.",
+        "  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed",
+        "    from _pytest.python import CallSpec2",
+        "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+        "6 passed, 1 warning in 13.00s"
+      ]
+    }
+  ]
+}

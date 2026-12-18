@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "lab": "verifier-wave-5-to-8",
+  "audit_sections": ["Cross-Cutting (Waves 4-8, Labs #14-38)"],
+  "date_verified": "2026-12-18",
+  "verification_command": "python3 verify.py",
+  "verification_commands": [
+    "python3 verify.py",
+    "python3 run_verifier.py"
+  ],
+  "hardware_or_sim_regime": "Independent multi-lab verification harness (CPU/KVM Python 3.11 + pytest, 90s/lab timeout) + quantitative cross-wave composition auditor",
+  "exactness_contract": "25/25 Waves 4-8 labs pass verification contracts (90s/lab timeout; cross-problem-verifier checked non-recursively); 25/25 README.md, claim.json, and ledgers present; 0 stray ELF binaries; all Stacks 4-9 and Collisions C6-C13 numerical invariants pass",
+  "verified_claims": {
+    "labs_verified_pass": 25,
+    "labs_total": 25,
+    "labs_failed": 0,
+    "labs_timeout": 0,
+    "pass_rate_pct": 100.0,
+    "total_sweep_runtime_sec": 112.48,
+    "readme_present_count": 25,
+    "claim_json_present_count": 25,
+    "canonical_claim_schema_count": 16,
+    "semantically_complete_claim_count": 25,
+    "verify_py_present_count": 22,
+    "ledger_present_count": 25,
+    "stray_elf_binary_count": 0,
+    "synergistic_stacks_added": 6,
+    "destructive_collisions_added": 8
+  }
+}

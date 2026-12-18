@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0",
+  "problem_slug": "tool-graph-parallel-sched",
+  "lab": "tool-graph-parallel-sched",
+  "title": "Agentic Tool-Graph Critical-Path Scheduling, Speculative Prefetch, Semantic Caching & Retry Backoff Bounds",
+  "audit_sections": [
+    "Section 4.13"
+  ],
+  "date_verified": "2026-12-18",
+  "verification_command": "python3 tool-graph-parallel-sched/verify.py && pytest -q tool-graph-parallel-sched/tests/test_suite.py",
+  "verification_commands": [
+    "python3 tool-graph-parallel-sched/verify.py",
+    "pytest -q tool-graph-parallel-sched/tests/test_suite.py"
+  ],
+  "hardware_or_sim_regime": "Deterministic discrete-event DAG scheduler + multi-request queueing simulator (chain, asymmetric fan-out map-reduce, diamond, conditional branch DAGs; lognormal, Pareto heavy-tail, and correlated burst latency/outage models; Zipfian hypersphere semantic cache)",
+  "exactness_contract": "All analytical closed-form bounds (Graham list scheduling, asymmetric fan-out FIFO vs CP-HEFT, speculative break-even p* and queue stability p_stab, cascading DAG error 1-(1-eps)^M, metastable retry-storm fixed points, hedged p99 survival S(t)*S(t-t_h)) verified within strict tolerance against deterministic discrete-event simulation; all pytest checks PASS",
+  "verified_claims": {
+    "fanout_det_c3_seq_ms": 1600.0,
+    "fanout_det_c3_fifo_ms": 1200.0,
+    "fanout_det_c3_cp_heft_ms": 1000.0,
+    "fanout_det_c3_cp_vs_seq_speedup": 1.60,
+    "fanout_det_c3_cp_vs_fifo_speedup": 1.20,
+    "fanout_det_c3_stage_cp_vs_fifo_speedup": 1.3333,
+    "diamond_pareto_c2_cp_vs_seq_speedup": 1.2277,
+    "spec_breakeven_p_star": 0.3636,
+    "spec_queue_stability_p_stab_rho085": 0.8235,
+    "spec_gated_high_conf_mean_speedup": 1.4355,
+    "spec_blind_tight_cap_mean_slowdown": 14.7824,
+    "spec_blind_tight_cap_p99_slowdown": 16.1690,
+    "cache_exact_ttl_hit_rate": 0.6361,
+    "cache_exact_ttl_eff_dag_speedup": 1.9418,
+    "cache_semantic_092_hit_rate": 0.8431,
+    "cache_semantic_092_dag_error_rate": 0.0150,
+    "cache_semantic_092_tool_mean_speedup": 5.6568,
+    "cache_semantic_092_eff_dag_speedup": 2.8017,
+    "cache_semantic_078_fp_rate": 0.2331,
+    "cache_semantic_078_dag_error_rate": 0.7800,
+    "cache_semantic_078_eff_dag_slowdown_vs_nocache": 1.3003,
+    "retry_metastable_tipping_u_rho075_k5_c040": 1.6912,
+    "retry_metastable_storm_u_rho075_k5_c040": 4.50,
+    "retry_budget_b015_u_max": 0.8625,
+    "retry_fixed_unjittered_post_goodput": 0.010,
+    "retry_full_jitter_unbudgeted_post_goodput": 0.025,
+    "retry_circuit_breaker_budget_post_goodput": 0.732,
+    "retry_circuit_breaker_budget_success_rate": 0.932,
+    "hedged_p95_pareto_p99_speedup": 2.1329,
+    "hedged_p95_pareto_extra_load_pct": 5.13
+  },
+  "dead_ends_falsified": [
+    "Naive FIFO over CP-HEFT on asymmetric fan-out DAGs under concurrency cap C=3 inflates tool-stage makespan by 1.333x (800ms vs 600ms; 1.20x end-to-end) by stalling the critical straggler behind fast tools.",
+    "Blind speculative tool prefetch under tight rate-limit caps (rho=0.85, p=0.60 < p_stab=0.8235) pushes effective utilization to 1.188 > 1.0, causing a 14.78x mean (16.17x p99) head-of-line queue blowup; even at low load (rho=0.40) when p=0.25 < p*=0.3636, blind speculation increases p99 latency 1.59x and API cost +74.5%.",
+    "Overly loose semantic tool-cache thresholds (cosine theta=0.78) yield 91.7% apparent hit rate but 23.3% false-positive collisions, compounding via 1-(1-eps)^6 into 78.0% silent cascading DAG errors and a 1.30x net latency regression vs. no cache once rework is accounted for.",
+    "Unjittered aggressive retries (and unbudgeted full-jitter backoff alone under sustained overload past tipping point u_crit=1.691) lock into a metastable retry storm at u*=4.50 with <=2.5% goodput (+397%-407% wasted load); only a strict retry budget (u_max=(1+b)*rho0 < 1) provably eliminates the metastable fixed point."
+  ]
+}
