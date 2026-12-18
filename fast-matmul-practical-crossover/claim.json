@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "lab": "fast-matmul-practical-crossover",
+  "audit_section": "Sec 3, 5.4",
+  "verify_command": "python3 fast-matmul-practical-crossover/verify.py",
+  "exactness_contract": "Exact FP64 parity (<1e-13 Frobenius relative error across Strassen, Winograd, LW-Winograd-TC, SS-Strassen-TC, 4x4 rank-49, and Laderman 3x3 rank-23); 0 mismatches for mod-2 Strassen over F_2; exact integer workspace equality W_LW(N,k) = (2/3)N^2(1-4^-k); 7 core theorems machine-checked in pure Lean 4.36.0 core (`fast-matmul-practical-crossover/proofs.lean`, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm: SS-Strassen-TC (Diagonal Equilibration + FP32 Add-Tree + Zero-Cost FP16-TC Leaf)",
+      "verdict": "PROMISING",
+      "metric": "Holds <=1.03x BF16 TC-GEMM Frobenius error at k=2 on FP32-source inputs (0.12x-0.40x at k=1) and <=1.05x at k=1 on pre-quantized BF16 HBM inputs across all 4 regimes (including +/-12sigma LLM outliers and 10^4x block imbalance, where naive BF16 Winograd k=3 explodes 207.4x and 7062.4x in p99 error); slashes H100 FP16 crossover N*(1) from 20,544 (unfused) to 13,312 (1.027x at 16K k=1, 1.130x at 32K k=2)",
+      "regime": "Large compute-bound square/near-square BF16/FP16 GEMMs (N >= 13,312 on H100 FP16, N >= 14,272 on B200 FP16) with k <= 2"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm: LW-Winograd-TC (In-Place 2-Buffer Epilogue-Fused Winograd-Strassen)",
+      "verdict": "PROMISING",
+      "metric": "Exact 3.50x workspace reduction vs naive 7-buffer Strassen (strictly < (2/3)N^2 across all k>=1, e.g. 0.6641 N^2 at k=4); cuts HBM addition traffic 52.6% (alpha_mem 38 -> 18) and lowers H100 FP16 crossover N*(1) by 43.0% (20,544 -> 11,712; 1.043x at 16K, 1.140x at 32K) and B200 FP16 N*(1) from 20,992 -> 12,864",
+      "regime": "Well-conditioned FP64/FP32/FP16 GEMMs above N*(1) (or paired with SS-Strassen-TC equilibration for BF16/outlier workloads)"
+    },
+    {
+      "id": "C3",
+      "pathway": "Unfused Strassen / Winograd on FP8 Tensor Cores & Below Crossover N*(1)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Doubled FP8 ridge point (H100 472.6, B200 461.2 FLOP/B) pushes unfused Strassen N*(1) to 37,504 (H100 FP8) and 37,312 (B200 FP8), yielding 0.851x-0.855x (15% slower than cuBLAS) at 16K and 0.855x-0.857x even at 32K; on H100 FP16 unfused Strassen is 0.967x at 16K",
+      "regime": "H100/B200 FP8 Tensor Cores for N < 20K-37K, and H100/B200 FP16 for N < 11.7K-20.5K"
+    },
+    {
+      "id": "C4",
+      "pathway": "Naive Multi-Level Strassen/Winograd (k >= 2) in BF16/FP16 on Ill-Conditioned or +/-12sigma Outlier LLM Matrices",
+      "verdict": "NOT_PROMISING",
+      "metric": "Catastrophic Bini-Lotti / Higham cancellation: naive BF16 Winograd p99 componentwise error explodes 59.1x (k=2) to 207.4x (k=3) on +/-12sigma LLM outliers and 1,808.0x (k=2) to 7,062.4x (k=3) on 10^4x block imbalance (29,880.6x in FP16-TC k=3)",
+      "regime": "BF16/FP16 Tensor Core GEMMs without diagonal equilibration and FP16/FP32 hybrid add trees"
+    },
+    {
+      "id": "C5",
+      "pathway": "AlphaTensor Mod-2 (<4,4,4; 47>_Z2) Bilinear Tensor Misapplied to Real/FP Arithmetic",
+      "verdict": "NOT_PROMISING",
+      "metric": "Exact in F_2 (0 mismatches), but replacing -1 with +1 mod 2 introduces O(1) parity-2 residual errors in R/FP (240.5% Frobenius relative error on FP64 test matrices); real 4x4 requires rank 49 (Strassen^2)",
+      "regime": "Any real or floating-point GEMM workload attempting to execute Z_2-only bilinear decompositions"
+    },
+    {
+      "id": "C6",
+      "pathway": "Strassen/Winograd on Rectangular LLM Decode Shapes (M << N, K)",
+      "verdict": "NOT_PROMISING",
+      "metric": "0.217x-0.265x speedup (3.8x-4.6x SLOWER than cuBLAS GEMV/tall-skinny GEMM) across M in {1, 4, 16, 64, 128, 256} for N=K=8192 on H100 FP16 because baseline AI (1.0-240.9 FLOP/B) is strictly below ridge (248.1 FLOP/B)",
+      "regime": "Autoregressive LLM decode (M <= 256, N=K=8192) on H100/B200"
+    },
+    {
+      "id": "C7",
+      "pathway": "Galactic Fast Matmul Algorithms (omega < 2.372 & Hypothetical 9/4-Exponent)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Even hypothetical omega=9/4=2.25 with C=10^10 requires N* = 10^12.93 (8.5e12, >4.3e8 Exabytes FP16 DRAM); Coppersmith-Winograd requires N*=10^15.53 and Alman-Williams/Duan-Wu-Zhou requires N*=10^18.62",
+      "regime": "All physically realizable AI/HPC matrix dimensions (N <= 10^6)"
+    }
+  ]
+}

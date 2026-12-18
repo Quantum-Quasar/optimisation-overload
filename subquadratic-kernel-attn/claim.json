@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "lab": "subquadratic-kernel-attn",
+  "audit_section": "Sec 3, 4.1, 5.4",
+  "verify_command": "python3 subquadratic-kernel-attn/verify.py",
+  "exactness_contract": "Exact FP64 Softmax reference; Log-space stabilized causal linear attention achieves <1e-11 relative L2 parity vs FP64 with 0 NaN/Inf across beta in {1,4,8,12}; Novel SA-FMM-Attn achieves <=0.30% relative L2 error and 100.0% deterministic 1-token NIAH recall across beta in {1,4,8,12} while evaluating only 3.12%-4.39% of keys exactly (shrinking to 1.86% at L=1024); 7/7 pure Lean 4 core theorems verified with zero sorry and zero custom axioms.",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Spectral-Anchored Hybrid FMM-Softmax (SA-FMM-Attn, Novel)",
+      "verdict": "PROMISING",
+      "metric": "0.088%-0.295% relative L2 error and 100.0% deterministic 1-token NIAH recall across beta in {1,4,8,12} (0.000% needle L2 at beta>=8), evaluating 3.12% of keys at L=512 and 1.86% at L=1024; calibrated FA3 crossover L*=3,859 (H100) / 3,747 (B200) with 16.98x-17.49x speedup at 64K and 67.93x-69.97x at 256K",
+      "regime": "Long-context (L >= 4K) clustered KV caches with sharp 1-token needles (beta in {1,4,8,12}, d=64..128) on H100/B200"
+    },
+    {
+      "id": "C2",
+      "pathway": "Log-Space Stabilized Causal Prefix-Sum Linear Attention",
+      "verdict": "PROMISING",
+      "metric": "0 non-finite values across L in {512, 1024} and beta in {1,4,8,12,20} with 3.7e-13 to 9.6e-12 relative L2 parity vs FP64 (eliminates naive FP16 overflow at beta>=12)",
+      "regime": "Causal streaming linear/kernel attention at high logit scales (beta >= 8)"
+    },
+    {
+      "id": "C3",
+      "pathway": "Residual-Certified LSH-Hedgehog (RC-HyperHedgehog, Novel)",
+      "verdict": "MIXED",
+      "metric": "0.78% relative L2 error and 100.0% needle recall at beta=12 (0.032% needle L2), but 10.1%-22.3% relative L2 error at intermediate beta in {4, 8} where background and spikes compete",
+      "regime": "Ultra-sharp low-entropy attention regimes (beta >= 12); superseded by SA-FMM-Attn at intermediate beta"
+    },
+    {
+      "id": "C4",
+      "pathway": "Performer FAVOR+ (Positive Orthogonal Random Features, m=256)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Exact theoretical relative variance (exp(4*beta)-1)/m explodes from 0.21 (beta=1) to 34,711 (beta=4), 3.08e11 (beta=8), and 2.74e18 (beta=12); NIAH recall collapses to 31.25% and rel L2 reaches 82.8%-84.6% at beta>=8",
+      "regime": "Spiky low-entropy softmax attention with logit scale beta >= 4"
+    },
+    {
+      "id": "C5",
+      "pathway": "Pure Hedgehog (Low-Rank Monotone Exponential Map, r=64)",
+      "verdict": "NOT_PROMISING",
+      "metric": "0.0% 1-token NIAH recall at beta in {4,8,12}; relative L2 error 30.9% (beta=4), 93.0% (beta=8), 94.8% (beta=12) with 99.7% needle L2 error",
+      "regime": "Arbitrary distant 1-token Needle-in-a-Haystack retrieval where rank(A) >> 2r"
+    },
+    {
+      "id": "C6",
+      "pathway": "1D Positional FMM / Tree-Attention (Local Near-Field + Far-Field Multipole)",
+      "verdict": "NOT_PROMISING",
+      "metric": "0.0% distant 1-token NIAH recall at beta in {4,8,12} and 90.7%-91.6% rel L2 error at beta>=8 (works only in smooth/local beta=1 regime: 2.17% rel L2)",
+      "regime": "Non-local high-dimensional Transformer KV caches with distant sharp needles"
+    },
+    {
+      "id": "C7",
+      "pathway": "HyperAttention (SortLSH Block-Diagonal + Uniform Column Sampling)",
+      "verdict": "NOT_PROMISING",
+      "metric": "226%-236% rel L2 error at beta in {1,4} from off-diagonal uniform sampling variance; misses 6.25% of needles at beta>=8 (93.75% recall, 78.1% rel L2); loses to FlashAttention-3 below L*=7,927 (H100) / L*=8,952 (B200) due to SortLSH gather overhead (0.13x at 1K, 0.46x-0.52x at 4K)",
+      "regime": "Contexts below L*=8K-9K on H100/B200 or regimes requiring deterministic 100% needle recall"
+    }
+  ]
+}

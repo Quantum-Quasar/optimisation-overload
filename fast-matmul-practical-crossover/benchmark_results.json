@@ -1,0 +1,621 @@
+{
+  "lab": "fast-matmul-practical-crossover",
+  "seed": 42,
+  "exactness_fp64": {
+    "strassen_k2_frob_rel": 6.904361637185179e-16,
+    "winograd_k2_frob_rel": 1.1798856679144227e-15,
+    "lw_winograd_k3_frob_rel": 2.3113392602723096e-15,
+    "ss_strassen_k2_frob_rel": 1.1900657455254697e-15,
+    "alphatensor_4x4_49_frob_rel": 1.1798856679144227e-15,
+    "laderman_3x3_frob_rel": 3.816919008044929e-16,
+    "mod2_f2_mismatches": 0,
+    "mod2_misapplied_real_frob_rel": 2.4053400128897406
+  },
+  "stability": {
+    "well_conditioned": {
+      "bf16_tc_gemm": {
+        "frob_rel": 0.00231361922524725,
+        "max_rel": 0.002245532757639914,
+        "median_comp_rel": 0.0022829233707029094,
+        "p99_comp_rel": 0.16149794199525275
+      },
+      "fp16_tc_gemm": {
+        "frob_rel": 0.0002866629036659294,
+        "max_rel": 0.00025746326304847936,
+        "median_comp_rel": 0.00028309123805220866,
+        "p99_comp_rel": 0.01857260288655711
+      },
+      "depths": {
+        "k=1": {
+          "naive_strassen_bf16_frob_vs_gemm": 2.4967838995692437,
+          "naive_strassen_bf16_p99_vs_gemm": 1.8536108354404466,
+          "naive_winograd_bf16_frob_vs_gemm": 3.1994078455382953,
+          "naive_winograd_bf16_p99_vs_gemm": 2.6506887987780505,
+          "naive_winograd_fp16_p99_vs_gemm": 2.7940252362304294,
+          "ss_strassen_fp32in_frob_vs_bf16gemm": 0.3266474989924791,
+          "ss_strassen_fp32in_p99_vs_bf16gemm": 0.30228653430196734,
+          "ss_strassen_bf16in_frob_vs_bf16gemm": 1.0476225590251924,
+          "ss_strassen_bf16in_p99_vs_bf16gemm": 0.9947480032624951,
+          "raw_block_ratio": 1.1874567478116438,
+          "eq_block_ratio": 1.0
+        },
+        "k=2": {
+          "naive_strassen_bf16_frob_vs_gemm": 5.2120341622777735,
+          "naive_strassen_bf16_p99_vs_gemm": 4.303893913316765,
+          "naive_winograd_bf16_frob_vs_gemm": 8.717356828575674,
+          "naive_winograd_bf16_p99_vs_gemm": 7.162532069601451,
+          "naive_winograd_fp16_p99_vs_gemm": 7.450418494290041,
+          "ss_strassen_fp32in_frob_vs_bf16gemm": 0.9192029795316913,
+          "ss_strassen_fp32in_p99_vs_bf16gemm": 0.7327246719614915,
+          "ss_strassen_bf16in_frob_vs_bf16gemm": 1.3391206916807528,
+          "ss_strassen_bf16in_p99_vs_bf16gemm": 1.174359775761871,
+          "raw_block_ratio": 1.1874567478116438,
+          "eq_block_ratio": 1.0
+        },
+        "k=3": {
+          "naive_strassen_bf16_frob_vs_gemm": 10.165714010357194,
+          "naive_strassen_bf16_p99_vs_gemm": 8.251049706769196,
+          "naive_winograd_bf16_frob_vs_gemm": 23.337241405623192,
+          "naive_winograd_bf16_p99_vs_gemm": 18.61198620999942,
+          "naive_winograd_fp16_p99_vs_gemm": 22.124717830313397,
+          "ss_strassen_fp32in_frob_vs_bf16gemm": 2.5441389979056024,
+          "ss_strassen_fp32in_p99_vs_bf16gemm": 1.9134510684569637,
+          "ss_strassen_bf16in_frob_vs_bf16gemm": 2.7308736978128856,
+          "ss_strassen_bf16in_p99_vs_bf16gemm": 2.202608283631244,
+          "raw_block_ratio": 1.1874567478116438,
+          "eq_block_ratio": 1.0
+        }
+      }
+    },
+    "ill_conditioned": {
+      "bf16_tc_gemm": {
+        "frob_rel": 0.0024053490353020805,
+        "max_rel": 0.002521286718971906,
+        "median_comp_rel": 0.0023460874299434083,
+        "p99_comp_rel": 0.16160677288834402
+      },
+      "fp16_tc_gemm": {
+        "frob_rel": 0.00031215770924815877,
+        "max_rel": 0.000364050266171575,
+        "median_comp_rel": 0.000300316194976563,
+        "p99_comp_rel": 0.021094161148984075
+      },
+      "depths": {
+        "k=1": {
+          "naive_strassen_bf16_frob_vs_gemm": 2.4629413398796056,
+          "naive_strassen_bf16_p99_vs_gemm": 2.4327850856111897,
+          "naive_winograd_bf16_frob_vs_gemm": 3.2227009118099748,
+          "naive_winograd_bf16_p99_vs_gemm": 2.9776292606259984,
+          "naive_winograd_fp16_p99_vs_gemm": 2.6655660548136066,
+          "ss_strassen_fp32in_frob_vs_bf16gemm": 0.34729856085705973,
+          "ss_strassen_fp32in_p99_vs_bf16gemm": 0.28745018239159353,
+          "ss_strassen_bf16in_frob_vs_bf16gemm": 1.0507633698972918,
+          "ss_strassen_bf16in_p99_vs_bf16gemm": 1.0351518452160737,
+          "raw_block_ratio": 1.2836776512152486,
+          "eq_block_ratio": 1.0
+        },
+        "k=2": {
+          "naive_strassen_bf16_frob_vs_gemm": 5.219571528851576,
+          "naive_strassen_bf16_p99_vs_gemm": 5.518820940235174,
+          "naive_winograd_bf16_frob_vs_gemm": 8.50374277388603,
+          "naive_winograd_bf16_p99_vs_gemm": 8.262223253799462,
+          "naive_winograd_fp16_p99_vs_gemm": 7.443706216722227,
+          "ss_strassen_fp32in_frob_vs_bf16gemm": 0.9145108725374935,
+          "ss_strassen_fp32in_p99_vs_bf16gemm": 0.8471552742759778,
+          "ss_strassen_bf16in_frob_vs_bf16gemm": 1.3263329951737337,
+          "ss_strassen_bf16in_p99_vs_bf16gemm": 1.29893854030863,
+          "raw_block_ratio": 1.2836776512152486,
+          "eq_block_ratio": 1.0
+        },
+        "k=3": {
+          "naive_strassen_bf16_frob_vs_gemm": 10.849532995957047,
+          "naive_strassen_bf16_p99_vs_gemm": 10.463805467969358,
+          "naive_winograd_bf16_frob_vs_gemm": 22.3594450167573,
+          "naive_winograd_bf16_p99_vs_gemm": 22.29509813267919,
+          "naive_winograd_fp16_p99_vs_gemm": 20.734927717546686,
+          "ss_strassen_fp32in_frob_vs_bf16gemm": 2.3088448382622353,
+          "ss_strassen_fp32in_p99_vs_bf16gemm": 1.9794123769589387,
+          "ss_strassen_bf16in_frob_vs_bf16gemm": 2.4702194860994133,
+          "ss_strassen_bf16in_p99_vs_bf16gemm": 2.321559048340173,
+          "raw_block_ratio": 1.2836776512152486,
+          "eq_block_ratio": 1.0
+        }
+      }
+    },
+    "llm_outlier_12sigma": {
+      "bf16_tc_gemm": {
+        "frob_rel": 0.0012888784991692936,
+        "max_rel": 0.0008551956964693046,
+        "median_comp_rel": 0.0022875911710961887,
+        "p99_comp_rel": 0.13431777394159947
+      },
+      "fp16_tc_gemm": {
+        "frob_rel": 0.00017803042130726032,
+        "max_rel": 0.00016424685167469035,
+        "median_comp_rel": 0.0002851662254163055,
+        "p99_comp_rel": 0.01416818258207229
+      },
+      "depths": {
+        "k=1": {
+          "naive_strassen_bf16_frob_vs_gemm": 3.1324737280017643,
+          "naive_strassen_bf16_p99_vs_gemm": 12.803511524905064,
+          "naive_winograd_bf16_frob_vs_gemm": 3.623928783478759,
+          "naive_winograd_bf16_p99_vs_gemm": 17.497396448905775,
+          "naive_winograd_fp16_p99_vs_gemm": 18.583290942174187,
+          "ss_strassen_fp32in_frob_vs_bf16gemm": 0.40389729811780095,
+          "ss_strassen_fp32in_p99_vs_bf16gemm": 0.3070334553426761,
+          "ss_strassen_bf16in_frob_vs_bf16gemm": 1.0310870265235055,
+          "ss_strassen_bf16in_p99_vs_bf16gemm": 0.9789501021868469,
+          "raw_block_ratio": 8.491991009061532,
+          "eq_block_ratio": 1.0
+        },
+        "k=2": {
+          "naive_strassen_bf16_frob_vs_gemm": 6.3054235533735605,
+          "naive_strassen_bf16_p99_vs_gemm": 47.949856377385814,
+          "naive_winograd_bf16_frob_vs_gemm": 8.212384524806629,
+          "naive_winograd_bf16_p99_vs_gemm": 59.057753453528726,
+          "naive_winograd_fp16_p99_vs_gemm": 70.58068275216542,
+          "ss_strassen_fp32in_frob_vs_bf16gemm": 1.0307382905904279,
+          "ss_strassen_fp32in_p99_vs_bf16gemm": 0.7567316243416125,
+          "ss_strassen_bf16in_frob_vs_bf16gemm": 1.8422605221378652,
+          "ss_strassen_bf16in_p99_vs_bf16gemm": 1.2093159619955056,
+          "raw_block_ratio": 8.491991009061532,
+          "eq_block_ratio": 1.0
+        },
+        "k=3": {
+          "naive_strassen_bf16_frob_vs_gemm": 12.353313494066501,
+          "naive_strassen_bf16_p99_vs_gemm": 101.7284488134672,
+          "naive_winograd_bf16_frob_vs_gemm": 20.216014272258715,
+          "naive_winograd_bf16_p99_vs_gemm": 207.4450412667246,
+          "naive_winograd_fp16_p99_vs_gemm": 244.6351365684093,
+          "ss_strassen_fp32in_frob_vs_bf16gemm": 2.5295262971940673,
+          "ss_strassen_fp32in_p99_vs_bf16gemm": 1.993224810366699,
+          "ss_strassen_bf16in_frob_vs_bf16gemm": 2.3594588800825314,
+          "ss_strassen_bf16in_p99_vs_bf16gemm": 2.268252266370056,
+          "raw_block_ratio": 8.491991009061532,
+          "eq_block_ratio": 1.0
+        }
+      }
+    },
+    "block_scale_imbalance": {
+      "bf16_tc_gemm": {
+        "frob_rel": 0.002336810117294044,
+        "max_rel": 0.002953238258938411,
+        "median_comp_rel": 0.0022064588821096368,
+        "p99_comp_rel": 0.06279741983155789
+      },
+      "fp16_tc_gemm": {
+        "frob_rel": 0.00029573449120391465,
+        "max_rel": 0.00036333418412083857,
+        "median_comp_rel": 0.0002810238037037468,
+        "p99_comp_rel": 0.00879052889378552
+      },
+      "depths": {
+        "k=1": {
+          "naive_strassen_bf16_frob_vs_gemm": 1.4221601095517535,
+          "naive_strassen_bf16_p99_vs_gemm": 1.3664389722896257,
+          "naive_winograd_bf16_frob_vs_gemm": 1.2410804897937144,
+          "naive_winograd_bf16_p99_vs_gemm": 349.4833253147958,
+          "naive_winograd_fp16_p99_vs_gemm": 2213.2653550110895,
+          "ss_strassen_fp32in_frob_vs_bf16gemm": 0.11845625727153719,
+          "ss_strassen_fp32in_p99_vs_bf16gemm": 0.2950703715996737,
+          "ss_strassen_bf16in_frob_vs_bf16gemm": 1.01176730555783,
+          "ss_strassen_bf16in_p99_vs_bf16gemm": 1.0416770371244057,
+          "raw_block_ratio": 11560.077174028194,
+          "eq_block_ratio": 1.0
+        },
+        "k=2": {
+          "naive_strassen_bf16_frob_vs_gemm": 2.598565857320276,
+          "naive_strassen_bf16_p99_vs_gemm": 3.0197934789905174,
+          "naive_winograd_bf16_frob_vs_gemm": 3.467003915420132,
+          "naive_winograd_bf16_p99_vs_gemm": 1807.9844745454077,
+          "naive_winograd_fp16_p99_vs_gemm": 10154.777619981478,
+          "ss_strassen_fp32in_frob_vs_bf16gemm": 0.33210537891166253,
+          "ss_strassen_fp32in_p99_vs_bf16gemm": 0.7880946223872205,
+          "ss_strassen_bf16in_frob_vs_bf16gemm": 1.0579952278049274,
+          "ss_strassen_bf16in_p99_vs_bf16gemm": 1.2657751038201652,
+          "raw_block_ratio": 11560.077174028194,
+          "eq_block_ratio": 1.0
+        },
+        "k=3": {
+          "naive_strassen_bf16_frob_vs_gemm": 5.231663504675807,
+          "naive_strassen_bf16_p99_vs_gemm": 6.52817288170135,
+          "naive_winograd_bf16_frob_vs_gemm": 8.811678523085217,
+          "naive_winograd_bf16_p99_vs_gemm": 7062.35681299168,
+          "naive_winograd_fp16_p99_vs_gemm": 29880.612304358947,
+          "ss_strassen_fp32in_frob_vs_bf16gemm": 0.8877099416065165,
+          "ss_strassen_fp32in_p99_vs_bf16gemm": 2.1401036699200997,
+          "ss_strassen_bf16in_frob_vs_bf16gemm": 1.3192734208112866,
+          "ss_strassen_bf16in_p99_vs_bf16gemm": 2.312407134101914,
+          "raw_block_ratio": 11560.077174028194,
+          "eq_block_ratio": 1.0
+        }
+      }
+    }
+  },
+  "workspace_verification": {
+    "k=1": {
+      "lw_peak_elems": 8192,
+      "naive_elems": 28672,
+      "lw_ratio_to_N2": 0.5,
+      "reduction_vs_naive": 3.5
+    },
+    "k=2": {
+      "lw_peak_elems": 10240,
+      "naive_elems": 35840,
+      "lw_ratio_to_N2": 0.625,
+      "reduction_vs_naive": 3.5
+    },
+    "k=3": {
+      "lw_peak_elems": 10752,
+      "naive_elems": 37632,
+      "lw_ratio_to_N2": 0.65625,
+      "reduction_vs_naive": 3.5
+    },
+    "k=4": {
+      "lw_peak_elems": 10880,
+      "naive_elems": 38080,
+      "lw_ratio_to_N2": 0.6640625,
+      "reduction_vs_naive": 3.5
+    }
+  },
+  "roofline_crossovers": {
+    "H100_FP16": {
+      "ridge_point": 248.0883582089552,
+      "algos": {
+        "unfused_strassen": {
+          "N_star_k1_closed_form": 18854.7,
+          "N_star_k1_numerical": 20544,
+          "N_star_k2_numerical": 30272,
+          "speedup_16k_k1": 0.9674,
+          "speedup_32k_k2": 1.0196
+        },
+        "unfused_winograd": {
+          "N_star_k1_closed_form": 16373.8,
+          "N_star_k1_numerical": 18304,
+          "N_star_k2_numerical": 27008,
+          "speedup_16k_k1": 0.9846,
+          "speedup_32k_k2": 1.0466
+        },
+        "lw_winograd_tc": {
+          "N_star_k1_closed_form": 8931.2,
+          "N_star_k1_numerical": 11712,
+          "N_star_k2_numerical": 17344,
+          "speedup_16k_k1": 1.0428,
+          "speedup_32k_k2": 1.1398
+        },
+        "ss_strassen_tc": {
+          "N_star_k1_closed_form": 10915.9,
+          "N_star_k1_numerical": 13312,
+          "N_star_k2_numerical": 18176,
+          "speedup_16k_k1": 1.027,
+          "speedup_32k_k2": 1.1301
+        },
+        "ss_strassen_tc_train": {
+          "N_star_k1_closed_form": 12900.6,
+          "N_star_k1_numerical": 15040,
+          "N_star_k2_numerical": 19072,
+          "speedup_16k_k1": 1.0116,
+          "speedup_32k_k2": 1.1206
+        }
+      }
+    },
+    "H100_FP8": {
+      "ridge_point": 472.5731343283582,
+      "algos": {
+        "unfused_strassen": {
+          "N_star_k1_closed_form": 35915.6,
+          "N_star_k1_numerical": 37504,
+          "N_star_k2_numerical": 55104,
+          "speedup_16k_k1": 0.8552,
+          "speedup_32k_k2": 0.8571
+        },
+        "unfused_winograd": {
+          "N_star_k1_closed_form": 31189.8,
+          "N_star_k1_numerical": 32960,
+          "N_star_k2_numerical": 48448,
+          "speedup_16k_k1": 0.8812,
+          "speedup_32k_k2": 0.894
+        },
+        "lw_winograd_tc": {
+          "N_star_k1_closed_form": 17012.6,
+          "N_star_k1_numerical": 19648,
+          "N_star_k2_numerical": 28928,
+          "speedup_16k_k1": 0.9734,
+          "speedup_32k_k2": 1.0311
+        },
+        "ss_strassen_tc": {
+          "N_star_k1_closed_form": 18902.9,
+          "N_star_k1_numerical": 21312,
+          "N_star_k2_numerical": 29824,
+          "speedup_16k_k1": 0.9605,
+          "speedup_32k_k2": 1.0236
+        },
+        "ss_strassen_tc_train": {
+          "N_star_k1_closed_form": 20793.2,
+          "N_star_k1_numerical": 23040,
+          "N_star_k2_numerical": 30784,
+          "speedup_16k_k1": 0.948,
+          "speedup_32k_k2": 1.0161
+        }
+      }
+    },
+    "B200_FP16": {
+      "ridge_point": 241.875,
+      "algos": {
+        "unfused_strassen": {
+          "N_star_k1_closed_form": 18382.5,
+          "N_star_k1_numerical": 20992,
+          "N_star_k2_numerical": 30912,
+          "speedup_16k_k1": 0.9626,
+          "speedup_32k_k2": 1.0149
+        },
+        "unfused_winograd": {
+          "N_star_k1_closed_form": 15963.8,
+          "N_star_k1_numerical": 18944,
+          "N_star_k2_numerical": 28032,
+          "speedup_16k_k1": 0.9783,
+          "speedup_32k_k2": 1.04
+        },
+        "lw_winograd_tc": {
+          "N_star_k1_closed_form": 8707.5,
+          "N_star_k1_numerical": 12864,
+          "N_star_k2_numerical": 19136,
+          "speedup_16k_k1": 1.0345,
+          "speedup_32k_k2": 1.13
+        },
+        "ss_strassen_tc": {
+          "N_star_k1_closed_form": 10642.5,
+          "N_star_k1_numerical": 14272,
+          "N_star_k2_numerical": 19904,
+          "speedup_16k_k1": 1.0197,
+          "speedup_32k_k2": 1.1208
+        },
+        "ss_strassen_tc_train": {
+          "N_star_k1_closed_form": 12577.5,
+          "N_star_k1_numerical": 15808,
+          "N_star_k2_numerical": 20672,
+          "speedup_16k_k1": 1.0054,
+          "speedup_32k_k2": 1.1117
+        }
+      }
+    },
+    "B200_FP8": {
+      "ridge_point": 461.25,
+      "algos": {
+        "unfused_strassen": {
+          "N_star_k1_closed_form": 35055.0,
+          "N_star_k1_numerical": 37312,
+          "N_star_k2_numerical": 54912,
+          "speedup_16k_k1": 0.8514,
+          "speedup_32k_k2": 0.8547
+        },
+        "unfused_winograd": {
+          "N_star_k1_closed_form": 30442.5,
+          "N_star_k1_numerical": 33024,
+          "N_star_k2_numerical": 48640,
+          "speedup_16k_k1": 0.8751,
+          "speedup_32k_k2": 0.8891
+        },
+        "lw_winograd_tc": {
+          "N_star_k1_closed_form": 16605.0,
+          "N_star_k1_numerical": 20416,
+          "N_star_k2_numerical": 30272,
+          "speedup_16k_k1": 0.9641,
+          "speedup_32k_k2": 1.0216
+        },
+        "ss_strassen_tc": {
+          "N_star_k1_closed_form": 18450.0,
+          "N_star_k1_numerical": 21952,
+          "N_star_k2_numerical": 31104,
+          "speedup_16k_k1": 0.9524,
+          "speedup_32k_k2": 1.0144
+        },
+        "ss_strassen_tc_train": {
+          "N_star_k1_closed_form": 20295.0,
+          "N_star_k1_numerical": 23488,
+          "N_star_k2_numerical": 31936,
+          "speedup_16k_k1": 0.941,
+          "speedup_32k_k2": 1.0074
+        }
+      }
+    },
+    "SPR_AVX512_FP32": {
+      "ridge_point": 9.609375,
+      "algos": {
+        "unfused_strassen": {
+          "N_star_k1_closed_form": 1460.6,
+          "N_star_k1_numerical": 1472,
+          "N_star_k2_numerical": 2240,
+          "speedup_16k_k1": 1.1272,
+          "speedup_32k_k2": 1.2784
+        },
+        "unfused_winograd": {
+          "N_star_k1_closed_form": 1268.4,
+          "N_star_k1_numerical": 1472,
+          "N_star_k2_numerical": 2176,
+          "speedup_16k_k1": 1.1289,
+          "speedup_32k_k2": 1.2816
+        },
+        "lw_winograd_tc": {
+          "N_star_k1_closed_form": 691.9,
+          "N_star_k1_numerical": 1280,
+          "N_star_k2_numerical": 1984,
+          "speedup_16k_k1": 1.1343,
+          "speedup_32k_k2": 1.2913
+        },
+        "ss_strassen_tc": {
+          "N_star_k1_closed_form": 499.7,
+          "N_star_k1_numerical": 1280,
+          "N_star_k2_numerical": 1920,
+          "speedup_16k_k1": 1.1363,
+          "speedup_32k_k2": 1.2964
+        },
+        "ss_strassen_tc_train": {
+          "N_star_k1_closed_form": 653.4,
+          "N_star_k1_numerical": 1280,
+          "N_star_k2_numerical": 1920,
+          "speedup_16k_k1": 1.1348,
+          "speedup_32k_k2": 1.2954
+        }
+      }
+    },
+    "SPR_AMX_BF16": {
+      "ridge_point": 289.453125,
+      "algos": {
+        "unfused_strassen": {
+          "N_star_k1_closed_form": 21998.4,
+          "N_star_k1_numerical": 21440,
+          "N_star_k2_numerical": 30848,
+          "speedup_16k_k1": 0.9677,
+          "speedup_32k_k2": 1.0123
+        },
+        "unfused_winograd": {
+          "N_star_k1_closed_form": 19103.9,
+          "N_star_k1_numerical": 18432,
+          "N_star_k2_numerical": 26304,
+          "speedup_16k_k1": 0.9869,
+          "speedup_32k_k2": 1.0424
+        },
+        "lw_winograd_tc": {
+          "N_star_k1_closed_form": 10420.3,
+          "N_star_k1_numerical": 4160,
+          "N_star_k2_numerical": 7936,
+          "speedup_16k_k1": 1.0498,
+          "speedup_32k_k2": 1.1445
+        },
+        "ss_strassen_tc": {
+          "N_star_k1_closed_form": 12735.9,
+          "N_star_k1_numerical": 11584,
+          "N_star_k2_numerical": 9152,
+          "speedup_16k_k1": 1.0316,
+          "speedup_32k_k2": 1.1332
+        },
+        "ss_strassen_tc_train": {
+          "N_star_k1_closed_form": 15051.6,
+          "N_star_k1_numerical": 14336,
+          "N_star_k2_numerical": 13888,
+          "speedup_16k_k1": 1.0139,
+          "speedup_32k_k2": 1.1221
+        }
+      }
+    }
+  },
+  "rectangular_decode_h100_fp16": [
+    {
+      "M": 1,
+      "AI_gemm": 0.9997559189650964,
+      "ridge_point": 248.0883582089552,
+      "t_gemm_us": 31.613783880597005,
+      "t_strassen_us": 139.841536,
+      "speedup": 0.2260686258523148
+    },
+    {
+      "M": 4,
+      "AI_gemm": 3.9960975609756098,
+      "ridge_point": 248.0883582089552,
+      "t_gemm_us": 31.64312835820895,
+      "t_strassen_us": 139.91467303482585,
+      "speedup": 0.22616018514607633
+    },
+    {
+      "M": 16,
+      "AI_gemm": 15.937743190661479,
+      "ridge_point": 248.0883582089552,
+      "t_gemm_us": 31.760506268656712,
+      "t_strassen_us": 140.35349524378108,
+      "speedup": 0.2262893860497855
+    },
+    {
+      "M": 64,
+      "AI_gemm": 63.01538461538462,
+      "ridge_point": 248.0883582089552,
+      "t_gemm_us": 32.230017910447756,
+      "t_strassen_us": 142.10878407960197,
+      "speedup": 0.226798210393484
+    },
+    {
+      "M": 128,
+      "AI_gemm": 124.12121212121212,
+      "ridge_point": 248.0883582089552,
+      "t_gemm_us": 32.85603343283582,
+      "t_strassen_us": 151.39521683179012,
+      "speedup": 0.21702160821461752
+    },
+    {
+      "M": 256,
+      "AI_gemm": 240.94117647058823,
+      "ridge_point": 248.0883582089552,
+      "t_gemm_us": 47.18126154017234,
+      "t_strassen_us": 178.05207666523285,
+      "speedup": 0.2649857413844202
+    }
+  ],
+  "galactic_crossovers": [
+    {
+      "name": "Strassen <2,2,2; 7>_R",
+      "omega": 2.807354922057604,
+      "C_const": 6.0,
+      "N_star": 299.69908327749175,
+      "log10_N_star": 2.476685414523437,
+      "mem_exabytes": 5.389172431042136e-13,
+      "note": "Practical above N* ~ 12K-21K on H100 FP16"
+    },
+    {
+      "name": "AlphaTensor <4,5,5; 76>_R",
+      "omega": 2.8212203884211866,
+      "C_const": 18.0,
+      "N_star": 217538.1452980789,
+      "log10_N_star": 5.337535421474253,
+      "mem_exabytes": 2.839370679583685e-07,
+      "note": "24% fewer mults per 4x5x5 block; high add overhead"
+    },
+    {
+      "name": "Coppersmith-Winograd (1990)",
+      "omega": 2.375477,
+      "C_const": 10000000000.0,
+      "N_star": 3390038724070434.0,
+      "log10_N_star": 15.530204659133481,
+      "mem_exabytes": 68954175304182.586,
+      "note": "Galactic: laser method constant >= 10^10"
+    },
+    {
+      "name": "Alman-Williams / Duan-Wu-Zhou (2024)",
+      "omega": 2.371552,
+      "C_const": 1000000000000.0,
+      "N_star": 4.12717773072237e+18,
+      "log10_N_star": 18.61565317152098,
+      "mem_exabytes": 1.0220157612582391e+20,
+      "note": "Galactic: asymmetric hashing constant >> 10^12"
+    },
+    {
+      "name": "Hypothetical 9/4-Exponent (omega=2.25)",
+      "omega": 2.25,
+      "C_const": 10000000000.0,
+      "N_star": 8549879733383.471,
+      "log10_N_star": 12.931960005781358,
+      "mem_exabytes": 438602660.73192847,
+      "note": "Even with C=10^10, N* > 8.5e12 (>10^12)"
+    }
+  ],
+  "cpu_wallclock_fp64": [
+    {
+      "N": 512,
+      "blas3_gemm_ms": 10.44,
+      "lw_winograd_k1_ms": 32.11,
+      "speedup": 0.325
+    },
+    {
+      "N": 1024,
+      "blas3_gemm_ms": 56.61,
+      "lw_winograd_k1_ms": 192.66,
+      "speedup": 0.294
+    },
+    {
+      "N": 2048,
+      "blas3_gemm_ms": 368.78,
+      "lw_winograd_k1_ms": 751.83,
+      "speedup": 0.491
+    }
+  ]
+}

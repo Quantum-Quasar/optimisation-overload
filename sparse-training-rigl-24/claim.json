@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "lab": "sparse-training-rigl-24",
+  "audit_section": "Sec 3, 4.5, 5.2",
+  "verify_command": "python3 sparse-training-rigl-24/verify.py",
+  "exactness_contract": "Bit-exact FP16 2:4 metadata pack/unpack (0 bit mismatches, exact 9/16 compression and 9/8 metadata factor), exact 90-pattern transposable 4x4 enumeration & 45/90 uniformity, analytical backward finite-difference parity < 1e-7, 10/10 machine-checked Lean 4 theorems (0 sorry, 0 custom axioms), and 9/9 pytest checks PASS",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "ExactT24-HystSTE (Exact 90-Pattern Transposable 2:4 + EMA Hysteresis + Calibrated SR-STE + Support Lock)",
+      "verdict": "PROMISING",
+      "metric": "Val loss 0.08445 vs 0.14271 un-damped Exact T24 (-40.8%) and 0.09697 Fwd-only 2:4 SR-STE (-12.9%); 68.9x mask flip reduction (7.263% -> 0.105%, 0.000% late); 0 dead blocks (100% valid T24); 1.349x H100-SXM5 & 1.350x B200-SXM net 3-GEMM speedup (vs 1.50x ideal Amdahl ceiling)",
+      "regime": "400-step Attention+MLP BF16 training + H100-SXM5 (989/1979 TFLOP/s, 3.35 TB/s) & B200-SXM (2250/4500 TFLOP/s, 8.0 TB/s) 4096x4096x4096 3-GEMM roofline"
+    },
+    {
+      "id": "C2",
+      "pathway": "DD-T24 Curriculum (20% Dense Warmup -> 80% ExactT24-HystSTE)",
+      "verdict": "PROMISING",
+      "metric": "Val loss 0.07668 (-46.3% vs un-damped Exact T24, -20.9% vs Fwd-only 2:4 SR-STE), 0.025% mean flip rate, 100% valid T24 during sparse phase, 1.261x H100-SXM5 & 1.261x B200-SXM net end-to-end speedup",
+      "regime": "400-step Attention+MLP BF16 training + H100/B200 3-GEMM roofline when accuracy recovery takes priority over maximum speedup"
+    },
+    {
+      "id": "C3",
+      "pathway": "Exact 90-Pattern Transposable 2:4 Projection (Vectorized O(1)/block GEMM)",
+      "verdict": "PROMISING",
+      "metric": "Globally Frobenius-optimal over all 90 doubly-2-regular 4x4 masks (proven >= 50.0% worst-case retention via 45/90 cell uniformity); 82.03% Gaussian retention vs 81.72% greedy (+11.79 pp on valid-greedy counterexample) with 0% deadlocks vs 15.89% greedy deadlocks",
+      "regime": "256x256 Gaussian, Laplace, 12-sigma outlier, and adversarial 4x4 blocks; machine-checked in proofs.lean"
+    },
+    {
+      "id": "C4",
+      "pathway": "Forward-Only 2:4 SR-STE (Row-wise N:M, Fprop only)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Ideal 3-GEMM Amdahl ceiling capped at 6/5 = 1.200x; net H100-SXM5 speedup collapses to 1.089x (1.091x B200-SXM) after per-step repack & non-GEMM overhead; val loss 0.09697 with 4.013% mask thrashing",
+      "regime": "LLM training where Fprop is only 1/3 of linear-layer GEMM FLOPs (Dgrad and Wgrad remain dense)"
+    },
+    {
+      "id": "C5",
+      "pathway": "Unstructured RigL Dynamic Sparse Training (50% - 90% sparsity on H100/B200)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Strictly slower than dense cuBLAS across 50%-90% sparsity: 0.118x (50%), 0.232x (75%), 0.553x (90%) on H100-SXM5 and 0.104x/0.206x/0.494x on B200-SXM; break-even crossover requires s* = 94.83% (H100) / 95.42% (B200) where val loss collapses (0.26843 at 90% vs 0.02324 dense)",
+      "regime": "NVIDIA H100/B200 Tensor Core GPUs where dense TC throughput exceeds unstructured CSR/COO SIMT SpMM by ~19x"
+    },
+    {
+      "id": "C6",
+      "pathway": "Naive Greedy Transposable 2:4 Projection + Un-damped STE",
+      "verdict": "NOT_PROMISING",
+      "metric": "Deadlocks at 7 < 8 nonzeros on 15.89% of Gaussian 4x4 blocks (12,586 dead blocks over 400 steps, 0% hardware-valid steps); -11.79 pp Frobenius retention on valid-greedy counterexample; 6.209% mask thrashing and poor val loss (0.14545)",
+      "regime": "4x4 transposable 2:4 training without exact 90-pattern solver or hysteresis damping"
+    },
+    {
+      "id": "C7",
+      "pathway": "Un-damped Exact Transposable 2:4 STE (No Hysteresis / No SR-STE)",
+      "verdict": "NOT_PROMISING",
+      "metric": "7.263% mean mask flip rate (6.225% late-stage thrashing) stalls convergence at val loss 0.14271 (6.1x dense loss) and forces per-step bidirectional repacking (1.255x H100 speedup vs 1.349x with hysteresis)",
+      "regime": "400-step Attention+MLP training under AdamW without hysteresis or calibrated SR-STE decay"
+    }
+  ]
+}

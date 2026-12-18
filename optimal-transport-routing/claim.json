@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "lab": "optimal-transport-routing",
+  "audit_section": "Sec 3, 4.3, 5.4",
+  "verify_command": "python3 optimal-transport-routing/verify.py",
+  "exactness_contract": "Exact 0 top-k mismatches between converged log-domain Sinkhorn transport plan P and additive dual-potential bias S + eps*v (col L1 err <1e-12, max row err <1e-4); exact 0.00% autoregressive causal leakage in DM-Sinkhorn-MoE decode mode; exact scale invariance across 100x-1000x logit scaling in EA-LogSinkhorn; 6 core theorems (9 declarations) machine-checked in pure Lean 4.36.0 core (proofs.lean, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: Dual-Momentum Amortized Sinkhorn (DM-Sinkhorn-MoE)",
+      "verdict": "PROMISING",
+      "metric": "Cuts Zipfian skew imbalance 12.544x -> 1.306x (T=1) and 1.381x (T=2) with 0.0% token drops and 0.000 gradient conflict, matching/beating Cold Log-Sinkhorn T=20 (1.413x) with 10x-20x fewer iterations; under sudden Code->Math->Multilingual shifts achieves 1.512x mean imbalance (3-step and 2-step recovery) vs 4.041x Cold T=2 and 12.521x-14.162x Aux-Loss-Free; achieves 2.42x-5.84x (H100) and 3.23x-6.63x (B200) end-to-end MoE layer speedup over Cold T=20 across EP in {8, 32, 64}",
+      "regime": "E=64, k=4, B=512 Zipf(s=1.2) + domain shifts; H100 SXM5 (400G NDR IB) & B200 SXM (800G XDR IB), EP in {8, 32, 64}"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 1 (Decode Mode): Causal Dual-Potential Decode (B=1)",
+      "verdict": "PROMISING",
+      "metric": "0.00% causal leakage (vs 39.29% Cold Sinkhorn, 33.93% Expert-Choice); on 512-token B=1 autoregressive decode stream achieves 1.312x imbalance (8.24x better than 10.812x Top-k), 0.4499 affinity retention (3.13x higher than collapsed Cold Sinkhorn 0.1439), exact 2.00 slots/token (vs Expert-Choice 32.00 slots/token explosion), and 0.0 Sinkhorn iterations/token",
+      "regime": "Autoregressive causal decode B=1 (512 steps, E=32, k=2) and prefix leakage test (B_seq=64)"
+    },
+    {
+      "id": "C3",
+      "pathway": "Novel Algorithm 2: Entropy-Adaptive Epsilon Log-Sinkhorn (EA-LogSinkhorn)",
+      "verdict": "PROMISING",
+      "metric": "0 NaNs across all scales; exact invariant 1.750x load imbalance across 1000x logit scale sweep (0.05x to 50.0x) where fixed eps=0.5 Log-Sinkhorn degrades to 9.125x (10x scale) and 10.625x (50x scale); achieves 1.363x imbalance on Zipf(s=1.2) in T=5 iterations",
+      "regime": "E=64, k=4, B in {256, 512}, logit scale multipliers in [0.05, 50.0], tau=0.25"
+    },
+    {
+      "id": "C4",
+      "pathway": "Adversarial Falsification: Naive Linear-Domain Sinkhorn at Small Epsilon",
+      "verdict": "NOT_PROMISING",
+      "metric": "100% NaN/underflow in FP32 for all eps <= 0.10 (including eps in {0.10, 0.05, 0.02, 0.01, 0.005, 0.001}) vs 0 NaNs in Log-Domain Sinkhorn down to eps=0.001",
+      "regime": "FP32 linear-domain Sinkhorn, E=64, k=4, B=256, realistic Zipfian router logits (sigma=2.5)"
+    },
+    {
+      "id": "C5",
+      "pathway": "Adversarial Falsification: Cold T=20 Distributed Sinkhorn over Multi-Node RDMA (EP=32, 64)",
+      "verdict": "NOT_PROMISING",
+      "metric": ">99.9% alpha-latency bound (8*E=512 B vector); consumes 90.0%-92.2% (H100) and 92.9%-94.4% (B200) of total MoE layer latency at B_local=64, running 6.18x (H100) to 9.32x (B200) slower than unbalanced Top-k; exceeds beneficial crossover T_max=7.18 (H100) / 4.31 (B200) even at B_local=256",
+      "regime": "H100 SXM5 (400G IB) & B200 SXM (800G IB), EP in {32, 64}, B_local in {64, 256}"
+    },
+    {
+      "id": "C6",
+      "pathway": "Adversarial Falsification: Batch-Level Cold Sinkhorn & Expert-Choice in Autoregressive Causal Decode (B=1)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Batch Cold Sinkhorn leaks future tokens to 39.29% of prefix tokens and collapses at B=1 to uniform plan (max-min spread 4.86e-17, affinity 0.1439); Expert-Choice leaks 33.93% of prefix tokens, drops 4.02% of tokens in batch mode, and explodes to 32.00 slots/token (16x compute) at B=1",
+      "regime": "Autoregressive sequences (B_seq=64) and single-token decode (B=1, E=32, k=2)"
+    },
+    {
+      "id": "C7",
+      "pathway": "Adversarial Falsification: Aggressive Aux-Loss-Free Bias (gamma >= 0.5) & Switch Aux-Loss (alpha >= 0.01)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Switch Aux-Loss causes severe task-vs-aux gradient conflict (cos = -0.991 to -0.998) while leaving 7.188x-12.375x imbalance; Aux-Loss-Free gamma in {0.5, 1.0} triggers bang-bang load oscillation (L1 swing 0.531-0.880, imbalance rebounds 1.956x -> 2.469x) and fails to recover within 20 steps under abrupt domain shifts",
+      "regime": "E=64, k=4, B=512 Zipf(s=1.2) and abrupt Code->Math->Multilingual domain shifts"
+    }
+  ]
+}

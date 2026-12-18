@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0",
+  "lab": "second-order-kfac-shampoo",
+  "audit_section": "Sec 3, 4.5, 5.4",
+  "verify_command": "python3 second-order-kfac-shampoo/verify.py",
+  "exactness_contract": "Exact FP64 parity (<1e-11 relative error on Coupled Newton p=4 and <1e-14 on AdaFreq-SOAP O(d^2) off-diagonal drift identity); closed-form T*_inv matches 10,000-point grid search within <1e-3; WS-NS-Inv matches exact K-FAC eigh within <1e-2 relative loss (6-digit parity on MLP/Transformer) and <4e-7 matrix inverse parity; 9 declarations / 7 core theorems machine-checked in pure Lean 4.36.0 core (`proofs.lean`, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: Drift-Triggered Adaptive-Frequency SOAP (`AdaFreq-SOAP`)",
+      "verdict": "PROMISING",
+      "metric": "Exact O(d^2) zero-GEMM off-diagonal drift check (<1e-14 parity) strictly dominates fixed T_inv across curvature phase transitions: on kappa=1e5 quadratic reaches final loss 3.063e-02 with 2 eigh refreshes (172.0 GPU cost units) vs SOAP T=1 (3.657e-02, 160 refreshes, 6.51x cost), SOAP T=10 (3.736e-02, 16 refreshes, 1.49x cost), and stale SOAP T=250 (1.866e-01, 6.09x worse loss); on 3-layer MLP (kappa=1e4) reaches 4.233e-03 with 2 refreshes vs SOAP T=10 (5.105e-03, 10 refreshes, 5x fewer eigh) and AdamW (1.451e-02, 3.43x lower loss)",
+      "regime": "Ill-conditioned Quadratic (kappa in [1e1, 1e7] with mid-training eigenbasis rotation), 3-layer MLP (kappa=1e4), Pre-RMSNorm Transformer Block (kappa=1e3)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: Spectral-Damped Warm-Started Newton-Schulz Inverse (`WS-NS-Inv`) for K-FAC",
+      "verdict": "PROMISING",
+      "metric": "Commutation-free Hotelling-Bodewig warm start with O(d^2) Gershgorin/Frobenius spectral safeguard guarantees rho(I - A X_0) < 1 unconditionally, cutting total Newton iterations 2.77x on kappa=1e5 phase-shift quadratic (346 -> 125 iters, final loss 1.2806e-08 vs eigh 1.2816e-08) and 2.33x on 3-layer MLP (484 -> 208 iters, 9.829775e-03 vs eigh 9.829773e-03) with 0 divergences and 1.7e-07 to 4.0e-12 FP64 matrix parity",
+      "regime": "K-FAC (A + eps I)^(-1) inversion across kappa in [1e1, 1e7] and training trajectories with curvature shocks"
+    },
+    {
+      "id": "C3",
+      "pathway": "Spectral-Radius-Scaled Coupled Newton-Schulz (`SR-CN-FP32`) for Shampoo A^(-1/4)",
+      "verdict": "PROMISING",
+      "metric": "Preserves exact [X_0, A] = 0 commutativity while replacing Frobenius scaling with tight spectral upper bound c = lambda_max_upper / 2.5 (inside p=4 (0, 5) basin), cutting FP32 Coupled Newton iterations across all kappa in [1e1, 1e7] (e.g. 7->5 at kappa=1e1, 17->15 at kappa=1e5) and matching Shampoo-eigh on MLP (8.792e-03 vs 8.791e-03) and Transformer Block (8.908e-02 vs 8.905e-02)",
+      "regime": "Distributed Shampoo inverse 4th-root in FP32 with eps >= 1e-6"
+    },
+    {
+      "id": "C4",
+      "pathway": "Block-Diagonal Kronecker Splitting (`max_precond_dim=1024`) vs Unblocked Shampoo/SOAP",
+      "verdict": "PROMISING",
+      "metric": "For 32-layer Transformer (4d FFN) at d=8192, reduces Kronecker state 18.67x (672.0 GB -> 36.0 GB) and eigh refresh time 490.67x (1744.6 s -> 3.56 s); at d=4096 brings total SOAP state from 216.0 GB (OOM on 80 GiB H100) down to 66.0 GB (fits single GPU)",
+      "regime": "32-layer Transformer, d in {512, 1024, 2048, 4096, 8192, 16384}, H100 SXM5 80 GiB"
+    },
+    {
+      "id": "C5",
+      "pathway": "Adversarial Falsification F1: Coupled Newton-Schulz p=4 in BF16 at High Condition Number",
+      "verdict": "NOT_PROMISING",
+      "metric": "Fails to converge to 1e-3 tol at all kappa >= 1e1 and catastrophically diverges/oscillates at kappa >= 1e4 (eps=1e-6): BF16 rel_err = 8.009 at kappa=1e4, 0.564 at kappa=1e5, 2.05 at kappa=1e6, vs FP32 rel_err = 8.7e-06 (kappa=1e4) and 8.4e-05 (kappa=1e5)",
+      "regime": "IEEE-754 BF16 Coupled Newton-Schulz p=4, eps=1e-6, kappa >= 1e4"
+    },
+    {
+      "id": "C6",
+      "pathway": "Adversarial Falsification F2 & F3: Unblocked Shampoo/SOAP (d >= 4096) & Unamortized T_inv = 1",
+      "verdict": "NOT_PROMISING",
+      "metric": "Unblocked 32-layer SOAP requires 216.0 GB at d=4096 (2.7x H100 OOM) and 864.0 GB + 1744.6 s/refresh at d=8192; T_inv=1 incurs 6.11x (block-1024) to 749.2x (unblocked) eigh-to-fwd/bwd overhead at d=4096 and 6.51x higher GPU cost than AdaFreq-SOAP on kappa=1e5",
+      "regime": "H100 SXM5 80 GiB, 32-layer Transformer d >= 4096, T_inv = 1"
+    },
+    {
+      "id": "C7",
+      "pathway": "Adversarial Falsification F4 & F5: Stale T_inv >= 250 Phase Shifts & Naive Non-Commuting Warm-Start p=4",
+      "verdict": "NOT_PROMISING",
+      "metric": "Fixed T_inv=250 degrades final loss 6.09x vs AdaFreq-SOAP across a kappa=1e5 eigenbasis rotation (1.866e-01 vs 3.063e-02); naive warm-start M_0 = X_prev^2 A X_prev^2 for Coupled Newton p=4 violates [X_0, A]=0 and converges to wrong operator with 9.9% error at kappa=1e4 and 17.7% error at kappa=1e5",
+      "regime": "Curvature phase transitions (T_inv >= 250) and non-commuting EMA updates [X_prev, A_next] != 0 for p=4"
+    }
+  ],
+  "verified_metrics": {
+    "adafreq_soap_k1e5_final_loss": 0.030634,
+    "soap_t10_k1e5_final_loss": 0.037357,
+    "soap_t250_k1e5_final_loss": 0.186604,
+    "adafreq_soap_k1e5_cost_reduction_vs_t1": 6.5116,
+    "adafreq_soap_mlp_final_loss": 0.004233,
+    "soap_t10_mlp_final_loss": 0.005105,
+    "adamw_mlp_final_loss": 0.014511,
+    "ws_ns_inv_quad_iter_speedup": 2.768,
+    "ws_ns_inv_mlp_iter_speedup": 2.327,
+    "bf16_cn4_k1e4_rel_err": 8.0085,
+    "fp32_cn4_k1e4_rel_err": 8.7e-06,
+    "block1024_d8192_mem_reduction": 18.6667,
+    "block1024_d8192_flop_reduction": 490.6667,
+    "t1_d4096_blocked_overhead_ratio": 6.1078,
+    "naive_ws_cn4_k1e5_rel_err": 0.1767,
+    "lean4_theorems_proved": 9,
+    "lean4_sorry_count": 0
+  }
+}
