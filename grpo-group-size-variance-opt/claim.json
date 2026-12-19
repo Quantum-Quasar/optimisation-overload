@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0",
+  "lab": "grpo-group-size-variance-opt",
+  "audit_section": "Wave 39 — GRPO Optimal Group-Size G & Length-Normalized Advantage Variance Reduction",
+  "verify_command": "python3 grpo-group-size-variance-opt/verify.py",
+  "exactness_contract": "Exact FP64 parity (<1e-13; observed max_abs_err = 2.22e-16) between closed-form LOO advantage and explicit Leave-One-Out baseline; exact analytical budget-constrained MSE optimization; 10 theorems machine-checked in pure Lean 4.36.0 core (grpo-group-size-variance-opt/proofs.lean, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: FLOP-Optimal-G-Allocator (Budget-Constrained G* + Two-Stage Adaptive Probe)",
+      "verdict": "PROMISING",
+      "metric": "Finds optimal G*=8 under B_tot=256 (MSE=0.1133, M_eff=18.91), cutting gradient MSE by 4.03x vs F1 (G=2, MSE=0.4566) and 2.57x vs F2 (G=64, MSE=0.2908); two-stage adaptive probe increases informative prompt diversity by 1.25x vs static G=16 within strict B_tot=256 conservation",
+      "regime": "Heterogeneous RLVR prompt difficulty (30% p=0.9, 40% p=0.5, 30% p=0.1), B_tot=256, c_prefill=2.0, sigma_between^2=1.0, sigma_within^2=8.0"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: LenNorm-Unbiased-LOO-GRPO (Constant-Scale LOO + Constant L_max Token Normalization)",
+      "verdict": "PROMISING",
+      "metric": "Exact FP64 LOO parity (max_abs_err=2.22e-16), eliminates 8.0x per-token length-bias skew (1.0x vs 8.0x for L=64 vs L=512), drives spurious length drift from 1.3968 to 3.47e-20, and cuts extreme-p 1-in-8 fluke advantage spike by 1.32x (2.6457 -> 2.0000)",
+      "regime": "G=8, L_max=512, reward-correlated response lengths (correct L in [64,192], wrong L in [256,512]), extreme difficulty p=0.05"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: Fixed Tiny Group Size (G=2) GRPO",
+      "verdict": "NOT_PROMISING",
+      "metric": "Degeneracy probability p^2 + (1-p)^2 >= 0.50 universally (69.2% wasted rollouts under RLVR mix; p_active=0.308) and 2x LOO variance factor, yielding 4.03x higher MSE (0.4566 vs 0.1133)",
+      "regime": "Fixed rollout FLOPs B_tot=256 with G=2 (breaks_at: G <= 2 on any Bernoulli reward distribution)"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: Oversized Group Size (G=64) GRPO under Fixed FLOPs",
+      "verdict": "NOT_PROMISING",
+      "metric": "Collapses effective prompt count M_eff from 18.91 to 3.88 (8x nominal prompt collapse), inflating between-prompt variance and yielding 2.57x higher MSE (0.2908 vs 0.1133)",
+      "regime": "Fixed rollout FLOPs B_tot=256 with G >= 32 (breaks_at: G >= 32 where M = B_tot/(c_prefill+G) < 8)"
+    },
+    {
+      "id": "F3",
+      "pathway": "Falsified Dead End: Standard GRPO (Per-Group 1/sigma_hat + Per-Response 1/L_i)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Induces exact 8.0x per-token penalty skew between L=64 and L=512 responses, 1.3968 spurious length drift under reward-length correlation, and sqrt(G-1)=2.6457 fluke advantage spikes",
+      "regime": "Variable-length reasoning rollouts L in [64, 512] with heterogeneous prompt difficulties"
+    }
+  ],
+  "verified_metrics": {
+    "optimal_G": 8,
+    "best_mse": 0.11333057327575666,
+    "f1_g2_mse": 0.4565746753246755,
+    "f2_g64_mse": 0.29075627945020655,
+    "algo1_vs_f1_mse_reduction_x": 4.0286981890909095,
+    "algo1_vs_f2_mse_reduction_x": 2.5655590635965155,
+    "adaptive_prompt_diversity_gain_x": 1.2467668647326111,
+    "fluke_spike_reduction_x": 1.32287165554439,
+    "std_grpo_spurious_len_drift": 1.3968198329156067,
+    "loo_unbiased_spurious_len_drift": 3.469446951953614e-20,
+    "loo_parity_max_abs_err": 2.220446049250313e-16,
+    "lean4_theorems_proved": 10,
+    "lean4_sorry_count": 0
+  }
+}
