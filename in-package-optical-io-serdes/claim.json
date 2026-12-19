@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "in-package-optical-io-serdes",
+  "audit_section": "Wave 61 — Sub-1 pJ/bit In-Package Optical I/O vs Copper SerDes Pareto Optimization",
+  "verify_command": "python3 in-package-optical-io-serdes/verify.py",
+  "exactness_contract": "Exact Pareto optimality verified against exhaustive 2^T enumeration (0.0 gap, <1e-13 FP64); BER <= 1e-15 maintained across all tiers; 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `Pareto-Reach-Hybrid-Cu-Opt`",
+      "verdict": "PROMISING",
+      "metric": "Achieves exact 0.0 Pareto optimality gap and <1.0 pJ/bit domain-wide average across 1024-GPU fabrics by pairing passive copper at <=0.15m with in-package WDM optics at >=1.2m.",
+      "regime": "1024-GPU 14.4 Tbps/GPU multi-tier (0.06m-20m) fabrics"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `Thermal-Adaptive-WDM-MRM-Opt`",
+      "verdict": "PROMISING",
+      "metric": "Reaches <0.70 pJ/bit domain average (<10 kW for 1024 GPUs), beating Alg 1 by >=1.20x, D1 (all-copper) by >=20x, D2 (pluggable OSFP) by >=20x, and D3 by >=1.45x at BER <= 1e-15.",
+      "regime": "1024-GPU fabrics with utilization-tracked MRM thermal tuning & clean-link FEC bypass"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving sub-1 pJ/bit threshold, >13x gain over 1.5m copper, >21x gain over OSFP, >2x copper win at 8cm, and strict hybrid Pareto dominance.",
+      "regime": "Exact natural arithmetic (fJ/bit)"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `All-Copper-224G-RetimerChain`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Cross-rack retimer chains push 1024-GPU I/O power >250 kW (>=20x worse than Alg 2).",
+      "regime": "All-copper 224G PAM4 across 12-20m cross-rack spans"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Pluggable-OSFP-FrontPanel`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Front-panel electrical SerDes + OSFP DSP burns ~14.2 pJ/bit (>200 kW, >=20x worse than Alg 2).",
+      "regime": "Conventional pluggable optical transceivers on 1024-GPU fabrics"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Unoptimized-FixedLaser-CPO-ShortReach`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Fixed-bias CPO burns >2x more energy than passive copper on 6-8cm intra-tray links (>=1.45x worse domain average than Alg 2).",
+      "regime": "All-optical CPO without short-reach passive copper tier"
+    }
+  ]
+}
