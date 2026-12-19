@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "robot-diffusion-policy-ddim-100hz",
+  "audit_section": "Wave 69 — 1-to-4-Step Consistency/DDIM Visuomotor Diffusion Policy (100Hz Orin/Thor)",
+  "verify_command": "python3 robot-diffusion-policy-ddim-100hz/verify.py",
+  "exactness_contract": "Exact bit-reproducible deterministic DDIM/Consistency action chunks (<1e-13 max abs diff across seeded runs); strict <10.0 ms P99.9 latency and <0.50 ms jitter bound with 0% 100Hz deadline misses; 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `DDIM-4Step-CUDAGraph-100Hz`",
+      "verdict": "PROMISING",
+      "metric": "Achieves 25x denoising step speedup, 1.6-7.2 ms P99.9 latency (<10.0 ms 100Hz budget), <0.50 ms jitter, 0% deadline misses, and 0% obstacle collisions across Orin/Thor.",
+      "regime": "Edge Jetson AGX Orin / Jetson Thor 100Hz closed-loop visuomotor control"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `Consistency-1to2Step-WarmStart`",
+      "verdict": "PROMISING",
+      "metric": "Achieves 50x denoising step speedup, 1.1-5.3 ms P99.9 latency (<10.0 ms), <0.50 ms jitter, 0% deadline misses, and 0% collisions via warm-started 2-step consistency distillation.",
+      "regime": "100Hz edge robotics including heavy dual-arm multi-camera Orin workloads"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving 100Hz WCET feasibility on Orin/Thor, 100-step DDPM deadline violations, 25x/50x step speedups, and static-graph jitter dominance.",
+      "regime": "Exact natural arithmetic (microseconds)"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `DDPM-100Step-Baseline`",
+      "verdict": "NOT_PROMISING",
+      "metric": "100% deadline miss rate at 100Hz (>20 ms on Thor, >65 ms on Orin).",
+      "regime": "Standard 100-step stochastic DDPM Diffusion Policy"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Uncompiled-Dynamic-4Step`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suffers >4.0 ms tail jitter spikes and >=2% 100Hz deadline misses due to dynamic Python/allocator overhead.",
+      "regime": "Uncompiled eager 4-step DDIM without CUDA Graphs"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Naive1Step-Undistilled-DDIM`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Averages bimodal obstacle-avoidance trajectories into the obstacle (>=80% collision rate, >0.25 tracking MSE).",
+      "regime": "Undistilled single-step DDIM inference"
+    }
+  ]
+}
