@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "moe-alltoall-hierarchical-2tier",
+  "audit_section": "Wave 65 — Two-Tier NVLink Intra-Node Combine + InfiniBand Deduplicated All-to-All",
+  "verify_command": "python3 moe-alltoall-hierarchical-2tier/verify.py",
+  "exactness_contract": "Exact FP64 dispatch/combine parity (<1e-13 max abs error) with exact 8.0x peak IB traffic reduction at k=8 on 8-GPU NVLink nodes; 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `Hierarchical-2Tier-Dedup-A2A`",
+      "verdict": "PROMISING",
+      "metric": "Up to exact 8.0x cross-node IB traffic reduction with <1e-13 FP64 combine parity; strictly beats flat IB (D1) and uncombined return (D2).",
+      "regime": "Multi-node 8-GPU NVLink (900 GB/s) + NDR IB (50 GB/s) clusters with top-8 MoE routing"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `Node-Affinity-Aware-2Tier-A2A`",
+      "verdict": "PROMISING",
+      "metric": "Guarantees >=3.5x-8.0x IB traffic reduction across all clusters, >=3.0x faster than D1, >=1.8x faster than D2, and >=2.5x faster than AllGather D3.",
+      "regime": "Top-M (M in {1,2}) node-limited routing across 4-16 node EP clusters"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving exact 8x IB dedup, 4.5x uncombined-return penalty, 18x NVLink/IB ratio, and combine associativity.",
+      "regime": "Exact natural arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Flat-Pairwise-IB-AllToAll`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Sends k redundant copies per token across IB (>=3.5x-8.0x excess IB traffic, >=3.0x slower than Alg 2).",
+      "regime": "Flat topology-oblivious NCCL All-to-All across multi-node EP"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Uncombined-Return-AllToAll`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Deduplicates dispatch only; uncombined return sends up to 4.5x more IB bytes (>=1.8x slower than Alg 2).",
+      "regime": "Asymmetric dispatch-only dedup without local NVLink combine"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `AllGather-AllNodes-Broadcast`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Broadcasts every token to all N_nodes-1 remote nodes (>=2.5x slower and >2.5x more IB traffic than Alg 2).",
+      "regime": "Dense AllGather broadcast MoE dispatch at N_nodes >= 4"
+    }
+  ]
+}
