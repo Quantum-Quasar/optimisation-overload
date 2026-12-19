@@ -2,7 +2,7 @@
 
 > Auto-merged by coordinator from `knowledge/ledgers/*.md` and `knowledge/COMPOSITION.md`. Preserves verified breakthroughs, reusable primitives, and structured graveyard dead ends.
 
-## Completed Research Labs (243 Total)
+## Completed Research Labs (268 Total)
 
 | # | Directory | Audit Section | Ledger | `claim.json` | Status |
 | :- | :--- | :--- | :--- | :-: | :--- |
@@ -2680,3 +2680,225 @@
 | `Predictive-LeadTime-MPC-Autoscale` (Algo 2) | `[PROMISING]` | `0.0%` SLO violations (`0/417,696`), `38.21` GPU-hrs (`-71.9%` vs F2, `-12.0%` vs F1), `32.52%` idle waste, conformal lead-time pre-warming | Exact backlog-zero proof (`proofs.lean` Thm 4) + deterministic trace | EWMA-smoothed lead-time forecasting + conformal margin prevents violations even on step-function spikes where reactive thresholds lag |
 | `Reactive-HPA-S3-ColdStart` (F1) | `[NOT PROMISING]` | `26.34%` TTFT SLO violations (`110,014` requests), `48.0 s` cold start, `43.43` GPU-hrs (`49.08%` idle waste) | Exact backlog lower bound (`proofs.lean` Thm 3) + deterministic trace | 48 s S3 pull + CUDA init outlasts 11–15 s burst ramps, causing runaway backlog and wasting GPU-seconds during cold warmup |
 | `Static-Peak-HotPool` (F2) | `[NOT PROMISING]` | `0.0%` SLO violations, but `136.0` GPU-hrs (`3.81x` Algo 1, `3.56x` Algo 2) with `81.04%` idle GPU waste | Exact idle-waste bound (`proofs.lean` Thm 6) + deterministic trace | Always-on provisioning for 99.9th-percentile flash crowds burns >80% of fleet spend idling |
+
+## Waves 51–55 (Cycle 1): Arithmetic, Fused Kernels, Async Parallelism, Serving & Datacenter (25 Labs)
+
+### `posit-quire-exact-accum-gemm/` ([ledger](ledgers/posit-quire-exact-accum-gemm.md))
+| Pathway | Verdict | Key Quantitative Result | Exact? | Why / Regime Limit |
+| :--- | :--- | :--- | :--- | :--- |
+| **`Posit16-Quire256-FusedDot`** (Posit(16,2) + 256-bit Quire) | `[PROMISING]` | **`0` exact accum err** (`3.9e-5` 1-round rel) vs `1.0016` (NoQuire) & `1.0017` (FP16); positive LayerNorm Var (`+1.4219`) at $\mu=1024$ where FP16 crashes (`-261376`). | Exact `Fraction` parity (`0` error) + 10 Lean 4.36.0 theorems. | Optimal for ill-conditioned attention logits & single-pass LayerNorm; requires 256-bit accumulator register per PE. |
+| **`Posit8-Quire128-TaperedAttn`** (Block-Centered Posit(8,1) + 128-bit Quire) | `[PROMISING]` | Gaussian RMSE **`0.02668`** (`1.51x` better than FP8 E4M3 `0.04039`); outlier RMSE **`0.00594`** (`154.72x` better than Unscaled Posit8 `0.91832`). | Exact 128-bit Quire accum + Lean 4 golden-zone bit proof (`4f > 3f`). | Requires power-of-2 RMS block-scale centering to keep operands in $[0.25, 4.0]$. |
+| **`Naive-Posit16-NoQuire-SeqAccum`** (Dead End D1) | `[NOT PROMISING]` | `1.0016` rel err on cancellation ($100\%$ signal wiped) and `-524288.0` negative LayerNorm variance. | Deterministic counterexample (`seed=2026`). | Tapered Posit encoding without a Quire still suffers full sequential rounding cancellation. |
+| **`Unscaled-Posit8-OutlierTail-GEMM`** (Dead End D2) | `[NOT PROMISING]` | Outlier RMSE explodes to **`0.91832`** (`154.72x` worse than centered Posit8) because regime bits consume all fraction bits at $|x| \ge 256$. | Lean 4 `posit8_outlier_tail_zero_frac` proof (`0` fraction bits). | Breaks whenever activations contain uncentered $\pm 12\sigma$ outliers ($|x| > 64$). |
+
+### `block-floating-point-bfp-mx6/` ([ledger](ledgers/block-floating-point-bfp-mx6.md))
+| Pathway | Verdict | Key Quantitative Result | Exact? | Why / Regime Limit |
+| :--- | :--- | :--- | :--- | :--- |
+| **`MX6-DualTile-SharedExp-Systolic`** ($B=32$ FWHT + 6-bit BFP + Shared E8M0) | `[PROMISING]` | Outlier RMSE **`0.04215`** (`7.04x` < MXFP4 `0.29654`), `21.875%` less memory than FP8, **`14.29 TOPS/W`** (`1.79x` FP8) & `1.87x` area density. | `1.42e-14` FWHT isometry + 10 Lean 4.36.0 theorems. | Sweet spot on the accuracy-vs-TOPS/W Pareto frontier between MXFP4 and FP8. |
+| **`BFP12-Hybrid-CSA-Pareto`** ($B=16$ 12-bit BFP + Shared E8M0 CSA) | `[PROMISING]` | Outlier RMSE **`0.000711`** (near-FP16), **`6.25 TOPS/W`** (`1.94x` FP16) & `1.88x` area density (`34` vs `64 um^2/MAC`). | Exact integer block-dot factoring proved in Lean 4. | Ideal drop-in replacement for FP16 in attention/output layers without loss of precision. |
+| **`Unrotated-LargeBlock-BFP-B128`** (Dead End D1) | `[NOT PROMISING]` | Outlier RMSE explodes to **`0.10908`** (`2.59x` worse than MX6-Hadamard) as a single $\pm 12\sigma$ outlier shifts the shared exponent by 4 bits. | Deterministic counterexample + Lean 4 underflow bound. | Breaks whenever block size $B \ge 64$ meets unrotated heavy-tailed activations. |
+| **`PerLane-ExpAlign-MX6-Naive`** (Dead End D2) | `[NOT PROMISING]` | `0.24 pJ/MAC` (`8.33 TOPS/W`, only **`1.04x`** FP8) because unamortized per-lane FP shifters dominate PE area/energy. | Analytical 4nm CMOS model + Lean 4 hardware-wall proof. | Shared-exponent formats require integer-CSA systolic PEs to realize silicon savings. |
+
+### `stochastic-computing-bitstream-nn/` ([ledger](ledgers/stochastic-computing-bitstream-nn.md))
+| Pathway | Verdict | Key Quantitative Result | Exact? | Why / Regime Limit |
+| :--- | :--- | :--- | :--- | :--- |
+| **`Sobol-LD-Bipolar-XNOR-APC`** (2D Sobol + XNOR + APC) | `[PROMISING]` | $L=64$ RMSE **`0.18181`** (`5.51x` < LFSR), **`5.0x`** fewer NAND2 gates than INT8 (`84` vs `420`), `204.8 fJ/MAC` (`< 280 fJ` INT8). | `0.00e+00` on dyadic Sobol(64) products + 9 Lean 4.36.0 theorems. | Optimal for area-starved 28nm always-on sensor-edge neural accelerators. |
+| **`Progressive-EarlyExit-Sobol-SC`** (Nested $L \in \{16,32,64\}$) | `[PROMISING]` | Cuts avg cycles to **`27.47`** (`2.33x` faster than $L=64$) and energy to **`83.2 fJ/MAC`** (`3.37x` < INT8) at `93.33%` acc (`-0.83%` vs fixed 64). | Exact power-of-2 $(0,m,2)$-net prefix nesting proved in Lean 4. | Zero-restart early termination works cleanly on margin-separable sensor frames. |
+| **`LFSR-Pseudorandom-SC-MAC`** (Dead End D1) | `[NOT PROMISING]` | $L=64$ RMSE `1.00254` (`5.51x` worse); iso-accuracy $L=2048$ burns **`5734.4 fJ/MAC`** (**`20.5x`** worse than Binary INT8). | Deterministic sweep + Lean 4 `lfsr_energy_wall_exceeds_20x_int8`. | $O(1/\sqrt{L})$ Monte Carlo decay destroys energy efficiency before reaching NN accuracy. |
+| **`SameSeed-Correlated-Sobol-XNOR`** (Dead End D2) | `[NOT PROMISING]` | RMSE explodes to **`6.0057`** (`33.03x` worse) because $\text{SCC}=+1$ turns XNOR into $1 - |x-w|$ instead of $x \cdot w$. | Exact Lean 4 counterexample (`0.0` vs `-0.25` at $x=0.5, w=-0.5$). | Distinct Sobol dimensions (or FSM decorrelation) are mandatory for XNOR multiplication. |
+
+### `integer-only-i-bert-softmax-lut/` ([ledger](ledgers/integer-only-i-bert-softmax-lut.md))
+| Pathway | Verdict | Key Quantitative Result | Exact? | Why / Regime Limit |
+| :--- | :--- | :--- | :--- | :--- |
+| **`IntOnly-RangeReduced-LUT256-Softmax`** (Max-Sub + Base-2 Reduction + 512B LUT) | `[PROMISING]` | **`0` FP32 ops**; max abs err **`0.000293`** (`128.1x` < Direct-LUT256), cutting NPU nonlinear area **`4.69x`** & energy **`4.25x`**. | Exact shift invariance + 9 Lean 4.36.0 theorems. | Optimal for edge NPUs eliminating FP32 vector units with only 512B SRAM. |
+| **`IntOnly-I-BERT-PolyGELU-ISQRT-RMSNorm`** (INT32 Poly GELU + Exact ISQRT RMSNorm) | `[PROMISING]` | **`0` FP32 ops**; RMSNorm max err **`3.17e-5`**, GELU max err **`0.01817`** on $[-4, 4]$, bit-exact integer `isqrt`. | Exact `r^2 <= n < (r+1)^2` invariant + Lean 4 monotonicity. | Enables end-to-end integer-only Transformer execution without dequantize stalls. |
+| **`Direct-Unreduced-LUT256-Softmax`** (Dead End D1) | `[NOT PROMISING]` | Max probability error explodes to **`0.03751`** (`128.1x` worse) due to coarse `0.25`-logit bins across $[0, 64)$. | Deterministic counterexample (`seed=2026`). | Fixed-size direct LUTs cannot simultaneously resolve peak gaps `<0.1` and tails `-30`. |
+| **`FixedPoint-Taylor3-Unclamped-Exp`** (Dead End D2) | `[NOT PROMISING]` | Turns strictly negative for $x < -2.5$ (`-2.0` at $x=-3$, **`-5.67`** at $x=-4$), yielding negative probabilities. | Exact Lean 4 counterexample (`taylor3_negative_at_neg3/4`). | Breaks on virtually every Transformer attention row where logit spread exceeds `2.5`. |
+
+### `asymmetric-int2-palette-dequant/` ([ledger](ledgers/asymmetric-int2-palette-dequant.md))
+| Pathway | Verdict | Key Quantitative Result | Exact? | Why / Regime Limit |
+| :--- | :--- | :--- | :--- | :--- |
+| **`Asym-KMeans2-LloydMax-Palette`** ($G=256$, 4 FP16 centroids, `2.25 bpp`) | `[PROMISING]` | Weight MSE **`0.08721`** (`6.81x` < Uniform-Sym, `5.85x` < Uniform-Asym); 1T LLM = **`281.25 GB`** (fits 1x 8x80GB node with `358.75 GB` KV free). | `0` bit-pack mismatches + 9 Lean 4.36.0 theorems. | Optimal for memory-capacity- and bandwidth-bound 1T-parameter single-node serving. |
+| **`WarpShuffle-RegLUT-INT2-Dequant`** (`2x32b` Reg-LUT + `__shfl_sync`) | `[PROMISING]` | **`0` SMEM traffic**, `1.00x` replay factor, **`80.0 tok/s`** 1T batch-1 decode (**`6.79x`** FP16, **`2.33x`** vs SMEM-LUT). | Exact register-packing & speedup proofs in Lean 4. | Eliminates SMEM bank conflicts completely by keeping all 4 centroids in 2 warp registers. |
+| **`Uniform-Sym-INT2-AbsMax`** (Dead End D1) | `[NOT PROMISING]` | Weight MSE explodes to **`0.59436`** (`6.81x` worse than KMeans2) when $\pm 4.5\sigma$ outliers stretch the uniform grid. | Deterministic counterexample (`seed=2026`). | Uniform 2-bit grids waste outer levels on rare outliers and collapse the dense core. |
+| **`SharedMem-LUT-2Bit-Dequant`** (Dead End D2) | `[NOT PROMISING]` | **`7.25x`** average SMEM bank-conflict replay factor caps decode at `34.3 tok/s` (`2.33x` slower than WarpShuffle). | Deterministic 32-lane warp conflict sim + Lean 4 bound. | Random per-group 2-bit gathers collide across SMEM banks and stall tensor cores. |
+
+### `fused-cross-entropy-chunked-vocab/` ([ledger](ledgers/fused-cross-entropy-chunked-vocab.md))
+| Pathway | Verdict | Key Quantitative Result | Exact? | Why / Regime Limit |
+| :--- | :--- | :--- | :--- | :--- |
+| **`Online-ChunkLSE-FusedBwd`** | `[PROMISING]` | `< 1e-13` FP64 parity on loss/`dH`/`dW`; cuts peak logit HBM from `68.7 GB` to `16.9 MB` (`> 4000x`) at `N=32K, V=256K`. | Exact (`< 1e-13` FP64) | Requires 1 extra forward GEMM rematerialization in backward (compute-bound, hides HBM wall) |
+| **`Online-SinglePass-dH-SplitK`** | `[PROMISING]` | `< 34 MB` workspace even at `V=512K`; `>= 1.5x` faster than D1 and `>= 3.0x` faster than D3 via TMA double-buffering + Split-K `dW`. | Exact (`< 1e-13` FP64) | Best when `N >= 4096` and `V >= 128K` |
+| **Pure Lean 4.36.0 Proof Suite (`proofs.lean`)** | `[PROMISING]` | `10` theorems (`Init` only, `0 Mathlib`, `0 sorry`, `0` custom axioms) proving OOM cliffs, `> 4000x` memory ratio, online-max associativity, and gradient conservation. | Exact (machine-checked) | Unconditional over exact natural/integer arithmetic |
+| **Dead End D1: `Naive-FP32-Logits-HBM`** | `[NOT PROMISING]` | `68.7–137.4 GB` peak HBM at `V=256K–512K` (`80 GB` OOM wall) + `16*N*V` HBM traffic. | Exact reference only | Unusable on 80 GB GPUs for `V >= 256K, N >= 32K` |
+| **Dead End D2: `TwoPass-BF16-Logits-HBM`** | `[NOT PROMISING]` | `> 1e-4` loss drift under `±12σ` outlier logits; still OOMs at `N=64K, V=256K`. | Lossy (BF16 truncation) | Fails both numerical stability and memory scaling |
+| **Dead End D3: `Naive-Unchunked-Vocab-Atomic-dW`** | `[NOT PROMISING]` | `2 * T_tiles` HBM atomic `dW` write amplification + L2 contention; `> 3.0x` slower than Split-K tiled remat. | Exact | Atomic HBM serialization destroys backward throughput |
+
+### `fused-rope-qkv-rmsnorm-megakernel/` ([ledger](ledgers/fused-rope-qkv-rmsnorm-megakernel.md))
+| Pathway | Verdict | Key Quantitative Result | Exact? | Why / Regime Limit |
+| :--- | :--- | :--- | :--- | :--- |
+| **`Persistent-QKV-RoPE-Megakernel`** | `[PROMISING]` | `1` launch/layer (vs `5`), `0 B` intermediate HBM, `< 1e-13` FP64 parity & RoPE norm invariance; saves `1.6 ms/token` in launch overhead across 80 layers. | Exact (`< 1e-13` FP64) | At `B=1` on smaller models, SM occupancy benefits from Split-K |
+| **`SplitK-Decode-WarpSpec-QKV`** | `[PROMISING]` | `1` launch/layer, `0 B` HBM scratch, `94%` SM utilization; `>= 1.35x` faster than D1 and `>= 1.20x` faster than D2/D3 across 8B–70B decode. | Exact (`< 1e-13` FP64) | Requires DSMEM/warp-level reduction for Split-K partials |
+| **Pure Lean 4.36.0 Proof Suite (`proofs.lean`)** | `[PROMISING]` | `10` theorems (`Init` only, `0 Mathlib`, `0 sorry`, `0` custom axioms) proving `1600 us` 80-layer savings, 2D RoPE norm preservation, and KV-slot injectivity. | Exact (machine-checked) | Unconditional over exact integer/natural arithmetic |
+| **Dead End D1: `Unfused-5Kernel-Decode`** | `[NOT PROMISING]` | `5` launches/layer + `3` intermediate BF16 HBM round-trips; `>= 1.35x` slower than `SplitK-Decode-WarpSpec-QKV`. | Exact reference | Launch-latency & HBM-traffic bound in low-batch decode |
+| **Dead End D2: `FusedNormQKV-UnfusedRoPE`** | `[NOT PROMISING]` | `3` launches/layer + `2` QKV/KV intermediate HBM round-trips; `>= 1.20x` slower. | Exact | Breaking fusion before RoPE/KV-scatter sacrifices half the gain |
+| **Dead End D3: `NonPersistent-Naive-SplitK-Scratch`** | `[NOT PROMISING]` | `8 * split_k * B * QKV` FP32 HBM scratchpad traffic + `3` launches; `>= 1.20x` slower. | Exact | HBM scratchpad round-trip negates Split-K occupancy gains |
+
+### `block-diagonal-monarch-matrix-gemm/` ([ledger](ledgers/block-diagonal-monarch-matrix-gemm.md))
+| Pathway | Verdict | Key Quantitative Result | Exact? | Why / Regime Limit |
+| :--- | :--- | :--- | :--- | :--- |
+| **`TC-Aligned-Monarch-BMM`** | `[PROMISING]` | `32x–128x` FLOP reduction (`O(N^1.5)`), `82%–88%` TC utilization, `< 1e-12` FP64 parity & exact Hadamard-64. | Exact (`< 1e-12` FP64) | Requires `N = b^2` with `64 | b` for full Tensor Core MMA tiles |
+| **`Fused-SMEM-Permute-Monarch`** | `[PROMISING]` | `84%–91%` TC utilization, `0` HBM permute passes; `>= 4.3x` faster than D1, `>= 4x` faster than D2, `>= 1.5x` faster than D3. | Exact (`< 1e-12` FP64) | Optimal when `b in {64, 128, 256}` fits in SMEM tile staging |
+| **Pure Lean 4.36.0 Proof Suite (`proofs.lean`)** | `[PROMISING]` | `10` theorems (`Init` only, `0 Mathlib`, `0 sorry`, `0` custom axioms) proving `b/2` FLOP ratio (`32x/64x/128x`), 64-alignment, and transpose involution. | Exact (machine-checked) | Unconditional over exact natural arithmetic |
+| **Dead End D1: `Dense-GEMM-O-N2`** | `[NOT PROMISING]` | `32x–128x` more FLOPs & weights; `>= 4.3x` slower than `Fused-SMEM-Permute-Monarch`. | Exact dense baseline | Quadratic $O(N^2)$ scaling hits compute wall for $N \ge 4096$ |
+| **Dead End D2: `Unaligned-Butterfly-Dyadic-LogN`** | `[NOT PROMISING]` | `< 5%` TC utilization from `2x2` blocks + `log2(N)` HBM passes; `>= 4x` slower despite $O(N \log N)$ FLOPs. | Exact | Low arithmetic intensity (`< 1` FLOP/B) breaks on GPU Tensor Cores |
+| **Dead End D3: `Unfused-HBM-Permute-Monarch`** | `[NOT PROMISING]` | `4` explicit HBM permute passes + `4` launches; `>= 1.5x` slower than SMEM-fused permute. | Exact | HBM bandwidth bottleneck between `B_R` and `B_L` |
+
+### `sparse-2-4-activation-pruning-tc/` ([ledger](ledgers/sparse-2-4-activation-pruning-tc.md))
+| Pathway | Verdict | Key Quantitative Result | Exact? | Why / Regime Limit |
+| :--- | :--- | :--- | :--- | :--- |
+| **`Online-24-DualSparse-TC`** | `[PROMISING]` | `9/16` BF16 operand footprint, `0` structural 2:4 violations, `< 1e-13` `mma.sp` parity, `>= 1.75x` faster than dense GEMM. | Exact on masked GEMM (`< 1e-13`), lossy on unmasked | Optimal for well-conditioned activations without 3-in-4 outlier collisions |
+| **`Salience-Protected-24-Steer`** | `[PROMISING]` | Cuts `±12σ` 3-in-4 outlier relative error by `> 3x` vs D3 while sustaining `>= 1.70x` speedup over D1 and `>= 10x` over D2. | Bounded-error approx (exact on top-1.5% outliers) | Requires 1.5% dense residual channel branch |
+| **Pure Lean 4.36.0 Proof Suite (`proofs.lean`)** | `[PROMISING]` | `10` theorems (`Init` only, `0 Mathlib`, `0 sorry`, `0` custom axioms) proving `9/16` ratio, `1.5x` CSR bloat, and pigeonhole outlier drop. | Exact (machine-checked) | Unconditional over exact natural arithmetic |
+| **Dead End D1: `Dense-GEMM-NoSparsity`** | `[NOT PROMISING]` | `1.0x` baseline throughput; leaves `2.0x` Sparse TC hardware idle. | Exact dense baseline | Underutilizes Hopper/Blackwell Sparse TCs |
+| **Dead End D2: `Unstructured-50pct-Random-Mask`** | `[NOT PROMISING]` | `1.5x` larger memory than dense (INT32 CSR indices) + `0%` Sparse TC util; `>= 10x` slower. | Lossy + hardware-incompatible | Unstructured sparsity cannot map to `mma.sp` |
+| **Dead End D3: `Naive-24-NoOutlierGuard-NoRescale`** | `[NOT PROMISING]` | `> 20%` relative output error under `±12σ` 3-in-4 outlier collisions. | Lossy (catastrophic on outliers) | Pigeonhole principle forces dropping at least 1 outlier per 3-in-4 group |
+
+### `zero-copy-pinned-uva-kv-streaming/` ([ledger](ledgers/zero-copy-pinned-uva-kv-streaming.md))
+| Pathway | Verdict | Key Quantitative Result | Exact? | Why / Regime Limit |
+| :--- | :--- | :--- | :--- | :--- |
+| **`UVA-WarpPrefetch-RingKV`** | `[PROMISING]` | Serves `2M–8M` context in `< 1 GiB` GPU HBM (eliminating `0.69–2.75 TB` OOM), `< 1e-13` FP64 exact attention parity, `>= 1.15x` faster than D2 and `>= 4.0x` faster than D3. | Exact (`< 1e-13` FP64, `0` dropped tokens) | Bounded by PCIe Gen6 x16 (`128 GB/s`) when 100% of KV is cold |
+| **`Adaptive-Hybrid-HBM-UVA-Tier`** | `[PROMISING]` | Strictly cuts PCIe bytes and latency below pure UVA by pinning sinks/recent/hot pages in HBM (`<= 64 GiB`) with exact `< 1e-13` FP64 parity. | Exact (`< 1e-13` FP64) | Best when hot/recent KV fraction fits in HBM budget |
+| **Pure Lean 4.36.0 Proof Suite (`proofs.lean`)** | `[PROMISING]` | `10` theorems (`Init` only, `0 Mathlib`, `0 sorry`, `0` custom axioms) proving 4M OOM wall (`> 1 TiB`), ring bounds, overlap hiding, and `> 4x` Gen6 vs pageable ratio. | Exact (machine-checked) | Unconditional over exact natural arithmetic |
+| **Dead End D1: `HBM-Only-KV-4M-OOM`** | `[NOT PROMISING]` | `0.69–2.75 TB` KV cache at `2M–8M` tokens -> immediate 192 GiB B200 OOM. | Exact baseline | Physically impossible on single-GPU HBM for `>= 2M` context |
+| **Dead End D2: `Sync-CudaMemcpy-StopTheWorld`** | `[NOT PROMISING]` | `0%` compute/PCIe overlap + `15 us` host sync stalls per 16 MB chunk; `>= 1.15x` slower. | Exact | Synchronous host driver stalls serialize PCIe and FlashDecoding |
+| **Dead End D3: `Unpinned-Pageable-Host-Bounce`** | `[NOT PROMISING]` | Pageable RAM CPU bounce copy caps bandwidth at `<= 28 GB/s`; `>= 4.0x` slower than zero-copy PCIe Gen6 UVA. | Exact | Unpinned host allocations cannot be DMA'd directly by GPU warps |
+
+### `context-parallel-ring-double-buf/` ([ledger](ledgers/context-parallel-ring-double-buf.md))
+| Pathway | Verdict | Key Quantitative Result | Exact? | Why / Regime Limit |
+| :--- | :--- | :--- | :--- | :--- |
+| **`DB-ZigZag-RingAttn`** (Double-Buffered Zig-Zag Striped Causal Ring-Attention) | `[PROMISING]` | **`3216.857 ms`** 32-layer step (**`100.0%`** IB latency hidden; **`1.20x`** vs F1, **`1.94x`** vs F2), `4.23e-16` FP64 relL2 | **Yes** (`<1e-13` FP64 parity; 10 Lean 4 theorems) | Breaks at ultra-short per-rank context (`S/P <= 512` tokens) where IB comm exceeds attention compute |
+| **`Adaptive-Chunk-RingCP`** (Adaptive Sub-Chunk Micro-Pipelined Double-Buffer Ring-Attention) | `[PROMISING]` | **`3216.857 ms`** step (**`100.0%`** IB hidden) with **`16.0x`** smaller KV staging buffer (`8.00 MB` vs `128.00 MB` at `C*=16`), `4.37e-16` FP64 relL2 | **Yes** (`<1e-13` FP64 parity; exact online-softmax associativity) | Breaks at extreme sub-chunking (`C > 64`) where per-chunk `18 us` RDMA doorbell latency exceeds sub-chunk compute |
+| **`SingleBuf-Sync-RingAttn`** (F1) | `[NOT PROMISING]` | `3869.742 ms` step (`0.0%` overlap, `+652.885 ms` exposed IB stall; `1.20x` slower than C1/C2) | Yes | Single KV buffer forces blocking SendRecv serialization (`single_buffer_ring_layer_penalty`) |
+| **`Naive-Contiguous-Causal-Ring`** (F2) | `[NOT PROMISING]` | `6232.660 ms` step (`31/16 = 1.94x` causal imbalance on Rank 15; `1.94x` slower than C1/C2) | Yes | Contiguous blocks leave Rank 0 nearly idle while Rank 15 computes `2P-1` half-blocks (`contiguous_causal_imbalance_strict`) |
+
+### `tensor-parallel-async-gemm-rs/` ([ledger](ledgers/tensor-parallel-async-gemm-rs.md))
+| Pathway | Verdict | Key Quantitative Result | Exact? | Why / Regime Limit |
+| :--- | :--- | :--- | :--- | :--- |
+| **`Flux-TilePipe-GEMM-RS`** (16-Tile Swizzled RowGEMM + Fused ReduceScatter) | `[PROMISING]` | **`21.982 ms`** 32-layer step (**`92.37%`** RS hidden; **`1.19x`** vs F1, **`1.50x`** vs F2), `100%` TC util, `4.09e-16` FP64 relL2 | **Yes** (`<1e-13` FP64 parity; 10 Lean 4 theorems) | Breaks at tiny decode batches (`M <= 64`) where tile row count falls below Tensor Core saturation |
+| **`AsyncTP-Swizzled-AG-GEMM`** (Full Async-TP: Swizzled AG+ColGEMM + Flux RowGEMM+RS) | `[PROMISING]` | **`17.422 ms`** step (**`96.51%`** combined AG+RS hidden; **`1.51x`** vs F1, **`1.90x`** vs F2), `0.00e+00` / `4.09e-16` FP64 relL2 | **Yes** (bit-exact ColGEMM, `<1e-13` RowGEMM) | Requires intra-node NVLink-5 bandwidth; breaks for inter-node TP over slow IB |
+| **`Sync-TP-Bulk-Barrier`** (F1) | `[NOT PROMISING]` | `26.223 ms` step (`0.00%` overlap, `1.51x` slower than AsyncTP-Full) | Yes | Exposes 100% of AG+RS collectives and 2 global barriers/layer (`flux_tilepipe_beats_sync_barrier`) |
+| **`OverTiled-MicroChunk-TP`** (F2) | `[NOT PROMISING]` | `33.059 ms` step (`35%` TC utilization; `1.90x` slower than AsyncTP-Full and `1.26x` slower than Sync-TP) | Yes | `S=256` tiles (`16` rows/tile) destroys WGMMA/UMMA efficiency and inflates launch overhead `16x` (`overtiled_tc_util_penalty`) |
+
+### `hierarchical-fsdp-hybrid-shard-opt/` ([ledger](ledgers/hierarchical-fsdp-hybrid-shard-opt.md))
+| Pathway | Verdict | Key Quantitative Result | Exact? | Why / Regime Limit |
+| :--- | :--- | :--- | :--- | :--- |
+| **`Exact-HSDP-Cliff-Optimizer`** (`S*=64, R*=16`) | `[PROMISING]` | **`5243.32 ms`** step (**`6.50x`** vs F1 Flat-FSDP `34058.71 ms`), **`102.3x`** WAN cut (`4.10 GB` vs `419.59 GB/GPU`), `1.57e-16` FP64 relL2 | **Yes** (`<1e-13` FP64 parity; 10 Lean 4 theorems) | Breaks at `>250B` models where `S=64` exceeds `56 GB` available HBM |
+| **`Overlapped-HSDP-Bucket-AR`** (`S*=64, B=16`) | `[PROMISING]` | **`4935.71 ms`** step (**`6.90x`** vs F1), hides **`93.75%`** of WAN AR (`20.51 ms` vs `328.12 ms` exposed comm) | **Yes** (`<1e-13` FP64 parity) | Breaks at tiny microbatches where backward compute window is shorter than WAN AllReduce |
+| **`Flat-Global-FSDP`** (`S=1024, R=1`, F1) | `[NOT PROMISING]` | `34058.71 ms` step (`419.59 GB/GPU` over `12.5 GB/s` WAN cliff; `6.90x` slower than C2) | Yes | Forces all AllGather/ReduceScatter traffic over the `8x` rack-to-WAN cliff (`flat_fsdp_wan_wall_strictly_worse`) |
+| **`Pure-DDP / NodeOnly-HSDP`** (`S=1 / S=8`, F2) | `[NOT PROMISING]` | Immediate OOM (`1120.0 GB` / `140.0 GB` > `56.0 GB` available HBM); `S=8` also sends `8.5x` more WAN bytes than `S*=64` | Yes | Violates HBM capacity threshold (`hbm_feasibility_threshold_70b`) |
+
+### `straggler-mitigation-backup-workers/` ([ledger](ledgers/straggler-mitigation-backup-workers.md))
+| Pathway | Verdict | Key Quantitative Result | Exact? | Why / Regime Limit |
+| :--- | :--- | :--- | :--- | :--- |
+| **`Adaptive-K-of-N-Backup`** (`1.5%` backup pool, `K=64552/65536`) | `[PROMISING]` | **`428.04 ms`** p99.9 (**`12.30x`** cut vs F1), **`92.15%`** net throughput (**`11.40x`** vs F1), `2.16e-16` bias, `3.70e-3` loss | **Exact unbiased** (`<1e-13` bias; 10 Lean 4 theorems) | Breaks if stragglers correlate with data shard (e.g., unpacked long sequences causing selection bias) |
+| **`Variance-Matched-TailDrop`** (`1.12x` median cutoff, `0` backup) | `[PROMISING]` | **`448.16 ms`** p99.9 (**`11.75x`** cut), **`89.10%`** net throughput (**`11.02x`** vs F1), **`99.79%`** gradients kept | **Exact zero-staleness** (`<0.3%` variance inflation) | Breaks under cluster-wide correlated congestion stalling `>20%` of GPUs simultaneously |
+| **`Strict-Sync-64K-Barrier`** (F1) | `[NOT PROMISING]` | `5265.48 ms` p99.9, `4947.82 ms` mean, **`8.08%`** net fleet throughput (`11.40x` slower than C1) | Yes | Extreme-value max over 65,536 GPUs hits a Pareto straggler every step (`straggler_barrier_strict_inflation`) |
+| **`Unbounded-Async-Hogwild-Stale`** (F2) | `[NOT PROMISING]` | Final loss explodes to **`2.16e+14`** vs `3.70e-3` on `kappa=100` quadratic | No (diverges) | Delayed gradients (`tau=20`) violate `lr * L_max * tau <= 1` (`stale_gradient_instability_certificate`) |
+
+### `nvlink-c2c-grace-blackwell-offload/` ([ledger](ledgers/nvlink-c2c-grace-blackwell-offload.md))
+| Pathway | Verdict | Key Quantitative Result | Exact? | Why / Regime Limit |
+| :--- | :--- | :--- | :--- | :--- |
+| **`C2C-Zipf-HotCold-MoE`** (Hot-in-HBM3e + Router-Prefetched Cold-in-LPDDR5X) | `[PROMISING]` | **`236.58 ms`** 16-layer MoE (**`1.71x`** vs F2 `404.76 ms`), **`4.00x`** HBM cut (`32.77` vs `131.07 GB`), `83.8%` hot tokens, `0.00e+00` relL2 | **Yes** (`0.00e+00` parity; 10 Lean 4 theorems) | Breaks at uniform routing (`alpha=0.0`) where hot compute drops to 25% and exposes C2C prefetch |
+| **`C2C-Async-Chunk-AdamW`** (16-Chunk Full-Duplex 900 GB/s C2C Grace AdamW) | `[PROMISING]` | **`1038.57 ms`** 18B optimizer step (**`2.07x`** vs F1 PCIe `2153.60 ms`), **`0.0 GB`** HBM (`216.0 GB` on Grace LPDDR5X), `0.00e+00` relL2 | **Yes** (exact FP32 AdamW parity) | Breaks when local optimizer state exceeds 480 GB Grace LPDDR5X capacity |
+| **`PCIe-Gen5-Naive-Offload`** (F1) | `[NOT PROMISING]` | `2153.60 ms` optimizer step (`1125.03 ms` pure PCIe transfer stall; `2.07x` slower than C2) | Yes | `64 GB/s` PCIe Gen5 x16 is `7.03x` slower than `450 GB/s` unidirectional NVLink-C2C (`c2c_beats_pcie5_by_7x`) |
+| **`Demand-Paged-C2C-NoPrefetch`** (F2) | `[NOT PROMISING]` | `404.76 ms` 16-layer MoE (`18.31 ms/layer` serialized C2C fetch; `1.71x` slower than C1) | Yes | Unprefetched coherent demand fetch hits `512 GB/s` LPDDR5X wall (`15.6x` slower than HBM3e; `hbm3e_vs_lpddr5x_bandwidth_wall`) |
+
+### `prefill-decode-autoscaler-queue/` ([ledger](ledgers/prefill-decode-autoscaler-queue.md))
+| Pathway | Verdict | Key Quantitative Result | Exact? | Why / Regime Limit |
+| :--- | :--- | :--- | :--- | :--- |
+| `MGc-CUSUM-Hysteresis-Autoscaler` | `[PROMISING]` | `63.79 req/s` goodput (`97.0%` SLO, `1.66x` > Static), `516.9 ms` p95 TTFT, `29.4 ms` p95 ITL, `55` migrations (`8.82x` < Reactive) | Yes (exact GPU conservation + M/G/c model) | CUSUM shift detector + M/G/c SLO optimizer + drain-cost hysteresis gate eliminates thrashing while tracking diurnal shifts |
+| `Predictive-Fluid-Proactive-Scaler` | `[PROMISING]` | `62.43 req/s` goodput (`95.0%` SLO, `1.63x` > Static), `533.4 ms` p95 TTFT, `33.1 ms` p95 ITL, `63` migrations | Yes (exact GPU conservation) | Trend-extrapolated fluid balance with variance headroom and warm KV-drain handoff |
+| `Static-50-50-Split` | `[NOT PROMISING]` | `38.35 req/s` goodput (`58.3%` SLO), `9,731.3 ms` p95 TTFT, `107.6 ms` p95 ITL | Yes | Fixed $N_P=16, N_D=16$ starves decode in morning chat and prefill in afternoon 15.5K long-context |
+| `Reactive-QueueDepth-NoHysteresis` | `[NOT PROMISING]` | `59.67 req/s` goodput (`90.8%` SLO), `62.3 ms` p95 ITL (>50 ms SLO), `485` migrations (`5,820 GPU-s` downtime) | Yes | Unguarded utilization switching oscillates on stochastic arrival jitter and wastes GPUs in 12s drain windows |
+| `Colocated-Uniform-NoDisagg` | `[NOT PROMISING]` | `42.16 req/s` goodput (`64.1%` SLO), `113.2 ms` p95 ITL (`2.26x` > SLO) | Yes | Long 15.5K prefills stall colocated decode steps |
+
+### `kv-cache-compression-svd-lowrank/` ([ledger](ledgers/kv-cache-compression-svd-lowrank.md))
+| Pathway | Verdict | Key Quantitative Result | Exact? | Why / Regime Limit |
+| :--- | :--- | :--- | :--- | :--- |
+| `Incremental-BrandSVD-FusedProj` | `[PROMISING]` | `5.02x` compression, `80.1%` HBM savings, `311.2 MFLOPs` (`7.12x` < FullSVD), `0.0814` K Frob err, `0.1285` Attn L2 err (`2.99x` < Static) | Approximate (`<0.09` K err); Exact FP64 (`<1e-12`) fused-vs-decomp parity | Streaming block Brand-SVD adapts to mid-sequence subspace drift while fused projection eliminates $L \times D$ HBM reads |
+| `Residual-Protected-Oja-LowRank` | `[PROMISING]` | `4.45x` compression, `77.5%` HBM savings, `299.0 MFLOPs` (`7.41x` < FullSVD), `0.0802` K Frob err, `0.1294` Attn L2 err | Approximate; Exact on recent `W=64` window | Protects recency tokens losslessly while compressing historical prefix |
+| `Full-Recompute-SVD-PerBlock` | `[NOT PROMISING]` | `2,214.6 MFLOPs` (`7.12x` FLOP blowup) for only `0.0014` K-error delta | Approximate (`0.0800` K err) | Quadratic $O((L^2/B)D^2)$ recomputation cost explodes as context grows |
+| `Static-Prefill-Basis-NoUpdate` | `[NOT PROMISING]` | `0.2296` K err (`2.82x` worse), `0.3836` Attn L2 err (`2.99x` worse) | Approximate (unbounded on drift) | Frozen prefill basis cannot represent orthogonal directions emerging during generation |
+| `Naive-Decompress-Before-Attn` | `[NOT PROMISING]` | `-119.9%` HBM savings (`2.20x` MORE HBM bytes than uncompressed KV) | Same accuracy as Brand-SVD | Materializing $\hat{K}=C_K U_K^\top$ in HBM destroys memory-bandwidth benefits |
+
+### `multi-draft-parallel-verify-batch/` ([ledger](ledgers/multi-draft-parallel-verify-batch.md))
+| Pathway | Verdict | Key Quantitative Result | Exact? | Why / Regime Limit |
+| :--- | :--- | :--- | :--- | :--- |
+| `Dynamic-MarginalYield-Waterfill` | `[PROMISING]` | `3,479.9 tok/s` (`2.07x` > NoSpec, `2.45x` > Serialized, `+14.0%` > Uniform-MaxK), `37.8%` waste vs `61.4%` | Yes (`TVD = 5.6e-17`) | Concave water-filling on $\alpha_i^{k_i+1}$ maximizes expected tokens per shared target pass within $M_{\text{ridge}}$ |
+| `Ragged-HeteroK-RidgePacked-Verify` | `[PROMISING]` | `3,437.1 tok/s` (`2.05x` > NoSpec, `+12.6%` > Uniform-MaxK), `19.75 ms/step`, `34.7%` waste | Yes (`TVD = 5.6e-17`) | Closed-form $k_i^* \in \{6,3,1\}$ ragged-packed with zero padding into one shared target pass |
+| `Uniform-MaxK-Padded-Verify` | `[NOT PROMISING]` | `3,053.0 tok/s`, `61.4%` wasted verify tokens, `24.27 ms/step` | Yes (`TVD = 5.6e-17`) | Uniform $K=7$ overflows $M_{\text{ridge}}=160$ (`192` tokens) and wastes compute on $\alpha=0.25$ sessions |
+| `Serialized-PerClass-Verify` | `[NOT PROMISING]` | `1,421.5 tok/s` (`15.4%` slower than NoSpec AR!), `47.75 ms/step` | Yes (`TVD = 5.6e-17`) | Separate target pass per class triples HBM weight-load latency ($3 \times 14\text{ ms}$) |
+| `NoSpec-Autoregressive-Batch` | `[NOT PROMISING]` | `1,679.7 tok/s` (`24.00 tok/step`, `2.07x` slower than Waterfill) | Yes | HBM-bandwidth bound at $24 \ll M_{\text{ridge}} = 160$ |
+
+### `structured-json-schema-jump-decode/` ([ledger](ledgers/structured-json-schema-jump-decode.md))
+| Pathway | Verdict | Key Quantitative Result | Exact? | Why / Regime Limit |
+| :--- | :--- | :--- | :--- | :--- |
+| `Lookahead-PrefixTrie-JumpSpec` | `[PROMISING]` | `5.13x` speedup vs TBT, `360` vs `1,881` forward passes (`80.9%` jumped), `0` KV corruptions, `0` BPE mismatches | Yes (exact token & KV parity) | Coalesces both singular DFA structural spans and post-disambiguation enum suffixes with piggybacked 1-pass KV sync |
+| `Coalesced-DFA-JumpForward-BatchedKV` | `[PROMISING]` | `3.21x` speedup vs TBT, `581` vs `1,881` forward passes (`69.1%` jumped), `0` KV corruptions, `0` BPE mismatches | Yes (exact token & KV parity) | Coalesces constant JSON/XML/SQL structural spans into BPE-aligned jump tables + batched KV update |
+| `TokenByToken-LogitMask-Only` | `[NOT PROMISING]` | `1.00x` baseline (`1,881` serial GPU forward passes) | Yes | Wastes `69%–81%` of HBM-bound decode passes on zero-entropy forced schema tokens |
+| `Naive-SkipKV-JumpForward` | `[NOT PROMISING]` | `60/60` (`100%`) KV-corrupted outputs for negligible `1%` speed delta (`3.24x` vs `3.21x`) | No (`100%` KV corrupt) | Omitting jumped tokens from KV cache breaks attention conditioning on all subsequent fields |
+| `CharNaive-Unaligned-Jump` | `[NOT PROMISING]` | `280` BPE boundary mismatches across 60 documents | No (`280` BPE splits) | Raw string concatenation splits canonical BPE merges (`": "`, `","`), causing retokenization drift |
+
+### `long-prefill-chunk-size-tuner/` ([ledger](ledgers/long-prefill-chunk-size-tuner.md))
+| Pathway | Verdict | Key Quantitative Result | Exact? | Why / Regime Limit |
+| :--- | :--- | :--- | :--- | :--- |
+| `ClosedForm-PrefixAware-QuadTuner` | `[PROMISING]` | `0.0%` ITL SLO violations (`44.5 ms` p99 ITL), `4.35 ms` jitter (`4.63x` < Fixed-2048), `97.5%` TC util (`3.71x` > Fixed-128), `743.8 ms` TTFT (`3.75x` < Fixed-128) | Yes (exact token conservation + quadratic root) | Exact prefix-offset quadratic root tapers $C^*(P, B_d)$ smoothly as $P$ grows |
+| `RidgePinned-SlackAware-Tuner` | `[PROMISING]` | `0.0%` ITL SLO violations (`43.0 ms` p99 ITL), `3.14 ms` jitter (`6.41x` < Fixed-2048), `98.3%` TC util, `749.4 ms` TTFT | Yes (exact token conservation) | Fast $O(1)$ linearized upper-bound tuner pinning chunk size above H100 compute ridge |
+| `Fixed-Large-Chunk-2048` | `[NOT PROMISING]` | `96.5%` ITL SLO violations, `113.7 ms` p99 ITL (`2.53x` > SLO), `20.12 ms` jitter | Yes | Ignores linear growth of quadratic attention cost $c_{\text{attn}} C(P + C/2)$ with prefix $P$ |
+| `Fixed-Tiny-Chunk-128` | `[NOT PROMISING]` | `26.3%` TC utilization (`424` idle ridge tokens/step), `2,792.8 ms` TTFT (`3.75x` blowup) | Yes | Operates deep below 576-token Tensor Core ridge, paying full HBM weight read every 128 tokens |
+| `NonChunked-Atomic-Prefill` | `[NOT PROMISING]` | `100.0%` ITL SLO violations, `961.9 ms` p99 ITL (`21.4x` > SLO), `218.10 ms` jitter | Yes | Atomic 8K–24K prefills stall all 24 active decode streams |
+
+### `lora-plus-asymmetric-lr-scaling/` ([ledger](ledgers/lora-plus-asymmetric-lr-scaling.md))
+| Pathway | Verdict | Key Quantitative Result | Exact? | Why / Regime Limit |
+| :--- | :--- | :--- | :--- | :--- |
+| **Algo 1: `MuP-Asym-LoRA+`** | `[PROMISING]` | Width-invariant **`32`** steps at $n=512$ (**`2.53x`** faster than F1), **`0.0014`** final loss (`-99.45%`), **`0 B`** extra memory | Exact FP64 + Lean 4 (`mup_width_invariant_eta_b`) | Maintains $\eta_B = \Theta(1), \eta_A = \Theta(1/n)$ across widths $n \in \{64..512\}$ |
+| **Algo 2: `Spectral-DoRA-MuP`** | `[PROMISING]` | Width-invariant **`41`** steps at $n=512$ (**`1.98x`** faster than F1), **`0.0113`** final loss (`-95.56%`), **`0 B`** extra memory | Exact FP64 $O(nrB)$ chain rule + Lean 4 | Extends $\mu$P asymmetric ratio to DoRA directional-magnitude decomposition |
+| **F1: `Symmetric-LoRA-EqualLR`** | `[NOT PROMISING]` | Degrades with width (`41 -> 55 -> 65 -> >80` steps); fails target at $n=512$ (`0.2544` final loss) | Exact FP64 | Equal $\eta_A = \eta_B = \Theta(1/n)$ starves $B$ feature updates as $n$ grows |
+| **F2: `Inverted-Ratio-LoRA`** | `[NOT PROMISING]` | Fails at all widths; **`2.9563`** final loss at $n=512$ (**`2111x`** worse than Algo 1) | Exact FP64 + Lean 4 (`inverted_ratio_starves_b`) | $\eta_A \gg \eta_B$ ($\lambda = 1/16$) freezes $B$ near zero while $A$ drifts |
+| **F3: `Unbounded-Ratio-Divergence`** | `[NOT PROMISING]` | Diverges at every width $n \in \{64..512\}$ (`261.41` loss at $n=512$) | Exact FP64 + Lean 4 (`curvature_stability_violation`) | Uncapped $\lambda = 256 \cdot n/n_{\text{ref}}$ breaches curvature stability ceiling |
+
+### `reward-model-ensemble-disagree-al/` ([ledger](ledgers/reward-model-ensemble-disagree-al.md))
+| Pathway | Verdict | Key Quantitative Result | Exact? | Why / Regime Limit |
+| :--- | :--- | :--- | :--- | :--- |
+| **Algo 1: `BALD-Epistemic-AL`** | `[PROMISING]` | **`112`** labels to 90% acc (**`4.54x`** reduction vs F1), **`0.0%`** aleatoric waste, `91.10%` acc@120 | Exact FP64 + Lean 4 (`aleatoric_trap_zero_epistemic`) | Separates epistemic disagreement from aleatoric tie noise cleanly |
+| **Algo 2: `Diverse-BALD-DPP-AL`** | `[PROMISING]` | **`88`** labels to 90% acc (**`5.77x`** reduction vs F1), **`95.60%`** acc@120 (`+25.1 pp`), **`0.0%`** aleatoric waste, **`0.434`** redundancy | Exact FP64 + Lean 4 (`five_x_label_compute_savings`) | Orthogonal batch diversity eliminates clone-cluster collapse at $B=12$ |
+| **F1: `Uniform-Random-Labeling`** | `[NOT PROMISING]` | Needs **`508`** labels for 90% acc (`5.77x` higher labeling compute); only `70.50%` acc@120 | Exact FP64 | Wastes ~67% of budget on already-confident easy pairs |
+| **F2: `Aleatoric-Entropy-Trap`** | `[NOT PROMISING]` | Wastes **`87.0%`** of first 120 labels on irreducible aleatoric noise; `66.70%` acc@120 (worse than random) | Exact FP64 + Lean 4 (`aleatoric_waste_reduces_effective_budget`) | Total entropy $H(\bar{p})$ cannot distinguish aleatoric ties from epistemic ignorance |
+| **F3: `Greedy-Var-NoDiv-ClusterTrap`** | `[NOT PROMISING]` | High batch redundancy **`0.627`** (vs `0.434` for Algo 2); slower (`100` vs `88` labels) | Exact FP64 + Lean 4 (`diverse_batch_strictly_more_directions`) | Top-$B$ without diversity wastes slots on near-duplicate clusters |
+
+### `agent-tool-cache-semantic-memo/` ([ledger](ledgers/agent-tool-cache-semantic-memo.md))
+| Pathway | Verdict | Key Quantitative Result | Exact? | Why / Regime Limit |
+| :--- | :--- | :--- | :--- | :--- |
+| **Algo 1: `Canonical-SemHash-TTL-Cache`** | `[PROMISING]` | **`45.2%`** exact hit rate (`2.11x` F1), **`-65.1%`** latency, **`-71.1%`** cost, **`0`** sem FP, **`0`** mut viol | Exact trace + Lean 4 (`ttl_freshness_bound`) | Strong for pure read-only tools, but leaks `347` workspace stale hits without write epochs |
+| **Algo 2: `Epoch-Versioned-SemMemo`** | `[PROMISING]` | **`53.2%`** exact hit rate (`2.49x` F1), **`-57.8%`** latency, **`-64.8%`** cost, **`0`** workspace stale, **`0`** FP, **`0`** mut viol | Exact trace + Lean 4 (`write_epoch_invalidates_stale_entry`) | Atomic per-module write-barrier epoch invalidation + 1-bit multi-probe SimHash |
+| **F1: `Exact-String-NoTTL-Cache`** | `[NOT PROMISING]` | Only **`21.4%`** exact hit rate; serves **`427`** stale hits (`361` workspace stale) | Exact trace | Raw unnormalized string keys miss formatting/paraphrase variants and ignore writes/TTL |
+| **F2: `Aggressive-Unbounded-SemCache`** | `[NOT PROMISING]` | **`1,235`** corrupted responses: **`863`** stale, **`235`** semantic FP, **`137`** skipped write mutations | Exact trace | Low cosine threshold (`0.38`) + missing mutation bypass breaks agent correctness |
+| **F3: `No-Cache-Direct-Fleet`** | `[NOT PROMISING]` | **`0.0%`** hit rate, **`0.0%`** latency/cost savings across 2,400 calls | Exact trace | Redundantly re-executes identical research and code-search tool calls |
+
+### `gpu-power-capping-dvfs-energy-opt/` ([ledger](ledgers/gpu-power-capping-dvfs-energy-opt.md))
+| Pathway | Verdict | Key Quantitative Result | Exact? | Why / Regime Limit |
+| :--- | :--- | :--- | :--- | :--- |
+| **Algo 1: `Roofline-Phase-DVFS`** | `[PROMISING]` | **`-34.08%`** energy/token (`458.0 W` avg), **`+0.77%`** latency, **`+0.01%`** TTFT, **`0/400`** SLO violations | Exact FP64 roofline + Lean 4 (`roofline_mem_bound_invariance`) | Drops SM clock to HBM roofline knee during decode while keeping prefill at `1980 MHz` |
+| **Algo 2: `SLO-Slack-PowerCap-DVFS`** | `[PROMISING]` | **`-36.66%`** energy/token (`431.6 W` avg), **`+2.72%`** (<3%) latency, **`0/400`** SLO violations | Exact FP64 roofline + Lean 4 (`three_percent_latency_envelope`) | Adds SLO-slack prefill clock trimming (`1782 MHz`) where $dP/df$ is steepest |
+| **F1: `MaxFreq-NoDVFS-700W`** | `[NOT PROMISING]` | **`0.00%`** energy savings (`700.0 W` constant, `1.81187 J/tok`) | Exact FP64 | Burns full SM dynamic power while stalled on HBM3e during decode |
+| **F2: `Static-PowerCap-320W`** | `[NOT PROMISING]` | **`+64.94%`** TTFT blowup, **`+11.11%`** latency, **`400/400`** TTFT SLO violations | Exact FP64 + Lean 4 (`static_cap_prefill_slo_violation`) | Phase-blind low clock (`1200 MHz`) starves compute-bound prefill |
+| **F3: `Naive-PerToken-MicroDVFS`** | `[NOT PROMISING]` | **`167,490`** DVFS switches (`209x` Algo 2), **`+11.11%`** latency penalty | Exact FP64 + Lean 4 (`phase_switch_amortization`) | Per-token PLL relock stalls destroy latency budget |
+
+### `multi-tenant-mig-slice-binpack/` ([ledger](ledgers/multi-tenant-mig-slice-binpack.md))
+| Pathway | Verdict | Key Quantitative Result | Exact? | Why / Regime Limit |
+| :--- | :--- | :--- | :--- | :--- |
+| **Algo 1: `Alignment-Aware-2D-BestFit`** | `[PROMISING]` | Cuts external frag **`95.35% -> 40.02%`** (`-58.0%` vs F2), large rej **`11.36%`** (vs `37.36%` F2), **`73.47%`** util, **`0`** migrations | Exact 7-slice bitmask + Lean 4 (`slot6_preserves_4g_quad`) | Right-packs `1g`/`2g` into orphan slot 6 and `(4,5)` preserving clean `4g`/`7g` blocks |
+| **Algo 2: `Live-Reconfig-Defrag-MIG`** | `[PROMISING]` | **`4.00%`** total rej, **`6.96%`** large rej (`-81.4%` vs F2, `-83.5%` vs F1), **`75.83%`** util, only **`26`** migrations (`4.51%`, **`216.6x`** less than F3) | Exact bitmask + Lean 4 (`live_migration_conserves_slices`) | On-demand bounded ($\le 2$ moves) surgical defragmentation matches global repack admission |
+| **F1: `Static-Uniform-Partition-MIG`** | `[NOT PROMISING]` | **`19.17%`** total rej, **`42.12%`** large rej, **`54.00%`** util | Exact bitmask | Fixed pre-carved MIG templates cannot absorb shifting tier demand |
+| **F2: `Naive-Spread-NoAlign-MIG`** | `[NOT PROMISING]` | **`95.35%`** external fragmentation, **`37.36%`** large rej, **`54.40%`** util | Exact bitmask + Lean 4 (`external_fragmentation_blocks_4g`) | Default `LeastAllocated` spread poisons slot 0 of every GPU, blocking `4g`/`7g` |
+| **F3: `Global-StopTheWorld-Repack`** | `[NOT PROMISING]` | **`5,631`** migrations (**`979.3%`** churn — **`216.58x`** Algo 2) for identical `6.96%` large rejection | Exact bitmask + Lean 4 (`surgical_reconfig_beats_global_repack`) | Eager global repacking on every departure destroys multi-tenant SLA stability |
