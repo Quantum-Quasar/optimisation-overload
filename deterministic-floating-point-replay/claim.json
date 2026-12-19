@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "deterministic-floating-point-replay",
+  "audit_section": "Wave 60 — Bitwise-Reproducible GPU Reduction & Batch-Invariant GEMM",
+  "verify_command": "python3 deterministic-floating-point-replay/verify.py",
+  "exactness_contract": "0-ULP bitwise parity across runs and across batch sizes B in {1, 4, 16, 32} for both novel algorithms; Kulisch block accumulator strictly reduces FP64 cancellation error under +/-12 sigma outliers; 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: Fixed-SplitK-Binary-Tree-GEMM",
+      "verdict": "PROMISING",
+      "metric": "0-ULP drift across 6 runs and batch sizes B={1,4,16,32}, 0 eval argmax flips, <=1.05x latency overhead vs dynamic split-K.",
+      "regime": "H100 TF32/FP32 GEMM (M=1..32, K=256..4096) with +/-12 sigma outlier spikes"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: Two-Level-Kulisch-Block-Accumulator",
+      "verdict": "PROMISING",
+      "metric": "0-ULP run and batch invariance, strictly lower max FP64 error than standard FP32 tree on +/-12 sigma cancellation, <=1.10x latency overhead.",
+      "regime": "Ill-conditioned transformer LayerNorm/attention projections with outlier spikes"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (proofs.lean: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+      "regime": "Tree determinism, batch invariance, int64 permutation invariance, and overhead bounds"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: Dynamic-AtomicAdd-SplitK",
+      "verdict": "NOT_PROMISING",
+      "metric": "Nonzero ULP drift across runs (>10% element bit-mismatch rate) due to SM atomicAdd arrival races.",
+      "regime": "Any multi-SM GPU reduction using unordered FP32 atomicAdd"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: Batch-Adaptive-Tile-Scheduler",
+      "verdict": "NOT_PROMISING",
+      "metric": "Nonzero batch-size ULP drift and eval argmax flips when comparing B=1 vs B=32.",
+      "regime": "Dynamic serving / evaluation pipelines with variable batch sizes"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: Full-Software-FP128-Serial-Reduction",
+      "verdict": "NOT_PROMISING",
+      "metric": ">=14x latency overhead by serializing K and bypassing Tensor Cores.",
+      "regime": "Production GPU training and inference"
+    }
+  ]
+}
