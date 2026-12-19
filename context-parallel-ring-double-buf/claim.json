@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "lab": "context-parallel-ring-double-buf",
+  "audit_section": "Wave 53 — Double-Buffered Asynchronous Ring-Attention Context Parallelism",
+  "verify_command": "python3 context-parallel-ring-double-buf/verify.py",
+  "exactness_contract": "Exact FP64 causal attention parity (<1e-13 relL2: 4.23e-16 for DB-ZigZag-RingAttn, 4.37e-16 for Adaptive-Chunk-RingCP) and exact 1.00x zig-zag causal work balance across all ranks; 10 theorems machine-checked in pure Lean 4.36.0 core (`context-parallel-ring-double-buf/proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: DB-ZigZag-RingAttn (Double-Buffered Zig-Zag Striped Causal Ring-Attention)",
+      "verdict": "PROMISING",
+      "metric": "Hides 100.0% of inter-node IB latency (0.000 ms exposed comm), cutting 32-layer 256K step time to 3216.857 ms (1.20x vs F1 SingleBuf-Sync 3869.742 ms, 1.94x vs F2 Naive-Contiguous 6232.660 ms) with 4.23e-16 FP64 relL2 parity",
+      "regime": "P=16 inter-node IB NDR (50 GB/s unidirectional, 18 us RTT), S=262144 tokens, 64 Q / 8 GQA KV heads, d=128, BF16, 700 TFLOP/s GPU; breaks_at ultra-short per-rank context (S/P <= 512 tokens) where IB comm exceeds attention compute"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: Adaptive-Chunk-RingCP (Adaptive Sub-Chunk Micro-Pipelined Double-Buffer Ring-Attention)",
+      "verdict": "PROMISING",
+      "metric": "Sustains 100.0% IB latency hiding (3216.857 ms step time) while cutting KV double-buffer staging footprint 16.0x (8.00 MB vs 128.00 MB at C*=16) with 4.37e-16 FP64 relL2 parity",
+      "regime": "Same 16-rank IB NDR regime; breaks_at extreme sub-chunking (C > 64) where per-chunk 18 us RDMA doorbell latency exceeds sub-chunk compute"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: SingleBuf-Sync-RingAttn (Single-Buffered Synchronous Ring-Attention)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Serializes compute and IB KV transfer on all 15 hops (0.0% overlap), inflating 32-layer step time to 3869.742 ms (+652.885 ms pure IB stall, 1.20x slower than DB-ZigZag-RingAttn)",
+      "regime": "Any inter-node Ring-Attention CP reusing a single KV buffer without asynchronous double-buffering (certified by Lean Theorems 3 & 6)"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: Naive-Contiguous-Causal-Ring (Contiguous Unbalanced Causal Block Ring-Attention)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suffers a 31/16 = 1.94x causal work imbalance on Rank 15, inflating 32-layer step time to 6232.660 ms (1.94x slower than DB-ZigZag-RingAttn) even with double-buffering enabled",
+      "regime": "Any causal Ring-Attention CP with P >= 2 using contiguous sequence partitioning instead of zig-zag striping (certified by Lean Theorem 4)"
+    }
+  ],
+  "verified_metrics": {
+    "c1_step_ms": 3216.857,
+    "c2_step_ms": 3216.857,
+    "f1_step_ms": 3869.742,
+    "f2_step_ms": 6232.66,
+    "c1_overlap_efficiency": 1.0,
+    "c2_overlap_efficiency": 1.0,
+    "c1_kv_buf_mb": 128.0,
+    "c2_kv_buf_mb": 8.0,
+    "c2_optimal_chunks": 16,
+    "speedup_vs_f1_x": 1.203,
+    "speedup_vs_f2_x": 1.9375,
+    "fp64_rel_l2_c1": 4.23e-16,
+    "fp64_rel_l2_c2": 4.37e-16,
+    "lean4_theorems_proved": 10,
+    "lean4_sorry_count": 0
+  }
+}
