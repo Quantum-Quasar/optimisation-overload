@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "lab": "multicast-nvls-allgather-opt",
+  "audit_section": "Wave 35 — NVLink Switch (NVLS) Hardware Multicast AllGather & ReduceScatter Optimization",
+  "verify_command": "python3 multicast-nvls-allgather-opt/verify.py",
+  "exactness_contract": "Bit-exact AllGather (0.0 max abs diff across all 72 ranks) and FP64-exact ReduceScatter (max abs diff 1.78e-14, relL2 3.20e-16); 9 theorems machine-checked in pure Lean 4.36.0 core (`multicast-nvls-allgather-opt/proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: NVLS-Striped-Pipelined-Multicast (Rail-Striped Credit-Paced NVLS AllGather & ReduceScatter)",
+      "verdict": "PROMISING",
+      "metric": "Cuts hops from 71 to 2 at NVL72 (10.82x speedup vs Ring on 4 MB, 796.6 GB/s busbw on 64 MB) and from 575 to 4 at NVL576 (43.31x speedup vs Ring on 4 MB, 5.96x on 64 MB); eliminates F2 HoL stalls (1.00x vs 2.05x) for 4.33x mean / 7.29x p99 speedup over F2 at NVL72 4 MB",
+      "regime": "72-GPU NVL72 (18 NVLink5 rails, 900 GB/s uni) and 576-GPU 8-rack NVL576, 4–64 MB tensors, credit window W <= C_mc=18; breaks_at cross-rack collective domains lacking hardware multicast offload or with <18 symmetric rails"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: NVLS-Fused-RS-AG-BidirOverlap (Full-Duplex Bidirectional ReduceScatter + AllGather Overlap)",
+      "verdict": "PROMISING",
+      "metric": "Achieves 1.72x speedup over sequential NVLS RS+AG across all 4–64 MB regimes (0.0103 ms at NVL72 4 MB; 0.0917 ms at NVL72 64 MB), yielding 19.73x (NVL72 4 MB) and 76.52x (NVL576 4 MB) speedup over sequential Ring RS+AG",
+      "regime": "Full-duplex NVLink5 (900 GB/s TX + 900 GB/s RX) with K=8 pipelined micro-chunks in FSDP/TP layers; breaks_at half-duplex fabrics or single-chunk unpipelined collectives (K=1)"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: NVLink Ring AllGather/ReduceScatter",
+      "verdict": "NOT_PROMISING",
+      "metric": "Incurs 71 hops (0.1005 ms) at NVL72 and 575 hops (0.7917 ms) at NVL576 on 4 MB tensors—10.82x to 43.31x slower than A1 NVLS due to O(N) startup latency and serial per-hop jitter",
+      "regime": "N >= 72 GPU domains for tensors <= 64 MB (certified by Lean Theorem 7 `ring_latency_blowup_beats_nvls_counterexample`)"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: Uncoordinated NVLS Multicast Flood (No Credit Pacing / Rail Striping)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Oversubscribes 18 switch multicast credit slots by 4x (72 concurrent writers), causing 2.05x HoL stall degradation (0.1806 ms vs 0.0792 ms at NVL72 64 MB) and 7.29x p99 tail inflation at NVL72 4 MB (0.1072 ms vs 0.0147 ms)",
+      "regime": "Any NVLS domain with concurrent multicast writers W > C_mc=18 (certified by Lean Theorem 4 `unpaced_flood_creates_strict_credit_excess`)"
+    }
+  ]
+}
