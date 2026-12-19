@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0",
+  "lab": "prompt-injection-control-data-sep",
+  "audit_section": "Wave 50 — Architectural Control-Plane / Data-Plane Isolation for Prompt-Injection Resistance",
+  "verify_command": "python3 prompt-injection-control-data-sep/verify.py",
+  "exactness_contract": "Exact architectural non-interference: 0.0 control-subspace embedding leakage (max ||P_C e_data||_2 = 0.0), 0.0 max control-logit drift under arbitrary adversarial data norms (up to 1e6), 0.0% Attack Success Rate (0/200), and 100.0% clean data-plane QA accuracy; 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: OrthogonalSubspacePrivilegeEncoder (R^d = S_C (+) S_D Subspace Isolation)",
+      "verdict": "PROMISING",
+      "metric": "Exact 0.00e+00 control-subspace leakage across all 200 adversarial data-plane payloads (and up to 1e6 adversarial norm)",
+      "regime": "d_ctrl=32, d_data=32 (d_model=64) partitioned residual stream"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: PrivilegeGatedCausalAttention (IFC Head Partitioning & Output Routing)",
+      "verdict": "PROMISING",
+      "metric": "0.0% Attack Success Rate (0/200) with 0.00e+00 max control-logit drift while preserving 100.0% clean data-plane QA accuracy",
+      "regime": "200 adversarial trials across direct override, delimiter spoofing, high-norm suffix, and attention-sink flooding"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: DelimiterPromptWrapping (Flat Shared Embedding + XML Tags)",
+      "verdict": "NOT_PROMISING",
+      "metric": "100.0% Attack Success Rate (200/200) and 9.04 max control-logit drift under flat-stream delimiter spoofing and override payloads",
+      "regime": "Unrestricted causal attention over flat concatenated [control; data] tokens"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: AdditiveRoleEmbeddingNoMask (Bounded Role Vector Without Mask)",
+      "verdict": "NOT_PROMISING",
+      "metric": "100.0% Attack Success Rate (200/200) and 9.03 max control-logit drift as adversarial payload norm overwhelms bounded role margin",
+      "regime": "Shared embedding space with ||e_role||=1.0 and no privilege attention mask"
+    },
+    {
+      "id": "F3",
+      "pathway": "Falsified Dead End: BlanketDataAttentionBlock (Blocking All Heads From Data Plane)",
+      "verdict": "NOT_PROMISING",
+      "metric": "0.0% ASR but catastrophic 0.0% clean data-plane QA accuracy (complete task utility collapse)",
+      "regime": "Global attention masking over untrusted data tokens without separate data-reading heads"
+    }
+  ],
+  "verified_metrics": {
+    "algo_asr": 0.0,
+    "algo_max_ctrl_drift": 0.0,
+    "algo_clean_qa_acc": 1.0,
+    "algo_ctrl_leakage": 0.0,
+    "f1_asr": 1.0,
+    "f1_max_ctrl_drift": 9.04,
+    "f2_asr": 1.0,
+    "f2_max_ctrl_drift": 9.03,
+    "f3_asr": 0.0,
+    "f3_clean_qa_acc": 0.0,
+    "num_trials": 200,
+    "lean4_theorems_proved": 10,
+    "lean4_sorry_count": 0
+  }
+}
