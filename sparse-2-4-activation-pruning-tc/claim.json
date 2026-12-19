@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "sparse-2-4-activation-pruning-tc",
+  "audit_section": "Wave 52 — Dynamic 2:4 Semi-Structured Activation + Weight Dual-Sparsity on Sparse TC",
+  "verify_command": "python3 sparse-2-4-activation-pruning-tc/verify.py",
+  "exactness_contract": "Exact FP64 parity (<1e-13) between compressed 2:4 mma.sp GEMM and masked dense GEMM with 0 structural 2:4 violations; >3x outlier error reduction vs naive 2:4 under ±12σ 3-in-4 collisions; 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `Online-24-DualSparse-TC`",
+      "verdict": "PROMISING",
+      "metric": "Exact 9/16 BF16 operand footprint, 0 structural violations, <1e-13 mma.sp parity, and >=1.75x speedup over dense GEMM on B200 Sparse TC.",
+      "regime": "Blackwell B200 / Hopper H100 Sparse Tensor Cores (BF16/FP8 FFN & QKV GEMMs)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `Salience-Protected-24-Steer`",
+      "verdict": "PROMISING",
+      "metric": "Cuts ±12σ outlier-collision relative error by >3x vs naive 2:4 while sustaining >=1.70x speedup over D1 and >=10x over D2.",
+      "regime": "Heavy-tailed LLM activations with ±12σ massive-activation outlier channels"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+      "regime": "Exact natural arithmetic over 9/16 footprint, 2x MAC reduction, and pigeonhole outlier collision"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Dense-GEMM-NoSparsity`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Leaves 2.0x Sparse Tensor Core throughput unused and incurs 1.78x more operand bytes than 2:4 compression.",
+      "regime": "Compute-bound LLM MLP/QKV layers on Hopper/Blackwell"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Unstructured-50pct-Random-Mask`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Incurs 1.5x LARGER memory than dense BF16 due to INT32 CSR indices and cannot execute on mma.sp (>=10x slower).",
+      "regime": "Unstructured magnitude pruning on GPU Tensor Cores"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Naive-24-NoOutlierGuard-NoRescale`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suffers >20% relative output error under ±12σ 3-in-4 outlier collisions (proved unavoidable by pigeonhole Theorem 5).",
+      "regime": "Blind 2:4 activation pruning on heavy-tailed LLM hidden states"
+    }
+  ]
+}
