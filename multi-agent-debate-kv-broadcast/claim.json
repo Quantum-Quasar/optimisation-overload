@@ -1,0 +1,67 @@
+{
+  "schema_version": "1.0",
+  "lab": "multi-agent-debate-kv-broadcast",
+  "audit_section": "Wave 34 — Multi-Agent Debate Multicast KV-Cache & Consensus Early-Stopping",
+  "verify_command": "python3 multi-agent-debate-kv-broadcast/verify.py",
+  "exactness_contract": "Exact FP64 attention parity (max_abs_err = 4.44e-16 < 1e-13) between SharedPrefixMulticastKV online LSE merge and concatenated-KV dense reference; 100.0% consensus parity vs 64-eval full ensemble at delta=0.01; 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: SharedPrefixMulticastKV (Zero-Copy Multicast KV + Online LSE Merge + Compressed Summary Broadcast)",
+      "verdict": "PROMISING",
+      "metric": "34.39x total token reduction (471,040 -> 13,696) and 26.17x peak KV HBM reduction (24.13 GB -> 0.92 GB) vs F1 with exact FP64 attention parity (max_abs_err = 4.44e-16)",
+      "regime": "A=16 agents, R=4 rounds, P=4096 prompt tokens, S=64 persona tokens, G=128 gen tokens/round, 32-layer GQA-8 BF16"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: SPRTConsensusEarlyStop (Hoeffding-Calibrated Margin Early-Stopping + Multicast KV)",
+      "verdict": "PROMISING",
+      "metric": "47.41x total token reduction (471,040 -> 9,935), 27.09x KV HBM reduction, and 2.26x fewer agent evaluations (64 -> 28.31) while maintaining 100.0% parity (99.95% accuracy) with full ensemble",
+      "regime": "2,000 mixed easy/hard debate queries (70% easy p=0.92, 30% hard p=0.62), delta=0.01"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: NaiveIndependentDebate (Per-Agent Independent Prefill & KV Duplication)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Consumes 471,040 tokens and 24.13 GB peak KV HBM for a single 16-agent 4-round query (34.39x–47.41x token waste)",
+      "regime": "Any multi-agent debate with A >= 8, R >= 3, P >= 2048"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: UncalibratedFixedMajorityEarlyStop (Raw Majority at k=3)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suffers 11.60% accuracy drop (88.35% vs 99.95% full ensemble, 88.40% parity) due to uncalibrated premature stopping on noisy hard queries",
+      "regime": "Mixed difficulty ensembles whenever hard-query single-agent accuracy p <= 0.65"
+    },
+    {
+      "id": "F3",
+      "pathway": "Falsified Dead End: NaiveTranscriptConcatBroadcast (Verbatim O(R^2 A G) Transcript Broadcast)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Incurs 111,616 total tokens (8.15x higher than Algo 1) and 1.63 GB KV HBM due to quadratic O(R^2 A G) verbatim transcript accumulation across rounds",
+      "regime": "Multi-round debates with R >= 4, A >= 8, G >= 128"
+    }
+  ],
+  "verified_metrics": {
+    "attn_max_abs_err": 4.440892098500626e-16,
+    "f1_total_tokens": 471040.0,
+    "f1_peak_kv_gb": 24.125,
+    "f3_total_tokens": 111616.0,
+    "f3_peak_kv_gb": 1.625,
+    "algo1_total_tokens": 13696.0,
+    "algo1_peak_kv_gb": 0.921875,
+    "algo2_total_tokens": 9935.0,
+    "algo2_peak_kv_gb": 0.890625,
+    "algo1_vs_f1_token_reduction_x": 34.39252336448598,
+    "algo1_vs_f1_kv_reduction_x": 26.16949152542373,
+    "algo2_vs_f1_token_reduction_x": 47.4121791645697,
+    "algo2_vs_f1_kv_reduction_x": 27.087719298245613,
+    "full_accuracy": 0.9995,
+    "algo2_accuracy": 0.9995,
+    "f2_accuracy": 0.8835,
+    "algo2_vs_full_parity": 1.0,
+    "f2_error_inflation": 0.116,
+    "algo2_eval_reduction_x": 2.260365896729533,
+    "lean4_theorems_proved": 10,
+    "lean4_sorry_count": 0
+  }
+}
