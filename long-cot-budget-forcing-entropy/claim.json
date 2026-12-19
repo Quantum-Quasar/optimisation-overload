@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "long-cot-budget-forcing-entropy",
+  "audit_section": "Wave 68 — Entropy-Guided Test-Time Budget Forcing (>=40% Reasoning Token Cut)",
+  "verify_command": "python3 long-cot-budget-forcing-entropy/verify.py",
+  "exactness_contract": "Exact FP64 Shannon entropy parity (<1e-13 max abs error vs log-softmax identity); 0 overthinking flips; >=40% reasoning token reduction across all 3 tiers; 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `Entropy-Window-Adaptive-Stop`",
+      "verdict": "PROMISING",
+      "metric": "Cuts reasoning tokens by >=40% across GSM8K, MATH-500, and AIME-25 while eliminating 100% of overthinking flips and preserving/beating D1 accuracy with <1e-13 FP64 entropy parity.",
+      "regime": "Long-CoT reasoning traces with post-convergence low-entropy verification loops"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `BudgetForce-Entropy-WaitGate`",
+      "verdict": "PROMISING",
+      "metric": "Bidirectional entropy gating cuts reasoning tokens by >=40% vs D1 while boosting accuracy by >+5pp over D1, >+25pp over D2, and >+4pp over D3 with 0 overthinking flips.",
+      "regime": "Mixed-difficulty CoT workloads with both premature-EOS hard problems and overthinking loops"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving >=40% token cut criterion, >55% concrete GSM8K/MATH-500 cuts, static-cap truncation failure, and Wait-gate convergence.",
+      "regime": "Exact natural arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Unconstrained-Long-CoT`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Wastes >45% of reasoning tokens in low-entropy post-convergence loops and loses >5pp accuracy to Alg 2 due to premature EOS + self-doubt flips.",
+      "regime": "Uncontrolled natural-EOS long-CoT generation"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Hard-Static-Token-Cap`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Loses >25pp accuracy vs Alg 2 by blindly truncating hard reasoning chains before convergence.",
+      "regime": "Fixed static token cap without entropy awareness"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Always-Wait-BudgetForcing`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Inflates reasoning tokens by >1.35x over D1 (>2.4x over Alg 2) while losing >4pp accuracy to Alg 2 from amplified overthinking flips.",
+      "regime": "Unconditional Wait-injection budget forcing regardless of token entropy"
+    }
+  ]
+}
