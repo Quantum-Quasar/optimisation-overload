@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "lab": "immersion-two-phase-cooling-opt",
+  "audit_section": "Wave 38 — Two-Phase Immersion Cooling CHF Placement & Pump-Power Pareto Optimization",
+  "verify_command": "python3 immersion-two-phase-cooling-opt/verify.py",
+  "exactness_contract": "Exact deterministic FP64 physics evaluation over 16-GPU 4x4 two-phase immersion tank (0 CHF safety violations, 440-point strictly monotonic Pareto frontier); 10 theorems machine-checked in pure Lean 4.36.0 core (`immersion-two-phase-cooling-opt/proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: VaporPlume-CHFAware-Placer (Snake-Draft Column Balancing + Inlet-Heavy Descending Chimney Ordering)",
+      "verdict": "PROMISING",
+      "metric": "Cuts peak local CHF utilization from 0.9895 (4 safety-margin violations in F1) to 0.7418 (0 violations, 0 dryout slots) at nominal flow/subcooling while maintaining 1.0000x synchronous training throughput",
+      "regime": "16-GPU 4x4 two-phase dielectric immersion tank, 40 cm^2 microporous boiler IHS, 350W-1180W heterogeneous workloads, 20% CHF safety margin"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: SubcoolFlow-Pareto-Optimizer (Joint Flow-Ratio & Condenser-Subcooling Pareto Optimization)",
+      "verdict": "PROMISING",
+      "metric": "Finds optimal operating point (flow_ratio=0.5813, subcool=5.4531C) cutting total cooling power by 82.77% (9907.40W -> 1706.89W) and pump power by 29.70x (6998.40W -> 235.65W) vs F2 overpumping, improving pPUE from 1.7894 to 1.1360 with 0 CHF violations",
+      "regime": "Cubic pump affinity law (P_pump proportional to flow^3), linear subcooling chiller penalty, 440-point non-dominated Pareto frontier"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: Uniform-CHF-Blind-BinPack (Thermal-Blind Top-Heavy Placement)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Triggers 4 CHF safety-margin violations and pushes peak local CHF utilization to 0.9895 (imminent film-boiling burnout) at nominal flow despite tank average heat flux being well below nominal CHF",
+      "regime": "Vertical vapor-chimney tanks with upstream vapor-plume degradation >= 0.14/kW"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: Fixed-MaxFlow-Overpump (Static Maximum Pump & Subcooling)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Burns 6998.40W pump power and 9907.40W total cooling power (pPUE=1.7894), wasting 82.77% cooling overhead vs Algo 2 due to cubic f^3 pump scaling",
+      "regime": "Any variable-load immersion tank operating below worst-case max TDP"
+    },
+    {
+      "id": "F3",
+      "pathway": "Falsified Dead End: Reactive-TDP-ThrottleOnly (Hotspot Power-Cap Throttling on Blind Placement)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Caps upper-chimney heavy GPUs to satisfy 0.80 CHF limit, degrading synchronous AllReduce training throughput to 0.8085x (19.15% straggler slowdown)",
+      "regime": "Synchronous multi-GPU training collectives bound by slowest straggler rank"
+    }
+  ],
+  "verified_metrics": {
+    "algo1_max_chf_ratio": 0.7418,
+    "algo1_ppue": 1.2194,
+    "algo2_max_chf_ratio": 0.8,
+    "algo2_flow_ratio": 0.5813,
+    "algo2_subcool_c": 5.4531,
+    "algo2_total_cooling_w": 1706.89,
+    "algo2_pump_w": 235.65,
+    "algo2_ppue": 1.136,
+    "f1_max_chf_ratio": 0.9895,
+    "f1_margin_violations": 4,
+    "f2_total_cooling_w": 9907.4,
+    "f2_pump_w": 6998.4,
+    "f2_ppue": 1.7894,
+    "f3_throughput_ratio": 0.8085,
+    "cooling_savings_vs_f2_pct": 82.77,
+    "pump_reduction_vs_f2_x": 29.7,
+    "pareto_points": 440,
+    "lean4_theorems_proved": 10,
+    "lean4_sorry_count": 0
+  }
+}
