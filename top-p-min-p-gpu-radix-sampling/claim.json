@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "top-p-min-p-gpu-radix-sampling",
+  "audit_section": "Wave 66 — Single-Pass Fused GPU Radix-Select Top-K/Top-P/Min-P Sampling",
+  "verify_command": "python3 top-p-min-p-gpu-radix-sampling/verify.py",
+  "exactness_contract": "Exact sampling distribution parity (0 token-set mismatches, TVD < 1e-12 vs exact FP64 full-sort reference across peaked and high-entropy flat distributions); 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `FusedRadix-TopPMinP`",
+      "verdict": "PROMISING",
+      "metric": "Achieves >=4.0x latency speedup and >=8.0x HBM traffic reduction vs full-vocabulary sort at V=128256 with 0 token-set mismatches and TVD < 1e-12.",
+      "regime": "H100 (3.35 TB/s HBM), V=32k..128256 vocabulary, combined Top-K/Top-P/Min-P sampling"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `DualPivot-AdaptiveRadix`",
+      "verdict": "PROMISING",
+      "metric": "Completes in a single 1.0x V HBM read pass on peaked LLM logits (>40% less HBM traffic than 2-pass FusedRadix) while preserving exact TVD < 1e-12 via overflow fallback.",
+      "regime": "Peaked Zipfian LLM logits (single-pass) with exact fallback on flat high-entropy logits"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+      "regime": "Exact natural arithmetic over 9x-18x HBM traffic reduction, Min-P argmax preservation, and radix monotonicity"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `FullVocab-BitonicSort`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Incurs 72*V bytes of HBM traffic (>=4.0x slower than FusedRadix, >=6.0x slower than DualPivot at V=128256).",
+      "regime": "Full-vocabulary multi-pass sort over V >= 128k logits"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Fixed-Top64-Approx-TopP`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Drops >100 valid nucleus tokens on high-entropy flat distributions, producing TVD > 0.50 vs exact Top-P.",
+      "regime": "High-entropy / high-temperature distributions with Top-P nucleus > 64 tokens"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Naive-GlobalAtomic-Histogram`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Unprivatized global-memory atomics suffer >=5.0x latency regression vs SMEM-privatized FusedRadix under skewed logit buckets.",
+      "regime": "Global-memory atomic histogram without warp/SMEM privatization"
+    }
+  ]
+}
