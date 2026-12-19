@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "gpu-cluster-gang-sched-backfill",
+  "audit_section": "Wave 70 — Topology-Aware Gang Scheduling with Conservative Easy-Backfilling (8-4096 GPUs)",
+  "verify_command": "python3 gpu-cluster-gang-sched-backfill/verify.py",
+  "exactness_contract": "Exact GPU conservation (0 invariant violations across all discrete events), exact 1.000x zero-fragmentation topology placement for both novel algorithms, and 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `TopoAware-Conservative-EasyBackfill`",
+      "verdict": "PROMISING",
+      "metric": "Cuts mean queue wait time by >=40% below Strict-FIFO (D1) with 1.000x zero spine fragmentation and zero HoL starvation.",
+      "regime": "4096-GPU cluster (16 pods x 256 GPUs) running heterogeneous 8-4096 GPU training traces"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `SlackAware-PodPack-Backfill`",
+      "verdict": "PROMISING",
+      "metric": "Cuts mean queue wait by >=45% below Strict-FIFO (D1) and strictly beats Alg1 via best-fit pod packing while preventing large-job starvation (>=1.4x lower max large-job wait than SJF D3).",
+      "regime": "Mixed pretraining, RLVR, and multi-tenant fine-tuning gang workloads"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving HoL reservation non-delay, disjoint-pod safety, and exact GPU conservation.",
+      "regime": "Exact natural arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Strict-FIFO-Gang`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Head-of-line blocking inflates mean queue wait time by >=1.8x vs SlackAware-PodPack-Backfill.",
+      "regime": "Strict FIFO gang scheduling without backfilling"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `TopologyBlind-Greedy-Backfill`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Fragments gang jobs across extra spine hops, incurring >=1.14x average collective runtime slowdown.",
+      "regime": "Pod-unaware greedy GPU packing"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `NonConservative-SJF-Starvation`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Starves 1024-4096 GPU gang jobs, inflating maximum large-job wait by >=1.4x over conservative backfill.",
+      "regime": "Greedy SJF without HoL shadow reservation"
+    }
+  ]
+}
