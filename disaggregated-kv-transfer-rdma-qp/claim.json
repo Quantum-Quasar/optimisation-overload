@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "disaggregated-kv-transfer-rdma-qp",
+  "audit_section": "Wave 66 — Multi-QP RDMA Write-with-Imm Layer-Pipelined KV Transfer",
+  "verify_command": "python3 disaggregated-kv-transfer-rdma-qp/verify.py",
+  "exactness_contract": "Bit-exact KV tensor transfer integrity (0 corrupted bytes, 0 layer ordering violations via 32-bit Write-with-Imm sequence tags); 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `LayerPipe-MultiQP-WriteImm`",
+      "verdict": "PROMISING",
+      "metric": "Hides >=95% of KV transfer time behind prefill compute on 80-layer 70B 8k prompts and cuts exposed TTFT transfer stall by >=50x vs EndOfPrefill-BulkSync (0 corruption, 0 ordering violations).",
+      "regime": "NDR 400 Gbps (50 GB/s) RoCEv2/InfiniBand disaggregated Prefill->Decode, 80-layer 70B GQA"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `AdaptiveStrip-CongestionQP`",
+      "verdict": "PROMISING",
+      "metric": "Cuts exposed stall by >30% vs static multi-QP under ECN fabric congestion and >10x vs static 64-QP striping on short 256-token prompts.",
+      "regime": "Mixed short (256-tok) and long (8k-tok) prompts under clean and ECN-congested fabrics"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+      "regime": "Exact natural arithmetic over pipelined makespan, 80x stall reduction, and 32-bit Write-with-Imm tag bijection"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `EndOfPrefill-BulkSync`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Exposes 100% of KV transfer time on TTFT critical path (>=50x higher exposed stall than LayerPipe-MultiQP-WriteImm).",
+      "regime": "Blocking post-prefill bulk RDMA Write"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `SingleQP-ECMP-Polarized`",
+      "verdict": "NOT_PROMISING",
+      "metric": "ECMP hash polarization caps effective bandwidth at 35% of NIC line rate, inflating exposed transfer stall >2.0x over 8-QP pipelining.",
+      "regime": "Single RC Queue Pair over multi-path ECMP RoCEv2/IB fabric"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Unbounded-64QP-SmallChunk`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Fragments short 256-token prompt layers into sub-4 KiB writes dominated by PCIe doorbell latency (>10x higher stall than AdaptiveStrip-CongestionQP).",
+      "regime": "Static 64-QP striping on short prompts (<1k tokens)"
+    }
+  ]
+}
