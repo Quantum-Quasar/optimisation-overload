@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0",
+  "lab": "analog-photonic-mzi-noise-calib",
+  "audit_section": "Wave 27 — Photonic MZI Thermal-Drift Calibration & Mixed-Signal ADC/DAC Bit-Budget Co-Design for Sub-pJ/MAC Inference",
+  "verify_command": "python3 analog-photonic-mzi-noise-calib/verify.py",
+  "exactness_contract": "Exact FP64 unitary parity (max_abs_err = 4.996e-16 < 1e-12) on Clements N=8 (28 MZIs) decomposition and reconstruction; deterministic Gauss-Newton ThermoTrack-MZI closed-loop calibration under 3 K and 5 K silicon thermo-optic drift + 8% thermal crosstalk; exact discrete Pareto co-optimization of mixed-signal ADC/DAC bit budgets; 10 theorems machine-checked in pure Lean 4.36.0 core (analog-photonic-mzi-noise-calib/proofs.lean, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: ThermoTrack-MZI (Closed-Loop Orthogonal-Probe Damped Gauss-Newton Thermal Drift & Crosstalk Calibration)",
+      "verdict": "PROMISING",
+      "metric": "Reduces Clements N=8 (28 MZIs) unitary relative Frobenius error from 65.71% to 0.19% at dT=3 K (+50.72 dB SQNR: 3.65 -> 54.37 dB, 118,015x MSE reduction) and from 101.03% to 0.18% at dT=5 K (+54.93 dB SQNR: -0.09 -> 54.84 dB, 311,387x MSE reduction) at 0.80% pilot duty cycle",
+      "regime": "Silicon-photonic Clements MZI mesh (lambda=1550 nm, dn/dT=1.86e-4 K^-1, 8% nearest-neighbor thermal crosstalk, det_noise=1e-3, dT in [3 K, 5 K])"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: BitBudget-CoOpt (Noise-Floor-Matched Asymmetric ADC/DAC Bit-Budget & Array-Size Co-Optimizer)",
+      "verdict": "PROMISING",
+      "metric": "Finds exact asymmetric optimum (b_dac=8, b_adc=6) achieving 0.0770 pJ/MAC (77.0 fJ/MAC) at N=64 and 0.0485 pJ/MAC (48.5 fJ/MAC) at N=128 at 30.17 dB SQNR (>= 30 dB target), beating 12-bit ADC by 21.45x, 14-bit ADC by 83.79x, digital 4nm FP8 (0.35 pJ/MAC) by 4.55x, and digital FP16 (1.10 pJ/MAC) by 14.29x",
+      "regime": "Mixed-signal photonic/analog MVM array (N in {64, 128}, analog ENOB=7.0, Walden ADC FoM=25 fJ/step, DAC FoM=8 fJ/step, target SQNR >= 30 dB)"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: Open-Loop Uncalibrated Clements MZI Mesh under Thermal Drift (dT = 3-5 K)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Uncalibrated thermo-optic phase drift + 8% crosstalk inflates unitary relative error to 65.71% (3.65 dB SQNR) at dT=3 K and 101.03% (-0.09 dB SQNR) at dT=5 K, completely destroying inference fidelity",
+      "regime": "N=8 (28 MZIs) Clements silicon-photonic mesh without closed-loop thermal tracking at dT >= 3 K"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: Over-Provisioned High-Precision ADC (12-14 bit) on Noisy Photonic Array",
+      "verdict": "NOT_PROMISING",
+      "metric": "Pairing 12-bit or 14-bit Walden-FoM ADCs with a 7-bit ENOB photonic core inflates energy to 1.6520 pJ/MAC (21.45x worse than BitBudget-CoOpt) and 6.4520 pJ/MAC (83.79x worse, >18x worse than digital FP8!) while gaining only +6.23 dB SQNR (0.00 dB between 12-bit and 14-bit)",
+      "regime": "N=64 photonic array, analog ENOB=7.0, ADC resolution b_adc in {12, 14} bits"
+    },
+    {
+      "id": "F3",
+      "pathway": "Falsified Dead End: Naive 4-Bit Uniform Quantization on Small Array (N=8)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Fails both targets: collapses end-to-end SQNR to 16.27 dB (13.73 dB below the 30 dB accuracy target) while N=8 weak peripheral amortization yields 0.0860 pJ/MAC (higher energy than BitBudget-CoOpt 0.0770 pJ/MAC at N=64, 30.17 dB)",
+      "regime": "N=8 array with symmetric 4-bit DAC and 4-bit ADC"
+    }
+  ],
+  "verified_metrics": {
+    "clements_n8_fp64_max_abs_err": 4.996e-16,
+    "clements_n8_mzi_count": 28,
+    "f1_open_rel_err_3k_pct": 65.71,
+    "c1_cal_rel_err_3k_pct": 0.19,
+    "c1_sqnr_gain_3k_db": 50.72,
+    "c1_mse_reduction_3k_x": 118014.9,
+    "c1_pilot_duty_pct": 0.8,
+    "f1_open_rel_err_5k_pct": 101.03,
+    "c1_cal_rel_err_5k_pct": 0.18,
+    "c2_opt_n64_pj_per_mac": 0.077,
+    "c2_opt_n64_sqnr_db": 30.17,
+    "c2_opt_n64_b_dac": 8,
+    "c2_opt_n64_b_adc": 6,
+    "c2_opt_n128_pj_per_mac": 0.0485,
+    "c2_energy_speedup_vs_fp8": 4.55,
+    "c2_energy_speedup_vs_fp16": 14.29,
+    "f2_12bit_pj_per_mac": 1.652,
+    "f2_12bit_penalty_x": 21.45,
+    "f2_14bit_pj_per_mac": 6.452,
+    "f2_14bit_penalty_x": 83.79,
+    "f3_4bit_n8_sqnr_db": 16.27,
+    "f3_4bit_n8_pj_per_mac": 0.086,
+    "lean4_theorems_proved": 10,
+    "lean4_sorry_count": 0
+  }
+}
