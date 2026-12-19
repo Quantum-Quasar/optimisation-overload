@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0",
+  "lab": "titans-neural-longterm-mem-opt",
+  "audit_section": "Wave 45 — Titans Neural Long-Term Memory (LTM) Parallel Chunked & Associative-Scan Kernels",
+  "verify_command": "python3 titans-neural-longterm-mem-opt/verify.py",
+  "exactness_contract": "Exact FP64 parity (<1e-12): Algo 1 achieves 5.55e-17 state/output parity vs sequential chunked mini-batch Titans GD; Algo 2 achieves 1.11e-16 state/output parity vs strictly online token-by-token Titans LTM; 10 theorems machine-checked in pure Lean 4.36.0 core (`titans-neural-longterm-mem-opt/proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: ChunkedMiniBatchTitansGD (BLAS3 GEMM Parallel Chunked GD with Exact Causal Prefix Weights)",
+      "verdict": "PROMISING",
+      "metric": "5.55e-17 FP64 state/output parity, 16.0x HBM state traffic reduction (16,384 B vs 262,144 B), 8.5x arithmetic intensity gain (8.0 vs 0.9412 FLOPs/byte), and 0.037667 post-shift recall MSE",
+      "regime": "T=128, d=16, chunk_size B=16, alpha=0.08, eta=0.55, theta=0.12 with mid-stream regime shift"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: AssociativeScanExactTitansLTM (2x2 Block-Affine Parallel Prefix Scan for Strictly Online LTM)",
+      "verdict": "PROMISING",
+      "metric": "1.11e-16 exact FP64 state/output parity with strictly online token-by-token Titans LTM in log2(128)=7 parallel rounds (18.3x depth reduction vs T=128) and 0.037911 recall MSE",
+      "regime": "T=128, d=16 strictly online per-token Titans LTM recurrence"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: UnboundedNoForgetTitans (alpha=0, eta=0.92)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Inflates final memory Frobenius norm to 10.3427 (12.9x Algo 2's 0.8027) and degrades post-shift recall MSE to 0.1863 (4.9x worse)",
+      "regime": "T=256 stream with regime shift and forgetting gate disabled (breaks_at: alpha = 0 with eta >= 0.9)"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: OversizedStaleChunkGD (B=64, theta=0.35)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Diverges from online Titans LTM with 4.0394 max output error and 1.3390 recall MSE (35.5x worse than Algo 1)",
+      "regime": "T=128, oversized stale chunk B=64 with theta=0.35 (breaks_at: B * theta * ||k||^2 >= 2)"
+    },
+    {
+      "id": "F3",
+      "pathway": "Falsified Dead End: NaiveSequentialHBMStateMat (B=1 unfused HBM spill)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Stalls at 0.9412 FLOPs/byte arithmetic intensity, 262,144 B HBM state traffic (16x Algo 1), and T=128 sequential depth",
+      "regime": "Per-token HBM materialization of (M_t, S_t) without SRAM chunk fusion"
+    }
+  ],
+  "verified_metrics": {
+    "algo1_max_state_err": 5.551115123125783e-17,
+    "algo1_max_output_err": 5.551115123125783e-17,
+    "algo1_recall_mse": 0.037667,
+    "algo1_hbm_reduction_x": 16.0,
+    "algo1_ai_flops_per_byte": 8.0,
+    "algo2_max_state_err": 1.1102230246251565e-16,
+    "algo2_max_output_err": 1.1102230246251565e-16,
+    "algo2_recall_mse": 0.037911,
+    "algo2_parallel_depth": 7,
+    "f1_final_mem_norm": 10.3427,
+    "f1_recall_mse": 0.1863,
+    "f2_max_output_err": 4.0394,
+    "f2_recall_mse": 1.339,
+    "f3_ai_flops_per_byte": 0.9412,
+    "f3_parallel_depth": 128,
+    "lean4_theorems_proved": 10,
+    "lean4_sorry_count": 0
+  }
+}
