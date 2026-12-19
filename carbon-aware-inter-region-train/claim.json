@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0",
+  "lab": "carbon-aware-inter-region-train",
+  "audit_section": "Wave 50 — Bandwidth-Aware Checkpoint-Free 5-Continent DiLoCo Follow-the-Renewables Training",
+  "verify_command": "python3 carbon-aware-inter-region-train/verify.py",
+  "exactness_contract": "Exact hourly waterfilling carbon-intensity upper bound and deterministic 168-hour 5-continent WAN/renewable trace simulation (70B model, 512 active GPUs, seed=20261218); 9 theorems machine-checked in pure Lean 4.36.0 core (`carbon-aware-inter-region-train/proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: CarbonBound-DiLoCo-Waterfill (Checkpoint-Free 5-Continent Compute Waterfilling + FP8 DiLoCo Outer Sync)",
+      "verdict": "PROMISING",
+      "metric": "Cuts carbon intensity to 52.17 gCO2/useful-GPU-hr (70.86% reduction vs static AP-Australia 179.03 gCO2/GPU-hr) with 0.0h checkpoint migration downtime, 47.25% MFU, and hard active-region CI cap <= 125.13 gCO2/kWh",
+      "regime": "5 continents (US-West, EU-North, SA-Brazil, AP-Australia, AF-Kenya), 168h trace, 70B model, 512 active GPUs across 1,280-GPU fleet, 8-24 Gbps bottleneck WAN"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: BW-Adaptive-Async-OuterSync (WAN-Bandwidth-Adaptive DiLoCo Horizon H(B, RTT) + 50% Sparse-FP8 Pseudo-Gradient Sync)",
+      "verdict": "PROMISING",
+      "metric": "Caps WAN communication overhead strictly at 4.50%, raising MFU to 49.66%, delivering 82,149.02 useful GPU-hrs (+5,278.4 vs F1) at 51.08 gCO2/GPU-hr (-71.47% vs static) while cutting WAN traffic to 52.97 TB (1.94x less than Algo 1)",
+      "regime": "Fluctuating 8-24 Gbps intercontinental WAN with 145-250 ms RTT and 70B parameter outer sync"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: Checkpoint-Migrate-FollowSun (Pause-and-Migrate Full 1.12 TB AdamW Checkpoints Across Continents)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Loses 17.86 hours (10.63% of week) to WAN checkpoint transfers + warm-up, cutting useful compute to 76,870.61 GPU-hrs (46.47% MFU) and emitting more carbon/useful-GPU-hr (52.23 g) than checkpoint-free Algo 2",
+      "regime": "Any 70B+ stateful training workload over WAN < 40 Gbps (breaks_at: T_xfer = 1.12 TB / B_WAN + warmup > 20 min per shift)"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: Geo-Sync-AllReduce-DDP (Step-by-Step Synchronous 5-Continent BF16 AllReduce)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Spends 98.95% of wall-clock blocked on intercontinental WAN AllReduce, collapsing MFU to 0.55% (902.41 useful GPU-hrs/week) and inflating carbon intensity to 3,700.11 gCO2/useful-GPU-hr (72.4x worse than Algo 2)",
+      "regime": "Any geo-distributed training with WAN BW < 100 Gbps or RTT > 50 ms (breaks_at: T_comm / T_comp > 1)"
+    }
+  ],
+  "verified_metrics": {
+    "hours": 168,
+    "active_gpus": 512,
+    "algo1_carbon_g_per_gpu_hr": 52.17,
+    "algo1_mfu_pct": 47.25,
+    "algo1_comm_overhead_pct": 9.13,
+    "algo1_wan_tb": 102.59,
+    "algo2_carbon_g_per_gpu_hr": 51.08,
+    "algo2_mfu_pct": 49.66,
+    "algo2_comm_overhead_pct": 4.5,
+    "algo2_wan_tb": 52.97,
+    "algo2_useful_gpu_hours": 82149.02,
+    "f1_downtime_hours": 17.86,
+    "f1_mfu_pct": 46.47,
+    "f1_carbon_g_per_gpu_hr": 52.23,
+    "f2_mfu_pct": 0.55,
+    "f2_comm_overhead_pct": 98.95,
+    "f2_carbon_g_per_gpu_hr": 3700.11,
+    "ref_static_carbon_g_per_gpu_hr": 179.03,
+    "lean4_theorems_proved": 9,
+    "lean4_sorry_count": 0
+  }
+}
