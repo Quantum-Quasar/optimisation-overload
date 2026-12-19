@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.0",
+  "lab": "zkml-snark-quantized-inference",
+  "audit_section": "Wave 34 — ZKML SNARK Quantized Fixed-Point Inference Proving (Halo2/Lasso)",
+  "verify_command": "python3 zkml-snark-quantized-inference/verify.py",
+  "exactness_contract": "Exact prime-field F_{2^61-1} SNARK witness verification with 0 constraint violations across all linear MAC, rescaling remainder, limb decomposition, and ReLU constraints; 0.11% (1.10e-3) FP64 relative L2 inference error at Pareto-optimal (b=16, c=2); 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: LassoChunkedLookupProver (c-Limb Subtable Decomposition over F_{2^61-1})",
+      "verdict": "PROMISING",
+      "metric": "0 prime-field constraint violations and exact 128.0x lookup table reduction (512 vs 65,536 rows) at b=16, c=2, achieving 9.20x lower prover cost than F1 bit-decomposition R1CS and 4.40x lower prover cost than F2 monolithic Halo2",
+      "regime": "2-layer fixed-point ReLU MLP (B=8, d_in=64, d_hid=128, d_out=16), b=16, c=2 limbs (w=8 bits)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: ParetoBitWidthAllocator (Exact Bit-Width vs Prover-Time Pareto Frontier Optimizer)",
+      "verdict": "PROMISING",
+      "metric": "Identifies exact 3-point Pareto frontier over (prover_cost, rel_l2_err) and selects (b=16, c=2) meeting <=1% error (0.11% actual, domain=16,384, prover_cost=327,680) at 9.20x speedup vs F1 and 4.40x vs F2",
+      "regime": "Sweep over b in {4,6,8,10,12,16} and c in {1,2,4} with target rel_l2_err <= 0.01"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: NaiveBitDecompR1CS (Explicit b-Bit Boolean Decomposition + Degree-7 Poly)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Inflates circuit domain to 131,072 rows (87,040 nonlinear rows) and prover cost to 3,014,656 (9.20x slower than Lasso b=16, c=2)",
+      "regime": "16-bit fixed-point neural inference in R1CS without lookup arguments"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: MonolithicHalo2Lookup16Bit (Unchunked 2^16 Lookup Table)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Monolithic 65,536-row table dominates circuit domain (65,536 vs 16,384), wasting 128.0x table rows and incurring 4.40x higher prover cost (1,441,792 vs 327,680)",
+      "regime": "Fixed-point inference with b >= 16 whenever 2^b > circuit witness rows"
+    },
+    {
+      "id": "F3",
+      "pathway": "Falsified Dead End: UnscaledInt4NoRescale (Aggressive 4-Bit Quantization)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Catastrophic 106.76% relative L2 inference error (1.0676 vs 0.0011 for Lasso b=16), destroying model utility",
+      "regime": "Fixed-point 2-layer MLP quantized to b=4 bits without adequate fractional precision"
+    }
+  ],
+  "verified_metrics": {
+    "best_bit_width": 16,
+    "best_limbs": 2,
+    "best_rel_l2_err": 0.0010968212441768183,
+    "best_table_rows": 512.0,
+    "best_domain_size": 16384.0,
+    "best_prover_cost": 327680.0,
+    "f1_domain_size": 131072.0,
+    "f1_prover_cost": 3014656.0,
+    "f2_table_rows": 65536.0,
+    "f2_domain_size": 65536.0,
+    "f2_prover_cost": 1441792.0,
+    "f3_int4_rel_l2_err": 1.0675748427714167,
+    "lasso16_vs_f2_table_reduction_x": 128.0,
+    "lasso16_vs_f2_prover_speedup_x": 4.4,
+    "lasso16_vs_f1_prover_speedup_x": 9.2,
+    "constraint_violations": 0,
+    "lean4_theorems_proved": 10,
+    "lean4_sorry_count": 0
+  }
+}
