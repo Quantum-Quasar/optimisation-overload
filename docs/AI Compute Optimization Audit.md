@@ -2,11 +2,11 @@
 
 ---
 
-## Waves 51–55 Execution Update (25 Additional Optimization Labs Verified — 268 Total Labs, 2,436 Lean 4 Theorems)
+## Waves 56–60 Execution Update (21 Additional Optimization Labs Verified — 289 Total Labs)
 
-Twenty-five newly verified optimization labs (`238` Lean 4.36.0 theorems, `140/140` pytest, `25/25` `verify.py` PASS, `0` ELF binaries) bring the repository to **`268` total labs** (`230` pure Lean 4.36.0 modules, **`2,436` verified theorems**, `0 sorry`, `0` custom axioms):
-- **Wave 51 (Low-Precision Arithmetic):** `posit-quire-exact-accum-gemm/`, `block-floating-point-bfp-mx6/`, `stochastic-computing-bitstream-nn/`, `integer-only-i-bert-softmax-lut/`, `asymmetric-int2-palette-dequant/`.
-- **Wave 52 (Fused Kernels & Sparsity):** `fused-cross-entropy-chunked-vocab/`, `fused-rope-qkv-rmsnorm-megakernel/`, `block-diagonal-monarch-matrix-gemm/`, `sparse-2-4-activation-pruning-tc/`, `zero-copy-pinned-uva-kv-streaming/`.
-- **Wave 53 (Distributed Parallelism):** `context-parallel-ring-double-buf/`, `tensor-parallel-async-gemm-rs/`, `hierarchical-fsdp-hybrid-shard-opt/`, `straggler-mitigation-backup-workers/`, `nvlink-c2c-grace-blackwell-offload/`.
-- **Wave 54 (Inference & Decoding):** `prefill-decode-autoscaler-queue/`, `kv-cache-compression-svd-lowrank/`, `multi-draft-parallel-verify-batch/`, `structured-json-schema-jump-decode/`, `long-prefill-chunk-size-tuner/`.
-- **Wave 55 (Post-Training, Agents & DC):** `lora-plus-asymmetric-lr-scaling/`, `reward-model-ensemble-disagree-al/`, `agent-tool-cache-semantic-memo/`, `gpu-power-capping-dvfs-energy-opt/`, `multi-tenant-mig-slice-binpack/`.
+Twenty-one newly verified optimization labs (`200` Lean 4.36.0 theorems, `124/124` pytest, `21/21` `verify.py` PASS, `0` ELF binaries) bring the repository to **`289` total labs** across **60 waves**:
+- **Wave 56 (L2 Pinning — 1 lab; 4 remaining queued):** `l2-cache-persistence-kv-pinning/`.
+- **Wave 57 (Attention & Embeddings — 5 labs):** `sliding-window-sink-ring-buffer/`, `cross-attention-encoder-kv-reuse/`, `grouped-query-attn-gqa-mqa-ratio/`, `differential-transformer-fused-attn/`, `embedding-table-int4-hash-coalesce/`.
+- **Wave 58 (Training Stability & Optimizers — 5 labs):** `adafactor-came-sublinear-opt-mem/`, `gradient-accumulation-microbatch-fp8/`, `warmup-stable-decay-wsd-schedule/`, `z-loss-logit-drift-stabilizer/`, `batch-size-critical-noise-scale/`.
+- **Wave 59 (Serving Fleet & Routing — 5 labs):** `cascade-router-small-large-llm/`, `multi-region-anycast-llm-geo-route/`, `batch-inference-offline-binpack/`, `lora-hot-swap-zero-stall-pipeline/`, `speculative-kv-tree-pruning-budget/`.
+- **Wave 60 (Determinism, Compilers, RAG & Diffusion RL — 5 labs):** `deterministic-floating-point-replay/`, `mlir-tosa-linalg-fusion-costmodel/`, `cuda-kernel-occupancy-autotune-bo/`, `graph-rag-vector-ann-hnsw-gpu/`, `diffusion-rl-grpo-reward-align/`.
