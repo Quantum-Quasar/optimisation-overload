@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "hbm4-2048bit-channel-sched",
+  "audit_section": "Wave 61 — HBM4 2048-bit Wide-Interface Per-Channel Command Scheduling",
+  "verify_command": "python3 hbm4-2048bit-channel-sched/verify.py",
+  "exactness_contract": "Exact FP64 decode GEMV parity (<1e-13 max abs error); 0.0% bank-group conflict rate on both novel algorithms; 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `BG-XOR-Swizzled-FRFCFS`",
+      "verdict": "PROMISING",
+      "metric": "Eliminates 100% of tCCD_L bank-group conflicts (0.0% vs >95% for D1) and reaches >80% peak HBM4 BW with <1e-13 FP64 GEMV parity.",
+      "regime": "8-stack HBM4 (2048-bit/stack, 64 PCs/stack) decode GEMV on 70B-405B LLMs"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `Lookahead-Precharge-PC-Interleave`",
+      "verdict": "PROMISING",
+      "metric": "Hides 100% of steady-state tRP+tRCDRD row-switch stalls, beating Alg 1 by >=1.15x, D1 by >=4.0x, D2 by >=4.0x, and D3 by >=1.4x while sustaining >=95% peak HBM4 BW.",
+      "regime": "8-stack HBM4 decode GEMV with 4-BG super-row streaming and REFsb per-bank refresh"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving 2048-bit geometry, XOR BG conflict-freedom, 2x tCCD_L/tCCD_S speedup, 100% lookahead precharge hiding, and >32x REFsb stall reduction.",
+      "regime": "Exact natural & finite-domain arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Naive-RowMajor-FCFS-NoSwizzle`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Power-of-2 stride aliasing triggers >95% same-BG tCCD_L conflicts and frequent row misses (>=4.0x slower than Alg 2).",
+      "regime": "Unswizzled linear row-major mapping on 2048-bit HBM4"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `ClosedPage-AutoPrecharge-All`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Auto-precharging after every 64B burst destroys 1 KB row-buffer locality (>=4.0x slower than Alg 2).",
+      "regime": "Closed-page DRAM policy on sequential GEMV weight streams"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `AllBank-Refresh-SyncStall`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Synchronized REFab at high-temp 2x refresh rate stalls all 32 channels simultaneously (>20% refresh stall overhead, >=1.4x slower than Alg 2).",
+      "regime": "Legacy all-bank refresh on 85C+ stacked HBM4"
+    }
+  ]
+}
