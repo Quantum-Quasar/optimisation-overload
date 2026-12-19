@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.0",
+  "lab": "checkpoint-delta-compress-async",
+  "audit_section": "Wave 38 — Bitwise XOR + Exponent-Plane Delta-Compressed Asynchronous GPU-to-NVMe Checkpointing",
+  "verify_command": "python3 checkpoint-delta-compress-async/verify.py",
+  "exactness_contract": "Exact bit-for-bit lossless IEEE-754 reconstruction (0 bit mismatches across 131,072 BF16 and 131,072 FP32 parameters, seed=20261218, including NaN/Inf/subnormals); 10 theorems machine-checked in pure Lean 4.36.0 core (`checkpoint-delta-compress-async/proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: XorExpPlane-Lossless-Delta (Bitwise XOR + Sign/Exponent Byte-Plane Transpose + Entropy Coding)",
+      "verdict": "PROMISING",
+      "metric": "Achieves 10.789x exact lossless compression on BF16 training weight deltas (99.93% zero Sign+Exponent plane, 0 bit mismatches) and 2.033x on FP32 master weights, beating raw zlib F1 by 8.58x (BF16) and 1.89x (FP32)",
+      "regime": "131,072-parameter AdamW checkpoint pair (lr_rel_std=1.5e-3, 25% stationary params), IEEE-754 BF16/FP32"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: AsyncDoubleBuf-DeltaPipeline (Double-Buffered GPU-to-NVMe Overlap + Periodic Keyframe K=8)",
+      "verdict": "PROMISING",
+      "metric": "Cuts amortized NVMe checkpoint I/O by 4.852x (140.0 -> 28.85 GB/ckpt), raises training goodput from 81.43% (F2) to 99.58%, and bounds worst-case recovery to 32.98 s (6.17x faster than F3 unbounded chain)",
+      "regime": "140 GB/node checkpoint shard, 7 GB/s NVMe RAID, 50 GB/s PCIe D2H, 100 s compute interval, K=8 keyframes"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: Raw-Full-Zlib-Checkpoint (Direct Byte-Stream Compression Without XOR or Plane Transpose)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Yields only 1.258x on BF16 and 1.078x on FP32 because interleaved high-entropy mantissa bytes break LZ77 matches, failing the 4-8x I/O reduction target",
+      "regime": "Interleaved IEEE-754 BF16/FP32 neural network weight tensors"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: Sync-Uncompressed-NVMe-Dump (Synchronous Full-State Flush)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Stalls training for 22.80 s every 100 s compute interval, degrading training goodput to 81.43% at 140 GB/node checkpoint size",
+      "regime": "Frequent fault-tolerant checkpointing (interval <= 100 s) on 7 GB/s NVMe"
+    },
+    {
+      "id": "F3",
+      "pathway": "Falsified Dead End: Unbounded-Delta-Chain-NoKeyframe (K=100 Infinite Delta Chain)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Linearly inflates worst-case recovery latency to 203.53 s (6.17x slower than Algo 2's 32.98 s) and creates single-point chain-corruption fragility",
+      "regime": "Long training runs with chain length K > 16 without periodic keyframes"
+    }
+  ],
+  "verified_metrics": {
+    "algo1_bf16_ratio_x": 10.789,
+    "algo1_bf16_zero_exp_pct": 99.93,
+    "algo1_bf16_bit_mismatches": 0,
+    "algo1_fp32_ratio_x": 2.033,
+    "algo1_fp32_zero_exp_pct": 99.93,
+    "algo1_fp32_bit_mismatches": 0,
+    "f1_raw_bf16_ratio_x": 1.258,
+    "f1_raw_fp32_ratio_x": 1.078,
+    "algo2_io_reduction_x": 4.852,
+    "algo2_amort_io_gb": 28.85,
+    "algo2_goodput_pct": 99.58,
+    "algo2_recovery_sec": 32.98,
+    "f2_sync_stall_sec": 22.8,
+    "f2_sync_goodput_pct": 81.43,
+    "f3_unbounded_recovery_sec": 203.53,
+    "f3_vs_algo2_recovery_blowup_x": 6.17,
+    "lean4_theorems_proved": 10,
+    "lean4_sorry_count": 0
+  }
+}
