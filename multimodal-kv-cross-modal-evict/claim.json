@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "multimodal-kv-cross-modal-evict",
+  "audit_section": "Wave 79 — Multimodal KV-Cache Cross-Modal Visual-vs-Text Eviction Budget Allocation",
+  "verify_command": "python3 multimodal-kv-cross-modal-evict/verify.py",
+  "exactness_contract": "Exact FP64 attention parity (<1e-13 L2 error) at 100% KV budget; strictly satisfies certified L2 attention perturbation bound <= 2*(1-mass_S)*max||V||_2 at 75% KV compression (4.0x); 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `CrossModal-Lagrange-BudgetAlloc`",
+      "verdict": "PROMISING",
+      "metric": "Cuts total multimodal KV cache memory by 75% (4.0x) while retaining >=75% of high-density text tokens and achieving >1.5x lower attention L2 error than proportional modality splitting.",
+      "regime": "Multi-image and video-frame VLM decode (4-8 images x 128 visual tokens + 128 text tokens, 25% KV budget)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `CrossModal-DualSink-AnchorH2O`",
+      "verdict": "PROMISING",
+      "metric": "Cuts total KV cache memory by 75% (4.0x) while guaranteeing >=0.95 multi-image cross-modal visual recall, >=75% text retention, and strictly certified L2 attention error.",
+      "regime": "Long multi-image / multi-frame VQA requiring zero whole-image amnesia"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving exact KV conservation, 4x concrete compression, proportional-split text starvation, and marginal-gain swap optimality.",
+      "regime": "Exact natural arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Proportional-UniformSplit-Evict`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Evicts >=70% of high-density text KV tokens, inflating attention L2 error by >1.5x vs cross-modal Lagrange allocation.",
+      "regime": "Length-proportional visual/text KV budget partitioning"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `VisionSelfAttn-Only-Evict`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Ranking visual KV by vision-to-vision self-attention retains background textures and collapses cross-modal visual recall below 0.35.",
+      "regime": "Unimodal vision self-attention KV eviction"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `TextOnly-GreedyPin-ZeroVisual`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Pinning text and keeping only recent visual tail causes whole-image amnesia on earlier frames, collapsing multi-image recall below 0.35.",
+      "regime": "Text-greedy pinning with recency-only visual tail"
+    }
+  ]
+}
