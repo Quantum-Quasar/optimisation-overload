@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "lab": "point-cloud-3d-sparse-conv-opt",
+  "audit_section": "Sec 5.5 / Sec 6.5 (Wave 39 — Kernel-Map Fused Submanifold 3D Sparse Convolution with Hash-Free Sorted-Index Rulebook)",
+  "verify_command": "python3 point-cloud-3d-sparse-conv-opt/verify.py",
+  "exactness_contract": "Exact FP64 parity (<1e-13, measured 1.697e-16 rel L2) between BitmaskFused-ImplicitGEMM-SSC and dense 3D convolution restricted to active coordinates, plus 0 rulebook edge mismatches across all 27 offsets; 9 core theorems machine-checked in pure Lean 4.36.0 core (`proofs.lean`, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "HashFree-SortedRadix-Rulebook (Injective 64-Bit Packed Key Sort + Vectorized Binary Search Rulebook)",
+      "verdict": "PROMISING",
+      "metric": "0 hash tables, 0 collisions, 0 atomic contention, and 0 edge mismatches across 11,850 active 3x3x3 edges; deterministic 13.0 max search steps vs 59.9 avg / 364 max probes for OpenAddress-Hash-HighLoad-Rulebook (4.61x lower avg probes, 28.0x lower tail probes) at 0.05 MB metadata",
+      "regime": "256x256x32 LiDAR voxel grid (4,174 active voxels = 0.199% occupancy, 16 concentric scan rings + 12 3D object clusters), C_in=C_out=64, seed=42"
+    },
+    {
+      "id": "C2",
+      "pathway": "BitmaskFused-ImplicitGEMM-SSC (27-Bit uint32 Neighbor Bitmask + Single-Launch Fused Implicit-GEMM SSC)",
+      "verdict": "PROMISING",
+      "metric": "Exact FP64 parity (1.697e-16 rel L2 vs dense 3D conv); cuts kernel launches 27x (1 vs 27), reduces HBM traffic 4.63x (1.25 vs 5.79 MB) and peak buffer 2.80x (1.03 vs 2.89 MB) vs Naive-27Launch-ExplicitGather-SSC, and achieves 4,778x FLOP reduction vs Dense-3D-Conv-Fallback (0.097 vs 463.856 GFLOPs)",
+      "regime": "256x256x32 LiDAR voxel grid (4,174 active voxels, 11,850 edges), C_in=C_out=64 FP16, seed=42"
+    },
+    {
+      "id": "C3",
+      "pathway": "Dense-3D-Conv-Fallback (Materialized Dense [X, Y, Z, C] 3D Convolution)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Wastes 99.80% of compute and memory at 0.199% LiDAR occupancy: 463.856 vs 0.097 GFLOPs (4,778x blowup), 256.00 vs 1.03 MB peak buffer (248x), and 512.00 vs 1.25 MB HBM traffic (409x)",
+      "regime": "Sparse 3D LiDAR point clouds in 256x256x32 voxel volume"
+    },
+    {
+      "id": "C4",
+      "pathway": "OpenAddress-Hash-HighLoad-Rulebook (Linear-Probing Hash Table at Load Factor 0.92)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Primary clustering on concentric LiDAR ground rings explodes probe chains to 59.9 avg probes (4.61x worse) and 364 max tail probes (28.0x worse than deterministic 13-step sorted search), causing severe GPU warp divergence",
+      "regime": "Open-addressing linear-probing hash table at alpha=0.92 on 4,174 clustered LiDAR voxel keys"
+    },
+    {
+      "id": "C5",
+      "pathway": "Naive-27Launch-ExplicitGather-SSC (27 Separate Explicit Gather-GEMM-Scatter Passes)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Incurs 27x kernel launches, 4.63x HBM traffic (5.79 vs 1.25 MB), and 2.80x peak intermediate buffer (2.89 vs 1.03 MB) compared to BitmaskFused-ImplicitGEMM-SSC",
+      "regime": "3x3x3 submanifold sparse convolution on 4,174 active voxels, C_in=C_out=64 FP16"
+    }
+  ]
+}
