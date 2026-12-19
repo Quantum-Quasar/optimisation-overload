@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0",
+  "lab": "early-exit-layer-skip-confidence",
+  "audit_section": "Wave 37 — Dynamic Early-Exit & KV-Cache State-Filling (Split-Conformal Risk Control)",
+  "verify_command": "python3 early-exit-layer-skip-confidence/verify.py",
+  "exactness_contract": "Finite-sample split-conformal risk control (5.75% empirical mismatch at target alpha=0.05 vs 24.00% uncalibrated F1); exact 0 KV-cache holes for Algo 2 (vs 2,331 holes in F2) with 16.03x lower deep-layer attention L1 error (0.04969 vs 0.79672); 10 theorems machine-checked in pure Lean 4.36.0 core (`early-exit-layer-skip-confidence/proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: ConformalCalibratedEarlyExit (Split-Conformal Worst-Wrong-Layer Quantile)",
+      "verdict": "PROMISING",
+      "metric": "2.352x compute speedup (mean depth 13.607/32 layers) while holding overall mismatch error to 5.75% (target alpha=0.05) and hard-token error to 21.10% (vs 85.32% F1 and 55.96% F3)",
+      "regime": "L=32 transformer layers, 400 calibration / 400 test tokens, 25% hard tokens, overconfident shallow heads (T=0.45)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: StateFilledKVSkipDecoder (Projected Exit-State KV Backfill)",
+      "verdict": "PROMISING",
+      "metric": "Eliminates all KV-cache holes (0 vs 2,331 in F2) and cuts deep-layer causal attention L1 error by 16.03x (0.04969 vs 0.79672) while preserving 2.352x layer-skipping speedup",
+      "regime": "Autoregressive decoding over 128-token prefix with L=32 layers and dynamic early exit"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: UncalibratedConfidenceThreshold (Fixed tau=0.80)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Violates target risk alpha=0.05 by 4.8x (24.00% overall error, 85.32% hard-token error) under shallow-head overconfidence",
+      "regime": "Overconfident early-exit heads (T <= 0.5) without conformal calibration (breaks_at: T < 0.65)"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: ZeroFilledMissingKVSkip (Unfilled Deep-Layer KV Holes)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Creates 2,331 missing KV slots across 128 tokens and corrupts deep-layer attention distributions (mean L1 error 0.79672, 16.03x worse than Algo 2)",
+      "regime": "Autoregressive early-exit decoding whenever any later token runs deeper than an earlier exited token (breaks_at: l_t < L)"
+    },
+    {
+      "id": "F3",
+      "pathway": "Falsified Dead End: StaticUniformLayerPruning (Global L_p=16 Cap)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suffers 55.96% hard-token error (15.25% overall) at 2.000x speedup — strictly dominated by Algo 1 on both speedup (2.352x) and accuracy (5.75% overall)",
+      "regime": "Mixed easy/hard token workloads where hard tokens flip top-1 prediction in layers 20-31 (breaks_at: L_p < flip_layer)"
+    }
+  ],
+  "verified_metrics": {
+    "algo1_mean_depth": 13.607,
+    "algo1_compute_speedup": 2.352,
+    "algo1_overall_error_rate": 0.0575,
+    "algo1_hard_token_error_rate": 0.211,
+    "algo2_kv_holes": 0,
+    "algo2_mean_attn_l1_err": 0.04969,
+    "f1_overall_error_rate": 0.24,
+    "f1_hard_token_error_rate": 0.8532,
+    "f2_kv_holes": 2331,
+    "f2_mean_attn_l1_err": 0.79672,
+    "f2_vs_algo2_attn_err_ratio": 16.03,
+    "f3_overall_error_rate": 0.1525,
+    "f3_hard_token_error_rate": 0.5596,
+    "lean4_theorems_proved": 10,
+    "lean4_sorry_count": 0
+  }
+}
