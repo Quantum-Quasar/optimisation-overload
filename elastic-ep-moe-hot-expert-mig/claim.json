@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0",
+  "lab": "elastic-ep-moe-hot-expert-mig",
+  "audit_section": "Wave 30 — Zero-Downtime Elastic Expert Parallelism & Predictive Hot-Expert Migration for 1T+ MoE Serving",
+  "verify_command": "python3 elastic-ep-moe-hot-expert-mig/verify.py",
+  "exactness_contract": "Bit-exact FP64 output parity (0.0 max abs diff) and exact integer token conservation (256/256 tokens) across 4-way replicated hot-expert dispatch; strict HBM shadow-slot cap verified across all 120 non-stationary decode steps; 10 theorems machine-checked in pure Lean 4.36.0 core (`elastic-ep-moe-hot-expert-mig/proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: ElasticEP-LiveShadowRep (Rate-Limited Async Shadow Replication + Atomic Epoch-Pointer Cutover)",
+      "verdict": "PROMISING",
+      "metric": "Achieves 0.110 ms bounded handoff latency (522.91x faster than F2 Stop-The-World 57.520 ms), 0.0 FP64 output diff, 0 dropped tokens, and 78.2 GB/s preserved foreground All-to-All bandwidth while cutting mean ITL 2.07x (23.185 ms vs 47.968 ms F1) and p99 ITL 2.09x vs F1 (36.279 ms vs 75.945 ms) / 3.85x vs F2 (139.613 ms)",
+      "regime": "1.2T Sparse MoE (L=96 layers, E=256 experts, top-8, EP=64, 50.33 MB FP8/expert), 800G IB XDR (92 GB/s, 15% background cap = 13.8 GB/s), 2 shadow slots/GPU HBM cap; breaks_at simultaneous hot-spot exceeding total cluster shadow-slot capacity (128 slots across 64 GPUs)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: PredMig-CUSUM-WaterFill (Holt-Trend EWMA + One-Sided CUSUM Drift Detector with Hysteresis & Water-Filling Placement)",
+      "verdict": "PROMISING",
+      "metric": "Reduces migration churn by 3.73x vs F3 Reactive-ZeroHysteresis (37 vs 138 migrations), cuts SLA violations 3.00x vs F1 (31 vs 93) and 1.74x vs F2/F3 (31 vs 54), and lowers mean load imbalance ratio 2.89x vs F1 (1.938x vs 5.606x) with 100% HBM cap compliance",
+      "regime": "120-step non-stationary Zipfian + domain-shift + noisy-borderline trace (B=256, 25.0 ms ITL SLA); breaks_at instantaneous adversarial 1-step 10x step-function spikes with zero ramp lead time"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: Static-Uniform-EP (Fixed Expert Placement Without Elastic Replication)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suffers 5.606x mean / 10.406x max GPU load imbalance, blowing up mean ITL to 47.968 ms (2.07x worse), p99 ITL to 75.945 ms (2.09x worse), and violating the 25 ms SLA on 93/120 steps (3.00x worse)",
+      "regime": "EP=64 1.2T MoE under non-stationary Zipfian/domain-shift routing (certified by Lean Theorem 1 `ep_alltoall_barrier_wasted_capacity`)"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: StopTheWorld-LiveMigration (Synchronous Pause-Copy-Resume Expert Migration)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Pausing decode to copy 50.33 MB across 96 layers + 5 ms barrier incurs 57.520 ms freeze per migration (522.91x worse handoff), spiking p99 ITL to 139.613 ms (3.85x worse) and max ITL to 197.213 ms (4.72x worse)",
+      "regime": "Interactive MoE serving with 25.0 ms ITL SLA (certified by Lean Theorem 4 `zero_downtime_handoff_beats_stop_the_world`)"
+    },
+    {
+      "id": "F3",
+      "pathway": "Falsified Dead End: Reactive-ZeroHysteresis-Mig (Single-Step Threshold Migration Without Hysteresis or Cooldown)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Thrashes 138 migrations/evictions across 120 steps (3.73x excessive churn vs PredMig-CUSUM-WaterFill 37) and incurs 54 SLA violations (1.74x worse) due to reactive copy lag and borderline ping-pong oscillation",
+      "regime": "Noisy non-stationary MoE routing around the migration threshold (certified by Lean Theorem 7 `hysteresis_prevents_single_step_oscillation`)"
+    }
+  ],
+  "verified_metrics": {
+    "replicated_moe_tokens_conserved": 256,
+    "replicated_moe_max_abs_diff": 0.0,
+    "elastic_handoff_ms": 0.11,
+    "stw_handoff_stall_ms": 57.52,
+    "handoff_speedup_vs_stw_x": 522.91,
+    "fg_preserved_bw_gbps": 78.2,
+    "elastic_mean_itl_ms": 23.185,
+    "elastic_p99_itl_ms": 36.279,
+    "elastic_max_itl_ms": 41.76,
+    "elastic_mean_imbalance_x": 1.938,
+    "elastic_sla_violations": 31,
+    "elastic_total_migrations": 37,
+    "elastic_hbm_cap_respected": true,
+    "f1_mean_itl_ms": 47.968,
+    "f1_p99_itl_ms": 75.945,
+    "f1_mean_imbalance_x": 5.606,
+    "f1_max_imbalance_x": 10.406,
+    "f1_sla_violations": 93,
+    "f2_p99_itl_ms": 139.613,
+    "f2_max_itl_ms": 197.213,
+    "f2_sla_violations": 54,
+    "f3_total_migrations": 138,
+    "f3_sla_violations": 54,
+    "churn_reduction_vs_f3_x": 3.73,
+    "lean4_theorems_proved": 10,
+    "lean4_sorry_count": 0
+  }
+}
