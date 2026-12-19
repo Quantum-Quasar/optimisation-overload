@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "lab": "batch-size-critical-noise-scale",
+  "audit_section": "Wave 58 — Online Gradient Noise Scale (GNS) Dynamic Critical-Batch-Size Controller",
+  "verify_command": "python3 batch-size-critical-noise-scale/verify.py",
+  "exactness_contract": "Deterministic FP64 stochastic optimization with exact McCandlish two-scale split-batch GNS estimation and comm+compute latency model (dim=128, target_loss=0.04, seed=42); 9 theorems machine-checked in pure Lean 4.36.0 core (`batch-size-critical-noise-scale/proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: Online-GNS-CritBatch-Controller (EMA Two-Scale GNS + Power-of-2 Hysteresis)",
+      "verdict": "PROMISING",
+      "metric": "44.8% lower Pareto cost (4,053.6 vs 7,344.0), 50.6% fewer total examples (2,528 vs 5,120), and 1.46x faster wall-clock time (0.3051s vs 0.4448s) than Fixed-MidBatch-256 with only 3 smooth batch switches",
+      "regime": "Dynamic GNS growth during stochastic optimization with comm latency 12ms + 0.04ms/example"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: Pareto-Cost-GNS-Controller (Closed-Form Comm/Compute Pareto Knee Controller)",
+      "verdict": "PROMISING",
+      "metric": "44.1% lower Pareto cost (4,104.0 vs 7,344.0), 46.9% fewer total examples (2,720 vs 5,120), and fastest wall-clock time of all methods (0.2768s, 1.61x faster than Fixed-MidBatch-256) with 2 switches",
+      "regime": "Joint compute + wall-clock Pareto minimization under dynamic GNS"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: MegaBatch-Past-Cliff (Fixed B = 2048)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Crosses sample-efficiency cliff: burns 18,432 examples (7.29x worse than Algo 1) and 5.59x worse Pareto cost (22,658.4)",
+      "regime": "Fixed mega-batch exceeding early-training B_noise"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: TinyBatch-Starved-Throughput (Fixed B = 16)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Starves GPU/comm throughput: 218 sequential steps (12.8x Algo 1), 2.7555s wall-clock time (9.03x slower than Algo 1, 9.95x slower than Algo 2), 4.26x worse Pareto cost (17,265.6)",
+      "regime": "Fixed tiny batch unable to amortize fixed step latency"
+    },
+    {
+      "id": "F3",
+      "pathway": "Falsified Dead End: Unsmoothed-SingleStep-GNS (Raw Unsmoothed 1-Step GNS Controller)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Severe batch-size thrashing (11 switches in 17 steps vs 3 for Algo 1), burning 9,184 examples (3.63x worse) and 2.97x worse Pareto cost (12,040.8)",
+      "regime": "Noisy single-step two-scale GNS without EMA smoothing or hysteresis"
+    }
+  ],
+  "verified_metrics": {
+    "mid256_examples": 5120,
+    "mid256_wall_s": 0.4448,
+    "mid256_pareto": 7344.0,
+    "algo1_examples": 2528,
+    "algo1_wall_s": 0.3051,
+    "algo1_pareto": 4053.6,
+    "algo1_switches": 3,
+    "algo2_examples": 2720,
+    "algo2_wall_s": 0.2768,
+    "algo2_pareto": 4104.0,
+    "algo2_switches": 2,
+    "f1_megabatch_examples": 18432,
+    "f1_megabatch_pareto": 22658.4,
+    "f2_tinybatch_wall_s": 2.7555,
+    "f2_tinybatch_pareto": 17265.6,
+    "f3_unsmoothed_switches": 11,
+    "f3_unsmoothed_pareto": 12040.8,
+    "lean4_theorems_proved": 9,
+    "lean4_sorry_count": 0
+  }
+}
