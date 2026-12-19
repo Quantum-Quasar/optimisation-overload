@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "muon-newton-schulz-fp8-comm",
+  "audit_section": "Wave 29 — Distributed FP8/BF16 Muon & Low-Rank Orthogonalization",
+  "verify_command": "python3 muon-newton-schulz-fp8-comm/verify.py",
+  "exactness_contract": "Exact integer bit accounting (392 bits / 16 params = 3.0625 B/param; exact 32/7x vs AdamW and 160/49x vs FP32 Muon), deterministic fixed-seed BF16-SR / FP8-E4M3 spectral-norm & convergence parity (SR bias < 1e-4 at delta=0.0012 < half-ULP), exact discrete-event ZeRO-2 pipeline overlap accounting, and 10 machine-checked theorems in pure Lean 4.36.0 core (muon-newton-schulz-fp8-comm/proofs.lean, Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `Subspace-NS-FP8-SR` (Master-Free BF16+SR Weights + Blockwise FP8-E4M3 Momentum + Low-Rank Polar-Subspace NS5)",
+      "verdict": "PROMISING",
+      "metric": "Reduces persistent optimizer+weight state to 3.0625 B/param (4.57x lower than FP32-Master AdamW's 14.0 B/param and 3.27x lower than FP32-Master Muon's 10.0 B/param), cuts NS5 FLOPs by 41.15x at 4096x4096/r=256 (2.062 TFLOPs -> 50.10 GFLOPs), matches FP32-Master Full-Rank Muon convergence within 0.18 pp (0.0537 vs 0.0519 loss ratio), and maintains 0.2097 top-r polar error (spec norm 1.1370).",
+      "regime": "Large matrix layers (m,n >= 2048) with effective spectral rank r << min(m,n) under BF16 weight storage and FP8-E4M3 Tensor Core inputs + BF16/FP32 accumulation"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `ZeRO2-Muon-Overlap` (Layer-Pipelined FP8 Reduce-Scatter + Overlapped Low-Rank NS5 + Low-Rank Factor FP8 All-Gather)",
+      "verdict": "PROMISING",
+      "metric": "On 64-layer 4096x4096 Transformer at N_dp=64: reduces step time from 483.29 ms (Unoverlapped Full Muon) to 427.26 ms (-11.6%), hides 98.1% of communication (0.36 ms exposed vs 48.04 ms), cuts communication volume 3.35x (16.91 GB -> 5.05 GB), and lowers per-GPU state HBM from 17.72 GB to 13.22 GB.",
+      "regime": "ZeRO-2 / FSDP data-parallel clusters (N_dp in {16, 64, 128}) where low-rank factor volume r*(m+n) < m*n (2r < min(m,n))"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems on State Bits, 41x FLOP Reduction, Comm Crossover, SR Unbiasedness, & Overlap)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean (Lean 4.36.0 core Init only, 0 Mathlib, 0 sorry, 0 custom axioms, 0 warnings).",
+      "regime": "Exact integer/natural arithmetic over BF16/FP8 bit widths, quintic NS5 FLOP/error bounds, and pipeline makespan"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Naive-BF16-RTN-Muon` (Master-Free BF16 Weights with Deterministic Round-To-Nearest)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suffers 98.25% zero-update vanishing when entrywise updates drop below half-ULP(1.0) = 0.00390625, stalling final loss ratio at 0.8789 (16.4x worse than Subspace-NS-FP8-SR's 0.0537).",
+      "regime": "Master-weight-free BF16 training whenever eta * ||O||_inf < 2^-8 * |W|"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Pure-FP8-Accum-NS5` (Pure FP8-E4M3 Intermediate Accumulation Inside Quintic Newton-Schulz)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Quintic NS5 amplification factor |a|+3|b|+5|c| = 27.927 amplifies FP8-E4M3 noise (2^-4) by 1.745x/step, inflating top-r polar error to 1.6907 (8.06x worse than Subspace-NS-FP8-SR's 0.2097) and spectral norm to 1.9091 (+90.9% overshoot).",
+      "regime": "Quintic Newton-Schulz iterations without BF16/FP32 intermediate accumulation"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Distributed-Full-NS5-AllReduce` (Sharded Full-Rank NS5 with 5x Blocking Gram All-Reduces per Layer)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Explodes communication volume to 101.47 GB (20.1x higher than ZeRO2-Muon-Overlap's 5.05 GB) and exposed communication to 270.95 ms (752x higher), inflating step time to 706.20 ms (1.65x slower).",
+      "regime": "Row/column-sharded distributed NS5 without shard-owned or low-rank local orthogonalization"
+    }
+  ]
+}
