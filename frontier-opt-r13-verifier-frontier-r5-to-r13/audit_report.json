@@ -1,0 +1,1387 @@
+{
+  "repo_root": "/working_dir/c_2864d5da31771b45/optimisation-overload",
+  "rounds_r5_to_r13": {
+    "R5": {
+      "round": 5,
+      "lab_count": 10,
+      "passing_labs": 10,
+      "total_theorems": 147,
+      "min_theorems": 10,
+      "max_theorems": 19,
+      "purity_defects": 0,
+      "missing_file_count": 0,
+      "elf_count": 0
+    },
+    "R6": {
+      "round": 6,
+      "lab_count": 10,
+      "passing_labs": 10,
+      "total_theorems": 132,
+      "min_theorems": 11,
+      "max_theorems": 20,
+      "purity_defects": 0,
+      "missing_file_count": 0,
+      "elf_count": 0
+    },
+    "R7": {
+      "round": 7,
+      "lab_count": 10,
+      "passing_labs": 10,
+      "total_theorems": 136,
+      "min_theorems": 12,
+      "max_theorems": 18,
+      "purity_defects": 0,
+      "missing_file_count": 0,
+      "elf_count": 0
+    },
+    "R8": {
+      "round": 8,
+      "lab_count": 10,
+      "passing_labs": 10,
+      "total_theorems": 201,
+      "min_theorems": 13,
+      "max_theorems": 45,
+      "purity_defects": 0,
+      "missing_file_count": 0,
+      "elf_count": 0
+    },
+    "R9": {
+      "round": 9,
+      "lab_count": 10,
+      "passing_labs": 10,
+      "total_theorems": 154,
+      "min_theorems": 12,
+      "max_theorems": 21,
+      "purity_defects": 0,
+      "missing_file_count": 0,
+      "elf_count": 0
+    },
+    "R10": {
+      "round": 10,
+      "lab_count": 10,
+      "passing_labs": 10,
+      "total_theorems": 151,
+      "min_theorems": 13,
+      "max_theorems": 19,
+      "purity_defects": 0,
+      "missing_file_count": 0,
+      "elf_count": 0
+    },
+    "R11": {
+      "round": 11,
+      "lab_count": 10,
+      "passing_labs": 10,
+      "total_theorems": 154,
+      "min_theorems": 14,
+      "max_theorems": 19,
+      "purity_defects": 0,
+      "missing_file_count": 0,
+      "elf_count": 0
+    },
+    "R12": {
+      "round": 12,
+      "lab_count": 10,
+      "passing_labs": 10,
+      "total_theorems": 158,
+      "min_theorems": 13,
+      "max_theorems": 21,
+      "purity_defects": 0,
+      "missing_file_count": 0,
+      "elf_count": 0
+    },
+    "R13": {
+      "round": 13,
+      "lab_count": 10,
+      "passing_labs": 10,
+      "total_theorems": 194,
+      "min_theorems": 15,
+      "max_theorems": 40,
+      "purity_defects": 0,
+      "missing_file_count": 0,
+      "elf_count": 0
+    }
+  },
+  "r5_to_r13_totals": {
+    "lab_count": 90,
+    "passing_labs": 90,
+    "total_theorems": 1427,
+    "min_theorems": 10,
+    "max_theorems": 45,
+    "purity_defects": 0,
+    "missing_file_count": 0,
+    "elf_count": 0
+  },
+  "full_repo_inventory": {
+    "total_lean_labs": 265,
+    "frontier_r1_r13_labs": 130,
+    "total_theorems_all_labs": 3318,
+    "total_purity_defects_all_labs": 0,
+    "total_sorry_all_labs": 0,
+    "total_axiom_all_labs": 0,
+    "total_mathlib_all_labs": 0,
+    "repo_stray_elf_binaries": [],
+    "repo_stray_elf_count": 0
+  },
+  "labs_r5_to_r13": [
+    {
+      "lab": "frontier-opt-r5-bini-border-rank-approx-matmul",
+      "missing_files": [],
+      "test_files": [
+        "test_bini_border_rank.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 12,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r5-block-lanczos-krylov-eigh",
+      "missing_files": [],
+      "test_files": [
+        "test_block_lanczos.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 18,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r5-cholesky-downdate-hyperbolic",
+      "missing_files": [],
+      "test_files": [
+        "test_cholesky_update.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 13,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r5-hmatrix-fmm-hier-attn",
+      "missing_files": [],
+      "test_files": [
+        "test_hmatrix_attn.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 16,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r5-householder-wy-compact-qr",
+      "missing_files": [],
+      "test_files": [
+        "test_compact_wy_qr.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 10,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r5-karatsuba-complex-3mult-gauss",
+      "missing_files": [],
+      "test_files": [
+        "test_gauss_3m.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 14,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r5-lean4-bilinear-rank-verifier",
+      "missing_files": [],
+      "test_files": [
+        "test_bilinear_rank_verifier.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 16,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r5-nystrom-landmark-kernel-attn",
+      "missing_files": [],
+      "test_files": [
+        "test_nystrom_attn.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 17,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r5-tensor-train-tt-svd-embed",
+      "missing_files": [],
+      "test_files": [
+        "test_tt_svd.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 12,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r5-woodbury-sherman-morrison-inv",
+      "missing_files": [],
+      "test_files": [
+        "test_woodbury_inv.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 19,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r6-oss-awq-salient-equiv-scale",
+      "missing_files": [],
+      "test_files": [
+        "test_awq_equiv_scale.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 12,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r6-oss-bitnet-158-lut-tl1-gemm",
+      "missing_files": [],
+      "test_files": [
+        "test_bitnet_tl1.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 11,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r6-oss-cutlass-xor-swizzle-banks",
+      "missing_files": [],
+      "test_files": [
+        "test_cutlass_swizzle.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 11,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r6-oss-deepep-dedup-alltoall",
+      "missing_files": [],
+      "test_files": [
+        "test_deepep_dedup.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 20,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r6-oss-eagle3-tree-verify",
+      "missing_files": [],
+      "test_files": [
+        "test_eagle3_tree.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 14,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r6-oss-inductor-barrett-divmod",
+      "missing_files": [],
+      "test_files": [
+        "test_barrett_divmod.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 12,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r6-oss-medusa-optimal-tree-dp",
+      "missing_files": [],
+      "test_files": [
+        "test_medusa_tree_dp.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 14,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r6-oss-megablocks-dropless-bsr",
+      "missing_files": [],
+      "test_files": [
+        "test_megablocks_bsr.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 15,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r6-oss-megatron-sp-redundant-norm",
+      "missing_files": [],
+      "test_files": [
+        "test_megatron_sp.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 11,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r6-oss-xla-algebraic-fusion-dce",
+      "missing_files": [],
+      "test_files": [
+        "test_xla_fusion.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 12,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r7-achlioptas-osnap-sparse-jl",
+      "missing_files": [],
+      "test_files": [
+        "test_osnap_jl.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 12,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r7-ans-asymmetric-numeral-entropy",
+      "missing_files": [],
+      "test_files": [
+        "test_rans_entropy.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 12,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r7-bpe-heap-linkedlist-tokenize",
+      "missing_files": [],
+      "test_files": [
+        "test_bpe_heap.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 17,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r7-golomb-rice-sparse-index",
+      "missing_files": [],
+      "test_files": [
+        "test_golomb_rice.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 14,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r7-hyperloglog-harmonic-stream",
+      "missing_files": [],
+      "test_files": [
+        "test_hyperloglog.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 12,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r7-lean4-kraft-huffman-opt",
+      "missing_files": [],
+      "test_files": [
+        "test_kraft_huffman.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 14,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r7-simhash-lsh-asymmetric-mips",
+      "missing_files": [],
+      "test_files": [
+        "test_alsh_mips.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 12,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r7-tensorsketch-fft-poly-kernel",
+      "missing_files": [],
+      "test_files": [
+        "test_tensorsketch.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 18,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r7-vose-alias-gumbel-topk",
+      "missing_files": [],
+      "test_files": [
+        "test_vose_alias.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 12,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r7-xor-filter-peeling-kv-probe",
+      "missing_files": [],
+      "test_files": [
+        "test_xor_filter.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 13,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r8-admm-consensus-splitting",
+      "missing_files": [],
+      "test_files": [
+        "test_admm_splitting.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 19,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r8-cg-lanczos-precond-hessian",
+      "missing_files": [],
+      "test_files": [
+        "test_cg_precond_hvp.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 19,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r8-frank-wolfe-projection-free",
+      "missing_files": [],
+      "test_files": [
+        "test_frank_wolfe.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 13,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r8-galore-lowrank-grad-proj",
+      "missing_files": [],
+      "test_files": [
+        "test_galore_proj.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 14,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r8-lbfgs-two-loop-recursion",
+      "missing_files": [],
+      "test_files": [
+        "test_lbfgs_two_loop.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 45,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r8-lean4-convex-descent-lyapunov",
+      "missing_files": [],
+      "test_files": [
+        "test_convex_lyapunov.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 19,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r8-nesterov-agm-momentum-accel",
+      "missing_files": [],
+      "test_files": [
+        "test_nesterov_agm.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 14,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r8-soap-shampoo-eigenbasis",
+      "missing_files": [],
+      "test_files": [
+        "test_soap_shampoo.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 24,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r8-sophia-hutchinson-diag-hess",
+      "missing_files": [],
+      "test_files": [
+        "test_sophia_hutchinson.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 18,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r8-svrg-saga-variance-reduced",
+      "missing_files": [],
+      "test_files": [
+        "test_svrg_saga.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 16,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r9-cordic-shift-add-trig-rope",
+      "missing_files": [],
+      "test_files": [
+        "test_cordic_rope.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 12,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r9-fast-inv-sqrt-newton-halley",
+      "missing_files": [],
+      "test_files": [
+        "test_fast_inv_sqrt.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 14,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r9-goto-blas-gepp-microkernel",
+      "missing_files": [],
+      "test_files": [
+        "test_gotoblas_gepp.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 15,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r9-karatsuba-montgomery-modmul",
+      "missing_files": [],
+      "test_files": [
+        "test_montgomery_ntt.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 15,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r9-lean4-cache-oblivious-hong-kung",
+      "missing_files": [],
+      "test_files": [
+        "test_hong_kung_io.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 21,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r9-morton-zorder-hilbert-cache",
+      "missing_files": [],
+      "test_files": [
+        "test_morton_hilbert.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 14,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r9-polyhedral-skewing-wavefront",
+      "missing_files": [],
+      "test_files": [
+        "test_polyhedral_wavefront.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 14,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r9-register-graph-coloring-chaitin",
+      "missing_files": [],
+      "test_files": [
+        "test_register_coloring.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 18,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r9-simd-bitonic-sorting-network",
+      "missing_files": [],
+      "test_files": [
+        "test_bitonic_network.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 15,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r9-sparse-2to4-nm-tensorcore-prune",
+      "missing_files": [],
+      "test_files": [
+        "test_sparse_2to4.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 16,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r10-oss-deepspeed-zero-offload-ring",
+      "missing_files": [],
+      "test_files": [
+        "test_deepspeed_zero3.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 16,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r10-oss-faiss-pq-adc-lut-scan",
+      "missing_files": [],
+      "test_files": [
+        "test_faiss_pq_adc.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 19,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r10-oss-flash-decoding-splitkv-lse",
+      "missing_files": [],
+      "test_files": [
+        "test_flash_decoding.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 15,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r10-oss-gptq-obq-cholesky-quant",
+      "missing_files": [],
+      "test_files": [
+        "test_gptq_cholesky.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 13,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r10-oss-kv-eviction-h2o-heavy-hitter",
+      "missing_files": [],
+      "test_files": [
+        "test_h2o_eviction.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 13,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r10-oss-medusa-sglang-fsm-jump",
+      "missing_files": [],
+      "test_files": [
+        "test_sglang_fsm_jump.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 15,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r10-oss-ring-attn-double-buffer",
+      "missing_files": [],
+      "test_files": [
+        "test_ring_attn.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 14,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r10-oss-smoothquant-migration-opt",
+      "missing_files": [],
+      "test_files": [
+        "test_smoothquant.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 15,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r10-oss-streamingllm-sink-ringbuf",
+      "missing_files": [],
+      "test_files": [
+        "test_streamingllm_sink.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 14,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r10-oss-triton-persistent-tile-sched",
+      "missing_files": [],
+      "test_files": [
+        "test_triton_l2_swizzle.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 17,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r11-convex-hull-trick-lichao-dp",
+      "missing_files": [],
+      "test_files": [
+        "test_cht_lichao.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 14,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r11-divide-conquer-monotone-dp",
+      "missing_files": [],
+      "test_files": [
+        "test_dc_monotone_dp.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 15,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r11-fenwick-segment-prefix-sample",
+      "missing_files": [],
+      "test_files": [
+        "test_fenwick_sample.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 15,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r11-hirschberg-linear-space-align",
+      "missing_files": [],
+      "test_files": [
+        "test_hirschberg_align.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 16,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r11-hungarian-kuhn-munkres-assign",
+      "missing_files": [],
+      "test_files": [
+        "test_hungarian_assign.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 18,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r11-knuth-yao-quadrangle-dp",
+      "missing_files": [],
+      "test_files": [
+        "test_knuth_yao_dp.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 14,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r11-lean4-dp-optimality-bellman",
+      "missing_files": [],
+      "test_files": [
+        "test_bellman_optimality.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 19,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r11-spectral-fiedler-graph-part",
+      "missing_files": [],
+      "test_files": [
+        "test_spectral_fiedler.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 14,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r11-suffix-automaton-longest-repeat",
+      "missing_files": [],
+      "test_files": [
+        "test_suffix_automaton.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 15,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r11-tarjan-scc-topo-schedule",
+      "missing_files": [],
+      "test_files": [
+        "test_tarjan_topo_sched.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 14,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r12-barnes-hut-quadtree-nbody",
+      "missing_files": [],
+      "test_files": [
+        "test_barnes_hut.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 14,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r12-chebyshev-clenshaw-recurrence",
+      "missing_files": [],
+      "test_files": [
+        "test_chebyshev_clenshaw.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 15,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r12-conjugate-gradient-toeplitz-fft",
+      "missing_files": [],
+      "test_files": [
+        "test_toeplitz_fft_cg.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 15,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r12-consistency-distill-pf-ode",
+      "missing_files": [],
+      "test_files": [
+        "test_pf_ode_heun.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 15,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r12-dpm-solver-exponential-integrator",
+      "missing_files": [],
+      "test_files": [
+        "test_dpm_solver.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 14,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r12-fft-bluestein-chirp-z-arbitrary",
+      "missing_files": [],
+      "test_files": [
+        "test_bluestein_czt.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 13,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r12-lean4-clenshaw-horner-opt",
+      "missing_files": [],
+      "test_files": [
+        "test_horner_estrin.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 20,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r12-levinson-durbin-toeplitz-o-n2",
+      "missing_files": [],
+      "test_files": [
+        "test_levinson_durbin.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 17,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r12-qr-francis-implicit-bulge-chase",
+      "missing_files": [],
+      "test_files": [
+        "test_francis_qr.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 21,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r12-remes-minimax-poly-gelu-silu",
+      "missing_files": [],
+      "test_files": [
+        "test_remez_minimax.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 14,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r13-compound-alsh-pq-adc-rag-engine",
+      "missing_files": [],
+      "test_files": [
+        "test_compound_rag_engine.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 17,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r13-compound-bitnet-awq-lut-fused",
+      "missing_files": [],
+      "test_files": [
+        "test_compound_bitnet_awq.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 16,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r13-compound-bpe-heap-suffix-prefix",
+      "missing_files": [],
+      "test_files": [
+        "test_compound_token_pipeline.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 16,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r13-compound-eagle3-medusa-fsm-decode",
+      "missing_files": [],
+      "test_files": [
+        "test_compound_spec_fsm.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 16,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r13-compound-gotoblas-morton-swizzle",
+      "missing_files": [],
+      "test_files": [
+        "test_compound_gemm_hierarchy.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 16,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r13-compound-h2o-sink-qjl-kv-engine",
+      "missing_files": [],
+      "test_files": [
+        "test_compound_kv_engine.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 15,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r13-compound-lean4-verified-pipeline",
+      "missing_files": [],
+      "test_files": [
+        "test_verified_pipeline.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 40,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r13-compound-rans-golomb-ttsvd-weight",
+      "missing_files": [],
+      "test_files": [
+        "test_compound_weight_codec.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 18,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r13-compound-woodbury-lanczos-soap",
+      "missing_files": [],
+      "test_files": [
+        "test_compound_second_order.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 24,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    },
+    {
+      "lab": "frontier-opt-r13-verifier-frontier-r5-to-r13",
+      "missing_files": [],
+      "test_files": [
+        "test_meta_verifier_r5_r13.py"
+      ],
+      "elf_binaries": [],
+      "theorem_count": 16,
+      "sorry_count": 0,
+      "axiom_count": 0,
+      "mathlib_count": 0,
+      "purity_defects": 0,
+      "passed": true
+    }
+  ]
+}
