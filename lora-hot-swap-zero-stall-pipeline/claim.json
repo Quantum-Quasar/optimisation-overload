@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "lab": "lora-hot-swap-zero-stall-pipeline",
+  "audit_section": "Sec 6.7 (Wave 59 — Asynchronous Double-Buffered PCIe/NVLink LoRA Hot-Swapping)",
+  "verify_command": "python3 lora-hot-swap-zero-stall-pipeline/verify.py",
+  "exactness_contract": "Exact bit-identical SGMV LoRA execution with zero read-write buffer race hazards (disjoint ping-pong slots t%2 != (t+1)%2) and 9 theorems machine-checked in pure Lean 4.36.0 core (proofs.lean, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "DoubleBuffered-AsyncDMA-LoRA-Pipeline",
+      "verdict": "PROMISING",
+      "metric": "Hides 100.0% of steady-state adapter DMA latency (0.00 ms exposed stall, 14.86 ms/step), achieving 1,076.4 tok/s (99.9% of zero-swap oracle, +13.1% over Sync, 2.23x over ZeroCache) with 0 race hazards",
+      "regime": "70B decode (14.85 ms/step), B=16, 64 Zipf tenants, 48 MB rank-32 LoRA, 16-slot HBM cache, 28 GB/s PCIe Gen5, 1,200 steps, seed 42"
+    },
+    {
+      "id": "C2",
+      "pathway": "SLRU-Pinned-Lookahead-Prefetch",
+      "verdict": "PROMISING",
+      "metric": "Hides 99.2% of adapter DMA latency (0.03 ms exposed stall, 14.90 ms/step), achieving 1,073.9 tok/s (99.7% of oracle) with 0 race hazards via top-10 pinned HBM hot set",
+      "regime": "10-slot pinned hot segment + 6-slot probationary LRU + double-buffered async prefetch, seed 42"
+    },
+    {
+      "id": "C3",
+      "pathway": "Sync-Blocking-Swap-PerStep",
+      "verdict": "NOT_PROMISING",
+      "metric": "Exposes 100% of PCIe transfer latency (1.96 ms/step stall, 0.0% hidden), dropping throughput to 951.8 tok/s (88.3% oracle efficiency)",
+      "regime": "Blocking cudaMemcpy on default compute stream before each decode step"
+    },
+    {
+      "id": "C4",
+      "pathway": "SingleBuffer-Async-RaceHazard",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suffers read-write buffer collision on every cache-miss step (forcing serialization with 1.98 ms/step stall, 0.0% hidden, 951.0 tok/s)",
+      "regime": "Async H2D targeting active compute adapter buffer without ping-pong double buffering"
+    },
+    {
+      "id": "C5",
+      "pathway": "ZeroCache-ColdReload-AllRequests",
+      "verdict": "NOT_PROMISING",
+      "metric": "Collapses throughput to 482.1 tok/s (44.7% oracle efficiency) with 18.34 ms/step stall and 9.36x PCIe traffic blowup (601.6 GB vs 64.3 GB)",
+      "regime": "Evicting and cold-reloading all active LoRA adapters on every decode step"
+    }
+  ]
+}
