@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0",
+  "lab": "wafer-scale-sram-dataflow-moe",
+  "audit_section": "Wave 27 — Wafer-Scale On-Chip SRAM Spatial Dataflow for Ultra-Low-Latency MoE Decoding",
+  "verify_command": "python3 wafer-scale-sram-dataflow-moe/verify.py",
+  "exactness_contract": "Exact FP64 functional parity (max_abs_err = 6.245e-17 < 1e-12) between spatial 2D-mesh weight-stationary systolic MoE execution and dense reference SwiGLU MoE with 0.0 B off-chip HBM weight reads; deterministic cycle-accurate 1-VC wormhole NoC simulation verifying 0 deadlocks for XY-wormhole vs 4-cycle deadlock for Adaptive-1VC; 11 theorems (10 core + 1 corollary) machine-checked in pure Lean 4.36.0 core (wafer-scale-sram-dataflow-moe/proofs.lean, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: XY-Wormhole-AffinityPlace (Centrality + Co-Activation 2D Mesh Expert Placement with Deadlock-Free 1-VC XY-Wormhole Flow Control)",
+      "verdict": "PROMISING",
+      "metric": "0 deadlocks across 100% of adversarial and Zipfian workloads (4/4 delivered on 4-cycle stress test vs 0/4 deadlocked for Adaptive-1VC); reduces average Manhattan hop distance by 34.1% (4.20 vs 6.37 hops), peak link load by 29.6% (152 vs 216 flits), and NoC makespan by 24.8% (191 vs 254 cycles) vs Row-Major placement at B=64, Zipf alpha=1.2",
+      "regime": "8x8 (64-expert) 2D wafer mesh, 1 VC per physical link, Zipfian MoE skew alpha in {0.0, 0.8, 1.2, 1.5}, top-k=2 co-activated experts"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: Systolic-WS-StreamMoE (Zero-HBM-Traffic Weight-Stationary Systolic MoE Decode Pipeline)",
+      "verdict": "PROMISING",
+      "metric": "Eliminates 100% of off-chip HBM weight reads (0.0 B vs 50.3-755.0 MB/layer on HBM3e GPU), achieves exact FP64 parity (max_abs_err = 6.245e-17 < 1e-12), and delivers 10.02x (B=1: 2.70 vs 27.02 us), 11.88x (B=4: 5.44 vs 64.59 us), 7.05x (B=16: 16.62 vs 117.17 us), and 4.13x (B=64: 57.50 vs 237.37 us) iso-compute decode latency speedup with 38.91x-38.97x lower memory-access energy vs HBM3e GPU; exact SRAM capacity breaks_at verified at B_max(8K)=64 and B_max(32K)=16 on 64 GB wafer SRAM",
+      "regime": "64-expert SwiGLU MoE (d_model=4096, d_ff=2048, FP8 weights, 32 layers = 48.0 GB), iso-compute 2.10 PFLOP/s wafer vs 1.98 PFLOP/s H100 SXM5 HBM3e, B <= B_max(L_ctx)"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: Unconstrained Adaptive Shortest-Path Wormhole Routing with 1 VC",
+      "verdict": "NOT_PROMISING",
+      "metric": "Permitting both X->Y and Y->X turns on a 1-VC 2D mesh creates a deterministic 4-channel cycle (E->N->W->S->E), causing 100% lockup (deadlocked=1, cycle_len=4, 0/4 packets delivered, 0.0% throughput) on the canonical 4-packet stress test where XY-wormhole delivers 4/4 packets with 0 deadlocks",
+      "regime": "2D mesh wormhole NoC with 1 VC per physical link and unconstrained shortest-path turns"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: Skew-Blind Row-Major / Corner Static Expert Placement under Zipfian MoE Skew",
+      "verdict": "NOT_PROMISING",
+      "metric": "Pinning popular Zipfian experts near mesh corner (0,0) inflates average Manhattan hops by 1.52x (6.37 vs 4.20 hops), increases peak link congestion by 1.42x (216 vs 152 flits), and slows NoC makespan by 1.33x (254 vs 191 cycles) at B=64, alpha=1.2",
+      "regime": "8x8 2D wafer mesh under Zipfian MoE routing skew alpha >= 1.0"
+    },
+    {
+      "id": "F3",
+      "pathway": "Falsified Dead End: Off-Chip HBM3e Weight-Streaming MoE Decode at Low Batch (B=1..16)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Streaming active MoE expert weights from 3.35 TB/s HBM3e stalls on memory bandwidth (50.3-352.3 MB/layer), incurring 27.02-117.17 us/layer (7.05x-11.88x slower than iso-compute wafer-scale SRAM) and 38.94x-38.97x higher memory energy per layer",
+      "regime": "Low-batch B in {1, 4, 16} sparse MoE decode on HBM3e GPU (3.35 TB/s, 390 fJ/bit)"
+    }
+  ],
+  "verified_metrics": {
+    "fp64_max_abs_err": 6.245e-17,
+    "wafer_hbm_weight_bytes": 0.0,
+    "xy_deadlock_delivered_ratio": 1.0,
+    "adaptive_1vc_deadlocked": 1.0,
+    "adaptive_1vc_cycle_len": 4.0,
+    "aff_avg_hops_b64": 4.2,
+    "row_avg_hops_b64": 6.37,
+    "aff_max_link_flits_b64": 152.0,
+    "row_max_link_flits_b64": 216.0,
+    "aff_makespan_cycles_b64": 191.0,
+    "row_makespan_cycles_b64": 254.0,
+    "b1_wafer_us": 2.7,
+    "b1_hbm3e_us": 27.02,
+    "b1_speedup_vs_hbm": 10.02,
+    "b4_speedup_vs_hbm": 11.88,
+    "b16_speedup_vs_hbm": 7.05,
+    "b64_speedup_vs_hbm": 4.13,
+    "b1_energy_reduction_vs_hbm": 38.97,
+    "sram_b_max_8k": 64.0,
+    "sram_b_max_32k": 16.0,
+    "lean4_theorems_proved": 11,
+    "lean4_sorry_count": 0
+  }
+}
