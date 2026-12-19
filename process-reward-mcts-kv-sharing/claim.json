@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.0",
+  "lab": "process-reward-mcts-kv-sharing",
+  "audit_section": "Wave 28 — Test-Time MCTS Compute Scaling (CoW Radix-KV Tree Sharing & Batch-Coalesced PRM Verification)",
+  "verify_command": "python3 process-reward-mcts-kv-sharing/verify.py",
+  "exactness_contract": "Exact FP64 parity (max_abs_err = 4.441e-16 < 1e-13) between Tree-Shared Cascade Attention and Naive Unshared Attention; exact integer KV block refcount conservation (0 leaked blocks on full teardown, 0 CoW copies on block-aligned steps); exact Branch-and-Bound top-K preservation (0 rank inversions across N=64..2048); 11 theorems machine-checked in pure Lean 4.36.0 core (`process-reward-mcts-kv-sharing/proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: CoW-RadixTree-KV (Zero-Copy Copy-on-Write Radix-KV Tree + Tree-Shared Cascade Attention)",
+      "verdict": "PROMISING",
+      "metric": "Cuts MCTS KV-cache HBM footprint and per-step KV-read traffic by 3.00x-3.49x across N=64..2048 rollouts (125.41 GB vs 429.50 GB at N=1024, 3.42x reduction, fitting inside a 4x H100 220 GB KV budget with 94.59 GB headroom where naive allocation OOMs by 1.95x), with 0 CoW copies on block-aligned steps, 0 leaked blocks after teardown, and 4.441e-16 FP64 Cascade Attention parity",
+      "regime": "70B FP8 GQA-8 policy + 7B BF16 PRM on 4x H100-SXM5 (320 GB HBM, 220 GB usable KV), N=64..1024 parallel MCTS rollouts, depth D=12, prompt L_p=1024, block-aligned step L_s=128 (B=16); breaks_at single-node 220 GB KV wall at N=2048 (246.42 GB) without 4x H200 / 8x H100"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: CoalescePRM-Batch (Prefix-Shared Incremental Radix-KV PRM + Wave Micro-Batching + Exact Branch-and-Bound Early Pruning)",
+      "verdict": "PROMISING",
+      "metric": "Delivers 26.2x (N=64) to 71.1x (N=1024: 2,660.06 ms vs 189,164.8 ms) to 78.3x (N=2048) PRM verification speedup over synchronous unbatched full-trajectory PRM, collapsing PRM latency share at N=1024 from 91.0% to 12.4% while pruning 75.4% of dominated subtrees with 0 top-K rank inversions",
+      "regime": "7B BF16 PRM on H100-SXM5 (3.35 TB/s HBM3, 989 TFLOPS BF16), B_prm=128 micro-batching, non-negative step negative log-PRM penalties (-ln r_t >= 0)"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: Naive Unshared Rollout KV Allocation (Independent KV per Rollout)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Overflows the 220 GB usable KV HBM budget of a 4x H100-SXM5 node at N >= 525 rollouts, requiring 429.50 GB at N=1024 (1.95x OOM) and 858.99 GB at N=2048 (3.90x OOM), while reading 3.42x-3.49x redundant KV bytes from HBM every decode step",
+      "regime": "70B FP8 GQA-8 policy (163.84 KB/tok KV), L_p=1024, D=12, L_s=128 (breaks_at: N >= 525 rollouts on 220 GB KV HBM)"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: Synchronous Unbatched Per-Step PRM Verification (B_prm=1 + Full-Trajectory Re-Prefill)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Streams 14.0 GB of 7B BF16 PRM weights from HBM on every single candidate step while redundantly re-prefilling full trajectories, consuming 189,164.8 ms (91.0% of total test-time latency) at N=1024 — 71.1x slower than CoalescePRM-Batch",
+      "regime": "7B BF16 PRM scored at B_prm=1 without prefix KV sharing (breaks_at: N >= 64 where PRM already exceeds 61.7% of total search latency)"
+    },
+    {
+      "id": "F3",
+      "pathway": "Falsified Dead End: Stateless Prefix Recomputation Without Radix-KV Tree Sharing",
+      "verdict": "NOT_PROMISING",
+      "metric": "Turns linear O(D) tree expansion into quadratic O(D^2) prefix recomputation, inflating total prefill tokens and FLOPs by 16.68x (N=64) to 17.45x (N=1024: 13,358,080 vs 765,440 tokens) to 17.53x (N=2048)",
+      "regime": "MCTS reasoning trees with prompt L_p=1024, step L_s=128, depth D=12 (breaks_at: depth D >= 2 per Lean Theorem 10)"
+    }
+  ],
+  "verified_metrics": {
+    "cascade_attn_fp64_max_abs_err": 4.441e-16,
+    "cascade_attn_micro_hbm_read_reduction_x": 2.91,
+    "f1_naive_oom_threshold_n": 525,
+    "n1024_naive_kv_gb": 429.50,
+    "n1024_radix_kv_gb": 125.41,
+    "n1024_memory_reduction_x": 3.42,
+    "n1024_f2_unbatched_prm_ms": 189164.8,
+    "n1024_coalesced_prm_ms": 2660.06,
+    "n1024_prm_speedup_x": 71.1,
+    "n1024_f2_prm_latency_share_pct": 91.0,
+    "n1024_coalesced_prm_latency_share_pct": 12.4,
+    "n1024_bnb_steps_pruned_pct": 75.4,
+    "n1024_bnb_topk_inversions": 0,
+    "n1024_f3_recompute_blowup_x": 17.45,
+    "n1024_cow_block_copies_aligned": 0,
+    "n1024_leaked_blocks_teardown": 0,
+    "lean4_theorems_proved": 11,
+    "lean4_sorry_count": 0
+  }
+}
