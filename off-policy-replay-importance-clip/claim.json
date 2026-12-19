@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "lab": "off-policy-replay-importance-clip",
+  "audit_section": "Wave 39 — Asynchronous RL Post-Training & Off-Policy Experience Replay",
+  "verify_command": "python3 off-policy-replay-importance-clip/verify.py",
+  "exactness_contract": "Exact FP64 parity (<1e-11; observed max_abs_err = 3.32e-14) between closed-form normal-CDF clipped IS moments and split Gauss-Legendre quadrature at kink z_c; 10 theorems machine-checked in pure Lean 4.36.0 core (off-policy-replay-importance-clip/proofs.lean, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: ExactClip-BV-Optimizer (Closed-Form Bias-Variance Optimal Clipping c*(sigma, N))",
+      "verdict": "PROMISING",
+      "metric": "Finds optimal c*=70.33 at sigma=2.0, N=1024 (MSE=0.01821), cutting MSE by 2.87x vs F1 unclipped IS (0.05234) and 23.44x vs F2 fixed PPO clip c=1.2 (0.42679), with 3.32e-14 FP64 parity against split Gauss-Legendre quadrature",
+      "regime": "Asynchronous RL post-training with log-normal importance ratio rho = exp(-sigma^2/2 + sigma*Z), sigma=2.0 (KL=2.0 nats), N=1024"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: Staleness-Aware-PER-Clip (Inverse-Variance Tiered PER + Within-Tier Debiasing + Optimal Clip)",
+      "verdict": "PROMISING",
+      "metric": "Reduces multi-staleness replay gradient MSE by 206.94x vs uniform unclipped replay (0.4364 -> 0.00211) and 424.09x vs F3 uncorrected PER (0.8944 -> 0.00211), boosting Kish ESS from 18.94% to 74.09% (3.91x)",
+      "regime": "4-tier async replay buffer (sigma in {0.4, 0.8, 1.4, 2.2}), buffer_size=8192, batch_size=512, 120 trials"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: Unclipped Off-Policy Importance Sampling (c = inf)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Variance explodes exponentially as exp(sigma^2)-1 = 53.60 at sigma=2.0 (2.87x higher single-tier MSE; 206.94x higher multi-tier replay MSE; Kish ESS collapses to 18.94%)",
+      "regime": "Stale async RL rollouts whenever sigma >= 1.5 (KL >= 1.125 nats)"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: Fixed Tight PPO Clip (c = 1.2) Across High Staleness",
+      "verdict": "NOT_PROMISING",
+      "metric": "Incurs irreducible clipping bias 0.6532 at sigma=2.0, producing MSE=0.42679 (23.44x worse than ExactClip-BV-Optimizer)",
+      "regime": "Off-policy RL with sigma >= 1.0 and batch N >= 256 where Bias(1.2)^2 dominates 1/N variance"
+    },
+    {
+      "id": "F3",
+      "pathway": "Falsified Dead End: Uncorrected Advantage-Only Prioritized Experience Replay",
+      "verdict": "NOT_PROMISING",
+      "metric": "Sampling by |A_i| without IS correction or staleness decay over-samples stale shifted trajectories, producing MSE=0.89438 (424.09x worse than Staleness-Aware-PER-Clip)",
+      "regime": "Multi-staleness async replay buffer with off-policy distribution shift"
+    }
+  ],
+  "verified_metrics": {
+    "quad_parity_max_abs_err": 3.319566843629218e-14,
+    "algo1_c_opt": 70.3292734514416,
+    "algo1_mse": 0.01821080689906853,
+    "f1_unclipped_var": 53.598150033144236,
+    "f1_unclipped_mse": 0.05234194339174242,
+    "f2_ppo_c12_mse": 0.42679230844957644,
+    "f2_ppo_c12_bias": 0.6531612143650103,
+    "algo1_vs_f1_mse_reduction_x": 2.874224282418791,
+    "algo1_vs_f2_mse_reduction_x": 23.436210751946778,
+    "algo2_mse": 0.0021089195229525557,
+    "algo2_ess_frac": 0.7409026132227908,
+    "unif_unclipped_ess_frac": 0.1894418963326703,
+    "algo2_vs_unif_mse_reduction_x": 206.93994427233866,
+    "algo2_vs_f3_mse_reduction_x": 424.0920924480921,
+    "lean4_theorems_proved": 10,
+    "lean4_sorry_count": 0
+  }
+}
