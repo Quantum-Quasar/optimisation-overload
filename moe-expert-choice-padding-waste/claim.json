@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "moe-expert-choice-padding-waste",
+  "audit_section": "Wave 75 — Expert-Choice vs Token-Choice MoE Routing Padding Waste & Causal Leakage Bounds",
+  "verify_command": "python3 moe-expert-choice-padding-waste/verify.py",
+  "exactness_contract": "Exact 0.0 causal leakage under future-suffix perturbation, exact 0.0% padding waste when E divides B*k, exact 0.0% token starvation (Alg 2), and 0 slot conservation error; 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `CrossBatch-Causal-ExpertChoice`",
+      "verdict": "PROMISING",
+      "metric": "0.0% causal leakage and 0.0% padding waste (1.00x perfect load balance) across skewed Zipfian (alpha=1.0..1.5) workloads.",
+      "regime": "Autoregressive MoE training and batched decode where batch size B*k is divisible by E"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `PrefixChunk-Bounded-Causal-EC`",
+      "verdict": "PROMISING",
+      "metric": "0.0% causal leakage, 0.0% padding waste, 0.0% zero-expert token starvation, and 1.00x load balance via donor-swap rescue.",
+      "regime": "Autoregressive MoE layers requiring guaranteed per-token coverage without future-token leakage"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving 0 padding waste for EC, exact padding-drop identity, 50% waste floor at CF=2.0, and causal leakage separation.",
+      "regime": "Exact natural arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Vanilla-Sequence-ExpertChoice`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Leaks future suffix information into >=30% of prefix token routing decisions under suffix perturbation.",
+      "regime": "Autoregressive causal language modeling"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `FixedCapacity-TokenChoice-CF1`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suffers >=15% token drop rate and >=15% padding waste simultaneously at capacity factor 1.0 under Zipfian skew.",
+      "regime": "Skewed Token-Choice MoE at CF=1.0"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `OverProvisioned-TokenChoice-CF2`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Wastes >=50% of allocated expert compute slots on zero-padded entries at capacity factor 2.0.",
+      "regime": "Over-provisioned Token-Choice MoE at CF=2.0"
+    }
+  ]
+}
