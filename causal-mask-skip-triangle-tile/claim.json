@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "causal-mask-skip-triangle-tile",
+  "audit_section": "Wave 64 — Upper-Triangular Causal-Mask Block Skipping & Dynamic SM Load Balancing",
+  "verify_command": "python3 causal-mask-skip-triangle-tile/verify.py",
+  "exactness_contract": "Exact FP64 causal attention parity (<1e-13 max abs error) between dense compute-then-mask and upper-triangular block-skipping online softmax; 10 theorems verified in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `Symmetric-Pair-Folding-CausalSkip`",
+      "verdict": "PROMISING",
+      "metric": "Eliminates >=49.8% (up to 49.98%) attention FLOPs and delivers >=1.90x-2.25x end-to-end speedup over dense (and >1.50x over contiguous-chunk D2, >1.12x over uniform-mask D3) with exact 1.00x balance when 2S|T and <1e-13 FP64 parity.",
+      "regime": "Causal FlashAttention on H100 (132 SMs) and B200 (148 SMs), N in {32K, 64K, 128K}"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `LPT-Diagonal-Aware-WorkSteal-Sched`",
+      "verdict": "PROMISING",
+      "metric": "Achieves <=1.02x SM imbalance on T>=1024, >=1.90x speedup over dense, and <1.15x imbalance on ragged variable-length batches with <1e-13 FP64 parity.",
+      "regime": "Uniform and ragged variable-length causal attention batches across S SMs"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving Gauss active tile count, exact constant T+1 pair folding, >49.97% FLOP savings at 128K, and >1.9x last-row imbalance.",
+      "regime": "Exact natural arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Dense-Compute-Then-Mask`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Computes all T^2 tiles and masks upper triangle afterwards, wasting 49.8%-49.98% of attention FLOPs.",
+      "regime": "Unpruned dense causal attention"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Contiguous-Row-Block-CausalSkip`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Contiguous row-to-SM chunking causes >=1.85x-1.95x SM load imbalance, collapsing causal-skip speedup to ~1.1x-1.2x.",
+      "regime": "Naive static contiguous row partitioning across SMs"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Uniform-Mask-On-Lower-Tiles`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Executes causal mask predicates on >99.8% unmasked lower tiles (j < i), forfeiting >12% throughput vs mask-free fast-path.",
+      "regime": "Single-path masked inner loop without diagonal/lower specialization"
+    }
+  ]
+}
