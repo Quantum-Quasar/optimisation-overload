@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "lab": "async-rlvr-importance-clip",
+  "audit_section": "Audit v2 Frontier #9 (Sec 4.11 Extension)",
+  "verify_command": "python3 async-rlvr-importance-clip/verify.py",
+  "exactness_contract": "Exact analytical Popoviciu variance bound Var(clip(rho)) <= (hi-lo)^2/4 = 0.0576 on [0.80, 1.28] (<1e-12); exact log-normal unclipped IS variance Var(rho)=exp(2*tau*d)-1; deterministic PRNG seed=20261218; 8 core theorems machine-checked in pure Lean 4.37.1 Init (async-rlvr-importance-clip/proofs.lean, 0 sorry, 0 custom axioms, 0 Mathlib).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel `ClipIS-AsyncRLVR` (dual-clipped IS + adaptive KL trust region + ESS-adaptive staleness gate + periodic draft sync)",
+      "verdict": "PROMISING",
+      "metric": "Eliminates tau in {4,6,8} Pass@1 collapse: achieves 0.930 (tau=4), 0.915 (tau=6), and 0.898 (tau=8) Pass@1 with IS variance 0.236-0.276 and ESS 0.712-0.752; TTT to 0.80 Pass@1 is 910.4s (tau=4, 2.39x vs Sync GRPO, 1.27x vs StaleGuard), 957.9s (tau=6, 2.28x vs Sync GRPO, 1.21x vs StaleGuard), and 1042.9s (tau=8, 2.09x vs Sync GRPO, 1.11x vs StaleGuard).",
+      "regime": "tau in {1, 2, 4, 6, 8}, Pareto(alpha=1.65) CoT lengths [256, 32768], B=64 prompts, G=8, kl_per_step_base=0.24"
+    },
+    {
+      "id": "C2",
+      "pathway": "`ClipIS-AsyncRLVR` CoT Length Variance Scaling",
+      "verdict": "PROMISING",
+      "metric": "Speedup vs Sync GRPO at tau=6 scales monotonically with tail heaviness: 1.64x (alpha=3.50), 1.92x (alpha=2.20), 2.28x (alpha=1.65), and 2.84x (alpha=1.35, TTT 1093.0s vs 3100.8s Sync GRPO, 1425.5s StaleGuard).",
+      "regime": "tau=6, Pareto alpha in {1.35, 1.65, 2.20, 3.50}, eta=0.0"
+    },
+    {
+      "id": "C3",
+      "pathway": "`ClipIS-AsyncRLVR` Under Verifiable Reward-Model Flip Noise",
+      "verdict": "MIXED",
+      "metric": "Outperforms StaleGuard-StreamRL across all noise levels (0.915 vs 0.902 at eta=0.00, 0.911 vs 0.893 at eta=0.05, 0.851 vs 0.814 at eta=0.15) but misses 0.80 Pass@1 target at eta=0.25 (0.714 vs 0.631 StaleGuard, TTT=INF).",
+      "regime": "tau=6, alpha=1.65, binary reward flip probability eta in {0.00, 0.05, 0.15, 0.25}"
+    },
+    {
+      "id": "G1",
+      "pathway": "Unclipped IS Async RLVR (full ratio rho_tau without clipping)",
+      "verdict": "NOT_PROMISING",
+      "metric": "IS variance explodes from 0.589 (tau=1) and 1.545 (tau=2) to 5.543 (tau=4, ESS=0.192), 15.118 (tau=6, ESS=0.109), and 35.581 (tau=8, ESS=0.070), collapsing Pass@1 to 0.040 (TTT=INF) for all tau >= 4.",
+      "regime": "tau >= 4, alpha=1.65, kl_per_step_base=0.24"
+    },
+    {
+      "id": "G2",
+      "pathway": "Unbounded Async RLVR (no IS correction, no KL trust region)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Remains stable at tau=1..2 (0.946..0.916 Pass@1) but collapses immediately to 0.040 Pass@1 (TTT=INF) at tau in {4, 6, 8} across all noise levels.",
+      "regime": "tau >= 4, alpha=1.65, kl_per_step_base=0.24"
+    },
+    {
+      "id": "G3",
+      "pathway": "Stale Speculative Draft-Model Weight Sync Cadence (k >= 8 steps)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Draft acceptance drops from 0.780 (k=1, 2.02x speedup, 17.4% sync ovhd) and 0.640 (k=2, 1.74x, 7.4% ovhd) to 0.195 (k=8, 0.99x speedup) and 0.040 (k=16, 0.99x, step time rises from 21.77s to 27.19s).",
+      "regime": "tau=6, kl_per_step=0.24, draft sync interval k in {1, 2, 4, 8, 16, 32}"
+    },
+    {
+      "id": "G4",
+      "pathway": "Aggressive Over-Clipping (eps_hi <= 0.05)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Clip fraction hits 0.981 at eps_hi=0.02 (0.694 Pass@1, TTT=INF) and 0.952 at eps_hi=0.05 (74 steps to target vs 41-44 steps at eps_hi=0.12..0.28).",
+      "regime": "tau=6, alpha=1.65, eps_hi in {0.02, 0.05, 0.12, 0.20, 0.28}"
+    }
+  ]
+}

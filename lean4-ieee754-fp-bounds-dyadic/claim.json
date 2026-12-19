@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "lab": "lean4-ieee754-fp-bounds-dyadic",
+  "audit_section": "Audit v2 Frontier #7",
+  "verify_command": "python3 lean4-ieee754-fp-bounds-dyadic/verify.py",
+  "exactness_contract": "0 bit-level round-trip mismatches across all 515 unique signed finite codes (FP4-E2M1: 15, FP8-E5M2: 247, FP8-E4M3: 253); 0 normal/subnormal bound violations across 48,000 adversarial samples (12,000/format); 14 theorems machine-checked in pure Lean 4.37.1 Init (`lean4-ieee754-fp-bounds-dyadic/proofs.lean`, 0 import Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Pure Lean 4 Init Formalization of IEEE-754 Rounding, ULP, Higham gamma_n, Pairwise Depth & SGD Bounds",
+      "verdict": "PROMISING",
+      "metric": "14 theorems compiled cleanly in pure Lean 4.37.1 Init (0 Mathlib, 0 sorry, 0 custom axioms) in 0.56s covering unit roundoff monotonicity (1/256 < 1/16 < 1/8 < 1/4), normal half-ULP bound, Higham gamma_n monotonicity and induction step, exact pole thresholds (n=4,8,16,256), BF16 stagnation at S=256, pairwise O(log n) vs O(n), Robbins-Monro noise-floor monotonicity, and Kahan second-order bound",
+      "regime": "Exact integer/natural cross-multiplied arithmetic across FP4-E2M1, FP8-E5M2, FP8-E4M3, BF16, FP16, FP32"
+    },
+    {
+      "id": "C2",
+      "pathway": "Empirical Bit-Level Validation vs Proven Worst-Case Bounds (Normal & Subnormal)",
+      "verdict": "PROMISING",
+      "metric": "0 normal relative-error violations (|fl(x)-x| <= u*|x|) and 0 subnormal absolute-error violations (|fl(x)-x| <= 0.5*ulp_min) across 48,000 deterministic adversarial samples (12,000 per format: normal, subnormal, +/-12sigma outliers, catastrophic cancellation)",
+      "regime": "Seed 20261218, CPU/NumPy exact RTNE simulation across FP4-E2M1, FP8-E5M2, FP8-E4M3, BF16"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pairwise Tree & Kahan Compensated Summation vs Naive Sequential BF16 Accumulation",
+      "verdict": "PROMISING",
+      "metric": "At N=4096 (tree depth d=12), cuts BF16 dot-product relative error by 647x from 8.35e-01 (naive sequential) to 1.29e-03 (pairwise and Kahan; FP32 acc = 0.00e+00), and eliminates BF16 constant-1 stagnation at N=512 (seq=256.0 vs pairwise=512.0, kahan=512.0 exact)",
+      "regime": "Chained dot products and constant-1 reductions N=16..4096 in BF16 vs FP32/FP64 exact reference"
+    },
+    {
+      "id": "C4",
+      "pathway": "Naive Sequential FP4-E2M1 / Low-Precision Accumulation Beyond Higham Pole (G1)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Higham worst-case bound gamma_n = n*u/(1-n*u) diverges (denominator 0) at exact poles n=4 (FP4-E2M1), n=8 (FP8-E5M2), n=16 (FP8-E4M3), and n=256 (BF16); naive FP4-E2M1 sequential dot-product error hits 62.5% (N=16) and 99.9% (N=4096)",
+      "regime": "Uncompensated sequential inner-product accumulation without FP32 accumulator"
+    },
+    {
+      "id": "C5",
+      "pathway": "Naive Sequential BF16 Constant-1 Summation Past S=256 (G2)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Exact stagnation at S=256.0 (bf16(256.0 + 1.0) = 256.0 because ulp(256)=2.0 and tie-to-even rounds 257 to 256); summing 512 ones produces 256.0 (50.0% exact error)",
+      "regime": "Long BF16 running sums without pairwise tree, Kahan compensation, or FP32 accumulator"
+    },
+    {
+      "id": "C6",
+      "pathway": "Low-Precision BF16 Weight Updates Without FP32 Master Weights or Stochastic Rounding (G3)",
+      "verdict": "NOT_PROMISING",
+      "metric": "At power-of-two boundary |w|=1.0, downward half-ULP is 2^-9 = 0.001953125 (upward half-ULP 2^-8 = 0.00390625); downward updates with |eta*g| <= 2^-9 flush to exact zero, causing permanent stagnation starting at t_stall=52 under Robbins-Monro decay eta_t=0.1/t",
+      "regime": "Direct BF16 SGD parameter updates with RTNE and decaying step size"
+    },
+    {
+      "id": "C7",
+      "pathway": "Multiplicative (1+delta) Error Model for FP8-E4M3 Below Subnormal Threshold (G4)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Below min_normal = 2^-6 = 0.015625, relative rounding error breaks normal bound u=0.0625 (1,529/3,000 subnormal samples exceeded u) and reaches 100.0% for |x| < 0.5 * 2^-9 = 2^-10",
+      "regime": "FP8-E4M3 tensors with subnormal magnitudes and heavy-tailed dynamic range"
+    }
+  ]
+}

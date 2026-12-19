@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "cxl-kv-survival-prefetch",
+  "audit_section": "Audit v2 Frontier #6 / Sec 4.2",
+  "verify_command": "python3 cxl-kv-survival-prefetch/verify.py",
+  "exactness_contract": "Bitwise-exact lossless KV-cache tiering (0 token/logit approximation error); exact 3-tier disjointness (C2C ∩ CXL ∩ NVMe = ∅) and strict capacity conservation verified across all runs; exact closed-form p*_prefetch = 0.5695 and p*_nvme = 0.5257; 8 pure Lean 4 Init theorems machine-checked in `proofs.lean` (0 sorry, 0 Mathlib, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "SurvPrefetch-CXL (Weibull Survival Prefetch + 3-Stage Tail-Latency Gating)",
+      "verdict": "PROMISING",
+      "metric": "At 1M context Zipfian skew, beats LRU (7.50 vs 9.91 us, -24.3%), LFU (7.50 vs 8.76 us, -14.4%), and Lookahead-CN-Belady (7.50 vs 7.52 us) on mean latency, cuts p99 latency 116.43 -> 18.37 us (-84.2%), cuts NVMe writes 0.234 -> 0.000 GB (-100.0%), and delivers 4.1x higher prefetch precision (28.6% vs 7.0%)",
+      "regime": "NVLink-C2C (900 GB/s) / CXL 3.1 (128 GB/s) / Gen5 NVMe (28 GB/s R / 22 GB/s W), 2 MB KV blocks, 128K-1M context (seed=42)"
+    },
+    {
+      "id": "C2",
+      "pathway": "SurvPrefetch-CXL vs Lookahead-CN-Belady on RAG Multi-Turn Burst (1M)",
+      "verdict": "MIXED",
+      "metric": "Beats LRU (12.86 vs 19.88 us, -35.3%), LFU (12.86 vs 17.48 us, -26.4%), and cuts NVMe writes 0.942 -> 0.124 GB (-86.8%) at 100.0% SLO, while Lookahead-CN-Belady holds hot doc clusters tighter (10.71 us, 45.5% vs 39.1% C2C hit rate)",
+      "regime": "1M context RAG multi-turn burst (seed=101, 65% burst probability)"
+    },
+    {
+      "id": "C3",
+      "pathway": "Ungated Survival Prefetching under Adversarial Noisy Predictor",
+      "verdict": "NOT_PROMISING",
+      "metric": "Without Gate 2/3 tail-latency and precision circuit-breaking, noise=0.80 blows up p99 latency to 43643.72 us (2376x worse than gated 18.37 us); gating throttles 1238 steps and keeps mean latency at 9.08 us (< LRU 9.91 us)",
+      "regime": "1M context Zipfian base with adversarial predictor flipping probability at rate 0.80 (below p*_prefetch = 0.5695)"
+    },
+    {
+      "id": "C4",
+      "pathway": "Unfiltered NVMe Write-Back on Zero-Reuse 1M Streaming Traffic",
+      "verdict": "NOT_PROMISING",
+      "metric": "LRU/LFU write 2.880 GB to NVMe for 0.0% hits; SurvPrefetch-CXL admission gating writes 0.000 GB (-100.0%)",
+      "regime": "1M context pure single-turn streaming (0% block reuse)"
+    },
+    {
+      "id": "C5",
+      "pathway": "Static Fixed-Depth Prefetching (d=8) over CXL 3.1 (128 GB/s)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Saturates coherent CXL queue on 1M RAG burst, spiking p99 latency to 134283.42 us (3.0% SLO attainment) vs SurvPrefetch-CXL 116.43 us (100.0% SLO)",
+      "regime": "1M context RAG burst over 128 GB/s CXL 3.1 with tail SLO = 120 us"
+    },
+    {
+      "id": "C6",
+      "pathway": "Memoryless Exponential Hazard (k=1) under Heavy-Tailed RAG Burst",
+      "verdict": "NOT_PROMISING",
+      "metric": "On 1M RAG burst, exponential estimator drops C2C hit rate 39.1% -> 33.2% (-5.9 pp) and raises mean latency 12.86 -> 17.67 us (+37.4%) vs Weibull hazard estimator",
+      "regime": "1M context heavy-tailed multi-turn RAG burst (effective Weibull shape k < 1)"
+    }
+  ]
+}

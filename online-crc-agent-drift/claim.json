@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0",
+  "lab": "online-crc-agent-drift",
+  "audit_section": "Audit v2 Frontier #8 (extends Sec 4.13 / Wave 13 RiskBudget-AgentRAG)",
+  "verify_command": "python3 online-crc-agent-drift/verify.py",
+  "exactness_contract": "KKT DAG stationarity residual <= 1.50e-16 (exact sum eps_i = 0.05); deterministic seed 20261218; 11 pure Lean 4 Init theorems (0 Mathlib, 0 sorry, 0 custom axioms)",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Online-ACD-CRC (stationary baseline)",
+      "verdict": "PROMISING",
+      "metric": "E[R]=0.0416 <= 0.05, PeakR=0.0750, $1.934/1K (77.3% savings vs Frontier 400B $8.511/1K)",
+      "regime": "5,000-query stream, 5% OOD stationary, n_cal=500, alpha=0.05, 8B->70B->400B"
+    },
+    {
+      "id": "C2",
+      "pathway": "Online-ACD-CRC (abrupt domain shift)",
+      "verdict": "PROMISING",
+      "metric": "E[R]=0.0522, PostR=0.0557, PeakR=0.0750 (6.3x lower than Periodic-500 0.4750), RecT=152 (5.2x faster than Periodic-500 784), 21.8% savings",
+      "regime": "Abrupt shift 5%->45% OOD at t=1500, ood_overconfidence=0.22, alpha=0.05"
+    },
+    {
+      "id": "C3",
+      "pathway": "Online-ACD-CRC (gradual drift)",
+      "verdict": "PROMISING",
+      "metric": "E[R]=0.0511, PeakR=0.0750 (2.5x lower than Periodic-500 0.1850), RecT=30 (5.0x faster than Periodic-500 151), 25.7% savings",
+      "regime": "Linear ramp 5%->40% OOD over t=1000..4000, alpha=0.05"
+    },
+    {
+      "id": "C4",
+      "pathway": "Online-ACD-CRC (bursty adversarial OOD spikes)",
+      "verdict": "PROMISING",
+      "metric": "E[R]=0.0444 <= 0.05, PeakR=0.0900 (7.8x lower than Periodic-500 0.7000), RecT=153 (2.6x faster than Periodic-500 393), 60.1% savings",
+      "regime": "Three 250-query spikes at 75% OOD (t=1200, 2400, 3600), alpha=0.05"
+    },
+    {
+      "id": "C5",
+      "pathway": "Periodic Offline Split-CRC Recalibration (W=500)",
+      "verdict": "MIXED",
+      "metric": "Abrupt E[R]=0.1191 / PeakR=0.4750 / RecT=784; Bursty E[R]=0.1380 / PeakR=0.7000; saves 33.6%-61.2% vs Frontier",
+      "regime": "W=500 query recalibration window with amortized batch eval cost"
+    },
+    {
+      "id": "C6",
+      "pathway": "Static Offline Split-CRC (frozen post-calibration)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Breaks alpha=0.05 at drift_severity=0.15 (11% OOD -> PostR=0.1171); collapses to PostR=0.4231 (PeakR=0.5000) at 45% OOD and PeakR=0.6850 on bursty spikes",
+      "regime": "Non-stationary OOD shift >= 11% OOD fraction"
+    },
+    {
+      "id": "C7",
+      "pathway": "Fixed Tiny-Step Online ACI (eta <= 0.005, no shift reset)",
+      "verdict": "NOT_PROMISING",
+      "metric": "At eta=0.005, RecT=710 / PeakR=0.275; at eta=0.001, RecT=1893 / PeakR=0.440; at eta=0.0005, never recovers (RecT=3500, PostR=0.2426)",
+      "regime": "Abrupt domain shift 5%->45% OOD without Page-Hinkley step-size reset"
+    },
+    {
+      "id": "C8",
+      "pathway": "Fixed High-Step Online ACI (eta >= 0.20, no shift reset)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Stationary savings drop from 89.9% (eta=0.03, tau_std=0.055) to 75.6% (eta=0.20, tau_std=0.131) and 67.2% (eta=0.80, E[R]=0.0651, tau_std=0.187)",
+      "regime": "Stationary 5% OOD baseline with aggressive fixed step size"
+    },
+    {
+      "id": "C9",
+      "pathway": "Delayed-Feedback Online-ACD-CRC (delay >= 50)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Bursty PeakR jumps from 0.090 (delay=0) to 0.250 (delay=50), 0.365 (delay=100, E[R]=0.0753), and 0.535 (delay=400, E[R]=0.1062)",
+      "regime": "250-query 75% OOD adversarial spikes with delayed ground-truth labels"
+    }
+  ]
+}
