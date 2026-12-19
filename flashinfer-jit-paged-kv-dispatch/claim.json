@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0",
+  "slug": "flashinfer-jit-paged-kv-dispatch",
+  "title": "FlashInfer JIT Specialized Paged-KV Dispatch for Heterogeneous Batches",
+  "verdict": "VERIFIED",
+  "summary": "Adaptive 1-wave work-balanced JIT KV-tile splitting eliminates long-context stragglers, achieving >15x latency speedup over static 1-CTA-per-request dispatch.",
+  "lean_theorems": 10
+}
