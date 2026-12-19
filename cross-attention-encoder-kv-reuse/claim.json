@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "cross-attention-encoder-kv-reuse",
+  "audit_section": "Wave 57 — Encoder-Output Cross-Attention KV Precomputation & Spatial-Tile Reuse",
+  "verify_command": "python3 cross-attention-encoder-kv-reuse/verify.py",
+  "exactness_contract": "Exact FP64 parity (<1e-12) across all multi-turn decode steps and query blocks; strictly 1 encoder KV projection and 1 cross-KV HBM pass per query block; 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `Precomp-Static-CrossKV-Cache`",
+      "verdict": "PROMISING",
+      "metric": "Eliminates (M*T - 1) redundant encoder KV projections (1 projection vs 256-512) with <1e-12 FP64 parity.",
+      "regime": "High-res VLM (4K-16K patches) and Whisper multi-turn decoding on H100 SXM5"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `SpatialTile-SRAM-BatchQ-Reuse`",
+      "verdict": "PROMISING",
+      "metric": "Amortizes cross-KV HBM reads across B_q queries via SRAM spatial tiling, achieving >=3.0x speedup over D1 and >=3.0x over D2 with <1e-12 FP64 parity.",
+      "regime": "Batched/beam/multi-turn cross-attention decode (B_q = 8..16, N_enc = 1500..16384)"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean (Init only, 0 Mathlib, 0 sorry, 0 custom axioms) proving projection savings, B_q-fold HBM amortization, and exact tile coverage.",
+      "regime": "Exact natural-number arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Recompute-CrossKV-PerStep`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Recomputes H_enc @ W_K and H_enc @ W_V on every decode step (256-512x projection FLOPs), running >=3.0x slower than SpatialTile-SRAM-BatchQ-Reuse.",
+      "regime": "Naive stateless encoder-decoder cross-attention"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Unbatched-SingleQ-StreamKV`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Pays B_q separate HBM streaming passes over the full encoder KV cache per step, running >=3.0x slower.",
+      "regime": "Single-query cross-attention kernel invoked per beam/turn query"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Lossy-Spatial-2x2-Pool-KV`",
+      "verdict": "NOT_PROMISING",
+      "metric": "2x2 average pooling of K_enc/V_enc fails exactness with >0.05 L-inf output error on fine-grained spatial OCR patches.",
+      "regime": "Lossy spatial downsampling of cross-attention KV"
+    }
+  ]
+}
