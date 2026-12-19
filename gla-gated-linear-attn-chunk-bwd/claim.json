@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "gla-gated-linear-attn-chunk-bwd",
+  "audit_section": "Wave 74 — Gated Linear Attention Chunkwise Parallel Scan & Backward Recomputation Tiling",
+  "verify_command": "python3 gla-gated-linear-attn-chunk-bwd/verify.py",
+  "exactness_contract": "Exact FP64 forward+backward parity (<1e-12 max abs error; observed O=1.11e-15, dQ=1.33e-15, dK=1.33e-15, dV=1.22e-15, dW=8.88e-16) between recurrent GLA and chunkwise log-space recomputation; 10 theorems verified in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `LogSpace-Shifted-Chunkwise-GLA-Recomp`",
+      "verdict": "PROMISING",
+      "metric": "Exact 64x state checkpoint memory reduction (2.15 GB vs 137.4 GB D2 OOM at 128K), 0 NaNs in FP32 at C=128/g=0.15 (7.84e-07 max err vs 2775 NaNs in D1), and <=1.33e-15 FP64 fwd+bwd parity.",
+      "regime": "Long-context GLA training (N in {16K, 32K, 64K, 128K}, d in {128, 256})"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `Optimal-ChunkSize-Roofline-Tiler`",
+      "verdict": "PROMISING",
+      "metric": "Selects C=128 at d=128 (128x state reduction, 3.85 ms at 128K, 26.3x faster than D3) and C=64 at d=256 to respect 228 KB SRAM (2.88 ms, 30.4x faster than D3), zero OOMs.",
+      "regime": "H100/B200 SM SRAM-constrained GLA forward+backward tiling"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving exact C-fold checkpoint savings, 1024x FLOP reduction at 64K/C=64, log-space prefix telescoping, and C=2d balance point.",
+      "regime": "Exact natural arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Naive-Cumprod-Ratio-Decay`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Produces 2775/8256 (33.6%) NaNs in FP32 at C=128, g=0.15 due to gamma_t underflow to 0.0 -> 0/0.",
+      "regime": "FP32/BF16 intra-chunk decay with C >= 64 and strong forget gates"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Token-Level-State-Materialization-Bwd`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Consumes 68.7 GB (64K) to 137.4 GB (128K / d=256) of state HBM, OOMing 40 GB budget (64x-128x larger than Alg1/Alg2).",
+      "regime": "Long-context GLA backward without chunk-boundary checkpointing"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Pure-Recurrent-Sequential-Scan`",
+      "verdict": "NOT_PROMISING",
+      "metric": "26.3x-30.4x slower than Alg2 (50.49 ms at 64K, 100.99 ms at 128K) due to O(1) arithmetic intensity and O(N) serial scan latency.",
+      "regime": "Unchunked token-by-token GLA training"
+    }
+  ]
+}
