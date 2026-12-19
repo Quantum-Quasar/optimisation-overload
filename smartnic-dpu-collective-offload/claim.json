@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "lab": "smartnic-dpu-collective-offload",
+  "audit_section": "Wave 44 — BlueField-4 / SmartNIC DPU Asynchronous Gradient-Compression & AllReduce Offload (0 GPU SMs)",
+  "verify_command": "python3 smartnic-dpu-collective-offload/verify.py",
+  "exactness_contract": "Exact FP32 parity for DPU-ZeroSM-AsyncAllReduce (0.0 relL2); exact telescoping error-feedback conservation (0.00e+00 max conservation error, 0.003776 cumulative relL2 over 8 steps under 8-sigma outliers) for DPU-Inline-BlockFP8-Compress; 10 theorems machine-checked in pure Lean 4.36.0 core (`smartnic-dpu-collective-offload/proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: DPU-ZeroSM-AsyncAllReduce (Single-Doorbell BlueField-4 DPU Offload for Full Collective Progression & P2P RDMA AllReduce)",
+      "verdict": "PROMISING",
+      "metric": "Frees 100% of GPU SMs (132/132 vs 116/132 in F1 NCCL), eliminates the 1->2 GEMM wave-quantization cliff, and reduces 16-layer overlapped backward step time from 31.648 ms to 20.904 ms (1.51x speedup) with bit-exact FP32 parity",
+      "regime": "132-SM GPU + BlueField-4 800GbE DPU (100 GB/s wire, PCIe Gen5 x16 P2P), 64-node AllReduce, 64 MB/layer FP32 gradients; breaks_at tiny <64 KB collectives where single-doorbell PCIe latency (~15 us) exceeds GPU-local NVLink launch"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: DPU-Inline-BlockFP8-Compress (16-Chunk Pipelined DPU Block-Scaled 8-Bit Gradient Compression + Error-Feedback Residual Conservation)",
+      "verdict": "PROMISING",
+      "metric": "Cuts inter-node wire traffic by 3.88x (32.48 vs 126.00 MB/layer), achieves 100% comm hiding (18.400 ms step == pure compute; 1.72x vs F1 NCCL, 7.48x vs F2 Unpipelined DPU), with 0.00e+00 error-feedback conservation error and 0.003776 cumulative relL2",
+      "regime": "BlueField-4 inline hardware compression engine (96 GB/s), B=32 block-scaled 8-bit encoding (33/128 bytes), 16 pipelined chunks, 8-sigma outlier gradients; breaks_at non-pipelined host-DRAM bounce topologies or DPU LPDDR5 exhaustion for >100B unsharded residuals"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: GPU-SM-Stealing-NCCL (Standard NCCL Holding 16 Persistent GPU SMs During Backward Overlap)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Stealing 16/132 SMs triggers a 1->2 GEMM wave-quantization cliff on 132-CTA layers, inflating 16-layer overlapped backward step time to 31.648 ms (1.72x slower than DPU-Inline-BlockFP8-Compress)",
+      "regime": "Any compute-bound Transformer backward GEMM tuned near the GPU SM count (e.g., 132 CTAs on 132 SMs; certified by Lean Theorem 2 `wave_quantization_ceiling_cliff`)"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: Unpipelined-DPU-CPU-Copy (Synchronous GPU -> Host DRAM -> DPU ARM Software Compression Without Chunk Pipelining)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Serializes host DRAM bounce (28 GB/s) and unpipelined ARM SW compression (18 GB/s), inflating comm time to 137.660 ms (7.48x slower than pipelined P2P DPU offload) and completely breaking backward overlap",
+      "regime": "Any DPU offload lacking PCIe P2P DMA and chunk-level streaming compression (certified by Lean Theorems 4 & 7)"
+    }
+  ],
+  "verified_metrics": {
+    "dpu_fp32_free_sms": 132,
+    "dpu_fp32_waves": 1,
+    "dpu_fp32_step_ms": 20.904,
+    "dpu_fp8_free_sms": 132,
+    "dpu_fp8_waves": 1,
+    "dpu_fp8_step_ms": 18.4,
+    "dpu_fp8_wire_mb_per_layer": 32.48,
+    "dpu_fp8_ef_conservation_err": 0.0,
+    "dpu_fp8_rel_l2_err": 0.003776,
+    "nccl_free_sms": 116,
+    "nccl_waves": 2,
+    "nccl_step_ms": 31.648,
+    "unpipelined_step_ms": 137.66,
+    "dpu_fp8_vs_nccl_step_speedup_x": 1.72,
+    "dpu_fp32_vs_nccl_step_speedup_x": 1.51,
+    "dpu_fp8_vs_unpipelined_step_speedup_x": 7.48,
+    "wire_traffic_reduction_x": 3.88,
+    "lean4_theorems_proved": 10,
+    "lean4_sorry_count": 0
+  }
+}
