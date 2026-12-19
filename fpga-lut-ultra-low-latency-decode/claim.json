@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0",
+  "lab": "fpga-lut-ultra-low-latency-decode",
+  "audit_section": "Wave 31 — FPGA LUT-Based Persistent Single-Batch LLM Decode with Bit-Serial Streaming",
+  "verify_command": "python3 fpga-lut-ultra-low-latency-decode/verify.py",
+  "exactness_contract": "Exact bit-for-bit integer parity (0 mismatches across b in {2, 3, 4} weight bit-widths, FP64 max_abs_err = 0.0) between Distributed-Arithmetic g=4 LUT bit-serial GEMV and standard integer GEMV; exact cycle-level ping-pong HBM pipeline verification showing 0 HBM stall cycles; 10 theorems machine-checked in pure Lean 4.36.0 core (fpga-lut-ultra-low-latency-decode/proofs.lean, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: LUT-BitSerial-DA-GEMV (Distributed-Arithmetic g=4 LUT Bit-Serial Weight Streaming)",
+      "verdict": "PROMISING",
+      "metric": "0 integer mismatches and 0.0 FP64 error across 2-, 3-, and 4-bit weights; eliminates 100% of DSP48 slices (0 vs 256 DSP48s) and scales compute cycles strictly linearly with bitwidth b (2-bit takes 0.5x of 4-bit cycles)",
+      "regime": "Single-batch (B=1) LLM linear decode (4096x4096), g=4 activations per 16-entry LUT, b in {2, 3, 4}"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: PingPong-ZeroStall-PersistentDecode (256-Bit Aligned Double-Buffered HBM Prefetch + Persistent URAM Activations)",
+      "verdict": "PROMISING",
+      "metric": "Guarantees 0 HBM stall cycles (vs 9,344 for DSP-Unbuffered and 24,552 for Unaligned Small-Tile) and 0 B off-chip activation traffic, achieving 99.71% PE utilization and 123.237 us/layer (1.519x speedup vs DSP-Unbuffered 187.2 us, 1.497x vs Unaligned 184.44 us)",
+      "regime": "400 MHz HBM2e FPGA (32 PCs, 460 GB/s peak, 90% aligned burst eff), tile (256, 1024), c_fetch <= c_comp"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: DSP-BitParallel-Unbuffered-Decode (Sequential HBM Fetch + Bit-Parallel DSP48 Array)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Incurs 9,344 HBM stall cycles, burns 256 DSP48 slices without exploiting 3-bit weight width, and slows layer latency to 187.2 us (1.519x slower than novel)",
+      "regime": "Single-batch B=1 3-bit LLM decode on HBM2e FPGA without ping-pong buffering"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: Unaligned-SmallTile-HBM-Stream (Small Unaligned Tk=64 Tiles Breaking HBM Row-Buffer Locality)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Collapses effective HBM bandwidth to 25% of peak, violating c_fetch <= c_comp and injecting 24,552 HBM stall cycles (PE utilization drops to 66.62%, latency 184.44 us, 1.497x slower)",
+      "regime": "Small unaligned tile size Tk=64 on 32-PC HBM2e FPGA"
+    }
+  ],
+  "verified_metrics": {
+    "lut_da_int_mismatches_b2_3_4": 0,
+    "lut_da_fp64_max_abs_err": 0.0,
+    "novel_latency_us": 123.237,
+    "novel_total_cycles": 49295,
+    "novel_stall_cycles": 0,
+    "novel_pe_utilization_pct": 99.71,
+    "novel_dsp48_used": 0,
+    "novel_offchip_act_bytes": 0,
+    "dsp_unbuf_latency_us": 187.2,
+    "dsp_unbuf_stall_cycles": 9344,
+    "unaligned_latency_us": 184.44,
+    "unaligned_stall_cycles": 24552,
+    "speedup_vs_dsp_unbuf": 1.519,
+    "speedup_vs_unaligned": 1.497,
+    "lean4_theorems_proved": 10,
+    "lean4_sorry_count": 0
+  }
+}
