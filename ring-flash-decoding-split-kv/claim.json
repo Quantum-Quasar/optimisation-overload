@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "lab": "ring-flash-decoding-split-kv",
+  "audit_section": "Sec 4.1 / Sec 6.2 (Wave 32 — Split-KV Ring FlashDecoding with Exact LSE Tree Reduction & Warp Stealing)",
+  "verify_command": "python3 ring-flash-decoding-split-kv/verify.py",
+  "exactness_contract": "Exact FP64 parity (<1e-13) under adversarial ~56 logit spikes (max_err = 3.109e-15); 10 core theorems + 1 calibrated witness machine-checked in pure Lean 4.36.0 core (proofs.lean, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "LSE-Tree-Ring-FlashDecode",
+      "verdict": "PROMISING",
+      "metric": "Exact FP64 parity (max_err = 3.109e-15 under ~56 logit spikes); 10.50x ring reduction speedup at P=64 (6 vs 63 rounds: 242.66 -> 23.11 us on IB-NDR, 55.13 -> 5.25 us on NVLink-5); 4.69x E2E 512K decode speedup on IB-NDR (300.75 -> 64.18 us) and 3.54x on NVLink-5 (79.46 -> 22.45 us) when paired with WarpSteal",
+      "regime": "P=64 ranks, L=524,288, B=4, H_q=64, H_kv=8, d_h=128, IB-NDR (50 GB/s, 2.5 us hop) and NVLink-5 (900 GB/s, 0.8 us hop), seed 42"
+    },
+    {
+      "id": "C2",
+      "pathway": "WarpSteal-SplitKV-Balancer",
+      "verdict": "PROMISING",
+      "metric": "Reduces straggler makespan imbalance from 1.450x to 1.032x and delivers 1.57x local makespan speedup (2.38 -> 1.52 us) via speed-weighted rank splitting + 64-token micro-tile atomic warp stealing",
+      "regime": "P=16 ranks (2 stragglers at 0.72x/0.65x speed), 32 warps/rank, +/-18% warp jitter, 64-token micro-tiles, 5 ns atomic steal overhead"
+    },
+    {
+      "id": "C3",
+      "pathway": "Naive-Linear-Ring-FlashDecode",
+      "verdict": "NOT_PROMISING",
+      "metric": "Requires P-1=63 sequential reduction hops at P=64 (242.66 us on IB-NDR, 55.13 us on NVLink-5), 10.50x slower reduction than LSE-Tree-Ring-FlashDecode",
+      "regime": "P=64 ranks, B=4, H_q=64, d_h=128, IB-NDR and NVLink-5"
+    },
+    {
+      "id": "C4",
+      "pathway": "FixedMax-Unsafe-LSE-Merge",
+      "verdict": "NOT_PROMISING",
+      "metric": "100.0% non-finite (NaN/Inf) output rate in FP16 when attention logits reach ~56 (> FP16 exp overflow threshold 11.09)",
+      "regime": "H=8, L=2048, d_h=64, P=16 ranks, FP16 unscaled partial softmax merge"
+    },
+    {
+      "id": "C5",
+      "pathway": "Static-Uniform-SplitKV",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suffers 1.450x makespan imbalance (2.38 vs 1.52 us) under straggler clock/thermal skew and ragged warp jitter",
+      "regime": "P=16 ranks, 32 warps/rank, 2 stragglers (0.72x/0.65x speed)"
+    }
+  ]
+}
