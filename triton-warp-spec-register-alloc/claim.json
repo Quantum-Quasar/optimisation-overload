@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "triton-warp-spec-register-alloc",
+  "audit_section": "Wave 27-28 — Compiler & Kernel Backend (Sec 5.2 / Guardrail C1 / Hopper & Blackwell Megakernels)",
+  "verify_command": "python3 triton-warp-spec-register-alloc/verify.py",
+  "exactness_contract": "Exact O(|V| log |V|) chordal/interval SSA graph coloring verified by independent conflict checker (0 adjacent coloring conflicts); exact 0.00% optimality gap between branch-and-bound ILP (`WS-ILP-ColorAlloc`) and polynomial-time `CliffGuard-SpectralColor` across all 4 Hopper SM90 & Blackwell SM100 megakernels with 0 spilled registers and 100% hardware constraint validity (RF <= 65,536, SMEM <= 228 KB, TMEM <= 512 cols, 8-reg granularity); 10 theorems machine-checked in pure Lean 4.36.0 core (triton-warp-spec-register-alloc/proofs.lean, Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `WS-ILP-ColorAlloc` (Exact Discrete-Lattice Branch-and-Bound Joint RF + TMEM + SMEM + Occupancy Allocator)",
+      "verdict": "PROMISING",
+      "metric": "Eliminates 100% of register spills (0 spills across all 4 megakernels) while achieving 4.23x speedup on H100-FA3-3WG (regs=(40,224), 1.0000 vs 0.2367), 3.18x on H100-MoE-Mega-4WG (regs=(32,168,128), 1.0000 vs 0.3149), 15.00x on B200-MegaFuse-Decode (C=2, 512 TMEM cols, 65,536 RF, 1.5200 vs 0.1013), and 12.77x on B200-FA4-Persistent (C=2, 256->256 aligned TMEM cols/CTA, 1.5200 vs 0.1190) over Uniform-MaxReg.",
+      "regime": "Hopper SM90 (H100-SXM5: 65,536 RF, 228 KB SMEM) & Blackwell SM100 (B200-SXM: +256 KB / 512-col TMEM) persistent warp-specialized Triton megakernels"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `CliffGuard-SpectralColor` (Polynomial-Time Triton JIT Pass: Chordal PEO Coloring + Power-of-2 TMEM-First Offload + Cliff-Aware 8-Reg Rebalancing)",
+      "verdict": "PROMISING",
+      "metric": "Matches WS-ILP-ColorAlloc with exact 0.00% optimality gap (identical C, regs, TMEM cols, 0 spills, and 1.0000/1.5200 normalized throughput) across all 4 Hopper/Blackwell benchmarks while avoiding Dead End D3's 300->512-col TMEM fragmentation cliff (+52.0% throughput on B200-FA4-Persistent).",
+      "regime": "JIT compile-time Triton backend allocation pass for multi-role SSA live-range graphs"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems on 168-Reg Cliff, 128-Reg Uniform Cap, Exact 2-CTA TMEM Packing, & Spill Regime Inversion)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean (Lean 4.36.0 core Init only, 0 Mathlib, 0 sorry, 0 custom axioms), proving Hopper's 384*168<=65536<384*176 cliff, 512-thread uniform <=128 cap, exact 2*256=512 TMEM + 65,536 RF packing, 52% spill-penalty regime inversion, and 41.4% power-of-2 TMEM fragmentation.",
+      "regime": "Exact integer/natural arithmetic over SM90/SM100 hardware polytope constraints"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: Uniform Non-Warp-Specialized Register Allocation (`Uniform-MaxReg`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Caps 384-thread CTAs at 168 regs (56 consumer spills -> 0.2367 tput, 4.23x slower) and 512-thread CTAs at 128 regs (40-96 spills -> 0.1013-0.3149 tput, 3.18x-15.00x slower) by wasting >15,000 registers/CTA on low-demand TMA producer warps.",
+      "regime": "Any multi-role persistent megakernel where consumer chromatic number exceeds floor(65536 / total_threads)"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: Greedy Max-Occupancy Register Capping (`Force-2CTA-Cap`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Clamping registers to 64-80 regs/thread to force C=2 CTAs/SM triggers 144-168 spilled registers inside inner MMA/softmax loops, collapsing throughput to 0.0684-0.1130 (8.85x-22.24x worse than WS-ILP-ColorAlloc).",
+      "regime": "Any kernel where 2-CTA register capping causes inner-loop spill cycles exceeding 52% of base tile cycles"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: Unaligned Flat TMEM Packing Ignoring `tcgen05` Power-of-2 Granularity (`Unaligned-TMEM-Pack`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Offloading all 150 accumulators on B200-FA4-Persistent requests 300 TMEM cols, which hardware rounds up to 512 cols (212 stranded cols = 41.4% waste), locking occupancy to C=1 CTA/SM (1.0000 tput vs 1.5200 for 256-col tiled WS-ILP-ColorAlloc, -34.2% throughput loss).",
+      "regime": "Blackwell SM100 megakernels whose raw accumulator TMEM demand falls in (256, 512) columns"
+    }
+  ]
+}
