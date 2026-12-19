@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "lab": "quantum-error-corr-neural-decode",
+  "audit_section": "Sec 9.7 (Wave 48-49 — Scientific AI: Sub-Microsecond Surface-Code QEC Neural Syndrome Decoder)",
+  "verify_command": "python3 quantum-error-corr-neural-decode/verify.py",
+  "exactness_contract": "Exact FP64 parity (<1e-12) between degree-4 sparse ASIC GNN and dense adjacency reference (1.110e-15); 100.0% syndrome clearing on LUT bypass hits; 0 seam mismatches across 50-round sliding-window decoding; 9 theorems machine-checked in pure Lean 4.36.0 core (0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Windowed-LUT-GNN-ASIC (1-Cycle Weight-0/1 CAM-LUT Bypass + Degree-4 Pipelined INT4 Local GNN)",
+      "verdict": "PROMISING",
+      "metric": "Exact FP64 sparse-vs-dense GNN parity (1.110e-15); 100.0% LUT hit rate & exact syndrome clearing at d=5, p=1e-3 (2.0 ns avg latency); 376 ns hard WCET at d=7 (<1000 ns cycle budget, backlog ratio rho=0.376 < 1, 62.2x faster than Dense-Global-Transformer) at 18 mW (<50 mW 4K budget)",
+      "regime": "d=5 (2000 rounds, p=1e-3) LUT & parity; d=7 (48 stabilizers/round, 500 MHz INT4 ASIC, 1000 ns cycle), seed 42"
+    },
+    {
+      "id": "C2",
+      "pathway": "SlidingWindow-Parallel-Syndrome-Merge (Fixed-Width W=d Overlapping Temporal Window Decoder)",
+      "verdict": "PROMISING",
+      "metric": "0 seam parity mismatches across T=50 rounds (17 overlapping windows of width W=5, commit stride C=3), capping latency at O(d) independent of circuit depth T",
+      "regime": "d=5, W=5, C=3, T=50 rounds, error rate 0.015/qubit-round, seed 42"
+    },
+    {
+      "id": "C3",
+      "pathway": "Dense-Global-Transformer-QEC (All-to-All O((d^2*W)^2) Softmax Attention Over Syndrome Volume)",
+      "verdict": "NOT_PROMISING",
+      "metric": "23,400 ns latency at d=7 exceeds 1000 ns QEC cycle budget by 23.4x (backlog ratio rho=23.40 >> 1), triggering exponential syndrome backlog divergence",
+      "regime": "d=7, W=7 (336 spacetime syndrome nodes), L=6, D=128, 1000 ns cycle budget"
+    },
+    {
+      "id": "C4",
+      "pathway": "Global-Unwindowed-MWPM (End-of-Circuit O(T) Batch Decoding)",
+      "verdict": "NOT_PROMISING",
+      "metric": "104,500 ns latency at T=100 rounds (rho=104.50 >> 1), violating real-time sub-microsecond reaction budgets for non-Clifford T-gate teleportation",
+      "regime": "d=7, T=100 rounds, 1000 ns cycle budget"
+    },
+    {
+      "id": "C5",
+      "pathway": "Naive-Greedy-Nearest-Defect (Local Greedy Boundary Matching Without Global Parity)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Fails on a correctable weight-2 error on d=5 (qubits {1,2}), creating a weight-5 logical X flip (greedy_logical_err=1 vs optimal_logical_err=0) and reducing effective code distance d=5 -> d_eff=3",
+      "regime": "d=5 surface-code row, weight-2 error [0,1,1,0,0]"
+    }
+  ]
+}
