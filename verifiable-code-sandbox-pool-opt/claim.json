@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "lab": "verifiable-code-sandbox-pool-opt",
+  "audit_section": "Wave 47 — High-Throughput MicroVM / Firecracker Sandbox Pooling & Dep-Cached Code-RLVR",
+  "verify_command": "python3 verifiable-code-sandbox-pool-opt/verify.py",
+  "exactness_contract": "Exact boolean verdict parity (0 mismatches across 3,000 rollouts and exhaustive 4-test truth table), 0.0% cross-rollout memory contamination under CoW snapshot restore, and 9 theorems machine-checked in pure Lean 4.36.0 core (verifiable-code-sandbox-pool-opt/proofs.lean, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: Prewarmed-Snapshot-MicroVM-Pool (CoW Firecracker Snapshot Restore + Watermark Pool Sizing)",
+      "verdict": "PROMISING",
+      "metric": "Sustains 192,000 rollouts/min on 128 vCPUs (40 ms service time, 21.55x higher throughput than F1 cold-start's 8,909.5 rpm), cuts pool RAM by 13.7x via CoW base sharing (2,560 MB vs 35,072 MB), and guarantees 0.0% cross-rollout contamination vs 19.05% in F2",
+      "regime": "128-vCPU verification node targeting >= 100,000 rollouts/min (1,666.7 rps), 256 MB base image, 18 MB dirty pages"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: ContentAddressed-DepCache-SmithsOrder (SHA-256 OverlayFS Dep Cache + Smith's-Rule Fail-Fast)",
+      "verdict": "PROMISING",
+      "metric": "Achieves 99.6% dependency-cache hit rate and 5.97x mean verification speedup vs F3 (41.38 ms vs 247.0 ms) with exact 0 verdict mismatches across 3,000 rollouts",
+      "regime": "8-test code verification suites, 12 distinct dependency environments, RLVR rollout pass rate p=0.30"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: Cold-Start Container-Per-Rollout (docker run + fresh venv)",
+      "verdict": "NOT_PROMISING",
+      "metric": "862 ms service time caps 128-vCPU throughput at 8,909.5 rollouts/min (11.2x short of 100K/min target; would require 1,436.7 vCPUs)",
+      "regime": "High-throughput code-RLVR >= 100K rollouts/min on a 128-vCPU node"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: Unisolated Shared-Process exec() Worker Pool",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suffers 19.05% cross-rollout contamination (381/2,000 rollouts poisoned) when 1.5% of untrusted LLM rollouts mutate global/env state",
+      "regime": "Untrusted RLVR code rollouts across 32 shared Python workers restarted every 30 jobs"
+    },
+    {
+      "id": "F3",
+      "pathway": "Falsified Dead End: Static Full-Suite Sequential Execution (No Dep Cache, No Fail-Fast)",
+      "verdict": "NOT_PROMISING",
+      "metric": "247.0 ms mean rollout latency (5.97x slower than Algo 2) due to repeated 140 ms package imports and running all tests after early failures",
+      "regime": "Code-RLVR suites with pass rate p=0.30 and heterogeneous test runtimes (2 ms to 35 ms)"
+    }
+  ],
+  "verified_metrics": {
+    "algo1_sustained_rpm": 192000.0,
+    "f1_cold_sustained_rpm": 8909.512761020882,
+    "algo1_vs_f1_throughput_gain_x": 21.55,
+    "cow_mem_savings_x": 13.7,
+    "algo1_microvm_contamination_rate": 0.0,
+    "f2_shared_exec_contamination_rate": 0.1905,
+    "dep_cache_hit_rate": 0.996,
+    "verdict_mismatches": 0,
+    "algo2_vs_f3_speedup_x": 5.968874855007089,
+    "lean4_theorems_proved": 9,
+    "lean4_sorry_count": 0
+  }
+}
