@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "lab": "disaggregated-pd-kv-quant-wire",
+  "audit_section": "Sec 4.6 (Wave 33 — Asymmetric Wire-Format KV Quantization for Disaggregated P->D RDMA)",
+  "verify_command": "python3 disaggregated-pd-kv-quant-wire/verify.py",
+  "exactness_contract": "Lossy wire codec with explicit FP64 attention fidelity bounds under +-12sigma K channel outliers: K4C+V4T-FP4 achieves cos_sim=0.98966, rel_L2=14.38%, TVD=0.0438 (3.88x wire compression); K4C+V2T-g32 achieves cos_sim=0.92652, TVD=0.0438 (4.57x wire compression); 9 core theorems machine-checked in pure Lean 4.36.0 core (proofs.lean, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "AsymKV-Wire-K4C-V4T-FP4 & K4C-V2T-g32 (Per-Channel INT4 K + Per-Token FP4-E2M1 / INT2-g32 V)",
+      "verdict": "PROMISING",
+      "metric": "Under +-12sigma K channel outliers: K4C+V4T-FP4 achieves 3.88x wire compression (10.74 -> 2.77 GB), cos_sim=0.98966, rel_L2=14.38%, TVD=0.0438 (3.61x lower rel_L2 and 3.41x lower TVD than PerTensor-INT4); K4C+V2T-g32 achieves 4.57x compression (2.35 GB), cos_sim=0.92652, TVD=0.0438",
+      "regime": "L=512 attention fidelity test (d_h=128, 4 outlier channels at +-12sigma) & 70B GQA-8 L=32,768 wire sizing, seed 42"
+    },
+    {
+      "id": "C2",
+      "pathway": "LayerPipelined-RDMA-WireQuant (Layer-Overlapped Quantized KV RDMA Transfer)",
+      "verdict": "PROMISING",
+      "metric": "Shrinks per-layer RDMA time from 5.38 ms (BF16) to 1.19 ms (K4C+V2T-g32) / 1.40 ms (K4C+V4T-FP4) below 3.19 ms layer prefill compute, hiding 98.8% of RDMA latency (exposed_net 1.19 ms vs 179.02 ms pipelined BF16 and 430.70 ms bulk BF16; 2.68x TTFT speedup vs bulk, 1.69x vs pipelined BF16)",
+      "regime": "70B GQA-8 (80 layers, n_kv=8, d_h=128), L=32,768, 8x B200 TP=8 prefill node + 200 Gbps RoCEv2 (25 GB/s)"
+    },
+    {
+      "id": "C3",
+      "pathway": "BF16-Blocking-Bulk-RDMA (Unquantized Bulk KV Transfer After Prefill)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Transfers 10.74 GB unquantized BF16 KV, exposing 430.70 ms pure RDMA stall (TTFT = 685.56 ms vs 256.05 ms); even pipelined BF16 remains network-bottlenecked with 179.02 ms exposed stall",
+      "regime": "70B GQA-8, L=32,768, 8x B200 TP=8 + 200 Gbps RoCEv2"
+    },
+    {
+      "id": "C4",
+      "pathway": "Sym-PerToken-INT2-KV (Symmetric Per-Token 2-bit on Both K and V)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Catastrophic attention collapse under +-12sigma K channel outliers: rel_L2 = 166.26%, cos_sim = 0.33780, max_logit_err = 36.412, softmax TVD = 0.6171",
+      "regime": "L=512, d_h=128, 4 persistent +-12sigma K outlier channels, seed 42"
+    },
+    {
+      "id": "C5",
+      "pathway": "PerTensor-Static-INT4-KV (Global Per-Tensor 4-bit on K and V)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Global outlier-dominated scale yields rel_L2 = 51.91% (3.61x worse than K4C+V4T-FP4), max_logit_err = 3.420, and TVD = 0.1492 (3.41x worse) at the same 4-bit payload",
+      "regime": "L=512, d_h=128, 4 persistent +-12sigma K outlier channels, seed 42"
+    }
+  ]
+}
