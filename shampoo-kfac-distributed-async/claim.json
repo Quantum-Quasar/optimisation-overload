@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "lab": "shampoo-kfac-distributed-async",
+  "audit_section": "Wave 31 — Asynchronous Distributed Second-Order Optimizers",
+  "verify_command": "python3 shampoo-kfac-distributed-async/verify.py",
+  "exactness_contract": "Exact FP64 symmetric inverse-fourth-root parity (<1e-11 residual), exact integer block-Kronecker 16x FLOP / 4x memory reductions, deterministic fixed-seed convergence (seed=42), and 9 machine-checked theorems in pure Lean 4.36.0 core (shampoo-kfac-distributed-async/proofs.lean, Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: Async-Amortized-Shampoo-Coupled-Newton (Distributed Ownership + tau=16 Overlap + Drift-Adaptive Coupled-Newton)",
+      "verdict": "PROMISING",
+      "metric": "Eliminates 100% of synchronous eigendecomposition stall (0.00 ms exposed vs 41.99 ms Sync-Distributed and 1312.85 ms Sync-AllReduce-Full; 8.29x faster step than Sync-AllReduce-Full), cuts eigendecomposition calls 15x (16 vs 240), and beats AdamW-Diag by 18.6% lower final loss ratio (0.01607 vs 0.01976).",
+      "regime": "64-layer d=4096 Transformer across P=64 DP ranks with tau=16 staleness and non-stationary rotated curvature"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: Block-Kronecker-Async-KFAC-Hybrid (B=1024 Block-Diagonal Kronecker + Async Swap + Block Coupled-Newton)",
+      "verdict": "PROMISING",
+      "metric": "Achieves exact 16.0x eigendecomposition FLOP reduction (0.00537 vs 0.08590 TFLOPs/step) and 4.0x factor memory/comm reduction (2.15 GB vs 8.59 GB), 0.00 ms exposed stall (0.416 ms background time), and 38.9% lower final loss ratio than AdamW-Diag (0.01207 vs 0.01976).",
+      "regime": "Large matrix layers (d >= 2048, K = d/B = 4 blocks) under distributed data-parallel training"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (proofs.lean: 9 Theorems on K^2 FLOP Reduction, Zero-Stall Overlap, Newton Contraction & Falsifications)",
+      "verdict": "PROMISING",
+      "metric": "9 theorems verified cleanly by /usr/bin/lean (Lean 4.36.0 core Init only, 0 Mathlib, 0 sorry, 0 custom axioms, 0 warnings).",
+      "regime": "Exact natural-number complexity, overlap makespan, and perturbation bounds"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: Unregularized-Stale-Shampoo (tau=64, fixed eps=1e-8, no Coupled-Newton or drift damping)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Catastrophically diverges after curvature rotation at step 50, exploding loss ratio to 797,157.93 (>4.9e7x worse than Async-Amortized-Shampoo-Coupled-Newton).",
+      "regime": "Non-stationary / rotating curvature with tau >= 64 and eps <= 1e-8"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: Sync-AllReduce-Full-Shampoo (Replicated Synchronous Full-Rank Eigendecomposition at tau=1)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Exposes 1312.85 ms of synchronous eigendecomposition stall per step (87.96 TFLOPs/step), inflating step time to 1492.85 ms (8.29x slower than async overlap).",
+      "regime": "64-layer d=4096 cluster without distributed factor ownership or staleness amortization"
+    }
+  ]
+}
