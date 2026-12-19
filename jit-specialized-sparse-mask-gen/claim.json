@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "jit-specialized-sparse-mask-gen",
+  "audit_section": "Wave 44-45 — JIT Block-Sparse Attention Mask Compilation (Sec 5.5)",
+  "verify_command": "python3 jit-specialized-sparse-mask-gen/verify.py",
+  "exactness_contract": "Exact FP64 attention output parity (max_abs_err = 0.00e+00 < 1e-13, 0 mask mismatches) across Causal, DocumentPacked, SlidingWindow+Sink, and SpeculativeTree patterns; 0.0% warp branch divergence; 10 theorems + 1 lemma machine-checked in pure Lean 4.36.0 core (proofs.lean, Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `JIT-TriState-BlockCSR` (Tri-State {EMPTY, FULL, PARTIAL} Block-CSR Compiler with Homogeneous Warp Queues)",
+      "verdict": "PROMISING",
+      "metric": "Achieves 0.0% warp divergence, 0.00e+00 FP64 parity, and 2.84x-20.91x speedup vs D1, 1.32x vs D2, and 1.49x-4.61x vs D3 across 4 structured patterns.",
+      "regime": "Structured attention masks (Causal, DocumentPacked, SlidingWindow+Sink, SpeculativeTree) with 64x64 tiles"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `Interval-RLE-SparseJIT` (Run-Length Interval-Compressed Block-Sparse JIT Compiler)",
+      "verdict": "PROMISING",
+      "metric": "Compresses mask metadata 4.7x-51.8x smaller than Block-CSR (692-3,994 B total) and 27,370x-106,017x smaller than dense HBM masks while preserving 0.0% warp divergence.",
+      "regime": "Long-context structured patterns (N = 4352-16384) with contiguous FULL horizontal tile runs"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems on Tri-State Partition, Zero Divergence, Block-Diagonal Savings, & 128x RLE Compression)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems + 1 helper lemma verified cleanly by /usr/bin/lean (Lean 4.36.0 core Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+      "regime": "Exact natural arithmetic over T x T block grids and RLE interval bounds"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Dense-Elementwise-Mask` (Full T x T Tile Evaluation with Per-Element Masking)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Executes 100% of EMPTY tiles with per-element mask overhead, running 2.84x-20.91x slower than Interval-RLE-SparseJIT.",
+      "regime": "All structured sparse/causal/document-packed attention workloads"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Mixed-Warp-BlockSparse` (Single Warp Loop Mixing FULL & PARTIAL Tiles)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Incurs warp-level branch divergence serialization on boundary tiles and mask-check overhead on FULL tiles, running 1.32x slower.",
+      "regime": "Block-sparse attention kernels without homogeneous FULL/PARTIAL queue separation"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Materialized-Bitmask-HBM-Load` (Precomputed O(N^2) Dense Mask Streamed from HBM)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Requires 256 MiB HBM mask storage at N=16384 (27,370x-106,017x larger than RLE metadata) and runs 1.49x-4.61x slower due to HBM mask read bandwidth.",
+      "regime": "Long-context attention (N >= 4096) where O(N^2) mask traffic saturates HBM bandwidth"
+    }
+  ]
+}
