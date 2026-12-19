@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "lab": "kv-cache-semantic-lsh-routing",
+  "audit_section": "Sec 4.5 / Sec 6.5 (Wave 46 — Cross-Request Semantic KV-Cache Routing & Locality-Aware Load Balancing)",
+  "verify_command": "python3 kv-cache-semantic-lsh-routing/verify.py",
+  "exactness_contract": "Exact per-replica KV capacity invariant (0 overflows across all 128 replicas), exact deterministic block hit/miss accounting, and 9 core theorems + 1 witness machine-checked in pure Lean 4.36.0 core (proofs.lean, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "LocalityAware-Po2C-LB",
+      "verdict": "PROMISING",
+      "metric": "Achieves 80.9% global prefix hit rate across 128 replicas (3.51x prefill compute reduction vs RoundRobin: 14,660 vs 51,400 blocks) and 46.80 ms p99 TTFT (13.81x lower than Greedy-ExactHash-NoCap: 646.40 ms)",
+      "regime": "128 replicas, 192-block LRU KV cache/replica, 2,400 Zipfian (alpha=1.25) multi-tenant RAG requests at 2,200 RPS, 32 blocks/prompt (24 shared + 4 variant + 4 unique), seed 42"
+    },
+    {
+      "id": "C2",
+      "pathway": "Semantic-LSH-ConsistentHash",
+      "verdict": "PROMISING",
+      "metric": "Achieves 75.4% global prefix hit rate (+2.4 pp over ExactHash-BoundedLoad at 73.0%), lowest mean TTFT (15.84 ms), and strict 1.39x max-to-mean load balance across 128 replicas",
+      "regime": "128 replicas, MinHash LSH (4 bands) + bounded-load consistent hash ring (eps=0.35), seed 42"
+    },
+    {
+      "id": "C3",
+      "pathway": "RoundRobin-PrefixBlind",
+      "verdict": "NOT_PROMISING",
+      "metric": "Collapses global prefix hit rate to 33.1%, requiring 51,400 prefill blocks (3.51x more prefill compute than LocalityAware-Po2C-LB) and 31.99 ms mean TTFT",
+      "regime": "128 replicas, finite 192-block per-replica KV caches, Zipfian alpha=1.25"
+    },
+    {
+      "id": "C4",
+      "pathway": "Greedy-ExactHash-NoCap",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suffers catastrophic Zipfian hotspot congestion with 11.63x max-to-mean load skew, 127.39 ms mean TTFT, and 646.40 ms p99 TTFT (13.81x worse than LocalityAware-Po2C-LB)",
+      "regime": "128 replicas, unbounded exact prefix hashing under Zipfian alpha=1.25 at 2,200 RPS"
+    },
+    {
+      "id": "C5",
+      "pathway": "ExactHash-BoundedLoad",
+      "verdict": "NOT_PROMISING",
+      "metric": "Drops global prefix hit rate to 73.0% (20,764 prefill blocks vs 14,660 for Po2C-LSH) and raises p99 TTFT to 85.91 ms because minor prompt/variant jitter fractures semantic clusters",
+      "regime": "128 replicas, 4 variants per semantic cluster, bounded-load exact prefix hash"
+    }
+  ]
+}
