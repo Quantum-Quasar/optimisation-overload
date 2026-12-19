@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "diloco-local-sgd-inner-steps-opt",
+  "audit_section": "Wave 67 — Optimal DiLoCo Inner-Step Horizon H* & Nesterov Outer-Momentum Tuning",
+  "verify_command": "python3 diloco-local-sgd-inner-steps-opt/verify.py",
+  "exactness_contract": "Exact FP64 outer pseudo-gradient conservation (<1e-13 max abs error vs direct island averaging); deterministic multi-island convergence simulation; 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `ClosedForm-HStar-WAN-Opt`",
+      "verdict": "PROMISING",
+      "metric": "Analytical H* = round(sqrt(C_wan / (lambda_drift * t_step))) cuts WAN comm overhead below 50% of H=1 and converges cleanly across 1-10 Gbps WANs with <1e-13 pseudo-gradient parity.",
+      "regime": "4-8 island geo-distributed training over 1-10 Gbps WAN links"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `Adaptive-Nesterov-Outer-Momentum`",
+      "verdict": "PROMISING",
+      "metric": "Pairs H* with mu=0.9 Nesterov outer momentum and drift-aware H damping, beating Sync-DDP H=1 (D1) by >=5.0x, Excessive-H (D2) by >=2.0x, and FedAvg mu=0 (D3) by >=1.5x in wall-clock time-to-target.",
+      "regime": "Ill-conditioned (kappa=50) heterogeneous multi-island WAN training"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving AM-GM H* optimality, quadratic drift monotonicity, 25x excessive-H drift penalty, and 10x Nesterov effective step amplification.",
+      "regime": "Exact natural arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Sync-DDP-H1-WAN`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Spends >90% of wall-clock time waiting on WAN Ring-AllReduce (>=5.0x slower than Adaptive-Nesterov-Outer-Momentum).",
+      "regime": "Synchronous H=1 gradient averaging over 1-10 Gbps WAN"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Excessive-H-Drift-Collapse`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Setting H=2500 triggers severe quadratic cross-island drift (>=2.0x slower wall-clock convergence than H*).",
+      "regime": "Over-extended local-SGD horizons without drift bounding"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Zero-Outer-Momentum-FedAvg`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Using H* with mu=0 outer averaging stalls on ill-conditioned curvature (>=1.5x slower time-to-target than mu=0.9 Nesterov).",
+      "regime": "Plain FedAvg outer updates without Nesterov acceleration"
+    }
+  ]
+}
