@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0",
+  "slug": "cuda-ptx-async-cp-pipeline-depth",
+  "title": "CUDA cp.async Multi-Stage Pipeline Depth vs Register Spill Trade-off",
+  "verdict": "VERIFIED",
+  "summary": "Spill-aware cp.async stage selection hides global memory latency with >2x speedup over synchronous loads while avoiding register-spill penalties that degrade 7-stage max-SMEM pipelines.",
+  "lean_theorems": 10
+}
