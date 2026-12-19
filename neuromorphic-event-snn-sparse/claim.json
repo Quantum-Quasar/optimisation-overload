@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "lab": "neuromorphic-event-snn-sparse",
+  "audit_section": "Wave 31 — Event-Driven SNN Sparse-Update Scheduling & Membrane Quantization vs Dense INT4",
+  "verify_command": "python3 neuromorphic-event-snn-sparse/verify.py",
+  "exactness_contract": "Exact FP64 functional parity (0 spike mismatches, terminal membrane max_abs_err = 4.441e-16 < 1e-12) between EventQueue-CSR-LazyDecay and dense time-stepped LIF; threshold-aligned INT6 membrane quantization achieves 97.119% spike fidelity (2.881% Hamming err vs 10.693% for naive INT4); 10 theorems machine-checked in pure Lean 4.36.0 core (neuromorphic-event-snn-sparse/proofs.lean, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: EventQueue-CSR-LazyDecay (Event-Driven Sparse Spike Queue with Exact Lazy Exponential Decay)",
+      "verdict": "PROMISING",
+      "metric": "0 spike mismatches and 4.441e-16 membrane max_abs_err vs dense LIF; cuts synaptic ops by 28.85x and energy by 61.47x vs Dense-TimeStepped-SNN (3840.0 vs 236052.48 pJ) and by 2.39x vs single-pass Dense INT4 ANN (9175.04 pJ) at rho=0.04 < rho_star=0.0875",
+      "regime": "256x256 LIF SNN layer, T=8 timesteps, beta=7/8, sparse firing rate rho <= 0.0875"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: QuantMem-INT6-ThresholdCalib (Asymmetric Threshold-Aligned INT6 Membrane Quantization)",
+      "verdict": "PROMISING",
+      "metric": "Reduces membrane-state SRAM by 5.33x vs FP32 (6 bits vs 32 bits) while preserving 97.119% spike-train fidelity (2.881% Hamming err, 3.71x lower error than Naive INT4 10.693%)",
+      "regime": "6-bit offset-binary membrane state [-16, 47] with exact q_theta=32 (delta=theta/32) and round-to-nearest dyadic decay"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: Dense-TimeStepped-SNN (Clock-Driven Dense Matrix-Multiply LIF)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Performs 28.85x redundant synaptic ops and consumes 236052.48 pJ (61.47x worse than EventQueue-CSR-LazyDecay, 25.73x worse than Dense INT4 ANN) at rho=0.04",
+      "regime": "Clock-driven dense SNN evaluation at sparse firing rates rho <= 0.10"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: Naive-INT4-Membrane-Quant (Uncalibrated 4-Bit Truncated Membrane Quantization)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Sub-threshold leak truncation dead-zone and coarse 0.25*theta quantization inflate spike-train Hamming error to 10.693% (3.71x worse than QuantMem-INT6)",
+      "regime": "4-bit symmetric truncated membrane state on [-2*theta, 2*theta]"
+    },
+    {
+      "id": "F3",
+      "pathway": "Falsified Dead End: High-Firing-Rate SNN Deployment above Crossover (rho = 0.35 > rho_star = 0.0875)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Consumes 35481.6 pJ (3.87x more energy than single-pass Dense INT4 ANN 9175.04 pJ) due to repeated multi-timestep synaptic fetches",
+      "regime": "SNN firing rate rho > rho_star = E_INT4 / (T * (E_AC + E_SRAM)) = 0.0875"
+    }
+  ],
+  "verified_metrics": {
+    "event_spike_mismatches": 0,
+    "event_v_max_abs_err": 4.440892098500626e-16,
+    "rho_crossover_exact": 0.0875,
+    "dense_snn_energy_pj": 236052.48,
+    "event_snn_energy_pj": 3840.0,
+    "dense_int4_ann_energy_pj": 9175.04,
+    "event_vs_dense_snn_energy_x": 61.47,
+    "event_vs_int4_ann_energy_x": 2.39,
+    "event_synaptic_ops_reduction_x": 28.85,
+    "int6_hamming_err_pct": 2.881,
+    "int6_spike_fidelity_pct": 97.119,
+    "int4_naive_hamming_err_pct": 10.693,
+    "int6_sram_reduction_vs_fp32_x": 5.33,
+    "high_rate_snn_vs_int4_penalty_x": 3.87,
+    "lean4_theorems_proved": 10,
+    "lean4_sorry_count": 0
+  }
+}
