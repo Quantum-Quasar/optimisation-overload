@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "tma-async-bulk-tensor-prefetch",
+  "audit_section": "Wave 63 — Hopper/Blackwell TMA Circular-Pipeline Depth Optimization",
+  "verify_command": "python3 tma-async-bulk-tensor-prefetch/verify.py",
+  "exactness_contract": "Exact FP64 circular-ring blocked GEMM parity (<1e-13 max abs error); 0 SMEM capacity overflows; 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `TMA-LittleLaw-Optimal-StageDepth`",
+      "verdict": "PROMISING",
+      "metric": "Achieves >=85% Tensor Core utilization, >=3.5x speedup over D1 (S=1), >=1.8x over D2 (S=2 double-buffer), and >=2.0x over D3 (S=10 SMEM spill) with 0 SMEM overflows and <1e-13 FP64 parity.",
+      "regime": "Hopper H100 (228 KB SMEM, 400c HBM3) & Blackwell B200 (228 KB SMEM, 420c HBM3e) FP4/FP8/BF16 GEMMs"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `TMA-Asymmetric-AB-SplitRing`",
+      "verdict": "PROMISING",
+      "metric": "Decouples (S_A, S_B) ring depths to match latency-hiding throughput at <= symmetric SMEM footprint with 0 overflows and <1e-13 FP64 parity.",
+      "regime": "Asymmetric tile footprints (skinny-M decode, tall-M prefill) under 228 KB/SM SMEM cap"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving Little's Law zero-stall bound, H100/B200 SMEM feasibility, S=2 inadequacy, S=10 overflow, and asymmetric SMEM savings.",
+      "regime": "Exact natural arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `D1-Sync-SingleStage-NoPrefetch`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Exposes full 400-420c HBM latency every K-tile (>=3.5x slower than optimal circular ring).",
+      "regime": "Single-stage synchronous copy + __syncthreads()"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `D2-Static-DoubleBuffer-Fixed2`",
+      "verdict": "NOT_PROMISING",
+      "metric": "S=2 covers only 160-220c vs 400-420c HBM latency (>=1.8x slower on FP8/FP4 Tensor Cores).",
+      "regime": "Classic Ampere-era fixed double buffering applied to Hopper/Blackwell FP8/FP4"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `D3-Overprovisioned-DeepRing-SMEMSpill`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Fixed S=10 overflows 228 KB SMEM on every tested workload, forcing local-memory spill (>=2.0x slower).",
+      "regime": "Unconstrained deep circular buffer exceeding 228 KB/SM"
+    }
+  ]
+}
