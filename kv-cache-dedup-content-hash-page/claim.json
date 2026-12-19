@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "kv-cache-dedup-content-hash-page",
+  "audit_section": "Wave 56 — Content-Addressable Blake3/XXH3 KV-Page Deduplication & Copy-on-Write",
+  "verify_command": "python3 kv-cache-dedup-content-hash-page/verify.py",
+  "exactness_contract": "Exact FP64 attention parity (<1e-13 max abs error for both chained-prefix and pre-RoPE position-agnostic dedup); 0 cross-user corruption under CoW; <1e-25 128-bit collision probability at 65K pages; 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `ChainedHash-CoW-KVPageTable`",
+      "verdict": "PROMISING",
+      "metric": "Achieves >=1.40x KV HBM dedup on reordered RAG batches (up to >4.5x on shared prefixes) with 0 cross-user corruption, <1e-13 FP64 parity, and <1e-25 128-bit collision risk.",
+      "regime": "Multi-user (B=64-128) system-prompt + RAG serving with 16-token KV pages"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `PositionAgnostic-RAGBlock-CoW`",
+      "verdict": "PROMISING",
+      "metric": "Deduplicates reordered RAG documents across different sequence offsets via pre-RoPE content hashing + on-the-fly RoPE rotation, achieving >=5.0x total KV dedup (>=1.35x fewer physical pages than Alg 1) with <1e-13 FP64 parity.",
+      "regime": "Multi-user RAG batches retrieving overlapping document chunks in varying orders"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving exact (B-1)*S page savings, CoW refcount conservation, NoCoW corruption, and 32-bit birthday threshold.",
+      "regime": "Exact natural arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `NoDedup-PerRequest-PagedKV`",
+      "verdict": "NOT_PROMISING",
+      "metric": "1.00x dedup (0% HBM savings), wasting 80%+ of GPU HBM on duplicated system/RAG KV pages.",
+      "regime": "Standard per-request PagedAttention without content hashing"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `NoCoW-InPlace-SharedWrite-Corrupt`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Silently corrupts B-1 (>=63) concurrent users on shared partial-page append/fork.",
+      "regime": "Shared KV page tables without Copy-on-Write detachment"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Short32Bit-Hash-NoVerify-Collision`",
+      "verdict": "NOT_PROMISING",
+      "metric": "32-bit unverified hash hits >39.3% birthday-paradox collision probability at 65,536 pages, causing silent cross-tenant KV aliasing.",
+      "regime": "Large KV pools (>=65K pages) indexed by 32-bit hashes without verification"
+    }
+  ]
+}
