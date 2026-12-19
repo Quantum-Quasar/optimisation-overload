@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "fp4-e2m1-stochastic-rounding-grad",
+  "audit_section": "Wave 72 — FP4 E2M1 Stochastic Rounding Variance Bounds for Backward Gradient Accumulation",
+  "verify_command": "python3 fp4-e2m1-stochastic-rounding-grad/verify.py",
+  "exactness_contract": "Exact OCP MXFP4 E2M1 grid ({0, 0.5, 1, 1.5, 2, 3, 4, 6}), exact marginal unbiasedness E[SR(g)] = g, empirical variance strictly obeys theoretical Delta^2/(4T) bound; 10 theorems verified in pure Lean 4.36.0 core (0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `FP4-E2M1-BlockSR-Accum`",
+      "verdict": "PROMISING",
+      "metric": "Achieves 32.37-33.21 dB accumulated gradient SQNR at T=64 (obeying Delta^2/(4T) variance bound), beating deterministic RTN by >= +11.61 dB and PerTensor-SR by >= +7.63 dB.",
+      "regime": "Backward FP4 E2M1 micro-batch gradient accumulation (B=32, T=64) with small signals + 18x-24x spikes"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `FP4-E2M1-StratifiedSR-VR`",
+      "verdict": "PROMISING",
+      "metric": "Achieves 48.43-49.42 dB accumulated gradient SQNR (>20x lower variance than i.i.d. BlockSR), beating BlockSR by >= +15.76 dB, RTN by >= +27.55 dB, PerTensor-SR by >= +23.39 dB, and Clip99-RTN by >= +47.41 dB.",
+      "regime": "Multi-microbatch FP4 E2M1 gradient accumulation with randomly shifted stratified dithering"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving exact SR unbiasedness, tight quarter-bin-width variance bound (4(x-q0)(q1-x) <= (q1-q0)^2), quadratic k^2 outlier blowup, and 4.25 bpw MXFP4 rate.",
+      "regime": "Unconditional exact arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `FP4-E2M1-RTN-Deterministic`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suffers 100% small-gradient stagnation (small_grad_rel_bias = 1.000) and trails StratifiedSR-VR by >= 27.55 dB at T=64.",
+      "regime": "Deterministic RTN on small-signal backward gradients below 0.25*scale"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `FP4-E2M1-PerTensor-SR-NoBlock`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Trails BlockSR by >= 7.63 dB and StratifiedSR-VR by >= 23.39 dB due to k^2 (324x-576x) variance blowup from sparse outlier gradient blocks.",
+      "regime": "Global per-tensor FP4 SR without microscaling blocks"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `FP4-E2M1-NaiveClip99-RTN`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Collapses to 0.78-1.02 dB SQNR (>= 47.41 dB worse than StratifiedSR-VR) by clipping true large gradients while still stagnating small ones.",
+      "regime": "Percentile-clipped deterministic FP4 RTN under heavy-tailed backward gradients"
+    }
+  ]
+}
