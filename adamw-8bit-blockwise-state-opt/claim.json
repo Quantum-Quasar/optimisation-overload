@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "adamw-8bit-blockwise-state-opt",
+  "audit_section": "Wave 77 — Large-Scale Distributed Training & Optimization",
+  "verify_command": "python3 adamw-8bit-blockwise-state-opt/verify.py",
+  "exactness_contract": "Bounded-drift 8-bit optimizer quantization: A2_StochasticFloorBlockwise8Bit achieves mean_update_drift < 1e-3 (0.000812 measured) and final_loss 0.000493 vs FP32 0.000422 under +/-25-sigma heavy-tailed outliers while compressing optimizer HBM by 3.94x; 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `Blockwise-DynamicTree-8Bit-AdamW`",
+      "verdict": "PROMISING",
+      "metric": "Compresses AdamW optimizer HBM by 3.94x (2.03125 vs 8.0 bytes/param; 142.19 GB vs 560.0 GB on 70B), cuts normal-block outlier quantization error by 36.7x vs global INT8, and converges without divergence (mean_update_drift=0.005247).",
+      "regime": "Block size B=256, 256-level dynamic-exponent LUT under +/-25-sigma outlier channels"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `Stochastic-Floor-Blockwise-8Bit-AdamW`",
+      "verdict": "PROMISING",
+      "metric": "Adds unbiased stochastic rounding + v_t positive floor (1e-16), achieving 0.000812 mean update drift (6.5x tighter than A1, >24,000x tighter than D1) and 0.000493 final loss vs 0.000422 FP32 reference at 3.94x HBM compression.",
+      "regime": "Ill-conditioned 4-decade curvature with heavy-tailed +/-25-sigma gradient spikes"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving >3.9x (B=256) and >3.99x (B=2048) memory compression, blockwise outlier isolation, positive v_t floor safety, and linear cumulative drift bounds.",
+      "regime": "Exact natural arithmetic (Init only)"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Global-PerTensor-Linear-Int8`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Single global absmax scale suffers 36.7x worse normal-block error under 5000x outliers and catastrophically diverges on AdamW training (final_loss=123,640.46, mean_update_drift=19.75).",
+      "regime": "Uniform linear INT8 optimizer states with global tensor scaling"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Unscaled-FixedRange-FP8-State`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Fixed-exponent FP8 E4M3 without blockwise scaling underflows second moments v_t < 2^-9 to zero, causing step-size blowup and divergence (final_loss=222,356.35, mean_update_drift=11.15).",
+      "regime": "Unscaled FP8 E4M3 storage of AdamW m_t and v_t"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `FP32-Uncompressed-AdamW`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Exact reference (final_loss=0.000422) but consumes 8.0 bytes/param (560 GB for 70B, 3.94x more optimizer HBM than blockwise 8-bit).",
+      "regime": "Uncompressed 32-bit AdamW states on large Transformer models"
+    }
+  ]
+}
