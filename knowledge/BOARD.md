@@ -18,3 +18,16 @@
 - **Wave 68 (RLVR & Reasoning Search):** `ppo-gae-critic-offload-colocate`, `best-of-n-weighted-majority-vote`, `vllm-rollout-weight-sync-nccl`, `dpo-simpo-reference-free-mem`, `long-cot-budget-forcing-entropy`
 - **Wave 69 (Multimodal, Audio, Video & Robotics):** `vlm-visual-token-pruning-fastv`, `diffusion-cfg-distill-half-nfe`, `speech-whisper-chunk-vad-batch`, `video-temporal-patch-3d-rope`, `robot-diffusion-policy-ddim-100hz`
 - **Wave 70 (Datacenter, Compilers & Certs):** `datacenter-cdu-coolant-flow-opt`, `gpu-cluster-gang-sched-backfill`, `llm-cost-per-token-roofline-tco`, `graph-compiler-memory-plan-ilp`, `lean4-verified-quant-error-cert`
+
+## Waves 71–80 — Completed Frontiers (50 Labs)
+
+- **Wave 71 (Next-Gen Memory & Storage Fabrics):** `hbm4e-custom-logic-base-die-opt`, `cxl31-type3-dynamic-capacity-kv`, `nvme-of-tcp-vs-rdma-ckpt-io`, `sram-onchip-double-buffer-dma`, `l3-vcache-3d-stack-moe-lookup`
+- **Wave 72 (Ultra-Low-Bit & Non-Uniform Quantization):** `nf4-double-quant-block-opt`, `gptq-cholesky-damping-hessian`, `spinquant-cayley-rotation-opt`, `int8-kv-per-token-asymmetric`, `fp4-e2m1-stochastic-rounding-grad`
+- **Wave 73 (Compiler IR, Fusion & Codegen):** `triton-autotune-pruning-bandit`, `xla-spmd-sharding-propagation-ilp`, `cuda-ptx-async-cp-pipeline-depth`, `torch-inductor-epilogue-fusion`, `flashinfer-jit-paged-kv-dispatch`
+- **Wave 74 (Attention Variants & State-Space Hybrids):** `gqa-kv-head-replication-tp`, `gla-gated-linear-attn-chunk-bwd`, `jamba-mamba-attn-layer-ratio-opt`, `flash-decoding-split-k-reduction`, `flex-attention-block-mask-sparsity`
+- **Wave 75 (MoE Routing, Balancing & Kernel Co-Design):** `moe-expert-choice-padding-waste`, `moe-grouped-gemm-cutlass-tile`, `moe-deepep-low-latency-rdma`, `moe-upcycling-dense-to-sparse`, `moe-token-dropping-capacity-curve`
+- **Wave 76 (Inference Serving, Caching & Scheduling):** `prefix-cache-radix-eviction-lfu`, `chunked-prefill-stall-free-batch`, `speculative-eagle3-feature-fuse`, `kv-cache-migration-live-autoscal`, `lora-punica-sgmv-batch-sorting`
+- **Wave 77 (Large-Scale Distributed Training & Optimization):** `zero3-prefetch-bucket-sizing`, `context-parallel-zigzag-ring`, `adamw-8bit-blockwise-state-opt`, `megatron-tp-sequence-parallel`, `grad-clip-global-norm-fused-allr`
+- **Wave 78 (Post-Training, RLHF & Test-Time Compute):** `grpo-advantage-norm-length-bias`, `prm-step-verification-beam-prune`, `rlhf-actor-ref-weight-sharing`, `rejection-sampling-pass-at-k-opt`, `self-consistency-early-stop-sprt`
+- **Wave 79 (Multimodal, Vision, Speech & Embodied AI):** `vit-native-res-pack-seq-attn`, `dit-ada-ln-zero-fused-kernel`, `tts-flow-matching-ode-step-opt`, `vla-action-chunking-horizon-opt`, `multimodal-kv-cross-modal-evict`
+- **Wave 80 (Datacenter Networking, Energy & Formal Verification):** `rocev2-pfc-ecn-dcqcn-tuning`, `nvlink-sharp-in-network-reduce`, `datacenter-ups-power-capping-sla`, `formal-lean4-roofline-bounds`, `formal-lean4-quant-dot-error`
