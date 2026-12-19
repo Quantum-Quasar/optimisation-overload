@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "flex-attention-block-mask-sparsity",
+  "audit_section": "Wave 74 — FlexAttention Block-Sparse Mask Compression & Skipped-Tile FLOP Savings",
+  "verify_command": "python3 flex-attention-block-mask-sparsity/verify.py",
+  "exactness_contract": "Exact FP64 FlexAttention parity (<1e-13 max abs error; observed causal=6.66e-16, sliding_window=6.66e-16, doc_packed=8.88e-16, prefix_lm=5.55e-16) between dense masked attention and Dual-Stream-BCSR; 10 theorems verified in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `Dual-Stream-BCSR-FullPartial-BlockMask`",
+      "verdict": "PROMISING",
+      "metric": "Eliminates 49.7%-99.0% FLOPs, compresses mask metadata 8082x-232613x vs dense N x N, delivers 2.42x-114.82x speedup over D1 and 1.20x-1.22x over single-list D2 with <=8.88e-16 FP64 parity.",
+      "regime": "Causal, Sliding-Window, Document-Packed, and Prefix-LM FlexAttention masks (N in {32K, 64K})"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `Adaptive-BlockSize-Granularity-Optimizer`",
+      "verdict": "PROMISING",
+      "metric": "Selects B=128 on coarse masks and B=64 on fine-grained W=512/D=512 masks, reaching 62.69x (W=512) and 124.40x (D=512) over dense and 3.83x-4.00x faster than coarse B=1024 D3.",
+      "regime": "Multi-topology FlexAttention compilation across fine and coarse sparsity patterns"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving 3-way tile partition, >99% causal FULL ratio at 64K, >8000x BCSR compression, >93% sliding-window savings, and >=4x coarse block inflation.",
+      "regime": "Exact natural arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Dense-Elementwise-Mask-Materialization`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Materializes 1074 MB (32K) to 4295 MB (64K) dense masks and wastes 49.7%-99.0% of attention FLOPs (2.42x-124.40x slower than Alg2).",
+      "regime": "Uncompressed dense attention masking"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Single-List-PartialOnly-BlockMask`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Runs element-wise mask_mod predicates on all FULL interior tiles, forfeiting 18%-22% throughput (43.49 ms vs 35.68 ms on Causal-64K).",
+      "regime": "Block-sparse attention without FULL vs PARTIAL stream separation"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Oversized-Coarse-BlockMask`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Coarse B=1024 tiles inflate active boundary FLOPs by 3.83x-4.00x on W=512 (1.34 ms vs 0.35 ms) and D=512 (0.68 ms vs 0.17 ms) masks.",
+      "regime": "Fine-grained sliding-window or short-document packed masks with B > W, D"
+    }
+  ]
+}
