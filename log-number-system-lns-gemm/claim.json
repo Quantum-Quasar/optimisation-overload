@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "lab": "log-number-system-lns-gemm",
+  "audit_section": "Wave 35 — Logarithmic Number System (LNS) Multiplier-Free Mitchell-Corrected GEMM & Hardware Roofline",
+  "verify_command": "python3 log-number-system-lns-gemm/verify.py",
+  "exactness_contract": "Exact 0.00e+00 parity on power-of-2 GEMMs, exact -1/9 (-11.1111%) Mitchell midpoint deficit check, deterministic seed=2026 error-accumulation sweep across K in {64, 256, 1024}, analytical 4nm CMOS roofline, and 10 machine-checked theorems in pure Lean 4.36.0 core (proofs.lean, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `LNS-PiecewiseMitchell-LinAcc` (4-Segment Dyadic Shift-Add Bias-Corrected Mitchell Log + 32-Entry Exp2 LUT Linear Accumulator)",
+      "verdict": "PROMISING",
+      "metric": "Zero multipliers; at K=1024 achieves 0.0007 rel RMSE on positive GEMMs (55.28x lower than Raw Mitchell's 0.0381) and 0.0098 rel RMSE on zero-mean GEMMs (32.36x lower than Pure-LNS-Phi's 0.3166), with 0.00e+00 exact parity on powers of 2.",
+      "regime": "Large-K transformer and DNN GEMMs (K in [64, 4096]) requiring multiplier-free MACs without bias drift"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `LNS-Hybrid-LogMul-CSA-Roofline` (8-Bit/10-Bit LNS Log-Multiply + Carry-Save Linear Accumulator 4nm CMOS Architecture)",
+      "verdict": "PROMISING",
+      "metric": "Delivers 16.67 TOPS/W (LNS-10, 0.12 pJ/MAC, 18.0 um^2, 320 ROM bits) and 20.00 TOPS/W (LNS-8, 0.10 pJ/MAC, 14.5 um^2) on 4nm CMOS — 2.33x to 2.80x higher TOPS/W than FP8 E4M3 MAC (7.14 TOPS/W, 0.28 pJ/MAC).",
+      "regime": "Energy- and area-constrained AI accelerators replacing O(B^2) multipliers with O(B) log adders"
+    },
+    {
+      "id": "C3",
+      "pathway": "Dead End D1: `Raw-Mitchell-LNS-GEMM` (Uncorrected Mitchell Approximation log2(1+m) ~= m)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Exact -1/9 (-11.11%) midpoint deficit and -3.81% systematic bias on positive GEMMs that never decays with K (0.0381 rel RMSE at K=1024, 55.28x worse than PWL4-LinAcc).",
+      "regime": "Any correlated or non-negative inner product (ReLU/SiLU activations, attention weights)"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D2: `Pure-LNS-GaussianLog-Sub-Accum` (Full Log-Domain Accumulation Using Phi+(d)/Phi-(d) LUTs)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Catastrophic d->0 subtraction cancellation blows up zero-mean GEMM RMSE to 0.3166 at K=1024 (32.36x worse than LinAcc), while F=8 Phi ROM (6144 bits/MAC) hits a 4nm hardware wall at 0.42 pJ/MAC (4.76 TOPS/W, 1.50x worse than FP8 MAC).",
+      "regime": "Zero-mean transformer GEMMs and high-precision LNS arrays with F >= 7 fractional bits"
+    }
+  ]
+}
