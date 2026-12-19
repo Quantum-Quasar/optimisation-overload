@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "kahan-compensated-bf16-layernorm",
+  "audit_section": "Wave 62 — Kahan/Neumaier Compensated BF16 Reduction for 128K-Hidden-Dim RMSNorm/LayerNorm",
+  "verify_command": "python3 kahan-compensated-bf16-layernorm/verify.py",
+  "exactness_contract": "Exact IEEE-754 BFloat16 round-to-nearest-even simulation across d=64K-128K; <1e-2 variance relative error and <5e-3 RMS relative error vs FP64 reference with 0 negative-variance NaNs; 10 theorems verified in pure Lean 4.36.0 core (0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `Neumaier-BF16-WarpReduce-RMSNorm`",
+      "verdict": "PROMISING",
+      "metric": "< 2e-2 variance relative error across d=64K-128K shifted/spiked hidden states with 0 negative-variance failures.",
+      "regime": "128K-hidden-dim BF16 RMSNorm/LayerNorm warp reductions"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `Hierarchical-BlockNeumaier-Welford-BF16`",
+      "verdict": "PROMISING",
+      "metric": "< 1e-2 variance relative error and < 5e-3 RMS relative error (>30x better than naive BF16, >2x better than classic Kahan) across d=64K-128K with 0 negative variances.",
+      "regime": "Ultra-wide 64K-128K hidden-dim models with shifted means (mu=16..32) and 256x-512x outlier spikes"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving exact Neumaier branch-1/branch-2 recovery, pair-merge exactness, 256-term BF16 stagnation boundary, and centered variance non-negativity.",
+      "regime": "Unconditional exact integer/natural arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Naive-BF16-Sequential-Sum`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Hits BF16 256-term ULP absorption stagnation, suffering >30% (>30x worse than Alg 2) variance drift at d=128K.",
+      "regime": "Uncompensated BF16 reduction over d >= 64K"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Naive-OnePass-BF16-E2MinusEsq`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Catastrophic cancellation on shifted hidden states produces >80% variance error and negative/zero variance NaNs.",
+      "regime": "One-pass E[x^2] - E[x]^2 in BF16 when mu >> sigma"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Classic-Kahan-NoNeumaier-Cancellation`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Lacks Neumaier's |s| >= |x| swap, suffering 100% loss of small terms on signed cancellation spikes ([1, +4096, 1, -4096] -> 0.0 vs exact 2.0).",
+      "regime": "Heavy-tailed or outlier-spiked BF16 reductions"
+    }
+  ]
+}
