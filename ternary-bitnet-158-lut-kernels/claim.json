@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "ternary-bitnet-158-lut-kernels",
+  "audit_section": "Wave 29 — Sub-2-Bit (1.58-bit Ternary) LUT-Packed Tensor Core & SIMD-Add-Only Kernels",
+  "verify_command": "python3 ternary-bitnet-158-lut-kernels/verify.py",
+  "exactness_contract": "Exhaustive 243-state base-3 bijection (0 bit-packing mismatches), exact INT64 GEMV/GEMM parity (0 integer mismatches, 0 multiplications, 0 divmod ops), exact FP64 parity (max_abs_err = 5.68e-14 < 1e-12 for SymLUT; 0.0 for RegLUT-5Trit->FP4-TC), exact analytical hardware roofline sweep across B200/H100/AVX-512, and 10 machine-checked theorems in pure Lean 4.36.0 core (ternary-bitnet-158-lut-kernels/proofs.lean, Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `Base3-5Trit-SymLUT-GEMV` (5-Trit-per-Byte Base-3 Packing + Sign-Symmetric 121-Entry Direct-Indexed SIMD-Add-Only Kernel)",
+      "verdict": "PROMISING",
+      "metric": "Achieves 1.60 bits/trit (99.06% of log2(3) Shannon limit; exact 1.25x vs INT2, 2.50x vs FP4-E2M1, 2.8125x vs MXFP4-16), 0 INT64 mismatches & 5.68e-14 FP64 max error with 0 multiplications and 0 divmod ops, halving LUT build via f(-t)=242-f(t). On B200 decode (B=1, 8192x8192): 79.8 TFLOPS (2.49x vs FP4-E2M1's 32.0, 2.81x vs MXFP4-16's 28.4, 1.25x vs INT2's 63.9).",
+      "regime": "Memory-bound decode GEMV (B < B_cross; B <= 18 on B200) for BitNet b1.58 ternary {-1, 0, +1} models"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `Roofline-Adaptive-Ternary-FP4-Dispatch` (SymLUT Decode + On-the-Fly 243-Entry Register-LUT 5-Trit->FP4-E2M1 Tensor Core Prefill)",
+      "verdict": "PROMISING",
+      "metric": "Preserves 1.60 b/param HBM footprint across ALL batch sizes with 0.0 FP64 dequant error ({0x0, 0x2, 0xA}). On B200: matches 79.8 TFLOPS at B=1 (2.49x vs FP4), surges to 4428.1 TFLOPS at B=64 (2.30x vs FP4-E2M1's 1927.5 and 7.38x vs Pure-SymLUT's 600.0), and reaches 8640.0 TFLOPS at B>=256 (14.4x vs Pure-SymLUT).",
+      "regime": "Full serving spectrum B in [1, 1024] on FP4 Tensor Core GPUs (B200) and FP8/AVX-512 targets"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems on Base-3 Capacity, Bijection, Sign-Symmetry, Density Ratios, & Roofline Dominance)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean (Lean 4.36.0 core Init only, 0 Mathlib, 0 sorry, 0 custom axioms, 0 warnings).",
+      "regime": "Exact integer/natural arithmetic over base-3 codec, bit densities, inner-loop op counts, and roofline bounds"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Runtime-DivMod3-Unpack` (Unpacking 5-Trit Bytes via Runtime /3, %3 or Reciprocal-Shift ALU Inside Inner Loop)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Executes 20 inner-loop ops/byte (15 unpack ALU ops + 5 adds = 9.95x-10.0x more ops than SymLUT's 2 ops/byte), hitting an ALU ceiling at 180.0 TFLOPS on B200 as early as B=4 (1.76x slower than SymLUT's 316.9 TFLOPS, 24.6x slower than Hybrid at B=64).",
+      "regime": "High-bandwidth GPUs (HBM3e >= 3 TB/s) where integer unpack ALU saturates before HBM bandwidth"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Pure-SIMD-LUT-Prefill-GEMM` (Using SIMD-Add-Only LUT Kernels Across Large-Batch Prefill B >> B_cross)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suffers severe compute-bound regime inversion past B_cross=18.75 on B200: caps at 600.0 TFLOPS vs FP4-E2M1 TC's 9000.0 TFLOPS (15.0x slower at B>=512) and Hybrid's 8640.0 TFLOPS (14.4x slower).",
+      "regime": "Compute-bound prefill / high-concurrency serving (B >= 32 on B200)"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Naive-2Bit-INT2-Packing` (Uncompressed 2.0-bit/trit Ternary Weight Storage)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Wastes 25% extra HBM bytes per weight (2.00 vs 1.60 bits/trit), capping B200 B=1 decode throughput at 63.9 TFLOPS vs 79.8 TFLOPS for 5-trit base-3 packing (leaving 20% HBM bandwidth unused).",
+      "regime": "Memory-bandwidth-bound decode (B < B_lut_ridge)"
+    }
+  ]
+}
