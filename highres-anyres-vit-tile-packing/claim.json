@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "lab": "highres-anyres-vit-tile-packing",
+  "audit_section": "Sec 4.6 / Sec 6.2 (Wave 39 — Sequence-Packed Variable-Resolution AnyRes ViT Dynamic Tile Batching)",
+  "verify_command": "python3 highres-anyres-vit-tile-packing/verify.py",
+  "exactness_contract": "Exact FP64 parity (<1e-13, measured 0.00e+00 rel L2) and 0.0 cross-sample attention leakage between unbatched single-sample ViT execution and `cu_seqlens` sequence-packed varlen attention; 9 core theorems machine-checked in pure Lean 4.36.0 core (`proofs.lean`, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "RaggedCuSeqlens-BFD-Packer (Best-Fit Decreasing Sequence-Packed Varlen Attention + Exact Block-Diagonal Masking)",
+      "verdict": "PROMISING",
+      "metric": "Exact FP64 parity (0.00e+00 rel L2, 0.0 cross-sample leakage); 0.00% token padding and 0.00% quadratic attention waste, achieving 4.52x FLOP reduction vs Rectangular-PadToMax-Batching (164,179.42 vs 742,170.35 GFLOPs) and 1.36x FLOP reduction vs Fixed-Bucket-Quantized-Padding (222,683.32 GFLOPs)",
+      "regime": "128 mixed AnyRes image (1-6 tiles) + video (8-24 tiles, 20% share) samples, 256 tokens/tile, bin_capacity=8192, 24-layer d=1024 ViT, seed=42"
+    },
+    {
+      "id": "C2",
+      "pathway": "CostAware-QuadBalance-BinPacker (Dual-Metric Linear+Quadratic Multi-GPU LPT Load Balancing + Ragged BFD Packing)",
+      "verdict": "PROMISING",
+      "metric": "Reduces 8-rank DP step-time compute imbalance from 1.3612x (TokenOnly-LPT-Packing) down to 1.0042x (86x reduction in imbalance excess), cutting effective synchronized DP step FLOPs by 1.36x (164,875.20 vs 223,475.74 GFLOPs) with 0.00% padding",
+      "regime": "8-GPU data-parallel mixed image/video AnyRes ViT training/inference, bin_capacity=8192, 24-layer d=1024 ViT, seed=42"
+    },
+    {
+      "id": "C3",
+      "pathway": "Rectangular-PadToMax-Batching (Standard 3D [B, L_max, D] Padding)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Incurs 72.42% linear token padding waste and 84.11% quadratic attention FLOP waste (742,170.35 vs 164,179.42 GFLOPs — 4.52x compute blowup)",
+      "regime": "Micro-batch size B=16 on mixed AnyRes image/video workload with 24x tile-count range (256..6144 tokens)"
+    },
+    {
+      "id": "C4",
+      "pathway": "Fixed-Bucket-Quantized-Padding (Power-of-2 Length Buckets)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Incurs 17.43% linear padding and 39.20% quadratic attention waste (222,683.32 GFLOPs — 1.36x compute blowup; >3x worst-case quadratic blowup just above half-bucket boundaries)",
+      "regime": "Power-of-2 bucket boundaries [256..8192] on mixed AnyRes image/video tile lengths"
+    },
+    {
+      "id": "C5",
+      "pathway": "TokenOnly-LPT-Packing (Equal-Token DP Sharding Ignoring O(L^2) Attention Cost)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Equalizing linear token sums across 8 ranks creates 1.3612x peak-to-mean FLOP imbalance (223,475.74 effective GFLOPs — 35.5% DP allreduce barrier stall vs CostAware-QuadBalance-BinPacker)",
+      "regime": "8-rank DP mixed image/video workload where long video sequences concentrate quadratic attention FLOPs on a subset of ranks"
+    }
+  ]
+}
