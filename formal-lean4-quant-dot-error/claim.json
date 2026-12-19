@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "formal-lean4-quant-dot-error",
+  "audit_section": "Wave 80 — Lean 4 Formal Error-Bound Certificates for Quantized Integer Dot-Product Accumulation",
+  "verify_command": "python3 formal-lean4-quant-dot-error/verify.py",
+  "exactness_contract": "100% deterministic certificate soundness (0 bound violations across Gaussian, +/-12sigma outlier, and sign-aligned adversarial vectors), 0 INT32 overflows, and 12 theorems (including List-inductive n-element soundness) machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `Certified-BlockScaled-DotBound`",
+      "verdict": "PROMISING",
+      "metric": "Achieves 100% sound deterministic error certificates with 0 accumulator overflows across all 3 distributions and tightens certified bounds by 2.17x vs global per-tensor D2 on +/-12sigma outliers (11.56 vs 25.12).",
+      "regime": "B=32 block-scaled symmetric INT8 dot products with INT32 accumulation (safe up to n=131072)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `OutlierSplit-ExactAccum-Certifier`",
+      "verdict": "PROMISING",
+      "metric": "Splits top-8 outlier channels into exact accumulation (0 error by Lean Theorem 5), tightening certified bounds by 3.70x vs global D2 (6.78 vs 25.12) and 1.70x vs Alg1 on +/-12sigma outliers with 100% soundness.",
+      "regime": "Heavy-tailed +/-12sigma LLM activation/weight dot products (n=512, top-k=8 exact channels)"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 12 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "12 theorems verified cleanly by /usr/bin/lean proving bilinear product error identity, List-inductive n-element dot-product certificate soundness, INT32 safety up to n=131072, and INT16 overflow at n=3.",
+      "regime": "Exact integer and natural arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Uncertified-INT16-Accumulator`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Silently wraps around on signed INT16 overflow (3 * 127^2 = 48387 > 32767), producing 5,160,981.7 catastrophic error on sign-aligned n=512 INT8 dot products.",
+      "regime": "INT8xINT8 accumulation in 16-bit signed registers for n >= 3"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Naive-PerTensor-GlobalBound`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Single global scale inflates under +/-12sigma outliers, yielding 2.17x-3.70x looser error certificates (25.12 vs 11.56 / 6.78) than block-scaled and outlier-split certifiers.",
+      "regime": "Per-tensor symmetric INT8 quantization on heavy-tailed distributions"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Heuristic-SqrtN-UnsoundBound`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Unsound as a worst-case guarantee: violated by 21.6x on Adversarial_SignAligned_d512 (actual error 49,173.7 vs claimed sqrt(n) bound 2,274.9).",
+      "regime": "Adversarial sign-aligned rounding offsets"
+    }
+  ]
+}
