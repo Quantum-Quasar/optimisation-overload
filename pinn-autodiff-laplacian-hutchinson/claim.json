@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "lab": "pinn-autodiff-laplacian-hutchinson",
+  "audit_section": "Sec 9.3 (Wave 41-42 — Scientific AI: High-D PINN Taylor-Mode Autodiff & Hutchinson Trace)",
+  "verify_command": "python3 pinn-autodiff-laplacian-hutchinson/verify.py",
+  "exactness_contract": "Bit-exact FP64 parity (0.000e+00) between TaylorMode-Jet2-Laplacian and exact analytical Hessian trace; unbiased double-sampled ControlVariate-Rademacher-SDGD (MSE bias 0.0123 vs 348.89 for naive Gaussian M=1); 10 theorems machine-checked in pure Lean 4.36.0 core (0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "TaylorMode-Jet2-Laplacian (Single-Pass 2nd-Order Taylor-Jet Forward Propagation)",
+      "verdict": "PROMISING",
+      "metric": "Bit-exact FP64 parity (0.000e+00) vs exact analytical Hessian trace; eliminates O(d^2) Hessian HBM materialization (1.07 GB -> 0.008 GB at d=256, B=4096) and avoids nested reverse-over-reverse graph construction (0.367 -> 0.306 ms exact)",
+      "regime": "3-layer tanh PINN + quadratic skip, d = 32 (parity) & d = 256, B = 4096 (B200 roofline), seed 42"
+    },
+    {
+      "id": "C2",
+      "pathway": "ControlVariate-Rademacher-SDGD (Orthogonal Control-Variate Taylor-Jet Hutchinson + Double-Sampling)",
+      "verdict": "PROMISING",
+      "metric": "Reduces Laplacian variance 6,871.2x vs Vanilla-Gaussian-Hutchinson-M1 (349.39 -> 0.0508), eliminates squared-residual MSE bias (348.89 -> 0.0123 via double-sampling), cuts HBM footprint >120x, and delivers 19.2x B200 speedup at d=256 (0.367 -> 0.019 ms)",
+      "regime": "d = 32 (400 Monte Carlo trials, M = 8) & d = 256, B = 4096, M = 8 (B200 roofline), seed 42"
+    },
+    {
+      "id": "C3",
+      "pathway": "Naive-Dense-Hessian-RevOverRev (Materialized O(d^2) Dense Hessian via Reverse-over-Reverse Autodiff)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Materializes 1.07 GB of dense (B, d, d) Hessian per step at d=256, B=4096 (>120x higher HBM footprint) and runs 19.2x slower than ControlVariate-Rademacher-SDGD (0.367 vs 0.019 ms)",
+      "regime": "d = 256, B = 4096, hidden = 256, NVIDIA B200"
+    },
+    {
+      "id": "C4",
+      "pathway": "Vanilla-Gaussian-Hutchinson-M1 (Single-Sample Gaussian Hutchinson Plugged Directly Into MSE Loss)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suffers massive variance (349.39, 6,871.2x worse than CV-OrthM8) and introduces severe squared-residual MSE bias of 348.89 (155x larger than true r^2 = 2.25), corrupting PINN gradient descent",
+      "regime": "d = 32 tanh PINN, M = 1 Gaussian probe, 400 trials, seed 42"
+    },
+    {
+      "id": "C5",
+      "pathway": "Finite-Difference-Stencil-FP32 (Central Finite-Difference Laplacian in FP32)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Requires 2d+1 forward evaluations and hits catastrophic FP32 cancellation wall at h=1e-3 with 36.30% relative Laplacian error (vs 0.000e+00 for TaylorMode-Jet2)",
+      "regime": "d = 32 tanh PINN, IEEE FP32 arithmetic, h = 1e-3, seed 42"
+    }
+  ]
+}
