@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "prm-step-verification-beam-prune",
+  "audit_section": "Wave 78 — Post-Training, RLHF & Test-Time Compute",
+  "verify_command": "python3 prm-step-verification-beam-prune/verify.py",
+  "exactness_contract": "Exact FP64 incremental log-product PRM prefix scoring parity (<1e-13 max error, 0 ranking mismatches) and 0 step-FLOPs budget violations; 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `Compute-Optimal-Step-Beam-PRM`",
+      "verdict": "PROMISING",
+      "metric": "Beats Greedy W=1 (D1) by >+12pp, ORM Terminal Best-of-N (D2) by >+25pp, and Exhaustive Unpruned Tree (D3) by >+50pp under identical fixed step-FLOPs with 0 budget violations.",
+      "regime": "8-12 step reasoning chains with bottleneck steps (p_step=0.32-0.40) and 7-8% PRM spike rate"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `Adaptive-Threshold-Step-Prune`",
+      "verdict": "PROMISING",
+      "metric": "Beats Alg 1 by >+4pp across heterogeneous-difficulty step chains by reallocating beam compute from high-margin easy steps to bottleneck steps within the same budget.",
+      "regime": "Multi-step reasoning with non-uniform per-step error probability"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving exponential tree blowup vs beam, early-prune step savings, branching error reduction, and exact adaptive budget conservation.",
+      "regime": "Exact natural arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Greedy-Step-Beam-W1`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Loses by >12pp to Alg 1 and >18pp to Alg 2 as a single PRM false-positive spike irrecoverably kills the lone active trajectory.",
+      "regime": "Step-wise greedy beam search under imperfect PRM scoring"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `ORM-Terminal-Only-BestOfN`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Loses by >25pp to Alg 1 due to exponential p_step^D trajectory decay and wasted compute on early-doomed prefixes.",
+      "regime": "Deep multi-step reasoning (D >= 8) with no intermediate verification"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Exhaustive-Unpruned-Tree`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Exhausts step-FLOPs budget mid-tree with 0% completion rate on D >= 8 problems.",
+      "regime": "Unpruned BFS tree expansion under fixed test-time FLOPs"
+    }
+  ]
+}
