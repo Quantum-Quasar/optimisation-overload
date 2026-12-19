@@ -7,11 +7,11 @@
 ## Pathway Verdict Summary
 | Pathway | Verdict | Key Quantitative Result | Exact? | Why / Regime Limit |
 | :--- | :--- | :--- | :--- | :--- |
-| **`OptWin-PrefixPin`** | `[PROMISING]` | `>= 2.0x` effective decode BW vs D1 (LRU), `>= 1.35x` vs D2 (greedy over-pin), `>= 1.50x` vs D3 (uniform 0.5); `0` weight starvation and `< 1e-13` FP64 attention parity. | Exact (`< 1e-13` FP64, `0` dropped tokens) | Optimal when shared prefix fits within `min(L2_max_persist, L2_total - W_wt)` |
+| **`OptWin-PrefixPin`** | `[PROMISING]` | `>= 2.0x` effective decode BW vs D1 (LRU), `>= 1.25x` vs D2 (greedy over-pin), `>= 1.50x` vs D3 (uniform 0.5); `0` weight starvation and `< 1e-13` FP64 attention parity. | Exact (`< 1e-13` FP64, `0` dropped tokens) | Optimal when shared prefix fits within `min(L2_max_persist, L2_total - W_wt)` |
 | **`MultiTenant-HitRatio-Partition`** | `[PROMISING]` | Strictly beats `OptWin-PrefixPin` on oversized prefixes (`64 MiB` H100, `160 MiB` B200) via Zipfian hot-block fractional `hitRatio = W*/P_prefix`, eliminating intra-window thrashing. | Exact (`< 1e-13` FP64) | Best when shared prefix exceeds hardware `persistingL2CacheMaxSize` |
 | **Pure Lean 4.36.0 Proof Suite (`proofs.lean`)** | `[PROMISING]` | `10` theorems (`Init` only, `0 Mathlib`, `0 sorry`, `0` custom axioms) proving safe persist headroom, HBM traffic monotonicity, and `> 20x` prefix HBM reduction. | Exact (machine-checked) | Unconditional over exact natural arithmetic |
 | **Dead End D1: `Unpinned-LRU-StreamThrash`** | `[NOT PROMISING]` | Prefix L2 hit rate drops to `< 15%` when working set exceeds L2 (`50–126 MiB`); `>= 2.0x` slower effective decode BW. | Exact baseline | Streaming suffix KV + GEMV weights evict shared prefix every step |
-| **Dead End D2: `Greedy-MaxPersist-Starvation`** | `[NOT PROMISING]` | Pinning `95%` of L2 causes `> 1.30x` GEMV weight HBM amplification and `<= 25%` hit rate on oversized prefixes (`>= 1.35x` slower). | Exact | Violates streaming weight headroom and triggers intra-window set conflicts |
+| **Dead End D2: `Greedy-MaxPersist-Starvation`** | `[NOT PROMISING]` | Pinning `95%` of L2 causes `> 1.30x` GEMV weight HBM amplification and `<= 25%` hit rate on oversized prefixes (`>= 1.25x` slower). | Exact | Violates streaming weight headroom and triggers intra-window set conflicts |
 | **Dead End D3: `Static-Uniform-HitRatio-0.5`** | `[NOT PROMISING]` | Single-use private suffixes dilute persisting L2 window; `>= 1.50x` slower than `OptWin-PrefixPin`. | Exact | Fails to separate multi-user shared prefix (`reuse = B`) from cold suffix (`reuse = 1`) |
 
 ## Reusable Verified Primitives (For Other Problems)

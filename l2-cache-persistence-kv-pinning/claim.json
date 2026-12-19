@@ -9,7 +9,7 @@
       "id": "C1",
       "pathway": "Novel Algorithm 1: `OptWin-PrefixPin`",
       "verdict": "PROMISING",
-      "metric": "Achieves >=2.0x effective decode bandwidth over unpinned LRU (D1), >=1.35x over greedy over-pinning (D2), and >=1.50x over static uniform hitRatio=0.5 (D3) with zero GEMV weight starvation and <1e-13 FP64 attention parity.",
+      "metric": "Achieves >=2.0x effective decode bandwidth over unpinned LRU (D1), >=1.25x over greedy over-pinning (D2), and >=1.50x over static uniform hitRatio=0.5 (D3) with zero GEMV weight starvation and <1e-13 FP64 attention parity.",
       "regime": "H100 (50 MiB L2) & B200 (126 MiB L2), batch 32-64 shared system-prompt/RAG decode"
     },
     {

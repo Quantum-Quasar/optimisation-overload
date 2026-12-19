@@ -44,7 +44,7 @@ def main() -> int:
         min_gain_d3 = min(min_gain_d3, g3)
 
         assert g1 >= 2.0, f"[{name}] Expected >= 2.0x eff-BW vs D1, got {g1:.2f}x"
-        assert g2 >= 1.25, f"[{name}] Expected >= 1.35x eff-BW vs D2, got {g2:.2f}x"
+        assert g2 >= 1.25, f"[{name}] Expected >= 1.25x eff-BW vs D2, got {g2:.2f}x"
         assert g3 >= 1.50, f"[{name}] Expected >= 1.50x eff-BW vs D3, got {g3:.2f}x"
         assert d2.weight_starvation_penalty > 1.30, f"[{name}] Expected D2 weight starvation penalty > 1.30"
 
