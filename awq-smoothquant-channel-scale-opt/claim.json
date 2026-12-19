@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "lab": "awq-smoothquant-channel-scale-opt",
+  "audit_section": "Wave 62 — Joint Activation-Weight Channel-Wise Smoothing (alpha*) Convex Optimization",
+  "verify_command": "python3 awq-smoothquant-channel-scale-opt/verify.py",
+  "exactness_contract": "Exact FP64 diagonal equivalence invariance (<1e-11 max abs error before quantization); >= +14.00 dB (Alg 1) and >= +14.30 dB (Alg 2) SQNR recovery over unsmoothed INT4/FP4 RTN; 10 theorems verified in pure Lean 4.36.0 core (0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `LogConvex-AlphaStar-Opt`",
+      "verdict": "PROMISING",
+      "metric": ">= +14.00 dB SQNR over RTN-NoSmooth across 50x-75x outlier INT4/FP4 workloads with <1e-11 FP64 invariance error.",
+      "regime": "W4A4 INT4 and FP4-E2M1 linear layers with 50x-75x systematic activation outliers"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `AWQ-SmoothQuant-Joint-Coordinate-FP4`",
+      "verdict": "PROMISING",
+      "metric": ">= +14.30 dB SQNR over RTN-NoSmooth, >= +1.72 dB over Alpha=1.0, and strictly matching or beating Uniform-Alpha05 and Alg 1 on MSE across all INT4/FP4 workloads.",
+      "regime": "Heterogeneous-salience LLM attention and MoE MLP projections under INT4/FP4"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving diagonal associativity/cancellation, AM-GM optimality, cliff strict suboptimality, and monotone refinement.",
+      "regime": "Unconditional exact integer/natural arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `RTN-NoSmooth-INT4`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Collapses to ~0 dB SQNR (>20x higher MSE than Alg 2) due to 50x-75x activation outlier cliffs.",
+      "regime": "Unsmoothed per-token INT4/FP4 quantization"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Aggressive-Alpha10-ActivationOnly`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suffers >1.4x-3.1x higher MSE (1.72-4.90 dB worse SQNR) than Alg 2 by dumping full 50x-75x outlier range onto 4-bit weights.",
+      "regime": "Activation-only scaling (alpha=1.0) in W4A4 INT4/FP4"
+    }
+  ]
+}
