@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.0",
+  "lab": "tactile-visuomotor-sensor-fusion",
+  "audit_section": "Wave 47 — High-Frequency 1kHz Tactile + 60Hz Vision Asynchronous Sensor-Fusion State Estimation for Dexterous Manipulation",
+  "verify_command": "python3 tactile-visuomotor-sensor-fusion/verify.py",
+  "exactness_contract": "Exact FP64 parity (<1e-13; observed state_diff=0.00e+00, cov_diff=2.82e-18) of algebraic transition-matrix delay replay vs full step-by-step re-filtering over tau_v=33 ms; strict Joseph-form SPD covariance (min_eig > 0 across all ticks); 8 theorems machine-checked in pure Lean 4.36.0 core (`tactile-visuomotor-sensor-fusion/proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: DelayComp-ESKF-1kHz (Ring-Buffered 1 kHz Joseph-Form Delay-Compensated ESKF)",
+      "verdict": "PROMISING",
+      "metric": "Eliminates 33 ms vision-latency phase lag, cutting pose RMSE 5.51x vs F2 Naive-Async (1.665 vs 9.175 mm), 5.43x vs F1 Sync-60Hz (9.048 mm), and 36.8x vs F3 Tactile-Only (61.255 mm) with 0.0% grasp drops and bounded 34-frame ring buffer",
+      "regime": "1 kHz tactile + 60 Hz RGB-D vision (tau_v = 33 ms) in-hand manipulation at 0.35 m/s; breaks_at severe vision timestamp jitter (>15 ms clock desynchronization) without hardware PTP/trigger sync"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: SlipInfo-Adaptive-Fuse (Incipient-Slip Residual-Gated Information Fusion)",
+      "verdict": "PROMISING",
+      "metric": "Achieves 1.00 ms incipient-slip detection (7.0x faster than F1 7.00 ms and 3.0x faster than Algo 1), 0.000 grasp drop rate (vs 0.333 F1), and lowest pose RMSE (1.664 mm, 5.51x better than F2)",
+      "regime": "Fragile-object dexterous grasping under 9.5 m/s^2 tangential slip impulses; breaks_at complete tactile shear-sensor saturation or loss of normal contact force (f_n -> 0)"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: Sync-60Hz-Downsampled (Downsampling 1 kHz Tactile to 60 Hz Vision Clock)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Introduces 7.00 ms mean slip detection latency (up to 17 ms blind window), causing 33.3% grasp drop rate and 5.44x worse pose RMSE (9.048 vs 1.664 mm)",
+      "regime": "High-speed dexterous slip arrest (certified by Lean Theorem 2 `sync_60hz_blind_window_exceeds_slip_budget`)"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: Naive-Async-NoDelayComp (Fusing 33 ms Stale Vision Directly at Time t)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Injects stale pose phase lag, inflating pose RMSE 5.51x (9.175 vs 1.665 mm) and peak error to 15.263 mm (vs 3.949 mm)",
+      "regime": "Dynamic in-hand manipulation at 0.35 m/s (certified by Lean Theorem 3 `naive_delay_phase_lag_nonzero`)"
+    },
+    {
+      "id": "F3",
+      "pathway": "Falsified Dead End: Tactile-Only-DeadReckoning (Unanchored 1 kHz Tactile Integration)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Accumulates unbounded random-walk pose drift, degrading RMSE 36.8x (61.255 vs 1.664 mm) and peak error to 132.877 mm",
+      "regime": "Multi-second manipulation horizons without global vision anchor (certified by Lean Theorem 5 `tactile_dead_reckoning_drift_monotone`)"
+    }
+  ],
+  "verified_metrics": {
+    "lean4_theorems_proved": 8,
+    "lean4_sorry_count": 0,
+    "replay_state_max_abs_diff": 0.0,
+    "replay_cov_max_abs_diff": 2.82e-18,
+    "algo1_pose_rmse_mm": 1.665,
+    "algo1_max_pose_err_mm": 3.949,
+    "algo1_slip_latency_ms": 3.0,
+    "algo1_grasp_drop_rate": 0.0,
+    "algo2_pose_rmse_mm": 1.664,
+    "algo2_slip_latency_ms": 1.0,
+    "algo2_grasp_drop_rate": 0.0,
+    "f1_pose_rmse_mm": 9.048,
+    "f1_slip_latency_ms": 7.0,
+    "f1_grasp_drop_rate": 0.333,
+    "f2_pose_rmse_mm": 9.175,
+    "f2_max_pose_err_mm": 15.263,
+    "f3_pose_rmse_mm": 61.255,
+    "f3_max_pose_err_mm": 132.877
+  }
+}
