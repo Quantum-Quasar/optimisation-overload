@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "fp8-delayed-scaling-amax-hist",
+  "audit_section": "Wave 62 — Optimal Amax-History Window & Hysteresis Margin Controller for FP8 Delayed Scaling",
+  "verify_command": "python3 fp8-delayed-scaling-amax-hist/verify.py",
+  "exactness_contract": "Exact IEEE-style FP8-E4M3 (max=448, min_subnorm=2^-9) simulation; 0 overflow/NaN steps for Alg 2 across all 3.0x-4.5x MoE burst traces; 10 theorems verified in pure Lean 4.36.0 core (0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `Hysteresis-Amax-Window-Controller`",
+      "verdict": "PROMISING",
+      "metric": "Cuts FP8-E4M3 overflow steps from >=100 (D1) to <=2 across 3.0x-4.5x MoE bursts while avoiding W=256 stale underflow.",
+      "regime": "FP8-E4M3 delayed scaling on bursty MoE expert training"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `MoE-Router-Aware-Predictive-FP8-Scaler`",
+      "verdict": "PROMISING",
+      "metric": "0 overflow/NaN steps across all 3.0x-4.5x MoE burst traces, with >1.4x lower underflow than W=256 stale max (D2) and >2.5x lower underflow + >1.5x lower rMSE than static 4-bit margin (D3).",
+      "regime": "MoE training where router token counts are known pre-GEMM"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving E4M3 max=448, no-overflow sufficient condition, zero-margin burst overflow inevitability, hysteresis monotonicity, and 4-bit range loss.",
+      "regime": "Unconditional exact natural arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Window1-ZeroMargin-Naive`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suffers >=100 FP8-E4M3 overflow/NaN steps per 320-step MoE trace.",
+      "regime": "Delayed scaling without history window or safety margin"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `LongWindow-256-StaleMax`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Stays pinned to stale burst peaks for 256 steps, causing >1.4x higher subnormal underflow than Alg 2 during quiet troughs.",
+      "regime": "Long-window max history without decay in non-stationary MoE training"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Static-LargeMargin-4bit`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Wastes 4 exponent bits (16x margin), causing >2.5x higher underflow and >1.5x higher relative quantization MSE than Alg 2.",
+      "regime": "Static conservative margin in FP8-E4M3"
+    }
+  ]
+}
