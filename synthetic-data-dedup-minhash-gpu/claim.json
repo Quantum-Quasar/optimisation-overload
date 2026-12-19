@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0",
+  "lab": "synthetic-data-dedup-minhash-gpu",
+  "audit_section": "Wave 40 — 10T-Token GPU MinHash-LSH & Semantic Near-Deduplication",
+  "verify_command": "python3 synthetic-data-dedup-minhash-gpu/verify.py",
+  "exactness_contract": "Exact 0-mismatch Union-Find connected-component parity between O(M) pivot-star chaining and O(M^2) all-pairs clique edges; exact analytical MinHash/SimHash collision probabilities verified against Monte Carlo (<0.03 tolerance); 10 theorems machine-checked in pure Lean 4.36.0 core (synthetic-data-dedup-minhash-gpu/proofs.lean, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: ExactBand-GPU-MinHashLSH (Budget-Optimal (b,r) + O(M) Pivot-Chained Union-Find)",
+      "verdict": "PROMISING",
+      "metric": "Selects (b*=12, r*=9, k=108<=128) with 95.76% duplicate recall (s=0.85), cutting background FP rate (s=0.30) by 201.10x vs F2 (b=20, r=5); pivot chaining gives 0 component mismatches and 5,000x work reduction at M=10,000; 4.17e8x fewer ops than F1 at 10T tokens (3.84 TB radix scan)",
+      "regime": "10T-token corpus (N=10^10 docs @ 1000 tok/doc), K_max=128 uint64 hashes, Zipfian mega-buckets up to M=10,000"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: Hybrid-MinHash-SimHash-Cascade (Lexical MinHash + 32x16 Charikar SimHash)",
+      "verdict": "PROMISING",
+      "metric": "Raises paraphrased synthetic duplicate recall (s=0.25, cos=0.94) from 0.0046% (F3 lexical-only) to 99.50% exact (99.50% MC, 21,737x gain) while keeping background FP rate at 0.53%",
+      "regime": "Synthetic rewritten corpora combining lexical duplicates (s=0.85) and semantic paraphrases (s=0.25, cos=0.94)"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: Exact O(N^2) All-Pairs Shingle Jaccard",
+      "verdict": "NOT_PROMISING",
+      "metric": "Requires 5.00e19 pairwise comparisons at 10T tokens (N=10^10 docs), 4.17e8x more work than GPU MinHash-LSH",
+      "regime": "Any corpus N >= 10^7 documents (breaks_at: N > 2*b + 1)"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: Uncapped-Bucket Naive MinHash-LSH (b=20, r=5, O(M^2) bucket edges)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suboptimal (b=20, r=5) inflates background FP rate 201.10x (4.75% vs 0.0236%), and uncapped O(M^2) mega-bucket verification performs 49,995,000 checks vs 9,999 (5,000x blowup at M=10,000)",
+      "regime": "Web/synthetic corpora with Zipfian boilerplate buckets M >= 1000 and threshold theta=0.80"
+    },
+    {
+      "id": "F3",
+      "pathway": "Falsified Dead End: Pure Lexical MinHash-Only on Paraphrased Synthetic Corpora",
+      "verdict": "NOT_PROMISING",
+      "metric": "Achieves only 0.0046% exact (0.0% MC) recall on semantic paraphrases (s=0.25, cos=0.94), leaking >99.99% of synthetic rewrites",
+      "regime": "LLM-generated paraphrased synthetic datasets where shingle Jaccard drops below 0.30"
+    }
+  ],
+  "verified_metrics": {
+    "b_opt": 12,
+    "r_opt": 9,
+    "k_used": 108,
+    "algo1_dup_recall": 0.9576422056091317,
+    "algo1_bg_fp_rate": 0.0002361704319251423,
+    "f2_bg_fp_rate": 0.04749425912497118,
+    "algo1_vs_f2_fp_reduction_x": 201.10163129999773,
+    "pivot_component_mismatches": 0,
+    "mega_bucket_work_reduction_x": 5000.0,
+    "algo1_vs_f1_work_reduction_x": 416666666.62499994,
+    "algo2_hybrid_semantic_recall_exact": 0.9950179810619064,
+    "f3_lexical_only_semantic_recall_exact": 4.577540677330738e-05,
+    "semantic_recall_gain_x": 21736.955522634977,
+    "lean4_theorems_proved": 10,
+    "lean4_sorry_count": 0
+  }
+}
