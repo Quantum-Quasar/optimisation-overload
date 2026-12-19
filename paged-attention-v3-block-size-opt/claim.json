@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "paged-attention-v3-block-size-opt",
+  "audit_section": "Wave 64 — PagedAttention v3 Block Size Optimization (Fragmentation vs TMA Efficiency)",
+  "verify_command": "python3 paged-attention-v3-block-size-opt/verify.py",
+  "exactness_contract": "Exact FP64 online-softmax PagedAttention parity (<1e-13 max abs error vs dense reference) across B in {8,16,32,64} and Dual-Tier mixed pages; 10 theorems verified in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `Analytical-TMA-Frag-Pareto-BOpt`",
+      "verdict": "PROMISING",
+      "metric": "Selects regime-optimal B* in {16, 32, 64}, delivering >=1.50x throughput over static B=8 (D1), >=1.60x over unaligned B=24 (D3), and >=1.15x over B=64 (D2) on short chat turns with <1e-13 FP64 parity.",
+      "regime": "Hopper/Blackwell HBM3 TMA paged KV serving across short (L~140), mixed Zipfian, and long (L~5000) workloads"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `Dual-Tier-Adaptive-PagePool`",
+      "verdict": "PROMISING",
+      "metric": "Combines bulk B={32,64} prefix pages with B={8,16} tail pages, holding fragmentation <2.6% (<1.5% on mixed Zipfian) and strictly beating every static block size on mixed Zipfian traffic with <1e-13 FP64 parity.",
+      "regime": "Mixed-length Zipfian production serving with concurrent short agent turns and long RAG contexts"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving exact fragmentation bounds, divisibility, 4x page-table inflation at B=8, >30% waste at B=64 (L=130), and >9x tail waste cut.",
+      "regime": "Exact natural arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Static-MicroBlock-B8`",
+      "verdict": "NOT_PROMISING",
+      "metric": "TMA burst efficiency collapses to 0.56 with 4x page-table entries vs B=32, losing >=1.50x decode throughput across all workloads.",
+      "regime": "Fixed B=8 paged KV allocation on TMA GPUs"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Static-JumboBlock-B64`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Incurs >=15% (up to 32.3% at L=130) internal fragmentation on short chat turns, cutting effective HBM batch capacity and throughput by >=1.15x.",
+      "regime": "Fixed B=64 paged KV allocation on short-context chat/agent traffic"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Unaligned-Arbitrary-B24`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Non-power-of-two block size breaks 128B/256B TMA box alignment (1.28x sector amplification) and bit-shift indexing, losing >=1.60x throughput.",
+      "regime": "Non-power-of-two KV block sizing"
+    }
+  ]
+}
