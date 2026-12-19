@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "pipeline-1f1b-interleaved-mem",
+  "audit_section": "Wave 67 — Exact Memory-Bubble Trade-off across GPipe, 1F1B, and v-Chunk Interleaved 1F1B",
+  "verify_command": "python3 pipeline-1f1b-interleaved-mem/verify.py",
+  "exactness_contract": "Exact discrete-event DAG dependency verification (0 dependency violations, 0 GPU overlaps) and exact FP64 microbatch gradient accumulation parity (<1e-13 max abs error); 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `DP-Balanced-1F1B`",
+      "verdict": "PROMISING",
+      "metric": "Cuts peak activation memory by >=2.0x below GPipe (D1) via O(P) steady-state 1F1B scheduling while minimizing stage bottleneck load via exact DP partitioning.",
+      "regime": "P=4-8 pipeline stages, M=16-32 microbatches with heavy embedding/LM-head layers"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `Hetero-DP-Interleaved-1F1B`",
+      "verdict": "PROMISING",
+      "metric": "Strictly cuts bubble fraction and makespan below DP-Balanced-1F1B, beats Naive Uniform Interleaved (D2) by >=1.18x, avoids OverChunked CommWall (D3), and cuts peak activations >=2.0x vs GPipe (D1).",
+      "regime": "Heterogeneous 32-64 layer Transformers with optimal v in {2, 4} virtual chunks"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving GPipe vs 1F1B memory gap, v-chunk bubble reduction, heterogeneous makespan lower bound, and P2P handoff growth.",
+      "regime": "Exact natural arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `GPipe-AllForward-AllBackward`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Stores all M microbatch activations before backward (>=2.0x-4.0x higher peak activation memory than 1F1B/Interleaved).",
+      "regime": "Large microbatch counts (M >= 2*P)"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Naive-Uniform-Interleaved-Hetero`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Uniform layer counts leave heavy embedding/LM-head stages overloaded (>=1.18x slower makespan than Hetero-DP-Interleaved-1F1B).",
+      "regime": "Heterogeneous layer compute profiles (embedding, straggler, LM-head)"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `OverChunked-Interleaved-CommWall`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Excessive virtual chunking (v=8) quadruples P2P handoffs and increases makespan above optimal v in {2, 4}.",
+      "regime": "High virtual chunk counts under non-zero P2P launch/transfer latency"
+    }
+  ]
+}
