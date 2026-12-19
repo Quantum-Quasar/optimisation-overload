@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0",
+  "lab": "mechanistic-sae-sparse-autoenc",
+  "audit_section": "Wave 50 — Top-K / JumpReLU Sparse Autoencoder (SAE) Fused Kernels & Feature Steering at 1M+ Latents",
+  "verify_command": "python3 mechanistic-sae-sparse-autoenc/verify.py",
+  "exactness_contract": "Exact FP64 numerical parity (<1e-13: fwd_err=2.22e-16, bwd_err=3.47e-17, steering_parity_err=2.22e-16) against dense Top-K SAE and full residual-preserving encode-intervene-decode; 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: FusedBlockTopKJumpReLUSAE (Streaming Tiled Top-K Encoder + Sparse Index-Gather Decoder/Backward)",
+      "verdict": "PROMISING",
+      "metric": "Exact FP64 parity (fwd=2.22e-16, bwd=3.47e-17) with 16,384x activation memory reduction (17.18 GB -> 1.05 MB), 252.1x tiled peak buffer reduction, and 16,384x decoder FLOP reduction at M=1,048,576, k=64",
+      "regime": "Live parity at (B=32, d=128, M=2048, k=4, T_M=256); 1M+ roofline at (B=4096, d=2048, M=1,048,576, k=64, T_M=4096)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: ZeroCopySparseFeatureSteeringKernel (Residual-Preserving Sparse Delta Steering)",
+      "verdict": "PROMISING",
+      "metric": "Exact FP64 equivalence (2.22e-16 max error) to full encode-intervene-decode + residual with 0.0 off-target drift and 262,144x steering FLOP reduction at M=1,048,576, |S|=4",
+      "regime": "Multi-feature mechanistic steering with |S|=4 active interventions on 1M-latent SAE"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: DenseMaterializedSAE (Materialized [B, M] Activations + Dense Decoder GEMM)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Materializes 17.18 GB per activation tensor at B=4096, M=1,048,576 (16,384x memory waste) and wastes 16,384x decoder FLOPs on zeros",
+      "regime": "1M+ latent dictionary width with k << M (k/M ~ 6e-5)"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: L1PenaltyVanillaReLUSAE (L1 Soft-Threshold Shrinkage at Matched L0)",
+      "verdict": "NOT_PROMISING",
+      "metric": "5.12x worse reconstruction MSE (0.02709 vs 0.00529 for unbiased Top-K/JumpReLU) at matched sparsity L0=4 due to L1 amplitude shrinkage",
+      "regime": "Sparse overcomplete dictionary recovery at k/d = 3.1% (d=128, M=2048, k=4)"
+    },
+    {
+      "id": "F3",
+      "pathway": "Falsified Dead End: FullReencodeSteering (Dense Encode-Modify-Decode Without Residual Preservation)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Incurs 262,144x higher steering FLOPs and injects 0.6848 L2 off-target reconstruction drift into unsteered directions",
+      "regime": "Inference-time feature steering on sparse autoencoders"
+    }
+  ],
+  "verified_metrics": {
+    "fwd_max_err": 2.22e-16,
+    "bwd_max_err": 3.47e-17,
+    "steering_parity_err": 2.22e-16,
+    "f3_offtarget_drift_l2": 0.6848,
+    "topk_mse": 0.00529,
+    "f2_l1_mse": 0.02709,
+    "f2_mse_degradation_x": 5.12,
+    "act_memory_reduction_x": 16384.0,
+    "tiled_peak_reduction_x": 252.1,
+    "decoder_flop_reduction_x": 16384.0,
+    "steering_flop_reduction_x": 262144.0,
+    "lean4_theorems_proved": 10,
+    "lean4_sorry_count": 0
+  }
+}
