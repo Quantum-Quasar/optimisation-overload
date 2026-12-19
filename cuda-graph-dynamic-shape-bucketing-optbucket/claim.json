@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "lab": "cuda-graph-dynamic-shape-bucketing-optbucket",
+  "audit_section": "Sec 4.2 / Sec 4.6",
+  "verify_command": "python3 cuda-graph-dynamic-shape-bucketing-optbucket/verify.py",
+  "exactness_contract": "Deterministic analytical distributions and PRNG seeds (42, 101, 7); exact O(K N^2) DP vs brute-force subset enumeration parity (<1e-12 us diff, 0 mismatches across N=12..16, K=3..4); strict HBM cap M_graph <= 4096 MB (total HBM <= 80.0 GB, 0 OOM); 11 main (+2 helper) machine-checked pure Lean 4 Init theorems (0 sorry, 0 Mathlib, 0 custom axioms)",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "OptBucket-CUDAGraph exact O(K N^2) DP on Zipfian distribution (K=8..16)",
+      "verdict": "PROMISING",
+      "metric": "At K=8: 1208.90 us mean latency (5.03% padding waste, 6.74% tail eager fallback, 2048 MB HBM, 0 OOM) -> 1.87x speedup vs Eager (2260.32 us), 1.76x vs Linear Uniform (2123.58 us, 81.84% waste), 1.10x vs Power-of-2 (1325.04 us, 30.01% waste); at K=16: 1193.63 us (0.84% waste, within 0.56% of infeasible unbounded oracle 1186.98 us that OOMs at 92.0 GB)",
+      "regime": "H100 SXM5 80GB TP=4 Llama-3-8B-FP8, Zipfian(s=1.45) over 64 shapes in [1, 256], M_graph=4096 MB (K_max=16)"
+    },
+    {
+      "id": "C2",
+      "pathway": "OptBucket-CUDAGraph exact O(K N^2) DP on Bimodal RAG distribution (K=8..16)",
+      "verdict": "PROMISING",
+      "metric": "At K=8: 3111.68 us mean latency (0.90% padding waste, 2048 MB HBM, 0 OOM) -> 1.40x speedup vs Power-of-2 (4368.23 us, 40.30% waste; 44.8x lower waste), 1.22x vs Linear Uniform (3784.02 us, 32.62% waste), 1.09x vs Eager (3385.93 us); at K=16: 3097.37 us (0.33% waste, within 0.19% of infeasible unbounded oracle 3091.58 us)",
+      "regime": "H100 SXM5 80GB TP=4, Bimodal RAG (decode peak B~19 S=512 + RAG chunk peak B~70 S=8192 + tail to 256)"
+    },
+    {
+      "id": "C3",
+      "pathway": "OptBucket-CUDAGraph exact O(K N^2) DP on Uniform distribution (K=8..16)",
+      "verdict": "PROMISING",
+      "metric": "At K=8: 5888.10 us (0.00% padding waste, 87.50% eager fallback above B_cross=38) -> 1.24x faster than Power-of-2 (7281.54 us, 22.27% waste) and 1.08x faster than Linear Uniform (6347.48 us, 14.86% waste); at K=16: 5883.73 us vs Linear 6067.48 us and Pow2 7281.54 us",
+      "regime": "H100 SXM5 80GB TP=4, Uniform over 64 shapes in [4, 256], M_graph=4096 MB"
+    },
+    {
+      "id": "C4",
+      "pathway": "Exact O(K N^2) DP vs brute-force parity and pure Lean 4 Init proofs",
+      "verdict": "PROMISING",
+      "metric": "0.00e+00 us max absolute difference and 100% bucket-set match against exhaustive brute-force enumeration on N=12..16, K=3..4; strict monotonicity in K verified; 11 main (+2 helper) pure Lean 4 Init theorems compiled with 0 sorry, 0 Mathlib, 0 custom axioms",
+      "regime": "Exact FP64 CPU solver (<2 ms per 64-shape solve) + Lean 4.37.1 pure Init"
+    },
+    {
+      "id": "C5",
+      "pathway": "Power-of-2 geometric bucketing on unimodal/bimodal peaks just above 2^m",
+      "verdict": "NOT_PROMISING",
+      "metric": "47.12% mean padding FLOP waste (49.22% at B=65 -> 128, theoretical ceiling 50% / 2x) on adversarial unimodal peak B in [65, 68], inflating latency to 5325.53 us vs OptBucket 3219.61 us (1.65x slower, even slower than pure Eager 3272.46 us) and 40.30% waste on Bimodal RAG",
+      "regime": "Any peaked workload with mode at B = 2^m + delta (0 < delta << 2^m), e.g., B=65..68 or Bimodal RAG peaks B~19, B~70"
+    },
+    {
+      "id": "C6",
+      "pathway": "Unbounded per-shape CUDA Graph capture (no HBM cap)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Violates 4096 MB capture cap at N >= 17 distinct shapes (4352 MB > 4096 MB); at N=64 shapes (Zipfian, Uniform, 2D (B,S) grid), allocates 16384 MB (16.0 GB) graph pool -> 92.00 GB > 80.00 GB H100 HBM (OOM)",
+      "regime": "H100 SXM5 80GB (4096 MB graph pool cap, 256 MB/graph), any workload with N > floor(M_graph / m_graph) = 16 distinct shapes"
+    },
+    {
+      "id": "C7",
+      "pathway": "Pure Eager execution at small batch sizes (B < B_cross)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Hits 2080.00 us CPU kernel-launch wall (320 kernels * 6.5 us) for all B < B_cross = 38; on small-batch decode B in [1, 16], latency is 2080.00 us vs OptBucket 993.56 us (2.09x slower; 2.56x slower at B=1: 2080.0 us vs 812.0 us)",
+      "regime": "Small-batch online decode B < 38 on H100 TP=4 (L=320 kernels, t_launch=6.5 us)"
+    },
+    {
+      "id": "C8",
+      "pathway": "Linear uniform bucketing under Zipfian skew",
+      "verdict": "NOT_PROMISING",
+      "metric": "81.84% mean padding FLOP waste (up to 96.88% at B=1 -> 32) at K=8 on Zipfian(s=1.45), inflating latency to 2123.58 us vs OptBucket 1208.90 us (1.76x slower) because uniform stride Delta=32 starves the dense small-B head",
+      "regime": "Skewed Zipfian(s >= 1.2) workloads over wide shape range [1, 256] under tight bucket budget K <= 16"
+    }
+  ]
+}

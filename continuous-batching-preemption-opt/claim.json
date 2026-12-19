@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "lab": "continuous-batching-preemption-opt",
+  "audit_section": "Wave 18 / Sec 4.5 (Continuous Batching & KV Preemption)",
+  "verify_command": "python3 continuous-batching-preemption-opt/verify.py",
+  "exactness_contract": "Exact analytical swap-vs-recompute crossover L* = 3000.0 tokens (T_swap = T_recomp = 49.70 ms, FP64 vs Lean 4 integer parity < 1e-11); 0 HBM KV-capacity invariant violations (used_blocks <= 1536) across all policies and regimes; 10 pure Lean 4 Init theorems machine-checked in proofs.lean (0 sorry, 0 Mathlib, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "HybridPreempt-SLO (Exact L* + Prefix-Hit Crossover Selector + Partial-Chunked Preemption + SRPT + Watermark Admission)",
+      "verdict": "PROMISING",
+      "metric": "Dominates all 3 baselines on heavy-tailed bursty mixed traffic (64.2% goodput vs 60.0% Always-Recompute, 62.5% Always-Swap, 49.2% Naive FCFS; P95 TTFT 5686.4 ms vs 8416.2 ms = -32.4%; preemption overhead 6.5 ms vs 161.1 ms = 24.8x reduction, 100.0% TPOT SLO, 0 HBM violations); sustains 120/120 completion and 0.1% waste under rho=1.25 overload (+19.2 pp goodput over Naive FCFS)",
+      "regime": "H100-SXM5 (FP8 compute / FP16 256 KiB/tok KV, 1536-block = 24,576-tok HBM KV pool) + PCIe Gen5 x16 (s0=1.70 ms, s1=0.016 ms/tok), mixed heavy-tailed bursty traffic (L in 256..9216, h in {0, 0.5, 0.75}, seed=42)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Always-Swap-to-CPU (PCIe5) on Short Sequences (L < L*)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Breaks at L < L* = 3000 tokens: PCIe5 scatter-gather DMA setup + round-trip bandwidth is 1.72x slower than recompute at L=256 (5.80 vs 3.37 ms) and 3.53x slower under 4-way PCIe5 DMA burst contention; on short_burst traffic (L in 256..1600), goodput drops to 61.7% vs 70.8% for HybridPreempt-SLO with 5.05x higher preemption overhead (367.9 vs 72.9 ms)",
+      "regime": "H100-SXM5 + PCIe5 (32.77 GB/s effective scattered DMA), short-context bursty arrivals L < 3000 tokens (breaks_at L < 3000)"
+    },
+    {
+      "id": "C3",
+      "pathway": "Always-Recompute Preemption on Long Sequences (L > L*)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Breaks at L > L* = 3000 tokens (h=0): quadratic O(L^2) FlashAttention-2 recompute diverges above PCIe5 swap (1.11x at 4096, 1.50x at 8192, 1.89x at 12288 = 374.15 vs 198.31 ms, blowing a 350 ms TTFT SLO on a single preemption at L >= 11,800); on long_burst traffic (L in 4096..8192), incurs 6.80x higher preemption overhead than HybridPreempt-SLO (698.0 vs 102.7 ms)",
+      "regime": "H100-SXM5 (c2=1.5e-6 ms/tok^2), long-context bursty arrivals L > 3000 tokens without prefix hits (breaks_at L > 3000)"
+    },
+    {
+      "id": "C4",
+      "pathway": "Naive FCFS Without Admission Control (Overload KV Live-Lock)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Breaks at load factor rho > 1.05: persistent queue buildup triggers cascading eviction/re-admission KV live-lock, exploding preemptions from 13 (rho=1.00) to 1533 (rho=1.15, 118x surge), surging wasted compute from 1.4% to 56.1% (62.7% at rho=1.25), blowing P95 TPOT to 246.0 ms (5.6x SLO), starving 22..41/120 requests, and collapsing goodput to 30.8% vs 50.0% for HybridPreempt-SLO",
+      "regime": "Bursty heavy-tailed arrivals across rho in [0.85 .. 1.25] on 1536-block HBM KV pool without admission backpressure (breaks_at rho > 1.05)"
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0",
+  "lab": "heterogeneous-gpu-pipeline-sched",
+  "problem_slug": "heterogeneous-gpu-pipeline-sched",
+  "audit_section": "Sec 4.5.2 / Wave 18",
+  "status": "VERIFIED",
+  "date": "2026-12-18",
+  "verify_command": "python3 heterogeneous-gpu-pipeline-sched/verify.py",
+  "exactness_contract": "Exact FP64 DP vs exhaustive brute-force parity (0 mismatches, <1e-11 ms across 8 heterogeneous instances); exact layer conservation (sum l_s == L); exact 1F1B bubble fraction (P-1)/(M+P-1) parity (<1e-12) on uniform stages; 9 pure Lean 4.37.1 core theorems (0 sorry, 0 Mathlib, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "HetPipe-DP: Exact Parametric DP + Adaptive Microbatch Scheduling on Mixed B200+H100+A100 Cluster",
+      "verdict": "PROMISING",
+      "metric": "23,779.7 tok/s (5,511.93 ms, M=16, b=2) and 27,254.2 tok/s with adaptive microbatching (4,809.24 ms, M=32, b=1, 78.1% HBM): 2.93x-3.35x faster than uniform (8,127.8 tok/s), 1.62x-1.86x faster than homogeneous_fallback (14,645.4 tok/s), and 1.35x-1.55x faster than greedy_throughput (17,586.5 tok/s)",
+      "regime": "8-stage mixed cluster (2xB200 + 3xH100 + 3xA100_80GB), Llama-70B (L=80, TP=4, seq=4096, global batch B=32)"
+    },
+    {
+      "id": "C2",
+      "pathway": "HetPipe-DP: HBM-Feasible Joint Tier-Order & Selective Checkpointing Under Tight Long-Context HBM",
+      "verdict": "PROMISING",
+      "metric": "100% HBM-feasible (97.8% peak HBM, 12,390.86 ms, 21,156.2 tok/s, 1.40x faster than homogeneous_fallback 15,096.0 tok/s) while both uniform (199.7% HBM, 4 stages OOM) and greedy_throughput (149.8% HBM, 4 stages OOM) crash",
+      "regime": "6-stage tight-HBM cluster (2xB200 + 2xH100 + 2xA100_40GB), Llama-32B (L=64, TP=2, seq=8192, M=16, b=2)"
+    },
+    {
+      "id": "C3",
+      "pathway": "HetPipe-DP: Contiguous Tier-Block Interconnect Alignment vs Interleaved Cross-Gen Cuts",
+      "verdict": "PROMISING",
+      "metric": "Contiguous tier placement (2 cross-gen IB cuts) achieves 6,166.19 ms (21,256.6 tok/s) vs interleaved (5 cross-gen IB cuts) 6,400.45 ms (20,478.6 tok/s), a +3.8% speedup",
+      "regime": "6-stage cluster (2xB200 + 2xH100 + 2xA100_80GB), Llama-70B (L=80, TP=4, seq=4096), intra-tier NVLink + 0.40x cross-gen IB bridge"
+    },
+    {
+      "id": "C4",
+      "pathway": "Exact Parametric DP Optimality Parity & Pure Lean 4 Formalization",
+      "verdict": "PROMISING",
+      "metric": "8/8 exact matches (0.00e+00 ms max diff vs exhaustive brute-force across P in {3,4}, L in {12..16}, M in {6..16}); 9 pure Lean 4.37.1 theorems compiled with exit=0, 0 sorry, 0 Mathlib, 0 axioms",
+      "regime": "Deterministic CPU verification (<20s), Lean 4.37.1 Init core"
+    },
+    {
+      "id": "F1",
+      "pathway": "Uniform Layer Partitioning on Mixed-Generation Clusters",
+      "verdict": "NOT_PROMISING",
+      "metric": "Straggler-bound by A100_80GB on 8-stage Llama-70B (16,126.36 ms, 8,127.8 tok/s — 2.93x-3.35x slower than HetPipe-DP and 1.80x slower than dropping H100+A100 entirely); crashes with OOM (199.7% HBM, 4 stages OOM) on tight-HBM Llama-32B 8K",
+      "regime": "Mixed B200 + H100 + A100 clusters with compute heterogeneity ratio r = 7.21x (1125 / 156 TFLOPS)"
+    },
+    {
+      "id": "F2",
+      "pathway": "Memory-Unaware Greedy Throughput-Proportional Partitioning",
+      "verdict": "NOT_PROMISING",
+      "metric": "Breaks via HBM OOM at seq >= 6144 on 6-stage Llama-32B (124.0% HBM at seq=6144; 149.8% HBM with 4 stages OOM at seq=8192, 0.0 tok/s) and OOMs on stage 0 (115.8% HBM) under ascending-HBM placement at seq=4096",
+      "regime": "6-stage cluster (2xB200 + 2xH100 + 2xA100_40GB), Llama-32B (L=64, TP=2, M=16, b=2, seq >= 6144)"
+    },
+    {
+      "id": "F3",
+      "pathway": "Placing High-Activation Early Stages on Smallest-HBM Tier (A100_40GB at Stage 0)",
+      "verdict": "NOT_PROMISING",
+      "metric": "1F1B holds P in-flight microbatches at stage 0 vs 1 at stage P-1: placing A100_40GB at stage 0 causes 281.7% HBM OOM under uniform (vs 155.4% descending) and 115.8% HBM OOM under greedy (vs 98.2% feasible descending)",
+      "regime": "6-stage cluster (2xB200 + 2xH100 + 2xA100_40GB), Llama-32B (L=64, TP=2, seq=4096, M=16, b=2)"
+    },
+    {
+      "id": "F4",
+      "pathway": "Homogeneous-Only Fallback (Dropping Older GPU Tiers)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Idles 6 of 8 GPUs (3xH100 + 3xA100_80GB) on Llama-70B (8,949.73 ms, 14,645.4 tok/s — 1.62x-1.86x slower than HetPipe-DP) and idles 4 of 6 GPUs on Llama-32B 8K (17,365.17 ms, 15,096.0 tok/s — 1.40x slower than HetPipe-DP)",
+      "regime": "Mixed B200 + H100 + A100 clusters where secondary tiers contribute >= 35% of aggregate cluster TFLOPS"
+    }
+  ]
+}

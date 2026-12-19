@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "zero-copy-prefix-radix-cache",
+  "audit_section": "Wave 18 / Sec 4.2 + Sec 4.6",
+  "verify_command": "python3 zero-copy-prefix-radix-cache/verify.py",
+  "exactness_contract": "Exact zero-copy token-prefix and 64-bit causal KV digest parity (0 mismatches across all requests, policies, and sweeps); 9 pure Lean 4 Init theorems machine-checked in proofs.lean (0 sorry, 0 Mathlib, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "TenantGuard-RadixKV (Sharded Lock-Free Radix Tree + Tenant Min-Quota Pinning + CoW Split, P*=32)",
+      "verdict": "PROMISING",
+      "metric": "Achieves 74.9% compliant prefix hit rate (+25.4 pp vs Global-Lock Radix+LRU, +50.2 pp vs Flat Hash), 100.0% system-prompt survival, 0 victim evictions, 5.6% fragmentation, and 12.32 ms compliant TTFT (3.06x vs No Cache 37.68 ms, 3.33x vs Global-Lock Radix+LRU 41.07 ms, 2.54x vs Flat Hash 31.33 ms) with 0.76 ms lock overhead and 0 parity mismatches",
+      "regime": "4xH100-SXM5 TP=4 (70B GQA FP16), 8 tenants (7 compliant RAG + 1 noisy neighbor at 45% traffic), 8192-token KV pool, P*=32, 180 QPS, S=16 shards (seed=42)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Optimal Page Granularity Knee (P*=32 vs P=16..256 Sweep)",
+      "verdict": "PROMISING",
+      "metric": "P*=32 minimizes compliant TTFT at 12.32 ms (3.06x) with 5.6% internal fragmentation, beating P=16 (13.19 ms, +0.87 ms PagedAttention block-table overhead) and P=256 (15.12 ms, 32.3% fragmentation, -9.8 pp hit rate)",
+      "regime": "Page granularity sweep P in {16, 32, 64, 128, 256} on TenantGuard-RadixKV, 8192-token KV pool, 180 QPS (seed=42)"
+    },
+    {
+      "id": "C3",
+      "pathway": "Global-Lock Radix Tree + Global LRU (Noisy-Neighbor Eviction Thrashing)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Breaks at noisy_fraction >= 0.30 (system-prompt survival drops below 90% to 85.2% with 1695 victim evictions); at noisy_fraction=0.75 survival collapses to 44.4%, compliant hit rate crashes from 73.8% to 29.6%, and TTFT regresses to 36.78 ms (vs TenantGuard 100.0% survival, 0 victim evictions, 11.90 ms)",
+      "regime": "8-tenant shared 8192-token KV pool, P=32, 120 QPS, noisy-neighbor share 0.00..0.75 (breaks_at noisy_fraction >= 0.30)"
+    },
+    {
+      "id": "C4",
+      "pathway": "Coarse Page Size P=256 (Internal Fragmentation & Effective-Capacity Wall)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Worst-case tail-page waste hits P-1=255 tokens (>8x P*=32); measured pool internal fragmentation hits 32.3% (>25% wall, 5.8x P*=32), shrinking effective capacity and dropping compliant hit rate -9.8 pp (74.9% -> 65.1%) while inflating TTFT +22.7% (12.32 -> 15.12 ms)",
+      "regime": "Multi-branch RAG/agentic prompts (220+200+120 tokens) on 8192-token KV pool (breaks_at P >= 256, fragmentation > 25%)"
+    },
+    {
+      "id": "C5",
+      "pathway": "Global Mutex Radix Tree at High QPS (Lock Contention Speedup Inversion)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Breaks at QPS >= 180 (rho=0.785, lock wait=20.33 ms -> compliant TTFT 39.17 ms > 37.68 ms No Cache, 0.96x speedup inversion); hits 239.40 ms lock wait at 225 QPS (0.15x) and full mutex saturation (rho=1.134 >= 1.0, 500 ms cap, 0.07x) by 260 QPS, whereas TenantGuard-RadixKV stays at 0.76 ms lock wait (rho=0.014, 3.04x) up to 300 QPS",
+      "regime": "QPS sweep 20..300 on 4xH100-SXM5 TP=4, global critical section ~4.3 ms vs 16-shard lock-free RCU (breaks_at QPS >= 180 inversion, QPS >= 229 saturation)"
+    },
+    {
+      "id": "C6",
+      "pathway": "Flat Coarse-Block Hash Prefix Cache (256-Token Fixed Chunks)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Misses unaligned and sub-block partial prefixes (sys_len=220 < 256, sys+rag=420 unaligned), collapsing compliant hit rate to 24.7% (-50.2 pp vs TenantGuard 74.9%) and system-prompt survival to 52.1%, limiting TTFT to 31.33 ms (1.20x vs TenantGuard 3.06x)",
+      "regime": "Multi-turn hierarchical RAG prompts with non-256-aligned prefix boundaries, 8192-token KV pool, 180 QPS (breaks_at partial prefix < 256 or unaligned branch splits)"
+    }
+  ]
+}

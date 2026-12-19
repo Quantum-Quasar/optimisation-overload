@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "lab": "triton-cutlass-autotune-pareto",
+  "audit_section": "Sec 5.4 / Wave 18 Kernel Autotuning",
+  "verify_command": "python3 triton-cutlass-autotune-pareto/verify.py",
+  "exactness_contract": "Exact analytical SMEM/RF/TMEM/wave-quantization feasibility filter (0 false rejections of valid hardware schedules) and exact monotone 4D Pareto-front soundness preserving 100.0% (>=98.0% contract) of exhaustive brute-force peak TFLOPS across all 12 H100/B200 FP8/BF16 GEMM & FlashAttention-3 workloads; 7 machine-checked pure Lean 4 core theorems (`triton-cutlass-autotune-pareto/proofs.lean`, 0 sorry, 0 Mathlib, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm: RoofPrune-AutoTune (Analytical SMEM/RF/TMEM/Wave-Quant Filter + 4D Roofline Pareto Pruning)",
+      "verdict": "PROMISING",
+      "metric": "Achieves 100.0% (>=98.0% target) of brute-force peak TFLOPS across all 12/12 H100 & B200 FP8/BF16 GEMM and FlashAttention-3 workloads while reducing search space 28.7x-30.0x (4,320 -> 144-147 GEMM configs; 1,920 -> 64-67 FA3 configs) and cutting total autotuning wall time 22.39x (14,724.0s -> 657.5s)",
+      "regime": "H100-SXM5 (132 SMs, 228 KB SMEM, 0 KB TMEM) & B200-SXM (148 SMs, 228 KB SMEM, 256 KB TMEM), FP8/BF16 GEMM (prefill, FFN, skinny decode M=16, wave-tail) and FlashAttention-3 (4K/16K prefill, decode L_q=16, wave-tail)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Fixed Default Tile Heuristic (BM=128, BN=128, BK=64 / BQ=128, BKV=128, split=1) on Skinny Decode Shapes",
+      "verdict": "NOT_PROMISING",
+      "metric": "Collapses to 12.6%-33.3% of brute-force peak TFLOPS on skinny decode (16.8% H100 FP8 M=16, 17.6% B200 FP8 M=16, 33.3% H100 BF16 M=16, 12.6% H100 FA3 BF16 L_q=16 — up to 7.94x slower) due to 87.5% (112/128) row-padding waste and SM starvation without split-K/split-KV",
+      "regime": "Skinny decode GEMM (M=16 < BM=128) and low-batch FA3 decode (B=2, H=16, L_q=16 < BQ=128, B*H=32 < 132 SMs) on H100 & B200"
+    },
+    {
+      "id": "C3",
+      "pathway": "Unpruned Exhaustive Brute-Force Grid Search",
+      "verdict": "NOT_PROMISING",
+      "metric": "Requires 1,425.0s-1,713.4s (23.8-28.6 min) per GEMM shape (4,320 configs) and 450.6s-640.1s (7.5-10.7 min) per FA3 shape (1,920 configs) — 14,724.0s (4.09 hours) across 12 shapes — wasting 24.2%-66.5% of compile evaluations on SMEM/RF/TMEM-infeasible configs",
+      "regime": "Cartesian Triton/CUTLASS tile+warpgroup+stage+split grids (>=1,920 configs/shape) at 0.45s-0.48s compile+bench latency per config"
+    },
+    {
+      "id": "C4",
+      "pathway": "Wave-Blind Analytical Roofline Pruning (Ignoring Wave-Quantization Tail Effect)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Drops to 85.1%-89.1% of peak on wave-tail-adversarial shapes (85.1% H100 FP8 GEMM 1024x4352, 89.1% B200 BF16 GEMM 1024x4864, 88.7% B200 FA3 BF16 B=1 H=19); exact tail-wave efficiency collapses to 50.38% (133/264 on H100) and 50.34% (149/296 on B200) at N_tiles = N_SM + 1",
+      "regime": "Compute-bound and medium-grid GEMM/FA3 shapes where tile grid N_tiles just crosses a multiple of N_SM * occ (N_tiles mod W in [1, 0.15*W])"
+    },
+    {
+      "id": "C5",
+      "pathway": "Unfiltered Random-K & Bayesian GP-UCB Autotuning at Matched Small Budget (K=48)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Random-K (K=48) misses >=98% peak on 11/12 workloads (mean 88.3%, worst-case 48.0% on H100 FA3 FP8 prefill); GP-UCB (K=48) misses >=98% peak on 9/12 workloads (mean 90.9%, worst-case 56.7% on H100 FA3 FP8 prefill) because infeasible zero-cliffs and discrete tile discontinuities break smooth surrogates",
+      "regime": "Raw unpruned 1,920-4,320 config spaces with 24.2%-66.5% infeasible points under tight tuning budgets (K <= 48)"
+    }
+  ]
+}
