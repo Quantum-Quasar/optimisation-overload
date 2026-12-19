@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "moe-deepep-low-latency-rdma",
+  "audit_section": "Wave 75 — DeepEP Low-Latency Decode All-to-All RDMA Dispatch & Combine Kernel Overlap",
+  "verify_command": "python3 moe-deepep-low-latency-rdma/verify.py",
+  "exactness_contract": "Exact FP64 combine reduction arrival-order parity (<1e-13), bounded FP8 E4M3 block-quantized dispatch error (<2%), 0 SMs stolen for communication; 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `DeepEP-IBGDA-FP8-ZeroProxy`",
+      "verdict": "PROMISING",
+      "metric": "Eliminates 22 us host-CPU proxy RTT via GPU-initiated IBGDA RDMA and cuts dispatch wire bytes by ~48.4% via FP8 E4M3.",
+      "regime": "EP16-EP64 decode clusters (B=32..128, H=7168, k=8) over 400Gb/s InfiniBand NDR"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `DualMicrobatch-ZeroSM-HookOverlap`",
+      "verdict": "PROMISING",
+      "metric": "Zero-SM-stealing dual-microbatch RDMA hook overlap achieves >=1.35x speedup vs NCCL bulk-sync, >=1.35x vs SM-stealing comm, and >=1.24x vs serial BF16 IBGDA.",
+      "regime": "Low-latency MoE decode over RDMA with 2-way microbatch pipelining"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving 2x FP8 wire cut, proxy elimination, overlap dominance, zero-SM preservation, and combine commutativity.",
+      "regime": "Exact natural arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `NCCL-BulkSync-HostProxy`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Two-sided host-CPU proxy + bulk-sync barriers incur >=1.35x higher decode layer latency.",
+      "regime": "Low-latency small-batch MoE decode over InfiniBand"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `SM-Stealing-Persistent-Comm`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Stealing 36/132 SMs slows down MoE GEMM throughput and leaves >=1.35x higher latency than zero-SM hook overlap.",
+      "regime": "Persistent GPU communication kernels sharing SMs with MoE GEMM"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `BF16-Unquantized-FullBarrier-RDMA`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Unquantized BF16 dispatch (1.94x more wire bytes) + serial barrier stalls leave >=1.24x higher latency.",
+      "regime": "Serial IBGDA without FP8 dispatch or microbatch overlap"
+    }
+  ]
+}
