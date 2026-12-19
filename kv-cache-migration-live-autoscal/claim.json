@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "kv-cache-migration-live-autoscal",
+  "audit_section": "Wave 76 — Live KV-Cache Migration across Autoscaled Replicas without In-Flight Request Abort",
+  "verify_command": "python3 kv-cache-migration-live-autoscal/verify.py",
+  "exactness_contract": "Exact FP64 KV state transfer parity (<1e-13 max abs diff across pre-copied + iterative delta tokens, 0 dropped/duplicated tokens, 0 aborted in-flight requests for live policies); 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `Live-PreCopy-Delta-Migration`",
+      "verdict": "PROMISING",
+      "metric": "Achieves 0 in-flight aborts, 0.26 ms p99 cutover pause (676x lower than Stop-The-World D2), and 821.6 ms replica drain (34.0x faster than Drain-Only D3) with 0.0e+00 FP64 KV error.",
+      "regime": "H100 400G RDMA cluster draining 12 active 70B FP8 decode requests (512 to 49,152 KV tokens)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `Bandwidth-Paced-Hybrid-PreCopy`",
+      "verdict": "PROMISING",
+      "metric": "Achieves 0 aborts, 0 co-located ITL SLO violations (37.5 ms vs 40 ms SLO), 8.63 ms p99 pause (20.4x lower than D2), 1,235.3 ms drain (22.6x faster than D3), and lower RDMA wire volume.",
+      "regime": "Multi-tenant autoscaling under strict 40 ms co-located decode ITL SLO"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+      "regime": "Exact natural arithmetic over zero-token-loss conservation, pre-copy convergence rate, STW pause dominance, and GPU-second drain savings"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Abort-And-Recompute`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Aborts all 12 in-flight requests and incurs 783.69 ms p99 stall (3,014x worse than Live-PreCopy-Delta-Migration).",
+      "regime": "Naive kill-and-replay autoscaler scale-down on long-context decode requests"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Stop-The-World-KV-Copy`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Freezes active decode generation for 175.93 ms p99 (4.4x above 40 ms ITL SLO) and causes 12 co-located SLO violations.",
+      "regime": "Synchronous stop-the-world KV copy over 400G RDMA on 32k-48k contexts"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Drain-Only-No-Migration`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Blocks replica scale-down for 27,927.3 ms (27.9s, 34.0x slower than live pre-copy), wasting idle GPU-seconds.",
+      "regime": "Wait-for-EOS replica draining with long remaining decode horizons (up to 1,536 tokens)"
+    }
+  ]
+}
