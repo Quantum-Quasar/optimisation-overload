@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "lab": "chiplets-ucie-die-to-die-moe",
+  "audit_section": "Wave 31 — UCIe 2.0 Die-to-Die Chiplet Interconnect Topology & MoE Expert Placement",
+  "verify_command": "python3 chiplets-ucie-die-to-die-moe/verify.py",
+  "exactness_contract": "Exact FP64 functional parity (max_abs_err = 0.0 < 1e-12) between deduplicated chiplet MoE dispatch/combine and dense reference SwiGLU MoE; deterministic XY die-to-die shoreline link simulation; 10 theorems machine-checked in pure Lean 4.36.0 core (chiplets-ucie-die-to-die-moe/proofs.lean, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: UCIe-Shoreline-CoActPlace (Compute-Capped Co-Activation & Interior-Shoreline Chiplet Placement)",
+      "verdict": "PROMISING",
+      "metric": "Increases top-k co-location rate from 1.56% (Modulo) to 35.16% while avoiding single-chiplet compute skew; cuts peak shoreline link load from 776.0 KB (Modulo) and 1176.0 KB (Corner-Zipf) down to 568.0 KB (no-dedup) and 488.0 KB (with dedup, -37.11% vs Modulo)",
+      "regime": "2x4 (8-chiplet) UCIe 2.0 Advanced Package (655 GB/s/link, 1000 FP8 TFLOP/s/chiplet), 64-expert SwiGLU MoE, B=128, Zipf alpha=1.2"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: UCIe-TokenCoalesce-AllToAll (Destination-Chiplet Token Deduplication + Overlapped XY Dispatch)",
+      "verdict": "PROMISING",
+      "metric": "Saves 45 cross-die token transfers at B=128 with exact FP64 parity (max_abs_err = 0.0), achieving 3.2374 us/layer (1.484x speedup vs Modulo 4.8027 us, 3.325x vs Corner-Zipf 10.7632 us, 4.177x vs Standard-Pkg UCIe 13.5223 us) and 2.84x lower interconnect energy vs Standard-Pkg (10.7151 vs 30.4087 uJ)",
+      "regime": "2x4 UCIe 2.0 Advanced Package, BF16 activations (d_model=4096), top-k=2 MoE"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: Corner-Zipf-SkewBlind-Place (Pinning Hot Experts on Degree-2 Corner Chiplets)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Saturates degree-2 corner shorelines (1176.0 KB peak link load, 2.41x worse than novel) and compute, slowing layer latency to 10.7632 us (3.325x slower than novel)",
+      "regime": "2x4 chiplet grid under Zipfian MoE skew alpha >= 1.2"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: Naive-ModPartition-NoDedup (Modulo Expert Sharding without Token Deduplication)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Destroys pairwise co-activation locality (1.56% co-location), inflating peak shoreline link load to 776.0 KB (+59.0% vs novel), interconnect energy to 15.2044 uJ (+41.9%), and layer latency to 4.8027 us (1.484x slower)",
+      "regime": "64-expert top-k=2 MoE with pairwise co-activation affinity on 8 chiplets"
+    },
+    {
+      "id": "F3",
+      "pathway": "Falsified Dead End: Standard-Pkg-UCIe-NoDedup (160 GB/s/mm Organic-Substrate UCIe without Deduplication)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Hits the shoreline bandwidth wall (comm_us = 9.9488 us > compute_us = 3.5735 us), degrading layer latency to 13.5223 us (4.177x slower) and interconnect energy to 30.4087 uJ (2.84x higher)",
+      "regime": "UCIe 2.0 Standard Package (80 GB/s per 0.5 mm link) at B=128, d_model=4096"
+    }
+  ],
+  "verified_metrics": {
+    "fp64_max_abs_err": 0.0,
+    "novel_total_us": 3.2374,
+    "novel_max_link_kb": 488.0,
+    "novel_coact_colocation_rate": 0.3516,
+    "novel_dedup_saved_transfers": 45,
+    "novel_energy_uj": 10.7151,
+    "corner_total_us": 10.7632,
+    "mod_total_us": 4.8027,
+    "std_pkg_total_us": 13.5223,
+    "speedup_vs_corner": 3.325,
+    "speedup_vs_mod": 1.484,
+    "speedup_vs_std_pkg": 4.177,
+    "link_load_reduction_vs_mod_pct": 37.11,
+    "energy_reduction_vs_std_pkg_x": 2.84,
+    "lean4_theorems_proved": 10,
+    "lean4_sorry_count": 0
+  }
+}
