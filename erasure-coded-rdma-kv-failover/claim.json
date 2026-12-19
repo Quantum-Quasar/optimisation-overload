@@ -1,0 +1,67 @@
+{
+  "schema_version": "1.0",
+  "lab": "erasure-coded-rdma-kv-failover",
+  "audit_section": "Wave 28 — Disaggregated KV-Cache Durability & Sub-Millisecond Stateless-Decode Failover",
+  "verify_command": "python3 erasure-coded-rdma-kv-failover/verify.py",
+  "exactness_contract": "Bit-exact GF(2^8) Systematic Cauchy Reed-Solomon RS(8,2) recovery: 0 byte mismatches across all 55 exhaustive 1- and 2-failure patterns on 4 KB random payloads and FP16 KV tensors; exact MDS erasure barrier enforced at f=3 > m=2; exact FP64 analytical parity on storage/write ratios and RDMA pipelining; 11 theorems machine-checked in pure Lean 4.36.0 core (`erasure-coded-rdma-kv-failover/proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: RS-RDMA-StripeKV (Systematic Cauchy RS(8,2) over GF(2^8) + Async Layer-Wise One-Sided RDMA Write Pipeline)",
+      "verdict": "PROMISING",
+      "metric": "Tolerates any 2 simultaneous decode-node failures with 0 byte mismatches across all 55 exhaustive erasure patterns at 1.25x storage overhead (2.40x lower than 3x replication) and 0.25x RDMA parity write overhead (8.00x lower than 3x replication), while completely hiding steady-state layer parity writes (3.95 us <= 240.0 us decode layer compute)",
+      "regime": "70B FP8 GQA-8 (L=80 layers, 2,048 B/tok/layer), RS(8,2) over GF(2^8), 800G IB XDR / RoCEv2 (92 GB/s goodput), 64 sessions/node; breaks_at f >= 3 simultaneous failures per stripe (exact MDS barrier)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: InstantFailover-DecodeRouter (Parallel k-Way One-Sided RDMA Scatter-Gather + Layer-0 Streaming Failover)",
+      "verdict": "PROMISING",
+      "metric": "Achieves sub-millisecond decode failover at 8K (0.244 ms) and 32K (0.833 ms) contexts with 0 recomputed prefill tokens, beating F1 Stateless Recomputation by 18,696.8x (8K) to 21,895.6x (32K: 0.833 ms vs 18,236.1 ms) and beating F3 Serial Stop-the-World Rebuild by 172.3x (8K) to 195.8x (32K: 0.833 ms vs 163.10 ms)",
+      "regime": "800G RDMA (92 GB/s, 2.5 us RTT, 45 us QP fail detect), 120 GB/s GF(2^8) SIMD decode, 8K-32K sub-ms single-NIC regime; single-NIC layer-0 breaks 1.0 ms above ~40K context (64K=1.618 ms, 128K=3.189 ms, still >200x faster than F3 and >22,500x faster than F1)"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: Stateless Recomputation Failover (Zero KV Durability — Re-Prefill on Decode Node Failure)",
+      "verdict": "NOT_PROMISING",
+      "metric": "A single failed decode node hosting 64 active 32K-context sessions dumps 2,097,152 prefill tokens onto the prefill pool, causing an 18,236.1 ms (18.24 s) recomputation storm — 21,895.6x slower than InstantFailover-DecodeRouter (and 72,944.5 ms at 128K)",
+      "regime": "Disaggregated PD pool (115K tok/s prefill node, 64 active sessions per failed decode node, 8K-128K context)"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: Naive 3x Full KV-Cache Replication (Triple-Mirroring Across Decode Nodes)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Tolerating m=2 simultaneous failures via triple-mirroring incurs 3.00x HBM/DRAM storage overhead (2.40x worse than RS(8,2) 1.25x) and 2.00x extra RDMA write traffic (8.00x worse than RS(8,2) 0.25x)",
+      "regime": "Multi-failure durable KV pools (m >= 2); strictly dominated by MDS RS(k, m) for all k >= 2 per Lean Theorems 1 and 2"
+    },
+    {
+      "id": "F3",
+      "pathway": "Falsified Dead End: Unpipelined Serial Full-Context RS Reconstruction (Stop-the-World Rebuild)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Fetching k=8 shards serially across all L=80 layers before resuming decode breaks the 1.0 ms sub-millisecond failover budget at context >= 128 tokens and stalls for 42.01 ms (8K), 163.10 ms (32K), and 647.45 ms (128K) — 172.3x-203.0x slower than InstantFailover-DecodeRouter",
+      "regime": "L=80 layers, k=8 serial RDMA shard fetches without layer-0 streaming overlap (breaks_at: context >= 128 tokens)"
+    }
+  ],
+  "verified_metrics": {
+    "rs82_exhaustive_patterns_tested": 55,
+    "rs82_byte_mismatches": 0,
+    "rs82_mds_barrier_enforced": true,
+    "rs82_storage_overhead_x": 1.25,
+    "rep3_storage_overhead_x": 3.0,
+    "storage_reduction_vs_rep3_x": 2.4,
+    "write_reduction_vs_rep3_x": 8.0,
+    "steady_state_layer_parity_us": 3.95,
+    "ctx8k_layer0_resume_ms": 0.244,
+    "ctx32k_layer0_resume_ms": 0.833,
+    "ctx64k_layer0_resume_ms": 1.618,
+    "ctx128k_layer0_resume_ms": 3.189,
+    "ctx32k_f3_serial_ms": 163.10,
+    "ctx32k_f1_recompute_ms": 18236.1,
+    "ctx32k_speedup_vs_f1_x": 21895.6,
+    "ctx32k_speedup_vs_f3_x": 195.8,
+    "f3_subms_break_context_tokens": 128,
+    "rs_recomputed_prefill_tokens": 0,
+    "f1_ctx32k_recomputed_prefill_tokens": 2097152,
+    "lean4_theorems_proved": 11,
+    "lean4_sorry_count": 0
+  }
+}
