@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "lab": "moe-router-load-balance-sinkhorn",
+  "audit_section": "Wave 37 — MoE Routing Load Balance (Loss-Free Bias PID + Log-Domain Sinkhorn OT)",
+  "verify_command": "python3 moe-router-load-balance-sinkhorn/verify.py",
+  "exactness_contract": "0 dropped tokens (0/2048 slots) for both Algo 1 and Algo 2; 0.0 auxiliary gradient interference; Sinkhorn marginal error 1.55e-11 (<1e-7) and exact 1.0000x max/mean expert load for Algo 2; 10 theorems machine-checked in pure Lean 4.36.0 core (`moe-router-load-balance-sinkhorn/proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: LossFreeBiasPIDRouter (Zero-Sum Projected PI Bias Routing)",
+      "verdict": "PROMISING",
+      "metric": "0.00% dropped tokens (vs 41.31% for F1), 1.1172x max/mean load, 0.7976 gating-weighted affinity (vs 0.7406 for F2), and exact 0.0 auxiliary gradient interference",
+      "regime": "N=1024 tokens, E=16 experts, k=2, Zipfian popularity skew=3.0 over 50-step online stream"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: SinkhornOTTopKRouter (Log-Domain Stabilized Sinkhorn-Knopp OT + Exact Capacity Top-k)",
+      "verdict": "PROMISING",
+      "metric": "0.00% dropped tokens, exact 1.0000x max/mean expert load, 1.55e-11 doubly-stochastic marginal error, 0.7991 affinity, 0.0 gradient interference, and numerically valid at sharp tau=0.02 with 20x logit scale (where F3 overflows to NaN)",
+      "regime": "N=1024 tokens, E=16 experts, k=2, tau=0.1 (standard) and tau=0.02, logit_scale=20.0 (sharp)"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: NaiveTopKHardCapacity (GShard/Switch C_f=1.0 without balancing)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Drops 41.31% of token-slots (846/2048 dropped) under Zipfian skew=3.0 at C_f=1.0",
+      "regime": "Skewed MoE routing with hard capacity factor C_f=1.0 (breaks_at: any Zipfian skew >= 1.5 at C_f=1.0)"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: HeavyAuxLossRouter (High-alpha auxiliary load-balancing loss)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Injects 1.5311 per-token L2 logit gradient interference and degrades gating-weighted affinity to 0.7406 (vs 0.7976 Algo 1 / 0.7991 Algo 2)",
+      "regime": "MoE routing with auxiliary loss alpha=0.5 under Zipfian skew=3.0 (breaks_at: alpha >= 0.1)"
+    },
+    {
+      "id": "F3",
+      "pathway": "Falsified Dead End: UnstabilizedLinearSinkhorn (Linear-domain exp(S/tau) Sinkhorn)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Overflows/underflows IEEE-754 FP64 to NaN/Inf (numerical_valid=False, 100% failure) at tau=0.02 and logit_scale=20.0",
+      "regime": "Sharp-temperature entropic OT routing (breaks_at: max|S|/tau > 709 in FP64)"
+    }
+  ],
+  "verified_metrics": {
+    "algo1_drop_rate": 0.0,
+    "algo1_max_to_mean_load": 1.1172,
+    "algo1_mean_affinity": 0.7976,
+    "algo1_grad_interference": 0.0,
+    "algo2_drop_rate": 0.0,
+    "algo2_max_to_mean_load": 1.0,
+    "algo2_marginal_err": 1.5517365170580888e-11,
+    "algo2_mean_affinity": 0.7991,
+    "algo2_sharp_valid": true,
+    "f1_drop_rate": 0.4131,
+    "f1_dropped_tokens": 846,
+    "f2_mean_affinity": 0.7406,
+    "f2_grad_interference_l2": 1.531111,
+    "f3_numerical_valid": false,
+    "lean4_theorems_proved": 10,
+    "lean4_sorry_count": 0
+  }
+}
