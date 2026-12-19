@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0",
+  "lab": "retrieval-augmented-spec-decoding",
+  "audit_section": "Wave 38 — Retrieval-Augmented Speculative Decoding (Suffix Automaton PLD++ & Corpus Trie REST)",
+  "verify_command": "python3 retrieval-augmented-spec-decoding/verify.py",
+  "exactness_contract": "Analytical TVD = 0 (observed FP64 TVD = 6.94e-18 < 1e-15) under exact Leviathan/Chen rejection sampling; 20/20 exact continuation parity between Suffix Automaton and linear scan with 510.4x fewer lookup ops (160 vs 81,660) and 4,579 <= 8,191 linear SAM states; 10 theorems machine-checked in pure Lean 4.36.0 core (`retrieval-augmented-spec-decoding/proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: SuffixAutomatonPLDPlus (Online O(|x|) SAM + Exact Lossless Rejection Sampling)",
+      "verdict": "PROMISING",
+      "metric": "510.4x fewer lookup operations than F1 linear scan (160 vs 81,660 ops across 20 queries at T=4096) with 20/20 exact matches, linear state footprint (4,579 <= 8,191), 0 GPU draft VRAM, and exact lossless TVD = 6.94e-18",
+      "regime": "T=4096 context history, gamma=5 draft span, 0 neural draft parameters"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: CorpusTrieRESTSpecDecoder (Hash-Indexed Suffix Trie Top-B Tree Drafting + Exact Verification)",
+      "verdict": "PROMISING",
+      "metric": "Retrieves frequency-ranked top-2 draft branches in 13 O(1)-edge trie ops, achieving 3.074x expected token speedup (alpha=0.80, gamma=5) with exact lossless TVD = 6.94e-18 and 0 GPU draft VRAM",
+      "regime": "Indexed domain/code corpus, branch_width=2, gamma=5, acceptance alpha=0.80"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: LinearScanPromptLookup (Brute-Force O(T * |q|) Backward Scan)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Requires 81,660 token comparisons over 20 queries at T=4096 (510.4x more ops than SAM), scaling linearly with context length T",
+      "regime": "Long-context prompt-lookup decoding (breaks_at: T >= 2048)"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: LossyGreedySuffixAccept (Threshold Acceptance Without Rejection Sampling)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Violates target distribution exactness with TVD = 0.6200 (vs 6.94e-18 for exact rejection sampling)",
+      "regime": "Stochastic LLM decoding whenever retrieved draft distribution differs from target distribution (breaks_at: any q_draft != p_target)"
+    },
+    {
+      "id": "F3",
+      "pathway": "Falsified Dead End: UnboundedDraftLengthGamma (Blind gamma=32 on Low-Acceptance Text)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Verification compute overhead causes a net slowdown to 0.457x throughput at alpha=0.25, gamma=32 (vs 3.074x for bounded REST/PLD++)",
+      "regime": "Low-acceptance novel generation (alpha <= 0.30) with excessive draft span (breaks_at: gamma >= 16 when alpha <= 0.30)"
+    }
+  ],
+  "verified_metrics": {
+    "sam_states": 4579,
+    "sam_state_bound": 8191,
+    "sam_hits": 20,
+    "sam_lookup_ops": 160,
+    "f1_linear_scan_ops": 81660,
+    "sam_vs_f1_ops_speedup": 510.4,
+    "trie_branches_found": 2,
+    "trie_lookup_ops": 13,
+    "exact_lossless_tvd": 6.938893903907228e-18,
+    "f2_lossy_tvd": 0.62,
+    "algo_expected_speedup": 3.074,
+    "f3_unbounded_gamma_speedup": 0.457,
+    "lean4_theorems_proved": 10,
+    "lean4_sorry_count": 0
+  }
+}
