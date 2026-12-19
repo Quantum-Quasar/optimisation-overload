@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "l3-vcache-3d-stack-moe-lookup",
+  "audit_section": "Wave 71 — 3D V-Cache L3 Capacity Partitioning for Hot MoE Expert Weight Pinning",
+  "verify_command": "python3 l3-vcache-3d-stack-moe-lookup/verify.py",
+  "exactness_contract": "Exact FP64 MoE forward-pass parity (<1e-12 max abs error) across L3-pinned hot experts and DRAM/NT-loaded cold experts; 0.0% activation spill and 0.0% cross-CCD hops on Alg 2; 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `WayPartition-ZipfHot-Pin`",
+      "verdict": "PROMISING",
+      "metric": "Raises L3 expert hit rate from <=16% (LRU thrash) to >=80% via 12/16-way QoS/CAT partitioning, beating D1 by >= 2.8x with <1e-12 FP64 MoE parity.",
+      "regime": "8-CCD 768 MiB 3D V-Cache (1.6 TB/s L3 vs 200 GB/s DDR5) serving 64–128 expert Zipf MoE decode"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `TSV-Aware-Hysteresis-SplitPin-Prefetch`",
+      "verdict": "PROMISING",
+      "metric": "Achieves 0.0% activation spill and 0.0% cross-CCD hops via NT cold-loads + CCD-local affinity, beating Alg 1 by >= 1.30x, D1 by >= 4.2x, D2 by >= 3.5x, and D3 by >= 2.2x with <1e-12 FP64 parity.",
+      "regime": "8-CCD 768 MiB 3D V-Cache with 13/16-way split pinning, NT streaming loads, and router prefetch"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving 768 MiB 3D V-Cache stacking, 8x L3/DRAM BW ratio, disjoint 13+3 way-partitioning, strict AMAT reduction, >2.4x AMAT gain vs LRU, and >3x local TSV vs cross-CCD latency.",
+      "regime": "Exact natural arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Unpartitioned-LRU-CacheThrash`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Cold-expert streaming thrashes hot experts out of L3 (<=16% hit rate, >= 4.2x slower than Alg 2).",
+      "regime": "Unpartitioned LRU L3 cache under sparse MoE decode"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `OverPin-AllWays-ActivationStarve`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Pinning 16/16 ways causes 100% activation/KV DRAM spill storms (>= 3.5x slower than Alg 2).",
+      "regime": "Full-cache expert pinning leaving 0 ways for activations"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `CrossCCD-Random-ExpertPlacement`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Random placement incurs 87.5% cross-CCD Infinity Fabric hops (>= 2.2x slower than Alg 2).",
+      "regime": "CCD-oblivious expert pinning across multi-chiplet 3D V-Cache"
+    }
+  ]
+}
