@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "lab": "dft-neural-xc-functional-accel",
+  "audit_section": "Sec 9.5 (Wave 48-49 — Scientific AI: Neural XC Functional & Cell-Linked MLIP Accelerating Ab Initio DFT 1000x)",
+  "verify_command": "python3 dft-neural-xc-functional-accel/verify.py",
+  "exactness_contract": "Exact FP64 parity (<1e-12): CellLinked-HalfShell-MLIP vs O(N^2) all-pairs (E_err=9.948e-14, F_err=1.769e-16, |sum F|=2.115e-15, FD_err=9.207e-09); ExactConstraint-Neural-XC UEG limit exact (0.000e+00), Lieb-Oxford F_xc <= 2.273 (max=1.3570), analytic v_rho/v_g FD parity (<1.6e-9); 9 theorems machine-checked in pure Lean 4.36.0 core (0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "CellLinked-HalfShell-MLIP (O(N) 3D Cell-Linked List + 13-Cell Newton-3rd-Law Half-Shell Kernel)",
+      "verdict": "PROMISING",
+      "metric": "Exact FP64 parity vs O(N^2) all-pairs (E_err=9.948e-14, F_err=1.769e-16), exact momentum conservation (|sum F|=2.115e-15), FD force-energy parity (9.207e-09); 74,565x speedup over O(N^3) KS-DFT at N=256 (298,262x at N=512) and 23.30x over O(N^2) all-pairs at N=2048",
+      "regime": "N=128 periodic box (L=16 A, r_c=4.5 A) parity; N in {128, 256, 512, 2048} FLOP scaling, seed 42"
+    },
+    {
+      "id": "C2",
+      "pathway": "ExactConstraint-Neural-XC (Lieb-Oxford & UEG-Constrained Fused Meta-GGA Neural XC Kernel)",
+      "verdict": "PROMISING",
+      "metric": "Exact UEG limit F_xc(0,1)=1.0 (0.000e+00 error), strict Lieb-Oxford ceiling F_xc <= 2.273 (max observed 1.3570), and analytic autodiff potential parity vs central FD (v_rho err=1.514e-09, v_g err=7.642e-10)",
+      "regime": "G=256 quadrature grid points, 2-layer zero-bias Meta-GGA MLP (H=16), FP64, seed 42"
+    },
+    {
+      "id": "C3",
+      "pathway": "AllPairs-N2-NeighborList (Brute-Force O(N^2) Distance Matrix)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Scales quadratically in atom count N, incurring 23.30x more FLOPs than CellLinked-HalfShell-MLIP at N=2048 atoms",
+      "regime": "N=2048 periodic simulation box, r_c=4.5 A"
+    },
+    {
+      "id": "C4",
+      "pathway": "NonConservative-DirectForce-MLP (Direct Force Prediction Without F = -grad E)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Violates energy conservation with 3.203 eV nonzero closed-loop work around a unit cycle and 4.076 net momentum imbalance across 32 atoms",
+      "regime": "3D non-symmetric force head, 400-segment unit loop & 32-atom system, seed 42"
+    },
+    {
+      "id": "C5",
+      "pathway": "HardCutoff-Unshifted-MLIP (Discontinuous Step Cutoff at r = r_c)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Produces 1293.69 finite-difference force-energy mismatch impulse across r_c=4.5 A (>3e9x worse than smooth cosine cutoff 3.943e-07)",
+      "regime": "Atom pair straddling r_c=4.5 A with eps=1e-4 A"
+    }
+  ]
+}
