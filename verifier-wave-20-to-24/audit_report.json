@@ -1,0 +1,1050 @@
+{
+  "schema_version": "1.0",
+  "verifier_lab": "verifier-wave-20-to-24",
+  "audit_scope": "Waves 20-24 (25 Labs)",
+  "lean_binary": "/home/spark/.elan/bin/lean",
+  "elapsed_sec": 36.363,
+  "all_passed": true,
+  "wave_summaries": {
+    "wave_20": {
+      "labs_total": 5,
+      "labs_passed": 5,
+      "lean_theorems_total": 50,
+      "stray_elf_total": 0
+    },
+    "wave_21": {
+      "labs_total": 5,
+      "labs_passed": 5,
+      "lean_theorems_total": 41,
+      "stray_elf_total": 0
+    },
+    "wave_22": {
+      "labs_total": 5,
+      "labs_passed": 5,
+      "lean_theorems_total": 50,
+      "stray_elf_total": 0
+    },
+    "wave_23": {
+      "labs_total": 5,
+      "labs_passed": 5,
+      "lean_theorems_total": 56,
+      "stray_elf_total": 0
+    },
+    "wave_24": {
+      "labs_total": 5,
+      "labs_passed": 5,
+      "lean_theorems_total": 48,
+      "stray_elf_total": 0
+    }
+  },
+  "grand_totals": {
+    "labs_total": 25,
+    "labs_passed": 25,
+    "lean_passed": 25,
+    "verify_passed": 25,
+    "readme_present": 25,
+    "graveyard_present": 25,
+    "lean_theorems_total": 245,
+    "lean_sorry_total": 0,
+    "lean_mathlib_total": 0,
+    "lean_axiom_total": 0,
+    "stray_elf_total": 0
+  },
+  "labs": [
+    {
+      "lab": "kv-cache-lowrank-eigen-compress",
+      "wave": "wave_20",
+      "passed": true,
+      "readme_exists": true,
+      "graveyard_exists": true,
+      "graveyard_source": "knowledge/ledgers/kv-cache-lowrank-eigen-compress.md",
+      "stray_elf_count": 0,
+      "stray_elf_files": [],
+      "lean": {
+        "exists": true,
+        "compiled": true,
+        "returncode": 0,
+        "theorem_count": 10,
+        "theorems": [
+          "kv_memory_compression_ratio",
+          "sumList_append",
+          "total_rank_budget_conservation",
+          "tailEnergy_succ_le",
+          "reconstruction_error_monotonicity_in_rank",
+          "heterogeneous_beats_uniform_spectrum",
+          "int_mul_rearrange",
+          "rope_inner_product_relative_invariance",
+          "rope_2d_orthogonality_norm_preservation",
+          "overcompression_retrieval_cliff_bound"
+        ],
+        "sorry_count": 0,
+        "mathlib_count": 0,
+        "axiom_count": 0,
+        "compile_sec": 2.46,
+        "stderr": ""
+      },
+      "verify": {
+        "exists": true,
+        "passed": true,
+        "returncode": 0,
+        "elapsed_sec": 3.296,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "vector-quant-codebook-decode",
+      "wave": "wave_20",
+      "passed": true,
+      "readme_exists": true,
+      "graveyard_exists": true,
+      "graveyard_source": "knowledge/ledgers/vector-quant-codebook-decode.md",
+      "stray_elf_count": 0,
+      "stray_elf_files": [],
+      "lean": {
+        "exists": true,
+        "compiled": true,
+        "returncode": 0,
+        "theorem_count": 12,
+        "theorems": [
+          "codebook_size_exponential_doubling",
+          "pow2_monotone",
+          "codebook_size_monotone",
+          "e8p_8bit_fits_l1d_and_smem",
+          "codebook_12bit_breaks_l1d",
+          "codebook_16bit_breaks_smem_and_l1d",
+          "sram_residency_feasibility_bound",
+          "compression_ratio_vs_fp16_and_int4",
+          "arithmetic_intensity_monotone_in_batch",
+          "batch_roofline_vq_wins_small_B",
+          "batch_roofline_int4_wins_large_B",
+          "hybrid_fallback_dominates_both"
+        ],
+        "sorry_count": 0,
+        "mathlib_count": 0,
+        "axiom_count": 0,
+        "compile_sec": 2.161,
+        "stderr": ""
+      },
+      "verify": {
+        "exists": true,
+        "passed": true,
+        "returncode": 0,
+        "elapsed_sec": 2.35,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "dynamic-moe-expert-pruning-merge",
+      "wave": "wave_20",
+      "passed": true,
+      "readme_exists": true,
+      "graveyard_exists": true,
+      "graveyard_source": "knowledge/ledgers/dynamic-moe-expert-pruning-merge.md",
+      "stray_elf_count": 0,
+      "stray_elf_files": [],
+      "lean": {
+        "exists": true,
+        "compiled": true,
+        "returncode": 0,
+        "theorem_count": 9,
+        "theorems": [
+          "sumList_append",
+          "expert_count_hbm_conservation",
+          "target_hbm_reduction_band",
+          "rare_domain_specialist_retention",
+          "global_freq_pruning_rare_wipe_cliff",
+          "fisher_convex_weight_conservation",
+          "permutation_swap_norm_invariance",
+          "router_dispatch_topk_flop_invariance",
+          "over_pruning_cluster_collision_cliff"
+        ],
+        "sorry_count": 0,
+        "mathlib_count": 0,
+        "axiom_count": 0,
+        "compile_sec": 2.433,
+        "stderr": ""
+      },
+      "verify": {
+        "exists": true,
+        "passed": true,
+        "returncode": 0,
+        "elapsed_sec": 4.545,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "bitnet-158-training-dynamics",
+      "wave": "wave_20",
+      "passed": true,
+      "readme_exists": true,
+      "graveyard_exists": true,
+      "graveyard_source": "knowledge/ledgers/bitnet-158-training-dynamics.md",
+      "stray_elf_count": 0,
+      "stray_elf_files": [],
+      "lean": {
+        "exists": true,
+        "compiled": true,
+        "returncode": 0,
+        "theorem_count": 8,
+        "theorems": [
+          "ternary_five_trits_per_byte",
+          "ternary_pack_capacity_tight",
+          "ternary_memory_compression_10x",
+          "ternary_mul_free_dot_exact",
+          "ternary_dot_skip_zeros",
+          "energy_per_mac_strict_reduction",
+          "energy_7nm_reduction_bounds",
+          "hysteresis_stability_margin"
+        ],
+        "sorry_count": 0,
+        "mathlib_count": 0,
+        "axiom_count": 0,
+        "compile_sec": 2.347,
+        "stderr": ""
+      },
+      "verify": {
+        "exists": true,
+        "passed": true,
+        "returncode": 0,
+        "elapsed_sec": 12.841,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "verifier-wave-17-to-19",
+      "wave": "wave_20",
+      "passed": true,
+      "readme_exists": true,
+      "graveyard_exists": true,
+      "graveyard_source": "knowledge/ledgers/verifier-wave-17-to-19.md",
+      "stray_elf_count": 0,
+      "stray_elf_files": [],
+      "lean": {
+        "exists": true,
+        "compiled": true,
+        "returncode": 0,
+        "theorem_count": 11,
+        "theorems": [
+          "totalTheorems_append",
+          "totalViolations_append",
+          "totalElfs_append",
+          "audit_soundness_append",
+          "passed_count_additivity_and_bound",
+          "cumulative_lean_theorem_monotonicity",
+          "zero_elf_hygiene_invariant",
+          "claim_partition_conservation",
+          "guardrail_checked_composition_safety",
+          "stack_depth_capacity_bound",
+          "wave_17_19_audit_certificate"
+        ],
+        "sorry_count": 0,
+        "mathlib_count": 0,
+        "axiom_count": 0,
+        "compile_sec": 2.738,
+        "stderr": ""
+      },
+      "verify": {
+        "exists": true,
+        "passed": true,
+        "returncode": 0,
+        "elapsed_sec": 8.419,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "carbon-aware-geo-training-sched",
+      "wave": "wave_21",
+      "passed": true,
+      "readme_exists": true,
+      "graveyard_exists": true,
+      "graveyard_source": "knowledge/ledgers/carbon-aware-geo-training-sched.md",
+      "stray_elf_count": 0,
+      "stray_elf_files": [],
+      "lean": {
+        "exists": true,
+        "compiled": true,
+        "returncode": 0,
+        "theorem_count": 8,
+        "theorems": [
+          "lifecycle_carbon_identity",
+          "migration_breakeven_delta_ci",
+          "naive_chasing_thrash_cost",
+          "pause_resume_embodied_inflation",
+          "zero_slack_deadline_violation",
+          "async_prestaging_dominates_sync_migration",
+          "dp_bellman_optimality_step",
+          "spatial_shifting_zero_idle_embodied"
+        ],
+        "sorry_count": 0,
+        "mathlib_count": 0,
+        "axiom_count": 0,
+        "compile_sec": 2.039,
+        "stderr": ""
+      },
+      "verify": {
+        "exists": true,
+        "passed": true,
+        "returncode": 0,
+        "elapsed_sec": 8.849,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "silent-data-corruption-checksum",
+      "wave": "wave_21",
+      "passed": true,
+      "readme_exists": true,
+      "graveyard_exists": true,
+      "graveyard_source": "knowledge/ledgers/silent-data-corruption-checksum.md",
+      "stray_elf_count": 0,
+      "stray_elf_files": [],
+      "lean": {
+        "exists": true,
+        "compiled": true,
+        "returncode": 0,
+        "theorem_count": 8,
+        "theorems": [
+          "abft_vector_bilinearity",
+          "abft_gemm_associativity_2x2",
+          "single_entry_corruption_detectable",
+          "unweighted_cancellation_blind_spot",
+          "distinct_weight_breaks_cancellation",
+          "abft_sub_one_percent_overhead",
+          "abft_strictly_beats_dmr_flops",
+          "multi_vector_fn_decay"
+        ],
+        "sorry_count": 0,
+        "mathlib_count": 0,
+        "axiom_count": 0,
+        "compile_sec": 2.398,
+        "stderr": ""
+      },
+      "verify": {
+        "exists": true,
+        "passed": true,
+        "returncode": 0,
+        "elapsed_sec": 7.699,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "spot-preemptible-elastic-train",
+      "wave": "wave_21",
+      "passed": true,
+      "readme_exists": true,
+      "graveyard_exists": true,
+      "graveyard_source": "knowledge/ledgers/spot-preemptible-elastic-train.md",
+      "stray_elf_count": 0,
+      "stray_elf_files": [],
+      "lean": {
+        "exists": true,
+        "compiled": true,
+        "returncode": 0,
+        "theorem_count": 9,
+        "theorems": [
+          "spot_vs_ondemand_cost_crossover",
+          "correlated_storm_anchor_p2p_survival",
+          "elastic_effective_batch_conservation",
+          "nat_pow_lt_pow_of_lt",
+          "rigid_gang_availability_collapse",
+          "hybrid_cluster_hourly_cost_saving",
+          "grace_period_async_flush_feasible",
+          "young_daly_p2p_overhead_dominance",
+          "unscaled_lr_stability_restoration"
+        ],
+        "sorry_count": 0,
+        "mathlib_count": 0,
+        "axiom_count": 0,
+        "compile_sec": 2.368,
+        "stderr": ""
+      },
+      "verify": {
+        "exists": true,
+        "passed": true,
+        "returncode": 0,
+        "elapsed_sec": 1.862,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "multi-tenant-slo-gpu-mig-mps",
+      "wave": "wave_21",
+      "passed": true,
+      "readme_exists": true,
+      "graveyard_exists": true,
+      "graveyard_source": "knowledge/ledgers/multi-tenant-slo-gpu-mig-mps.md",
+      "stray_elf_count": 0,
+      "stray_elf_files": [],
+      "lean": {
+        "exists": true,
+        "compiled": true,
+        "returncode": 0,
+        "theorem_count": 8,
+        "theorems": [
+          "mig_slice_capacity_conservation",
+          "mig_1g_large_model_infeasibility",
+          "mps_bandwidth_contention_inflation_bound",
+          "temporal_slicing_worst_case_p99_bound",
+          "mps_admission_gate_slo_guarantee",
+          "hybrid_utilization_dominance_over_static_mig",
+          "hybrid_cost_dominance_over_dedicated",
+          "mig_hardware_isolation_invariance"
+        ],
+        "sorry_count": 0,
+        "mathlib_count": 0,
+        "axiom_count": 0,
+        "compile_sec": 1.277,
+        "stderr": ""
+      },
+      "verify": {
+        "exists": true,
+        "passed": true,
+        "returncode": 0,
+        "elapsed_sec": 0.901,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "pim-hbm-gemv-offload",
+      "wave": "wave_21",
+      "passed": true,
+      "readme_exists": true,
+      "graveyard_exists": true,
+      "graveyard_source": "knowledge/ledgers/pim-hbm-gemv-offload.md",
+      "stray_elf_count": 0,
+      "stray_elf_files": [],
+      "lean": {
+        "exists": true,
+        "compiled": true,
+        "returncode": 0,
+        "theorem_count": 8,
+        "theorems": [
+          "pim_bw_speedup_ceiling",
+          "pim_speedup_with_overhead_le_alpha",
+          "batch_crossover_exact_inequality",
+          "pim_regression_past_crossover",
+          "unstriped_reduction_traffic_blowup",
+          "hybrid_router_dominance",
+          "hybrid_router_strict_regime_split",
+          "thermal_power_envelope_feasibility"
+        ],
+        "sorry_count": 0,
+        "mathlib_count": 0,
+        "axiom_count": 0,
+        "compile_sec": 1.067,
+        "stderr": ""
+      },
+      "verify": {
+        "exists": true,
+        "passed": true,
+        "returncode": 0,
+        "elapsed_sec": 0.667,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "flashattention-fp8-block-quant-sched",
+      "wave": "wave_22",
+      "passed": true,
+      "readme_exists": true,
+      "graveyard_exists": true,
+      "graveyard_source": "flashattention-fp8-block-quant-sched/graveyard.md",
+      "stray_elf_count": 0,
+      "stray_elf_files": [],
+      "lean": {
+        "exists": true,
+        "compiled": true,
+        "returncode": 0,
+        "theorem_count": 10,
+        "theorems": [
+          "block_quant_error_dominates_tensor_quant",
+          "exponent_scaling_non_overflow",
+          "e4m3_to_e5m2_adaptive_range_sufficiency",
+          "fp8_block_bandwidth_savings_vs_bf16",
+          "pingpong_overlap_strict_makespan_dominance",
+          "pingpong_full_pipeline_makespan_bound",
+          "quant_overhead_hidden_iff_within_slack",
+          "sfu_bottleneck_crossover_bound",
+          "block_scale_metadata_negligible_overhead",
+          "causal_attention_tile_reduction"
+        ],
+        "sorry_count": 0,
+        "mathlib_count": 0,
+        "axiom_count": 0,
+        "compile_sec": 3.152,
+        "stderr": ""
+      },
+      "verify": {
+        "exists": true,
+        "passed": true,
+        "returncode": 0,
+        "elapsed_sec": 3.555,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "ring-attention-load-balance-causal",
+      "wave": "wave_22",
+      "passed": true,
+      "readme_exists": true,
+      "graveyard_exists": true,
+      "graveyard_source": "ring-attention-load-balance-causal/graveyard.md",
+      "stray_elf_count": 0,
+      "stray_elf_files": [],
+      "lean": {
+        "exists": true,
+        "compiled": true,
+        "returncode": 0,
+        "theorem_count": 9,
+        "theorems": [
+          "causal_prefix_sum_eq_sq",
+          "causal_total_flop_conservation",
+          "zigzag_chunk_pair_exact_balance",
+          "zigzag_zero_imbalance_all_ranks",
+          "naive_contiguous_imbalance_and_2x_bound",
+          "striped_two_stripe_strictly_between_zigzag_and_contiguous",
+          "comm_compute_overlap_zero_stall",
+          "overlap_roofline_sufficiency",
+          "fine_stripe_overhead_regime_inversion"
+        ],
+        "sorry_count": 0,
+        "mathlib_count": 0,
+        "axiom_count": 0,
+        "compile_sec": 3.188,
+        "stderr": ""
+      },
+      "verify": {
+        "exists": true,
+        "passed": true,
+        "returncode": 0,
+        "elapsed_sec": 1.506,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "sliding-window-sink-hybrid-attn",
+      "wave": "wave_22",
+      "passed": true,
+      "readme_exists": true,
+      "graveyard_exists": true,
+      "graveyard_source": "sliding-window-sink-hybrid-attn/graveyard.md",
+      "stray_elf_count": 0,
+      "stray_elf_files": [],
+      "lean": {
+        "exists": true,
+        "compiled": true,
+        "returncode": 0,
+        "theorem_count": 10,
+        "theorems": [
+          "kv_cache_ceiling_invariant",
+          "streamStep_preserves_bounds",
+          "streaming_step_preserves_ceiling",
+          "sink_denominator_positivity",
+          "sink_mass_lower_bound",
+          "anchor_salience_retention_guarantee",
+          "anchor_pool_replacement_strictly_improves",
+          "o1_decode_cost_dominates_full_attn",
+          "hbm_footprint_exact_compression",
+          "pure_sliding_window_eviction_inevitability"
+        ],
+        "sorry_count": 0,
+        "mathlib_count": 0,
+        "axiom_count": 0,
+        "compile_sec": 1.989,
+        "stderr": ""
+      },
+      "verify": {
+        "exists": true,
+        "passed": true,
+        "returncode": 0,
+        "elapsed_sec": 1.569,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "linear-attention-chunkwise-state-decay",
+      "wave": "wave_22",
+      "passed": true,
+      "readme_exists": true,
+      "graveyard_exists": true,
+      "graveyard_source": "linear-attention-chunkwise-state-decay/graveyard.md",
+      "stray_elf_count": 0,
+      "stray_elf_files": [],
+      "lean": {
+        "exists": true,
+        "compiled": true,
+        "returncode": 0,
+        "theorem_count": 11,
+        "theorems": [
+          "chunk_recurrent_composition",
+          "recurState_affine_decomposition",
+          "chunkwise_recurrent_equivalence",
+          "prodDecay_append",
+          "logCumsum_append",
+          "logCumsum_monotone",
+          "log_diff_exact_nonneg",
+          "decay_product_bounded_unit",
+          "chunkwise_flop_identity",
+          "optimal_chunk_size_amgm_bound",
+          "chunkwise_beats_quadratic_attention"
+        ],
+        "sorry_count": 0,
+        "mathlib_count": 0,
+        "axiom_count": 0,
+        "compile_sec": 2.261,
+        "stderr": ""
+      },
+      "verify": {
+        "exists": true,
+        "passed": true,
+        "returncode": 0,
+        "elapsed_sec": 13.196,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "sparse-prefill-dynamic-block-mask",
+      "wave": "wave_22",
+      "passed": true,
+      "readme_exists": true,
+      "graveyard_exists": true,
+      "graveyard_source": "sparse-prefill-dynamic-block-mask/graveyard.md",
+      "stray_elf_count": 0,
+      "stray_elf_files": [],
+      "lean": {
+        "exists": true,
+        "compiled": true,
+        "returncode": 0,
+        "theorem_count": 10,
+        "theorems": [
+          "block_sparse_active_blocks_bound",
+          "block_sparse_strict_subdense",
+          "block_density_strictly_decreasing_in_N",
+          "probe_overhead_amortization",
+          "probe_amortization_preserved",
+          "exact_recall_lower_bound_mass_thresholding",
+          "vertical_slash_recall_strictly_beats_static",
+          "speedup_crossover_length_Lstar",
+          "speedup_crossover_preserved_above_Lstar",
+          "block_vs_unstructured_tensorcore_dominance"
+        ],
+        "sorry_count": 0,
+        "mathlib_count": 0,
+        "axiom_count": 0,
+        "compile_sec": 2.066,
+        "stderr": ""
+      },
+      "verify": {
+        "exists": true,
+        "passed": true,
+        "returncode": 0,
+        "elapsed_sec": 3.379,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "fsdp2-dtensor-comm-overlap-sched",
+      "wave": "wave_23",
+      "passed": true,
+      "readme_exists": true,
+      "graveyard_exists": true,
+      "graveyard_source": "fsdp2-dtensor-comm-overlap-sched/graveyard.md",
+      "stray_elf_count": 0,
+      "stray_elf_files": [],
+      "lean": {
+        "exists": true,
+        "compiled": true,
+        "returncode": 0,
+        "theorem_count": 11,
+        "theorems": [
+          "sharded_memory_conservation",
+          "sharded_memory_exact",
+          "peak_hbm_prefetch_bound",
+          "fsdp2_memory_strictly_dominates_fsdp1",
+          "comm_hiding_threshold_exact",
+          "exposed_stall_monotone_in_k",
+          "overlap_beats_no_overlap",
+          "bandwidth_compute_crossover",
+          "beyond_min_hiding_depth_wastes_hbm",
+          "full_prefetch_oom_certificate",
+          "optimal_k_pareto_feasibility"
+        ],
+        "sorry_count": 0,
+        "mathlib_count": 0,
+        "axiom_count": 0,
+        "compile_sec": 2.034,
+        "stderr": ""
+      },
+      "verify": {
+        "exists": true,
+        "passed": true,
+        "returncode": 0,
+        "elapsed_sec": 1.362,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "tensor-sequence-parallel-ring-overlap",
+      "wave": "wave_23",
+      "passed": true,
+      "readme_exists": true,
+      "graveyard_exists": true,
+      "graveyard_source": "tensor-sequence-parallel-ring-overlap/graveyard.md",
+      "stray_elf_count": 0,
+      "stray_elf_files": [],
+      "lean": {
+        "exists": true,
+        "compiled": true,
+        "returncode": 0,
+        "theorem_count": 14,
+        "theorems": [
+          "pipelined_makespan_exact_identity",
+          "pipelined_strictly_beats_monolithic",
+          "int_sq_nonneg",
+          "am_gm_tile_overhead_lower_bound",
+          "triangular_le_of_lt",
+          "optimal_tile_count_monotone_in_work",
+          "optimal_tile_count_antitone_in_overhead",
+          "zero_waste_hidden_comm_condition",
+          "zero_waste_hardware_ridge_condition",
+          "h100_tp8_h4k_compute_bound_concrete",
+          "activation_memory_reduction_one_over_tp",
+          "activation_memory_strictly_reduced",
+          "ring_allgather_volume_strictly_below_broadcast",
+          "over_chunking_latency_wall"
+        ],
+        "sorry_count": 0,
+        "mathlib_count": 0,
+        "axiom_count": 0,
+        "compile_sec": 2.328,
+        "stderr": ""
+      },
+      "verify": {
+        "exists": true,
+        "passed": true,
+        "returncode": 0,
+        "elapsed_sec": 1.429,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "pipeline-bubble-zero-memory-balance",
+      "wave": "wave_23",
+      "passed": true,
+      "readme_exists": true,
+      "graveyard_exists": true,
+      "graveyard_source": "pipeline-bubble-zero-memory-balance/graveyard.md",
+      "stray_elf_count": 0,
+      "stray_elf_files": [],
+      "lean": {
+        "exists": true,
+        "compiled": true,
+        "returncode": 0,
+        "theorem_count": 10,
+        "theorems": [
+          "gpipe_bubble_ratio_identity",
+          "gpipe_bubble_strictly_positive",
+          "onef1b_peak_memory_imbalance",
+          "onef1b_memory_dominates_gpipe",
+          "zbv_stage_depth_sum_invariant",
+          "zbv_uniform_peak_memory_bound",
+          "zbmem_reduces_peak_memory_vs_1f1b",
+          "bw_split_work_conservation",
+          "zero_bubble_microbatch_threshold",
+          "zbmem_makespan_dominates_gpipe_1f1b"
+        ],
+        "sorry_count": 0,
+        "mathlib_count": 0,
+        "axiom_count": 0,
+        "compile_sec": 2.808,
+        "stderr": ""
+      },
+      "verify": {
+        "exists": true,
+        "passed": true,
+        "returncode": 0,
+        "elapsed_sec": 12.531,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "alltoall-nvlink-ib-hierarchical-ep",
+      "wave": "wave_23",
+      "passed": true,
+      "readme_exists": true,
+      "graveyard_exists": true,
+      "graveyard_source": "alltoall-nvlink-ib-hierarchical-ep/graveyard.md",
+      "stray_elf_count": 0,
+      "stray_elf_files": [],
+      "lean": {
+        "exists": true,
+        "compiled": true,
+        "returncode": 0,
+        "theorem_count": 11,
+        "theorems": [
+          "dedup_ib_msgs_le_min",
+          "node_limited_routing_bound",
+          "dedup_traffic_reduction_factor_bound",
+          "node_limited_deepseek_2x_guarantee",
+          "nvlink_ib_bw_asymmetry_fanout_hidden",
+          "flat_vs_hier_latency_crossover",
+          "small_batch_flat_beats_hier",
+          "pipeline_overlap_strictly_beats_sequential",
+          "pipeline_overlap_mono_chunks",
+          "leader_bottleneck_8x_rail_striped",
+          "hierep_strictly_dominates_naive_twohop"
+        ],
+        "sorry_count": 0,
+        "mathlib_count": 0,
+        "axiom_count": 0,
+        "compile_sec": 2.322,
+        "stderr": ""
+      },
+      "verify": {
+        "exists": true,
+        "passed": true,
+        "returncode": 0,
+        "elapsed_sec": 1.917,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "gradient-compression-error-feedback-fp4",
+      "wave": "wave_23",
+      "passed": true,
+      "readme_exists": true,
+      "graveyard_exists": true,
+      "graveyard_source": "gradient-compression-error-feedback-fp4/graveyard.md",
+      "stray_elf_count": 0,
+      "stray_elf_files": [],
+      "lean": {
+        "exists": true,
+        "compiled": true,
+        "returncode": 0,
+        "theorem_count": 10,
+        "theorems": [
+          "ef_single_step_conservation",
+          "ef_telescope_conservation",
+          "multiworker_allreduce_conservation",
+          "contraction_residual_strict_decrease",
+          "contraction_geometric_decay",
+          "bandwidth_4x_payload_vs_bf16",
+          "blockwise_fp4_bandwidth_bounds",
+          "ring_allreduce_volume_dominance",
+          "variance_reduction_blockwise_vs_tensorwise",
+          "ef_beats_naive_clipping_bias"
+        ],
+        "sorry_count": 0,
+        "mathlib_count": 0,
+        "axiom_count": 0,
+        "compile_sec": 2.18,
+        "stderr": ""
+      },
+      "verify": {
+        "exists": true,
+        "passed": true,
+        "returncode": 0,
+        "elapsed_sec": 9.55,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "nvfp4-dual-scale-hadamard-gemm",
+      "wave": "wave_24",
+      "passed": true,
+      "readme_exists": true,
+      "graveyard_exists": true,
+      "graveyard_source": "nvfp4-dual-scale-hadamard-gemm/graveyard.md",
+      "stray_elf_count": 0,
+      "stray_elf_files": [],
+      "lean": {
+        "exists": true,
+        "compiled": true,
+        "returncode": 0,
+        "theorem_count": 9,
+        "theorems": [
+          "nvfp4_dual_scale_dynamic_range",
+          "hadamard_4_norm_preservation",
+          "hadamard_4_inner_product_invariance",
+          "hadamard_spike_infinity_norm_flattening",
+          "e4m3_fractional_scale_precision_beats_e8m0",
+          "e8m0_sawtooth_scale_waste_bound",
+          "nvfp4_vs_mxfp4_bit_overhead_bound",
+          "tensor_scale_amortization_bound",
+          "single_level_e4m3_overflow_cliff"
+        ],
+        "sorry_count": 0,
+        "mathlib_count": 0,
+        "axiom_count": 0,
+        "compile_sec": 2.667,
+        "stderr": ""
+      },
+      "verify": {
+        "exists": true,
+        "passed": true,
+        "returncode": 0,
+        "elapsed_sec": 2.351,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "smoothquant-awq-activation-salience",
+      "wave": "wave_24",
+      "passed": true,
+      "readme_exists": true,
+      "graveyard_exists": true,
+      "graveyard_source": "smoothquant-awq-activation-salience/graveyard.md",
+      "stray_elf_count": 0,
+      "stray_elf_files": [],
+      "lean": {
+        "exists": true,
+        "compiled": true,
+        "returncode": 0,
+        "theorem_count": 11,
+        "theorems": [
+          "eqvQ_refl",
+          "eqvQ_add",
+          "exact_diagonal_equivalence_scalar",
+          "exact_diagonal_equivalence_dot",
+          "optimal_migration_scale_homogeneity",
+          "balanced_migration_equalizes_ranges",
+          "salient_channel_error_dominance",
+          "salient_scale_reduces_weight_error",
+          "calibration_shift_lower_clamp_bound",
+          "calibration_shift_upper_clamp_bound",
+          "w4a8_asymmetric_grid_bound"
+        ],
+        "sorry_count": 0,
+        "mathlib_count": 0,
+        "axiom_count": 0,
+        "compile_sec": 2.15,
+        "stderr": ""
+      },
+      "verify": {
+        "exists": true,
+        "passed": true,
+        "returncode": 0,
+        "elapsed_sec": 1.699,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "mixed-precision-hessian-bit-alloc",
+      "wave": "wave_24",
+      "passed": true,
+      "readme_exists": true,
+      "graveyard_exists": true,
+      "graveyard_source": "mixed-precision-hessian-bit-alloc/graveyard.md",
+      "stray_elf_count": 0,
+      "stray_elf_files": [],
+      "lean": {
+        "exists": true,
+        "compiled": true,
+        "returncode": 0,
+        "theorem_count": 9,
+        "theorems": [
+          "memory_budget_additive_and_conservation",
+          "quadratic_perturbation_additive_decomp",
+          "quant_mse_4x_per_bit_scaling",
+          "monotonic_distortion_reduction",
+          "optimality_exchange_inequality",
+          "improving_swap_strictly_dominates",
+          "dp_bellman_optimal_substructure",
+          "mixed_4_2_dominates_uniform_3_3",
+          "zero_sensitivity_min_bit_optimal"
+        ],
+        "sorry_count": 0,
+        "mathlib_count": 0,
+        "axiom_count": 0,
+        "compile_sec": 1.835,
+        "stderr": ""
+      },
+      "verify": {
+        "exists": true,
+        "passed": true,
+        "returncode": 0,
+        "elapsed_sec": 1.619,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "kv-cache-per-channel-asymmetric-int2",
+      "wave": "wave_24",
+      "passed": true,
+      "readme_exists": true,
+      "graveyard_exists": true,
+      "graveyard_source": "kv-cache-per-channel-asymmetric-int2/graveyard.md",
+      "stray_elf_count": 0,
+      "stray_elf_files": [],
+      "lean": {
+        "exists": true,
+        "compiled": true,
+        "returncode": 0,
+        "theorem_count": 9,
+        "theorems": [
+          "asymmetric_quant_step_bound",
+          "int2_asymmetric_vs_symmetric_step_dominance",
+          "kivi_compression_ratio_with_residual",
+          "residual_buffer_amortization_monotone",
+          "per_channel_outlier_isolation_inequality",
+          "zero_point_shift_invariance",
+          "attention_logit_error_dominance",
+          "asym_kivi_int2_beats_sym_int4_memory",
+          "tiny_group_metadata_bloat_inversion"
+        ],
+        "sorry_count": 0,
+        "mathlib_count": 0,
+        "axiom_count": 0,
+        "compile_sec": 1.695,
+        "stderr": ""
+      },
+      "verify": {
+        "exists": true,
+        "passed": true,
+        "returncode": 0,
+        "elapsed_sec": 1.417,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "stochastic-rounding-fp8-master-free",
+      "wave": "wave_24",
+      "passed": true,
+      "readme_exists": true,
+      "graveyard_exists": true,
+      "graveyard_source": "stochastic-rounding-fp8-master-free/graveyard.md",
+      "stray_elf_count": 0,
+      "stray_elf_files": [],
+      "lean": {
+        "exists": true,
+        "compiled": true,
+        "returncode": 0,
+        "theorem_count": 10,
+        "theorems": [
+          "sr_unbiased_expectation",
+          "sr_four_mul_sq_id",
+          "sr_variance_upper_bound",
+          "sr_variance_max_iff",
+          "sr_zero_var_on_grid",
+          "rtne_swamping_deadlock",
+          "rtne_swamping_k_steps_zero",
+          "kahan_residual_exact_conservation",
+          "sr_multistep_variance_bound",
+          "master_weight_hbm_savings"
+        ],
+        "sorry_count": 0,
+        "mathlib_count": 0,
+        "axiom_count": 0,
+        "compile_sec": 1.771,
+        "stderr": ""
+      },
+      "verify": {
+        "exists": true,
+        "passed": true,
+        "returncode": 0,
+        "elapsed_sec": 1.262,
+        "stderr": ""
+      }
+    }
+  ]
+}
