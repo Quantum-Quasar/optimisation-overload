@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0",
+  "lab": "hardware-sidechannel-kv-timing",
+  "audit_section": "Wave 30 — Constant-Time Prefix-Cache & Speculative-Decoding Timing Side-Channel Defense",
+  "verify_command": "python3 hardware-sidechannel-kv-timing/verify.py",
+  "exactness_contract": "Exact non-interference for DeadlinePaced-ReclaimPrefixShield (I(H; T_obs | L) = 0.0 bits, ROC-AUC = 0.5000, exact FP64 analytical reclamation); deterministic 20,000-step Monte Carlo verification (seed=20261218) for ObliviousBatch-SpecDecode-Pacer (0.0000 bits/step MI and 0.00% underflow at W=24, eta=0.15); 12 theorems machine-checked in pure Lean 4.36.0 core (`hardware-sidechannel-kv-timing/proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: DeadlinePaced-ReclaimPrefixShield (Deterministic D(L) Release Pacing + Work-Conserving Continuous-Batching GPU Cycle Reclamation + K-Bucket Pareto Frontier)",
+      "verdict": "PROMISING",
+      "metric": "Eliminates cross-tenant KV-hit timing leakage completely (MI = 2.3219 -> 0.0000 bits, attacker ROC-AUC = 1.0000 -> 0.5000) while reclaiming 13,824 us/req of GPU prefill cycles at 75% hit rate (L=2048, h=1536), retaining 100% of prefix-cache GPU throughput (3.0769x QPS vs F1 Disable Cache); K-bucket relaxation (K=1,2,4) traces exact monotonic Pareto frontier (MI 0.00 -> 0.97 -> 1.92 bits vs avg slack pad 50% -> 20% -> 5%)",
+      "regime": "Multi-tenant RadixAttention/vLLM prefix caching, L=2048, L_max=8192, c_pf=10 us/tok, c_hit=1 us/tok, continuous batching"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: ObliviousBatch-SpecDecode-Pacer (Fixed-Shape Verification Batching + Leaky-Bucket Constant-Rate Token Egress)",
+      "verdict": "PROMISING",
+      "metric": "Eliminates speculative-decoding draft-acceptance timing leakage (MI = 2.1697 -> 0.0000 bits/step, 0.00% underflow across 20,000 steps at W=24, eta=0.15) with zero cross-tenant batch contention leakage, while retaining 85.00% of speculative-decoding throughput (2.1985x speedup over F1 AR baseline, 2.748x over naive 1-tok/step worst-case pacing)",
+      "regime": "EAGLE/Medusa speculative decoding, gamma=4, alpha=0.78, T_AR=10.0 ms, T_verify=12.5 ms, lookahead buffer W>=16, safety margin eta=0.15"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: Disabling Prefix Caching & Speculative Decoding (or Naive 1-Tok/Step Worst-Case Pacing)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Eliminates timing leakage only by forfeiting 100% of optimization gains: loses 3.0769x GPU prefill QPS at 75% hit rate and 2.5865x decode throughput (naive unbuffered worst-case 1-tok/step pacing degrades decode to 0.80x, slower than AR)",
+      "regime": "Any multi-tenant serving workload with prefix hit rate >= 25% and spec-decode acceptance alpha >= 0.60"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: Global L_max Dummy-Compute Prefill Padding",
+      "verdict": "NOT_PROMISING",
+      "metric": "Padding every request with dummy GPU prefill compute to global L_max=8192 inflates short-prompt (L=256) compute by 32.00x (29.75x TTFT blowup) and burns 96.875% of GPU prefill FLOPs on dummy tokens",
+      "regime": "Variable-length multi-tenant prompts whenever L_max >= 2 * L (breaks_at: L <= L_max / 2)"
+    },
+    {
+      "id": "F3",
+      "pathway": "Falsified Dead End: Uncalibrated Random Jitter Injection on Raw Timing",
+      "verdict": "NOT_PROMISING",
+      "metric": "Even with large Gaussian jitter sigma_jit = 2 * delta_t (masking single-probe ROC-AUC to 0.6358), repeated N=64 probe averaging amplifies SNR by 64x (to 16.0) and collapses privacy to attacker ROC-AUC = 0.9971",
+      "regime": "Any repeatable prefix-cache probe channel where attacker can issue N >= 16 queries (breaks_at: N * delta_t^2 > 15 * sigma_jit^2)"
+    }
+  ],
+  "verified_metrics": {
+    "unprot_prefix_mi_bits": 2.321928094887362,
+    "unprot_prefix_auc": 1.0,
+    "algo1_prefix_mi_bits": 0.0,
+    "algo1_prefix_auc": 0.5,
+    "algo1_gpu_qps_speedup_vs_f1_x": 3.076923076923077,
+    "algo1_reclaimed_us_at_75pct_hit": 13824.0,
+    "unprot_spec_mi_bits": 2.1697280035946944,
+    "unprot_spec_speedup_vs_f1_x": 2.586482048,
+    "algo2_spec_mi_bits": 0.0,
+    "algo2_underflow_prob": 0.0,
+    "algo2_spec_speedup_vs_f1_x": 2.1985097408003367,
+    "algo2_throughput_retention_pct": 85.0,
+    "naive_worst_case_pace_speedup_vs_f1_x": 0.8,
+    "f2_short_l256_compute_inflation_x": 32.0,
+    "f2_short_l256_ttft_inflation_x": 29.753623188405797,
+    "f2_short_l256_wasted_flop_pct": 96.875,
+    "f3_jitter_auc_n1": 0.63577075,
+    "f3_jitter_auc_n64": 0.9971405,
+    "lean4_theorems_proved": 12,
+    "lean4_sorry_count": 0
+  }
+}
