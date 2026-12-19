@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0",
+  "lab": "agent-tool-cache-semantic-memo",
+  "audit_section": "Wave 55 — Semantic-Hash Memoization & TTL-Bounded Deterministic Tool-Result Caching for Agent Fleets",
+  "verify_command": "python3 agent-tool-cache-semantic-memo/verify.py",
+  "exactness_contract": "Exact deterministic 2,400-call multi-turn agent fleet simulation (seed=42) tracking exact ground-truth tool results, workspace write versions, and external CI epochs; 9 theorems machine-checked in pure Lean 4.36.0 core (`agent-tool-cache-semantic-memo/proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: Canonical-SemHash-TTL-Cache (Canonical Key + 5-Bit SimHash + Per-Tool TTL + Mutation Bypass)",
+      "verdict": "PROMISING",
+      "metric": "Achieves 45.2% exact hit rate (2.11x F1), 65.1% latency reduction, 71.1% cost reduction, 0 semantic false positives, and 0 side-effect violations; exposes 347 workspace stale reads without write-epoch invalidation",
+      "regime": "2,400 multi-turn coding/research tool calls with 60% semantic paraphrases and 85% syntactic arg noise"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: Epoch-Versioned-SemMemo (Write-Barrier Module Epoch Invalidation + 1-Bit Multi-Probe SimHash)",
+      "verdict": "PROMISING",
+      "metric": "Achieves highest exact hit rate (53.2%, 2.49x F1), 57.8% fleet latency reduction, 64.8% cost reduction, 0 workspace stale hits (-100% vs Algo 1), 91.2% fewer total stale hits (37 vs 420), 0 semantic FP, and 0 side-effect violations",
+      "regime": "Mixed read/write coding and research agent fleets with concurrent file mutations and short-TTL external CI checks"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: Exact-String-NoTTL-Cache (Raw Unnormalized String Key Without TTL/Invalidation)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Drops to 21.4% exact hit rate (misses paraphrases & formatting variants) while serving 427 stale hits (361 workspace stale)",
+      "regime": "Agent fleets with JSON key-order/whitespace variance and file edits"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: Aggressive-Unbounded-SemCache (Low Threshold tau=0.38, No TTL, Caches Mutations)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suffers 1,235 corrupted tool responses (863 stale hits, 235 semantic false positives, and 137 skipped file-write side-effect violations)",
+      "regime": "Unconstrained semantic caching without cosine threshold calibration or mutation bypass"
+    },
+    {
+      "id": "F3",
+      "pathway": "Falsified Dead End: No-Cache-Direct-Fleet (Zero Caching Baseline)",
+      "verdict": "NOT_PROMISING",
+      "metric": "0.0% hit rate and 0.0% latency/cost savings across 2,400 redundant multi-turn agent tool calls",
+      "regime": "Uncached multi-turn coding/research agent fleets"
+    }
+  ],
+  "verified_metrics": {
+    "total_calls": 2400,
+    "algo1_hit_rate_pct": 62.71,
+    "algo1_exact_hit_rate_pct": 45.21,
+    "algo1_latency_reduction_pct": 65.11,
+    "algo1_cost_reduction_pct": 71.09,
+    "algo1_stale_hits": 420,
+    "algo1_workspace_stale_hits": 347,
+    "algo2_hit_rate_pct": 54.71,
+    "algo2_exact_hit_rate_pct": 53.17,
+    "algo2_latency_reduction_pct": 57.76,
+    "algo2_cost_reduction_pct": 64.79,
+    "algo2_stale_hits": 37,
+    "algo2_workspace_stale_hits": 0,
+    "algo2_sem_fp": 0,
+    "algo2_mut_violations": 0,
+    "f1_exact_hit_rate_pct": 21.42,
+    "f1_stale_hits": 427,
+    "f2_sem_fp": 235,
+    "f2_stale_hits": 863,
+    "f2_mut_violations": 137,
+    "lean4_theorems_proved": 9,
+    "lean4_sorry_count": 0
+  }
+}
