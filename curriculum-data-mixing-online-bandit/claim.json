@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "lab": "curriculum-data-mixing-online-bandit",
+  "audit_section": "Wave 32 — Online Non-Stationary Data-Mixing Bandits",
+  "verify_command": "python3 curriculum-data-mixing-online-bandit/verify.py",
+  "exactness_contract": "Exact simplex conservation (<1e-12), deterministic paired-noise bandit evaluation (seed=2026), exact monotone power-law derivatives, and 9 machine-checked theorems in pure Lean 4.36.0 core (curriculum-data-mixing-online-bandit/proofs.lean, Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: Discounted-EXP3-MirrorDescent (gamma=0.88 Entropic Mirror Descent + w_min=0.03 Exploration Floor)",
+      "verdict": "PROMISING",
+      "metric": "Cuts dynamic regret to 9.38 (6.98x lower than Stationary-Undiscounted-EXP3's 65.51, 9.84x lower than Static-Uniform's 92.30, and 11.33x lower than Static-Initial-DoReMi's 106.27), reduces Phase-2 regret 7.28x (6.91 vs 50.28), and prevents starvation (3.34% min token share).",
+      "regime": "K=6 heterogeneous pretraining domains over 300 steps with mid-training curriculum shift at t=100 under noisy bandit feedback"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: SlidingWindow-UCB-ScalingMix (W=24 Sliding-Window UCB + Entropic Simplex Projection)",
+      "verdict": "PROMISING",
+      "metric": "Cuts dynamic regret to 10.72 (6.11x lower than Stationary-Undiscounted-EXP3, 8.61x lower than Static-Uniform) and Phase-2 regret 5.36x (9.39 vs 50.28), with 3.20% min token share and 2.69 worst-domain loss.",
+      "regime": "Abrupt non-stationary domain shifts where finite-memory forgetting (W=24) eliminates pre-shift bias"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (proofs.lean: 9 Theorems on Simplex Floor, Power-Law Decay, Finite-Memory Forgetting & Dynamic Regret)",
+      "verdict": "PROMISING",
+      "metric": "9 theorems verified cleanly by /usr/bin/lean (Lean 4.36.0 core Init only, 0 Mathlib, 0 sorry, 0 custom axioms, 0 warnings).",
+      "regime": "Exact natural-number simplex, monotonicity, forgetting, and regret-decomposition bounds"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: Stationary-Undiscounted-EXP3 (Undiscounted Cumulative History + 1/sqrt(t) Decay)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Retains stale Phase-1 cumulative scores after shift_step=100, incurring 65.51 dynamic regret (6.98x worse) and 50.28 Phase-2 regret (7.28x worse than Discounted-EXP3-MirrorDescent).",
+      "regime": "Non-stationary multi-domain pretraining with mid-run saturation or curriculum shifts"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: Greedy-Argmax-ZeroExplore (Pure Greedy Argmax with w_min=0)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Locks onto Phase-1 leader, starves non-leader domains to 0.056% token share, inflates dynamic regret to 78.07 (8.32x worse), Phase-2 regret to 84.08 (12.17x worse), and worst-domain loss to 3.75 (vs 2.67).",
+      "regime": "Bandit feedback without explicit exploration floor w_min > 0"
+    }
+  ]
+}
