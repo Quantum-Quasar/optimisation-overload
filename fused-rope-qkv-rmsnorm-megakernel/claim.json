@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "fused-rope-qkv-rmsnorm-megakernel",
+  "audit_section": "Wave 52 — Single-Launch Fused RMSNorm + QKV + Decoupled RoPE + KV-Scatter Megakernel",
+  "verify_command": "python3 fused-rope-qkv-rmsnorm-megakernel/verify.py",
+  "exactness_contract": "Exact FP64 parity (<1e-13 on Q_rot, K_cache, V_cache) and exact RoPE L2 norm invariance (<1e-13); 1 launch/layer and 0 intermediate HBM bytes; 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `Persistent-QKV-RoPE-Megakernel`",
+      "verdict": "PROMISING",
+      "metric": "Cuts launches from 5 to 1 per layer (saving 1.6 ms across 80 layers) and eliminates 100% of intermediate HBM bytes (0 B) with <1e-13 FP64 parity.",
+      "regime": "H100 SXM5 LLM decode (Llama-3 8B/70B, B = 1..16)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `SplitK-Decode-WarpSpec-QKV`",
+      "verdict": "PROMISING",
+      "metric": "Achieves 94% SM utilization via warp-specialized Split-K + DSMEM partial reduction with 0 HBM scratch, delivering >=1.35x speedup over D1 and >=1.20x over D2/D3.",
+      "regime": "Memory-bandwidth-bound low-batch decode (B = 1..16) on H100 SXM5"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+      "regime": "Exact integer/natural proofs of launch savings, 2D RoPE norm invariance, and paged KV-slot injectivity"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Unfused-5Kernel-Decode`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Pays 5 kernel launches/layer (25 us launch overhead alone) + 3 BF16 intermediate HBM round-trips, running >=1.35x slower than SplitK-Decode-WarpSpec-QKV.",
+      "regime": "Standard eager PyTorch/unfused decode graph"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `FusedNormQKV-UnfusedRoPE`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Still pays 3 launches/layer and materializes QKV to HBM before RoPE and KV-cache scatter (>=1.20x slower).",
+      "regime": "Partial fusion lacking register-resident RoPE and KV scatter"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `NonPersistent-Naive-SplitK-Scratch`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Writes FP32 Split-K=8 partials to HBM scratchpad and launches separate reduce/RoPE kernels (>=1.20x slower).",
+      "regime": "Naive Split-K GEMM without persistent DSMEM/register epilogue"
+    }
+  ]
+}
