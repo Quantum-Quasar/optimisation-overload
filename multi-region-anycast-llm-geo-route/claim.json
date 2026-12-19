@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "lab": "multi-region-anycast-llm-geo-route",
+  "audit_section": "Sec 6.5 (Wave 59 — Latency- and Queue-Aware Global Anycast LLM Geo-Routing)",
+  "verify_command": "python3 multi-region-anycast-llm-geo-route/verify.py",
+  "exactness_contract": "Exact deterministic discrete-event FIFO queue + LRU prefix-cache simulation (0 dropped requests, exact TTFT = WAN + queue + prefill) and 9 theorems machine-checked in pure Lean 4.36.0 core (proofs.lean, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Joint-RTT-Queue-Prefix-Router",
+      "verdict": "PROMISING",
+      "metric": "Achieves 97.3 ms mean TTFT, 230.3 ms P99 TTFT, 100.0% SLO attainment (<450 ms), and 92.2% prefix-cache hit rate (1.93x lower mean TTFT than Least-Queue, 1.61x lower than Hash-Sticky)",
+      "regime": "4 global regions (us-east/us-west/eu-west/ap-south), 2.6x us-east diurnal burst (56% share), N=3,200 requests, seed 42"
+    },
+    {
+      "id": "C2",
+      "pathway": "Power-of-Two-CacheAware-Anycast",
+      "verdict": "PROMISING",
+      "metric": "Decentralized O(1) probing achieves 100.4 ms mean TTFT, 238.0 ms P99 TTFT, 100.0% SLO attainment, and 91.2% prefix hit rate (within 3.3% of centralized Joint router)",
+      "regime": "O(1) 2-to-3 candidate probe (nearest + warm neighbor + overflow probe), seed 42"
+    },
+    {
+      "id": "C3",
+      "pathway": "Geo-Nearest-BGP-Anycast",
+      "verdict": "NOT_PROMISING",
+      "metric": "Collapses to 10,386.7 ms mean TTFT, 32,827.7 ms P99 TTFT, and 43.6% SLO attainment as us-east saturates at 128.8% utilization",
+      "regime": "Pure BGP shortest-RTT routing under 2.6x regional diurnal burst"
+    },
+    {
+      "id": "C4",
+      "pathway": "Global-Least-Queue-NoRTT",
+      "verdict": "NOT_PROMISING",
+      "metric": "Inflates mean TTFT by 1.93x (187.5 ms) and P99 by 1.83x (421.1 ms) due to 2.58x higher WAN RTT (91.8 ms) and -25.2pp prefix-cache hit collapse (67.0%)",
+      "regime": "Queue-only global load balancing ignoring WAN RTT and prefix residency"
+    },
+    {
+      "id": "C5",
+      "pathway": "Hash-Sticky-Prefix-Only",
+      "verdict": "NOT_PROMISING",
+      "metric": "Inflates mean TTFT by 1.61x (156.9 ms) and P99 by 1.52x (350.2 ms) due to 2.24x higher WAN RTT (79.7 ms) despite 100% cache hit rate",
+      "regime": "Consistent hashing on prefix ID ignoring geographic distance and queue load"
+    }
+  ]
+}
