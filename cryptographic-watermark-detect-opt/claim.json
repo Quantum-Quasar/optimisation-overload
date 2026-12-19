@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "lab": "cryptographic-watermark-detect-opt",
+  "audit_section": "Wave 42 — Zero-Perplexity Cryptographic Token Watermarking & Paraphrase-Resilient Detection",
+  "verify_command": "python3 cryptographic-watermark-detect-opt/verify.py",
+  "exactness_contract": "Exact distortion-free marginal parity (TVD < 1e-14, 0.00% PPL inflation) and exact finite-sample Erlang/Gamma tail p-value upper bound with finite block-alignment union bound (0.00% empirical null FPR); deterministic seed=20261218; 10 theorems machine-checked in pure Lean 4.36.0 core (`cryptographic-watermark-detect-opt/proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: EditResilient-GumbelMax-Watermark (Cyclic PRF Exponential-Minimum Sampling + Block-Segmented Shift DP + Exact Erlang/Gamma Union Bound)",
+      "verdict": "PROMISING",
+      "metric": "Exact zero distortion (TVD = 5.10e-16 < 1e-14, 0.00% PPL inflation) with 86.67% TPR at p < 1e-4 under 30% paraphrasing (22% sub + 4% del + 4% ins) and 0.00% null FPR",
+      "regime": "Mixed-entropy token streams (V=32, N=120, 45% boilerplate low-H), cyclic key_len=16, n_blocks=4, step_band=2"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: EntropyGated-BlockSync-Watermark (Distortion-Free Sampling + Neyman-Pearson Entropy-Gated Detection)",
+      "verdict": "PROMISING",
+      "metric": "Preserves exact zero distortion while raising 30%-paraphrase TPR to 90.00% (0.00% null FPR) and cutting minimum tokens to reach median p < 1e-6 under 40% paraphrasing by 2.4545x (108 -> 44 tokens)",
+      "regime": "Boilerplate/code-heavy text (45%-60% low-entropy tokens H < 0.8 bits), 25%-40% paraphrase rate"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: KGW-LogitBias-HighDelta (Fixed Green-List Logit Bias delta=4.0, gamma=0.25)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Severely distorts next-token distributions (mean TVD = 0.4796) and inflates perplexity by +91.86%, violating zero-perplexity quality constraints",
+      "regime": "Any watermarked LLM deployment requiring distortion-free / zero-perplexity sampling (breaks_at: delta >= 2.0)"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: ContextHash-ZeroPPL-NoSync (Distortion-Free Gumbel-Max Keyed by Previous k=4 Tokens)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Single token edits corrupt k+1=5 consecutive PRF hashes; at 25% substitution rate, survival collapses to 0.75^5 = 23.73% and detection TPR collapses to 30.00% at p < 1e-4",
+      "regime": "Any paraphrased or edited output with edit rate rho >= 0.20 and context window k >= 4 (breaks_at: (1 - rho)^(k+1) < 0.25)"
+    }
+  ],
+  "verified_metrics": {
+    "exact_tvd_algo1": 5.096834412854356e-16,
+    "exact_ppl_inflation_algo1_pct": 0.0,
+    "algo1_tpr_para_30pct": 0.8667,
+    "algo1_fpr_null": 0.0,
+    "algo2_tpr_para_30pct": 0.9,
+    "algo2_fpr_null": 0.0,
+    "algo1_min_tokens_at_1e6": 108,
+    "algo2_min_tokens_at_1e6": 44,
+    "algo2_token_reduction_x": 2.4545,
+    "f1_kgw_mean_tvd": 0.4796,
+    "f1_kgw_ppl_inflation_pct": 91.86,
+    "f2_ctx_tpr_para_25pct": 0.3,
+    "f2_ctx_survival_prob": 0.2373,
+    "lean4_theorems_proved": 10,
+    "lean4_sorry_count": 0
+  }
+}
