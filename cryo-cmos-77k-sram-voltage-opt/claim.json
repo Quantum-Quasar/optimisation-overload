@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0",
+  "lab": "cryo-cmos-77k-sram-voltage-opt",
+  "audit_section": "Wave 43 — 77K Cryo-CMOS SRAM & Tensor-Core Near-Threshold Voltage Scaling with COP Pareto Bounds",
+  "verify_command": "python3 cryo-cmos-77k-sram-voltage-opt/verify.py",
+  "exactness_contract": "Exact deterministic FP64 electro-thermal physics evaluation across 77K-300K (128-point strictly monotonic Pareto frontier, 0 SRAM Vmin violations); 10 theorems machine-checked in pure Lean 4.36.0 core (`cryo-cmos-77k-sram-voltage-opt/proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: DualRail-CryoNTV-CoOpt",
+      "verdict": "PROMISING",
+      "metric": "Cuts wall-plug energy/MAC by 23.63% (735.70 -> 561.85 fJ/MAC) while raising throughput 1.62x (90.84 -> 147.38 TMAC/s) at 77K with Vdd_tensor=0.418V, Vdd_sram=0.400V, and cryo-retuned Vth=0.15V",
+      "regime": "77K LN2 cryocooler (eta_cryo=0.28, COP=0.0967, 11.34x wall multiplier), 65536-MAC systolic cluster, 6T SRAM with read/write assist"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: COP-Pareto-ThermalIsoPower-Allocator",
+      "verdict": "PROMISING",
+      "metric": "Computes 128-point strictly monotonic (wall-plug fJ/MAC, TMAC/s) Pareto frontier across 77K-300K and certifies exact 77K breakeven COP*=0.0722 (< practical COP=0.0967)",
+      "regime": "Continuous T in [77K, 300K], Vdd in [0.20V, 0.90V], 4.5W cryostat parasitic heat leak"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: SingleRail-77K-StdVt",
+      "verdict": "NOT_PROMISING",
+      "metric": "Increases wall-plug energy/MAC by +57.26% over 300K CMOS (1156.94 vs 735.70 fJ/MAC) despite lower on-die energy, because unretuned Vth=0.37V and 0.55V SRAM lock cannot overcome the 11.34x refrigeration penalty",
+      "regime": "Off-the-shelf 300K-Vt CMOS cooled to 77K on a single shared supply rail without SRAM assist"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: SubThreshold-OverScale",
+      "verdict": "NOT_PROMISING",
+      "metric": "Collapses throughput to 1.07 TMAC/s (85x slowdown) and explodes wall-plug energy to 47810.19 fJ/MAC (65.0x worse than 300K) as 4.5W cryostat parasitic heat leak dominates",
+      "regime": "Deep subthreshold Vdd_tensor=0.145V < Vth=0.15V at 77K"
+    },
+    {
+      "id": "F3",
+      "pathway": "Falsified Dead End: Naive-Carnot-COP-Budgeting",
+      "verdict": "NOT_PROMISING",
+      "metric": "Underestimates actual 77K wall-plug power by 2.91x (28.44W ideal Carnot estimate vs 82.80W actual at eta_cryo=0.28)",
+      "regime": "Datacenter cooling capacity planning using ideal Carnot COP=0.3453 instead of practical COP=0.0967"
+    }
+  ],
+  "verified_metrics": {
+    "baseline_300k_e_wall_fj_mac": 735.7,
+    "baseline_300k_tmac_s": 90.84,
+    "algo1_e_wall_fj_mac": 561.85,
+    "algo1_wall_savings_pct": 23.63,
+    "algo1_tmac_s": 147.38,
+    "algo1_vdd_tensor_v": 0.418,
+    "algo1_vdd_sram_v": 0.4,
+    "algo2_pareto_points": 128,
+    "cop_practical_77k": 0.0967,
+    "cop_breakeven_77k": 0.0722,
+    "f1_e_wall_fj_mac": 1156.94,
+    "f2_e_wall_fj_mac": 47810.19,
+    "f3_underestimation_factor": 2.91,
+    "lean4_theorems_proved": 10,
+    "lean4_sorry_count": 0
+  }
+}
