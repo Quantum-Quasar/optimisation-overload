@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "spinquant-cayley-rotation-opt",
+  "audit_section": "Wave 72 — SpinQuant Cayley-Transform Orthogonal Rotation Optimization for 4-bit Activation Outliers",
+  "verify_command": "python3 spinquant-cayley-rotation-opt/verify.py",
+  "exactness_contract": "Exact O(d) orthogonality (||R^T R - I||_F <= 2.66e-14) and exact FP64 computational invariance (||X R R^T W - X W||_F / ||X W||_F < 1e-12); 10 theorems verified in pure Lean 4.36.0 core (0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `SpinQuant-Cayley-RiemannianGD`",
+      "verdict": "PROMISING",
+      "metric": "Achieves 29.85-32.81 dB W4A4 SQNR with ||R^T R - I||_F <= 2.66e-14, beating Fixed Hadamard by >= +6.78 dB, NoRotation by >= +8.15 dB, and DiagonalSmooth by >= +8.23 dB.",
+      "regime": "W4A4 linear layers with Hadamard-aligned and channel-aligned X+W outliers (15x-35x)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `SpinQuant-BlockCayley-Fast`",
+      "verdict": "PROMISING",
+      "metric": "Achieves 29.26-32.58 dB W4A4 SQNR (within 0.61 dB of full Cayley) at 16x fewer Cayley-solve FLOPs (d=64, b=16; 64x at d=128) with exact orthogonality (< 1e-12).",
+      "regime": "Fast calibration-time SpinQuant rotation optimization via block-diagonal Cayley x Hadamard"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving 2x2 Cayley orthogonality, det=+1, energy preservation, 64x block-Cayley FLOP reduction, and AM-GM diagonal smoothing barrier.",
+      "regime": "Unconditional exact arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `W4A4-NoRotation-RTN`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Trails SpinQuant-Cayley by >= 8.15 dB W4A4 SQNR on outlier-heavy activations.",
+      "regime": "Unrotated W4A4 quantization"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `W4A4-Unconstrained-SGD-NoRetract`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Collapses to 0.04-0.15 dB SQNR as R drifts off O(d) (||R^T R - I||_F = 1.76-2.30), breaking X R R^T W = X W.",
+      "regime": "Euclidean optimization of rotation matrices without orthogonal retraction"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `W4A4-DiagonalSmooth-Only`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Trails SpinQuant-Cayley by >= 8.23 dB W4A4 SQNR due to the AM-GM barrier when X and W share aligned outlier channels.",
+      "regime": "SmoothQuant diagonal channel scaling under co-located X and W outliers"
+    }
+  ]
+}
