@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "multi-stream-cuda-event-dag-opt",
+  "audit_section": "Wave 44-45 — Multi-Stream CUDA Event DAG Scheduling (Sec 5.6)",
+  "verify_command": "python3 multi-stream-cuda-event-dag-opt/verify.py",
+  "exactness_contract": "Exact DAG precedence and per-stream FIFO non-overlap verified on 100% of scheduled ops across 4 multi-engine LLM DAGs; exact transitive reduction emitting <= 8 minimal CUDA events vs up to 42 in D3; 10 theorems machine-checked in pure Lean 4.36.0 core (proofs.lean, Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `CP-EventDAG-ListSched` (Bottom-Level Critical-Path List Scheduling + Transitive Event Reduction)",
+      "verdict": "PROMISING",
+      "metric": "Achieves 1.73x-2.22x multi-engine overlap across 3 dedicated streams with only 8 minimal events, running 1.73x-2.22x faster than D1, 1.66x-2.02x faster than D2, and 1.19x-1.37x faster than D3.",
+      "regime": "3-engine GPU DAGs (COMPUTE + COPY + COLLECTIVE) with serial compute chains (FSDP, AsyncCkpt)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `SlackAware-StreamPool-Opt` (Slack-Aware Bounded <= 4-Stream Partitioning + Transitive Event Reduction)",
+      "verdict": "PROMISING",
+      "metric": "Adds a 2nd concurrent COMPUTE stream without stream explosion (<= 4 streams total), lifting overlap to 2.08x-2.26x on independent-GEMM DAGs (1.10x-1.20x faster than 3-stream CP, 2.08x-2.26x faster than D1).",
+      "regime": "Multi-microbatch MoE AllToAll and disaggregated Prefill-Decode DAGs with independent compute kernels"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems on 3-Engine Overlap Bounds, Global Barrier Penalty, Transitive Reduction, & Bounded Stream Pool)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean (Lean 4.36.0 core Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+      "regime": "Exact natural arithmetic over 3-engine workloads, barrier penalties, and stream-pool caps"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Single-Default-Stream` (Serializing All Ops on CUDA Stream 0)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Achieves exactly 1.00x overlap (0% concurrency), running 1.89x-2.26x slower than best novel scheduler.",
+      "regime": "Any multi-engine LLM training or serving DAG with concurrent compute, copy, and collective ops"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Naive-BFS-GlobalBarrier` (Stage-Level `cudaDeviceSynchronize` Barriers + Anti-CP Order)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Global stage barriers destroy cross-stage overlap and starve streams, running 1.68x-2.24x slower than best novel scheduler.",
+      "regime": "Multi-stage pipelines where host/device global syncs serialize adjacent microbatches"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Unbounded-PerOp-Stream-Explosion` (Fresh CUDA Stream Per Op + Redundant Transitive Events)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Spawns 12 streams and up to 42 redundant transitive events (5.25x event bloat), running 1.30x-1.52x slower than best novel scheduler.",
+      "regime": "Fine-grained GPU DAGs where stream arbitration and redundant event sync overheads exceed concurrency gains"
+    }
+  ]
+}
