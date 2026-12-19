@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0",
+  "lab": "scaleout-macsec-tee-ibgda",
+  "audit_section": "Wave 26 — 2028+ Frontier #7 (Scale-Out Line-Rate MACsec/AES-GCM-256 TEE over 800G XDR IBGDA & Photonic OCS)",
+  "verify_command": "python3 scaleout-macsec-tee-ibgda/verify.py",
+  "exactness_contract": "Bitwise-exact cryptographic AEAD decryption (max_abs_err = 0.0 on FP32 MoE tensors, 5/5 adversarial attack rejections: ciphertext tamper, cross-QP splice, XPN replay, stale-epoch replay, OCS topology-hash drift); exact FP64 analytical parity (<1e-12) on MACsec wire framing, SA-SRAM co-budgeting, roofline latency, and epoch-attestation overlap; deterministic Monte Carlo multi-rail replay-window verification (seed=20261218); 12 theorems machine-checked in pure Lean 4.36.0 core (`scaleout-macsec-tee-ibgda/proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: LineRate-MACsec-CoalescedIBGDA (Inline 800G XDR AES-GCM-256 + Shared Peer-SA SRAM Co-Budgeting + Partitioned XPN IV + Replay-Window Pipelining)",
+      "verdict": "PROMISING",
+      "metric": "Cuts wire framing tax to 0.76% at 4 KB MTU (97.71% vs 98.46% plaintext) with 0 SA SRAM spills (100% hit rate), 0 AES-GCM nonce collisions, and 0.00% false replay drops under 8 us multi-rail skew (100% replay attack rejection); delivers 9.55 us MoE All-to-All at EP=64, B=8 (+3.37% vs plaintext 9.24 us; +2.57% at B=16), beating F1 SW AES-GCM bounce by 31.54x (11.47x-31.54x across EP=8..64), F3 per-QP SA spill by 9.80x, and F4 narrow replay window by 16.71x; on 32K PD KV transfer adds +0.0038% TTFT on 800G XDR (198.42x lower exposed stall than F1) and +0.0021% on 1.6T CPO (391.84x lower exposed stall)",
+      "regime": "B200 + ConnectX-8 800G XDR & 2028+ 1.6T CPO Fast-OCS, EP=8..64, B=1..16 MoE All-to-All and 32K disaggregated PD KV transfer, 4 KB MTU, W_rep=2048 >= W_star=191"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: EpochPipelined-OCS-Attest (Asynchronous Dual-SA SPDM/DICE Remote Attestation with Guard-Band-Folded Key Rotation & OCS Topology Hash Binding)",
+      "verdict": "PROMISING",
+      "metric": "Achieves 0.00% exposed attestation overhead (0.00 us/step) on Fast-OCS MoE (T_step=176 us, E=128 >= E*=106, 106.11x faster than F2 sync barrier) and 671B training (T_step=4.2 ms, E=8 >= E*=5, 5.40x faster than F2), and 0.0018% exposed overhead on electrical 800G XDR MoE decode (E=2000 >= E*=1938, 1,938.51x faster than F2), with bounded quote freshness <= 2 * T_epoch (37.6-52.1 ms) and 100% fail-closed rejection on OCS topology drift; exact breaks_at verified at E=64 < E*=106 (+64.24% exposed stall)",
+      "regime": "Scale-out 800G XDR & Fast-OCS (t_g=1.0 us >= t_flip=0.35 us), T_attest=18.5 ms, epoch length E >= ceil(T_attest / T_step)"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: Per-WQE Software AES-GCM-256 Bounce-Buffer Encryption (Host-CPU Crypto + PCIe Bounce)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Caps crypto throughput at 14.5 GB/s (6.74x bandwidth wall vs 800G XDR, 13.48x vs 1.6T CPO) and re-introduces host-proxy wake/OS jitter + PCIe bounce setup, inflating EP=64 B=8 MoE All-to-All to 301.14 us (31.54x slower than LineRate-MACsec-CoalescedIBGDA) and 32K PD KV exposed stall to 34,125 us (+81.29% TTFT blowup, 198.42x-391.84x worse)",
+      "regime": "Any 800G XDR / 1.6T CPO scale-out collective or PD KV transfer where link rate >> CPU VAES throughput (breaks_at: B_hw > 2 * B_sw)"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: Synchronous Per-Collective Remote Attestation Barrier (SPDM/DICE Quote + Key Handshake Per Step)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Blocking each collective for 18.5 ms SPDM/DICE attestation inflates 800G XDR MoE decode to 18,509.55 us (1,938.51x slower, 0.052% duty cycle), Fast-OCS MoE to 18,676 us (106.11x slower, 0.94% duty cycle), and 671B training microbatches to 22.70 ms (5.40x slower, 18.50% duty cycle)",
+      "regime": "All interactive inference and training collectives where T_attest >> T_step (breaks_at: T_step < 100 * T_attest)"
+    },
+    {
+      "id": "F3",
+      "pathway": "Falsified Dead End: Per-QP Unshared Hardware Crypto-SA Allocation Overflowing ConnectX-8 SA SRAM",
+      "verdict": "NOT_PROMISING",
+      "metric": "Allocating 1 hardware MACsec SA per active QP (q=64/peer -> 3,584 SAs at EP=64 vs C_sa=1,024 CX-8 SA SRAM) spills 2,560 SAs to host DRAM, dropping SA SRAM hit rate to 28.57% and inflating EP=64 B=8 MoE All-to-All 9.80x (93.55 vs 9.55 us) even with hardware AES-GCM-256 offload",
+      "regime": "Multi-QP scale-out IBGDA at EP >= 32 where P * q > C_sa (1,024 on ConnectX-8)"
+    },
+    {
+      "id": "F4",
+      "pathway": "Falsified Dead End: Narrow Anti-Replay Window (W_rep=64) Under Multi-Rail / Adaptive-Routing / OCS Path Skew",
+      "verdict": "NOT_PROMISING",
+      "metric": "Under 8.0 us multi-rail/OCS path skew at 800G XDR (required window W_star=191 packets, max observed lag 186), a narrow W_rep=64 anti-replay window falsely drops 57.00% of legitimate packets (2,280 / 4,000 in Monte Carlo), triggering 150 us RDMA Go-Back-N RTO storms that inflate EP=64 B=8 p99 latency 16.71x (159.55 vs 9.55 us)",
+      "regime": "800G XDR / 1.6T CPO adaptive routing or multi-rail/OCS fabrics whenever W_rep < ceil(delta_ooo * PPS_max)"
+    }
+  ],
+  "verified_metrics": {
+    "macsec_4kb_wire_tax_pct": 0.7634,
+    "macsec_64b_microframe_tax_pct": 20.0,
+    "moe_ep64_b8_plain_us": 9.24,
+    "moe_ep64_b8_macsec_opt_us": 9.55,
+    "moe_ep64_b8_overhead_vs_plain_pct": 3.37,
+    "moe_ep64_b16_overhead_vs_plain_pct": 2.57,
+    "moe_ep64_b8_speedup_vs_f1_sw_bounce_x": 31.54,
+    "moe_ep64_b8_speedup_vs_f3_sa_spill_x": 9.8,
+    "moe_ep64_b8_speedup_vs_f4_narrow_replay_x": 16.71,
+    "f3_ep64_sa_hit_rate_pct": 28.57,
+    "opt_ep64_sa_hit_rate_pct": 100.0,
+    "f4_narrow_replay_false_drop_pct": 57.0,
+    "opt_pipelined_replay_false_drop_pct": 0.0,
+    "pd_32k_800g_macsec_ttft_overhead_pct": 0.0038,
+    "pd_32k_800g_stall_speedup_vs_f1_x": 198.42,
+    "pd_32k_1600g_cpo_stall_speedup_vs_f1_x": 391.84,
+    "attest_ocs_moe_exposed_overhead_pct": 0.0,
+    "attest_ocs_moe_speedup_vs_f2_sync_x": 106.11,
+    "attest_xdr_moe_exposed_overhead_pct": 0.0018,
+    "attest_xdr_moe_speedup_vs_f2_sync_x": 1938.51,
+    "attest_breaks_at_e64_overhead_pct": 64.24,
+    "aead_max_abs_err": 0.0,
+    "aead_attacks_rejected": 5,
+    "aead_attacks_tested": 5,
+    "lean4_theorems_proved": 12,
+    "lean4_sorry_count": 0
+  }
+}
