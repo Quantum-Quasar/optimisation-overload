@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "lab": "continuous-batching-slo-edf-sched",
+  "audit_section": "Sec 4.7 (Wave 33 — Preemptive EDF + Chunked-Prefill Admission Control for Dual-SLO Goodput)",
+  "verify_command": "python3 continuous-batching-slo-edf-sched/verify.py",
+  "exactness_contract": "Deterministic discrete-event continuous-batching simulation (exact goodput conservation: goodput <= completed, completed + rejected = total); 9 core theorems including Jackson/Liu-Layland EDF exchange optimality machine-checked in pure Lean 4.36.0 core (proofs.lean, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Preemptive-EDF-ChunkedPrefill (Roofline-Budgeted Chunked Prefill + Preemptive EDF)",
+      "verdict": "PROMISING",
+      "metric": "Nominal bursty traffic (160 reqs): 100.0% (160/160) dual-SLO goodput, p99 TPOT = 29.5 ms (+22.5pp vs FIFO-Chunked 77.5%; 3.64x vs FCFS-Monolithic 27.5% with p99 TPOT 1194.8 ms)",
+      "regime": "C_max=512, bimodal prompts (70% 128-384 tok @ 260ms TTFT SLO, 30% 2048-3584 tok @ 1100ms TTFT SLO), TPOT SLO 36 ms, burst_intensity=1.0, seed 42"
+    },
+    {
+      "id": "C2",
+      "pathway": "WorkConserving-Admission-EDF (Preemptive EDF + Fast SLO-Feasibility Admission Control)",
+      "verdict": "PROMISING",
+      "metric": "Under 2.0x bursty overload (180 reqs): sustains 90.0% (162/180) strict dual-SLO goodput (p95 TTFT = 938.3 ms, p99 TPOT = 31.2 ms, 17 shed) — 4.15x vs unbounded EDF (21.7%), 6.75x vs FIFO-Chunked (13.3%), 32.4x vs FCFS-Monolithic (2.8%); 100.0% (0 shed) in nominal load",
+      "regime": "C_max=512, max_kv=48K, 2.0x bursty overload (180 reqs), seed 43"
+    },
+    {
+      "id": "C3",
+      "pathway": "FCFS-Monolithic-Prefill (Non-Preemptive Unchunked FCFS)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Monolithic 2K-3.5K prefills blow out p99 TPOT to 1194.8 ms (nominal) and 1804.0 ms (overload), collapsing dual-SLO goodput to 27.5% (44/160) and 2.8% (5/180)",
+      "regime": "Same bimodal bursty workloads, nominal & 2.0x overload"
+    },
+    {
+      "id": "C4",
+      "pathway": "FIFO-Chunked-NoAdmission (Chunked Prefill in FIFO Order Without EDF or Admission)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Protects TPOT (29.3-31.3 ms) but head-of-line blocks urgent short prompts behind long prompts, dropping goodput to 77.5% (124/160) nominal and 13.3% (24/180) overload",
+      "regime": "C_max=512, FIFO queue, nominal & 2.0x overload"
+    },
+    {
+      "id": "C5",
+      "pathway": "Unbounded-NoAdmission-EDF (Preemptive EDF Without Admission Control Under Overload)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Under 2.0x bursty overload, unbounded queue backlog causes cascading TTFT misses, collapsing goodput from 90.0% down to 21.7% (39/180, p95 TTFT = 1972.0 ms)",
+      "regime": "C_max=512, EDF without admission control, 2.0x bursty overload (180 reqs), seed 43"
+    }
+  ]
+}
