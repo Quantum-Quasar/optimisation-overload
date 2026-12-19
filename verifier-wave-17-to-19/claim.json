@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "verifier-wave-17-to-19",
+  "audit_section": "Cross-Cutting Independent Verification (Waves 17-19: 15 Labs + 15 Lean 4.37.1 Proof Suites, Wave 20)",
+  "verify_command": "python3 verifier-wave-17-to-19/verify.py",
+  "exactness_contract": "15/15 Wave 17-19 labs pass strict canonical v1 claim.json validation, required-file and SCHEMA.md ledger checks, 0 stray ELF binaries (filename-stripped file output + ELF magic byte check), and Lean 4.37.1 compilation (138 declared theorems, 0 sorry, 0 import Mathlib, 0 custom axioms, comment-stripped); 95 claims (36 PROMISING, 4 MIXED, 55 NOT_PROMISING) and 57 structured graveyard entries tallied deterministically in wave_17_19_audit.json; 11 pure Lean 4.37.1 Init meta-theorems in verifier-wave-17-to-19/proofs.lean pass with 0 sorry / 0 Mathlib / 0 custom axioms in <20s total CPU runtime.",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Independent Verification Sweep (Waves 17-19: 15 Labs + 15 Lean 4.37.1 Proof Suites)",
+      "verdict": "PROMISING",
+      "metric": "15/15 PASS (100.0%) in <7s via parallel Lean 4.37.1 compilation: 15/15 strict canonical v1 claim.json, 15/15 required files (README.md, verify.py, proofs.lean, tests/, knowledge/ledgers/<lab>.md), 15/15 valid SCHEMA.md ledgers (57 graveyard entries: 20 W17 + 19 W18 + 18 W19), 0 stray ELF binaries (including filename-stripped handling of self-speculative-layer-skipping), and 15/15 Lean 4.37.1 PASS (138 theorems: 43 W17 + 53 W18 + 42 W19; 0 sorry, 0 import Mathlib, 0 custom axioms)",
+      "regime": "Waves 17-19 (15 frontier labs), Python 3.11, Lean 4.37.1 ($HOME/.elan/bin/lean), <20s CPU budget"
+    },
+    {
+      "id": "C2",
+      "pathway": "Deterministic Machine-Readable Claim & Graveyard Tally (wave_17_19_audit.json)",
+      "verdict": "PROMISING",
+      "metric": "95 total verified claims across 15 labs (W17: 33 = 13P/2M/18NP; W18: 31 = 12P/0M/19NP; W19: 31 = 11P/2M/18NP; Grand Total: 36 PROMISING, 4 MIXED, 55 NOT_PROMISING = 57.9% falsification share) paired with 57 structured graveyard entries and 239 cumulative Waves 15-19 Lean 4 theorems (101 W15-16 + 138 W17-19)",
+      "regime": "Canonical v1 claim.json and knowledge/SCHEMA.md ledgers across all 15 Wave 17-19 labs"
+    },
+    {
+      "id": "C3",
+      "pathway": "Machine-Checked Lean 4.37.1 Meta-Verification Proofs (verifier-wave-17-to-19/proofs.lean)",
+      "verdict": "PROMISING",
+      "metric": "11 pure Lean 4.37.1 Init theorems (8 main + 3 helper) compiled with exit 0 (0 sorry, 0 import Mathlib, 0 custom axioms) formalizing audit_soundness_append, passed_count_additivity_and_bound, cumulative_lean_theorem_monotonicity, zero_elf_hygiene_invariant, claim_partition_conservation, guardrail_checked_composition_safety, stack_depth_capacity_bound, and wave_17_19_audit_certificate",
+      "regime": "Pure Lean 4.37.1 Init core (zero external dependencies)"
+    },
+    {
+      "id": "C4",
+      "pathway": "Guarded Cross-Lab Composition Stacks 18-20 (Serving KV, Burst-Resilient Decode, Memory-Optimal Online GRPO)",
+      "verdict": "PROMISING",
+      "metric": "Documented 3 guarded multiplicative stacks grounded in verified Wave 17-19 contracts: Stack 18 (SharedEvict-SpecKV 30.9x-117.9x KV cut x TenantGuard-RadixKV 74.9% hit rate x OptBucket-CUDAGraph 1.40x-1.87x speedup), Stack 19 (OptBucket-CUDAGraph x HybridPreempt-SLO 24.8x lower preempt overhead x SensSkip-KVSync 1.65x / BlockDiff-EntRemask 7.76x), and Stack 20 (INT4Ref-LogProbCache 3.88x GRPO ref cut x VarMax-OnlineCurr +36.54 pp pass rate)",
+      "regime": "Guarded composition enforcing C23 (P*=32 + radix pin), C24 (K<=16 graph HBM cap + B_cross=38 fallback), C25 (inner-layer skip + fused KV backfill + B_blk=64 + remask cap), and C26 (W4A16 g=128 + KL clip + anchor_frac>=0.14)"
+    },
+    {
+      "id": "C5",
+      "pathway": "Unguarded Cross-Lab Stacking Across Collision Guardrails C23-C26",
+      "verdict": "NOT_PROMISING",
+      "metric": "Breaks sharply whenever shared-resource guardrails are omitted: (C23) coarse P=256 pages hit 32.3% fragmentation and unpinned radix eviction drops draft-target J<=0.293 & system-prompt survival <90% at noisy_fraction>=0.30; (C24) unbounded CUDA Graph capture N>=17 exceeds 4096 MB (16 GB OOM at N=64) starving HybridPreempt-SLO HBM KV pool; (C25) omitting KV backfill breaks target TVD>0.10 at step 2 while unguarded diffusion causes 54.9% coherence violation or 46.67x step blowup; (C26) INT2 ref spikes MAE 5.2x (1.0070 nats) and anchor_frac=0 drops Tier-0 retention -8.9 pp",
+      "regime": "Naive co-scheduling of Wave 17-19 primitives without explicit C23-C26 guardrails (formalized in guardrail_checked_composition_safety)"
+    },
+    {
+      "id": "C6",
+      "pathway": "Naive Filename-Unstripped `file | grep -i ELF` Hygiene Scanning",
+      "verdict": "NOT_PROMISING",
+      "metric": "Breaks immediately on paths containing the substring 'elf' (e.g., Wave 19 lab `self-speculative-layer-skipping/`), producing 100% false-positive ELF rejections on every source file inside that directory; resolved by splitting `file` output on `:` and inspecting only the file-type description plus `\u007fELF` magic bytes",
+      "regime": "Repository-wide binary hygiene sweeps whenever any lab slug or filename contains 'elf'"
+    }
+  ]
+}

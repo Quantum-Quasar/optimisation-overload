@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0",
+  "lab": "bitnet-158-training-dynamics",
+  "problem_slug": "bitnet-158-training-dynamics",
+  "audit_section": "Sec 2.3.4 / Wave 20",
+  "status": "VERIFIED",
+  "date": "2026-12-18",
+  "verify_command": "python3 bitnet-158-training-dynamics/verify.py",
+  "exactness_contract": "Exact FP64 parity (<1e-12) for multiplication-free ternary add-only matmul vs dense X @ (gamma * Q)^T; 0 integer mismatches for INT8-INT32 add-only matmul; 0 bit mismatches for lossless base-3 5-trits-per-byte packing (exact 10.0x compression vs BF16); 8 pure Lean 4.37.1 core theorems (0 sorry, 0 Mathlib, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "HystBit-158: AbsMean + RMSNorm + 3.5x LR Boost + Cosine Late Hysteresis Flip Damping",
+      "verdict": "PROMISING",
+      "metric": "Final val loss 0.1174 at d=128 (10.0x smaller weight footprint: 4.4 KB vs BF16 44.0 KB): beats bf16_adamw (0.1623, -27.7%), bitnet_low_lr (0.1486, -21.0%), bitnet_boosted_no_hyst (0.1392, -15.7%), and bitnet_no_absmean_no_norm (1.4086, -91.7%), while damping late STE flip rate 52.4x (0.01% vs 0.73%/step)",
+      "regime": "From-scratch 3-layer Pre-RMSNorm Residual FFN (d_hidden=128, 280 steps, AdamW+STE, bf16_lr=1.0e-3, hystbit_lr=3.5e-3, hysteresis_max=0.14)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Exact Multiplication-Free Ternary Add-Only Kernel & Base-3 5-Trits/Byte Packing",
+      "verdict": "PROMISING",
+      "metric": "FP64 add-only parity max_err=2.13e-14 (<1e-12), 0 INT32 mismatches, 0 base-3 pack/unpack mismatches, exact 10.0x weight memory compression (1.60 bits/weight vs 16-bit BF16), and 8.08x MAC energy reduction at 7nm CMOS (0.052 pJ vs 0.42 pJ @ 35% zero sparsity; 9.98x memory-bound energy reduction)",
+      "regime": "Deterministic FP64/INT32 parity on (32x125) x (64x125) ternary layers + 7nm Horowitz-calibrated energy model + 8 Lean 4 theorems"
+    },
+    {
+      "id": "C3",
+      "pathway": "Iso-Memory & Scale-Law Crossover (HystBit-158 Beats BF16 at Fixed Memory/Energy Budget)",
+      "verdict": "PROMISING",
+      "metric": "Empirical iso-memory win: HystBit-158 d=128 (4.4 KB, val=0.1217) beats BF16 d=32 (5.0 KB, val=0.2261) by 46.2% lower loss; Chinchilla/BitNet scaling law reaches iso-param parity at N=3.0B (gap -0.0002 nats) and wins across all iso-memory budgets 0.5-8.0 GB (-0.1036 to -0.2165 nats)",
+      "regime": "Width sweep d in {16, 32, 64, 128} + Chinchilla/BitNet scaling law at D=100B tokens"
+    },
+    {
+      "id": "F1",
+      "pathway": "Standard Low BF16 Learning Rate on BitNet b1.58 (LR <= 1.0x BF16 LR)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Starves early ternary sign flips and traps latent master weights: at d=96, LR=0.5x stalls at val=0.4879 (85.1% trapped, 0.14% early flip) and LR=1.0x stalls at val=0.2459 (75.5% trapped) vs 3.5x LR val=0.1450 (-41.0%); at d=128, bitnet_low_lr (0.1486, 73.7% trapped) lags HystBit-158 (0.1174) by +26.6%",
+      "regime": "BitNet b1.58 trained from scratch with LR <= 1.0x standard BF16 LR (1.0e-3)"
+    },
+    {
+      "id": "F2",
+      "pathway": "BitNet b1.58 Without AbsMean Weight Scaling and Pre-RMSNorm",
+      "verdict": "NOT_PROMISING",
+      "metric": "Catastrophic dead-zone collapse: Kaiming weights round to 0 (99.3% zero sparsity, 99.2% trapped, 0.00% early flips), stalling at val=1.4086 (12.0x worse than HystBit-158)",
+      "regime": "Raw unit-threshold ternary quantization without AbsMean gamma scaling or RMSNorm"
+    },
+    {
+      "id": "F3",
+      "pathway": "Late-Stage STE Flip Thrashing Without LR Decay or Hysteresis Damping",
+      "verdict": "NOT_PROMISING",
+      "metric": "Undamped boosted-LR BitNet (3.5x LR, no decay/hysteresis) suffers 0.73% ternary flips/step in the final 25% of training (52.4x higher than HystBit-158's 0.01%/step), degrading final val loss by +18.6% (0.1392 vs 0.1174)",
+      "regime": "d_hidden=128, 280 steps, constant 3.5x boosted LR without hysteresis margin"
+    },
+    {
+      "id": "F4",
+      "pathway": "Sub-1B / Tiny-Model Capacity Cliff at Matched Parameter Count",
+      "verdict": "NOT_PROMISING",
+      "metric": "At tiny width d=16 (1,024 params), HystBit-158 (val=0.4174) lags tuned BF16 (0.2830) by +0.1343 (+47.5% worse); in the D=100B scaling law, sub-1B models (0.125B-0.70B) lag BF16 by +0.0439 to +0.2878 nats at matched parameter count",
+      "regime": "Tiny-capacity regime (empirical d <= 16 / scaling-law N < 3.0B at matched parameter count)"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "lab": "kv-cache-lowrank-eigen-compress",
+  "audit_section": "Sec 4.2 / Wave 20 Low-Rank KV-Cache Compression",
+  "verify_command": "python3 kv-cache-lowrank-eigen-compress/verify.py",
+  "exactness_contract": "Exact FP64 SVD Eckart-Young-Mirsky parity (max rel err < 1e-12) and exact FP64 RoPE orthogonality & relative-position inner product invariance (max abs err < 1e-13); 100.0% NIAH recall with AttnKL < 1e-4 and Value cosine 0.9996 across 4.0x-6.0x compression; 7 core machine-checked pure Lean 4 Init theorems (`kv-cache-lowrank-eigen-compress/proofs.lean`, 0 sorry, 0 Mathlib, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm: SpecRank-KVComp (Fisher/Spectrum-Weighted Heterogeneous Rank Allocator + Decoupled RoPE + Residual Outlier Pin)",
+      "verdict": "PROMISING",
+      "metric": "Achieves 100.0% NIAH recall at 4.00x, 5.00x, and 6.00x KV compression with AttnKL = 0.0000 and ValCos = 0.9996 (matching Full FP16 0.9996), allocating RetRk = 36.0-38.0 to high-Fisher retrieval layers and RedRk = 5.0-20.0 to redundant layers; beats Uniform SVD (+90.0 pp NIAH at 5.0x) and achieves >1000x lower AttnKL (0.0000 vs 0.0404) and 3.29x lower Key relative error (0.1549 vs 0.5100) than KIVI INT2 at 5.00x",
+      "regime": "12-layer Transformer (4 retrieval layers r*=36, 8 redundant layers r~5), d_head=128 (d_rope=8 decoupled, p=4 outlier pin), L=1024 with +/-12 sigma outlier channels and 20 NIAH needles at depths 30%-96%"
+    },
+    {
+      "id": "C2",
+      "pathway": "KIVI INT2 Asymmetric Quantization Baseline (G=32, residual=16)",
+      "verdict": "MIXED",
+      "metric": "Achieves 5.00x compression and 100.0% NIAH recall with zero offline SVD calibration, but incurs AttnKL = 0.0404, ValCos drop 0.9996 -> 0.9294, and high Key Frobenius error KRelErr = 0.5100 (3.29x worse than SpecRank-KVComp at matched 5.00x) due to 2-bit dynamic range clipping on +/-12 sigma outlier channels",
+      "regime": "12-layer Transformer, L=1024, d_head=128, group size G=32, FP16 residual window R=16, +/-12 sigma outlier channels"
+    },
+    {
+      "id": "C3",
+      "pathway": "Uniform-Rank SVD Compression (Palu / EigenAttention Uniform Baseline) Below Critical Retrieval Rank r*",
+      "verdict": "NOT_PROMISING",
+      "metric": "Starves high-rank retrieval layers (r* = 36): drops to 70.0% NIAH recall at 4.00x (RetRk = 28.0 < 36, ValCos = 0.8210, AttnKL = 0.0763) and collapses to 10.0% NIAH recall at 5.00x (RetRk = 21.5 < 36, ValCos = 0.6013, AttnKL = 0.1723)",
+      "regime": "Heterogeneous multi-layer KV caches where retrieval-head effective rank r* = 36 exceeds uniform per-layer budget (<= 28 at >= 4x compression)"
+    },
+    {
+      "id": "C4",
+      "pathway": "Post-RoPE Naive Low-Rank SVD Projection (Applied After Rotary Embeddings)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Mixing position-rotated RoPE channels into a prefix-calibrated SVD basis (calib_len=256) destroys long-context relative-position inner products past position 256, collapsing NIAH recall to 10.0% even at moderate 4.00x compression (AttnKL = 0.9562, ValCos = 0.7957, KRelErr = 0.3794)",
+      "regime": "Long-context RoPE attention where needle positions exceed calibration prefix (m > 256) with semantic distractors requiring RoPE disambiguation"
+    },
+    {
+      "id": "C5",
+      "pathway": "Over-Compression Past 8x (8.51x-10.01x) Even With Fisher Allocation + Decoupled RoPE + Outlier Pin",
+      "verdict": "NOT_PROMISING",
+      "metric": "Compressing past 8x shrinks total K-rank budget below the irreducible retrieval floor (B = 108 < 4*36 + 8*4 = 176), forcing RetRk = 19.0 (8.51x) / 12.2 (10.01x) < r*=36 and collapsing NIAH recall to 0.0% (ValCos = 0.5078 at 8.51x, 0.1864 at 10.01x; AttnKL = 0.1726-0.3227)",
+      "regime": "Compression ratio > 8.0x on 12-layer d_head=128 KV caches with 4 retrieval layers of irreducible effective rank r* = 36"
+    }
+  ]
+}

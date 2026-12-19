@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "lab": "dynamic-moe-expert-pruning-merge",
+  "audit_section": "Wave 20 / Sec 4.3 + Sec 4.5",
+  "verify_command": "python3 dynamic-moe-expert-pruning-merge/verify.py",
+  "exactness_contract": "Lossy inference-time expert compression with exact rare-domain specialist retention (100.0% retention, 1.000 cosine, +0.00 PPL delta across niche code/math/multilingual), exact Hungarian permutation recovery (<1e-12 on identical permuted siblings), exact active top-k FFN FLOP invariance (0.0% change), and 9 pure Lean 4 Init theorems machine-checked in proofs.lean (0 sorry, 0 Mathlib, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "TailSafe-PermMerge (Task-Stratified Floor + Hungarian Permutation-Aligned Fisher Merging + Router Logit Re-Normalization)",
+      "verdict": "PROMISING",
+      "metric": "Cuts expert HBM 25.0%-50.0% (E=64: 144.0 -> 72.0 GB fitting 1x 80GB H100; E=128: 288.0 -> 144.0 GB fitting 2x H100) with 100.0% rare-domain specialist retention, 1.000 rare cosine (7.20 rare PPL, +0.00 delta), 0.964 general cosine (7.79 gen PPL, 0.91 norm ratio at E=64 50%; 0.980 cos / 7.18 PPL at 25%), and exact top-k FFN FLOP invariance",
+      "regime": "64- and 128-expert SwiGLU MoE (48 layers, top-2 routing, 18.75% rare-domain specialists across code/math/multilingual), 25%-50% expert removal (seed=42)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Full Unpruned MoE Baseline (64/128 Experts)",
+      "verdict": "MIXED",
+      "metric": "Exact oracle fidelity (1.000 general & rare cosine, 6.50 gen PPL, 7.20 rare PPL), but requires 144.0 GB (E=64) to 288.0 GB (E=128) expert HBM, exceeding single 80GB H100 capacity",
+      "regime": "48-layer FP16 64- and 128-expert MoE (d_model=4096, d_ff=2048, top-2)"
+    },
+    {
+      "id": "C3",
+      "pathway": "Naive Global Activation-Frequency Pruning",
+      "verdict": "NOT_PROMISING",
+      "metric": "Breaks at prune_ratio >= 20%: global frequency ranks all rare-domain specialists last, dropping rare retention to 0.0%, collapsing rare cosine from 1.000 to -0.035, and blowing up rare-domain perplexity 13.0x (7.20 -> 93.78 at 20%, 94.43 at 50% E=64; 86.19 at 50% E=128)",
+      "regime": "64- and 128-expert MoE with 4.5% combined rare-domain traffic (breaks_at prune_ratio >= 20%)"
+    },
+    {
+      "id": "C4",
+      "pathway": "Naive Unweighted Unaligned Average Merging",
+      "verdict": "NOT_PROMISING",
+      "metric": "Breaks at prune_ratio >= 25%: averaging unaligned hidden neurons causes destructive interference and output norm collapse (norm_ratio drops to 0.75 at 25%, 0.63 at 37.5%, and 0.50 at 50% E=64; 0.55 at 50% E=128), collapsing general cosine to 0.740 (E=64) / 0.698 (E=128) and inflating general PPL 3.34x-3.84x (21.70 / 24.96)",
+      "regime": "64- and 128-expert MoE with SGD hidden-neuron permutation symmetry (breaks_at prune_ratio >= 25%, norm_ratio <= 0.75)"
+    },
+    {
+      "id": "C5",
+      "pathway": "Aggressive Over-Pruning Past 60% (Cross-Cluster Collision Wall)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Breaks at prune_ratio >= 60%: even with TailSafe-PermMerge protecting all 12 rare specialists, remaining head slots (14 < 20 distinct general clusters) force cross-cluster merging, collapsing general cosine from 0.964 (50%) to 0.657 (60%) and 0.313 (70%) and blowing up general PPL 7.78x (50.56 at 60%) to 257x (1671.47 at 70%)",
+      "regime": "64-expert MoE with 12 rare specialists + 20 distinct general clusters (breaks_at prune_ratio >= 60%, E_rem < C_gen + E_rare)"
+    }
+  ]
+}

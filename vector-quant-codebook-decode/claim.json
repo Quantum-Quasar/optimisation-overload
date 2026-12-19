@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "lab": "vector-quant-codebook-decode",
+  "audit_section": "Sec 4.1 / Sec 4.4",
+  "verify_command": "python3 vector-quant-codebook-decode/verify.py",
+  "exactness_contract": "Deterministic PRNG seeds (42, 2025); exact codebook-lookup GEMV vs dense dequantized matmul FP64 parity (<1e-12 max abs error, 2.84e-14 observed); exact Hadamard RHT orthogonality (<1e-13); 11 main (+1 helper) pure Lean 4 Init theorems (0 sorry, 0 Mathlib, 0 custom axioms)",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "E8P-SRAM-VecQ small-batch decode on H100/B200 GPUs and AVX-512 CPU",
+      "verdict": "PROMISING",
+      "metric": "At B=1 (M=14336, K=4096, 8 KB SRAM-resident codebook, 2.004 bpw): H100 9.17 us (4.93x vs FP16 45.22 us, 1.63x vs W4A16 14.96 us, 13.82x vs AQLM 2x16 126.83 us); B200 5.67 us (3.67x vs FP16, 1.43x vs W4A16, 9.70x vs AQLM 2x16); AVX-512 CPU 63.47 us (7.74x vs FP16 491.49 us, 2.08x vs W4A16 132.13 us, 32.46x vs AQLM 2x16 2059.98 us)",
+      "regime": "Small-batch decode B < B* (B* = 28 on H100, 25 on B200, 5 on AVX-512), 2.004 bpw, 8 KB codebook <= 32 KB L1d / 64 KB SMEM"
+    },
+    {
+      "id": "C2",
+      "pathway": "E8P-SRAM-VecQ batch-aware W4A16 fallback past roofline crossover B*",
+      "verdict": "PROMISING",
+      "metric": "Automatically switches to W4A16 at B >= B* (28 H100, 25 B200, 5 AVX-512), eliminating the 1.87x-2.07x large-batch VQ compute wall at B=64..256 (H100 B=64: 16.22 us vs 30.39 us no-fallback; B=256: 52.89 us vs 109.56 us; B200 B=256: 24.55 us vs 52.66 us)",
+      "regime": "All batch sizes B in [1, 256] across H100 SXM5, B200 SXM, and AVX-512 Server CPU"
+    },
+    {
+      "id": "C3",
+      "pathway": "Fused Walsh-Hadamard RHT incoherence + exact codebook-lookup GEMV parity",
+      "verdict": "PROMISING",
+      "metric": "On +-12 sigma heavy-tailed outlier weights (256x256), cuts 2-bit VQ weight MSE by 2.18x vs unrotated VQ (0.19045 vs 0.41579) and lifts GEMV cosine similarity from 0.90429 to 0.95170 while preserving exact lookup-vs-dense GEMV parity (2.84e-14 < 1e-12)",
+      "regime": "2.0 bpw universal 8 KB 2-stage 8-bit E8P codebook under +-12 sigma weight outliers"
+    },
+    {
+      "id": "C4",
+      "pathway": "Pure Lean 4 Init formal verification of residency, compression, and crossover bounds",
+      "verdict": "PROMISING",
+      "metric": "11 main (+1 helper) pure Lean 4 Init theorems (0 sorry, 0 Mathlib, 0 custom axioms) proving 2^{b_c} * d_g exponential doubling, 8 KB L1d/SMEM residency, b_c >= 12 L1d break, 2x16-bit 32x SMEM overflow, 8x/2x compression ratios, and batch roofline crossover + hybrid dominance",
+      "regime": "Lean 4.37.1 pure core Init"
+    },
+    {
+      "id": "C5",
+      "pathway": "Large-codebook AQLM 2x16-bit (64K entries, 2048 KB table)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Single codebook breaks 32 KB L1d at b_c >= 12 (64 KB > 32 KB) and dual codebook breaks 64 KB SMEM at b_c >= 12 (128 KB > 64 KB); at b_c=16, 2x16-bit table is 2048 KB (64x L1d, 32x SMEM), causing random L2/HBM gather thrash: 126.83 us on H100 B=1 (13.82x slower than E8P-SRAM-VecQ, 2.80x slower than FP16) and 2059.98 us on AVX-512 (32.46x slower)",
+      "regime": "d_g=8 FP16 codebooks with b_c >= 12 (L1d overflow) / b_c = 16 (SMEM/L1d thrash) on H100, B200, and AVX-512"
+    },
+    {
+      "id": "C6",
+      "pathway": "Unrotated 2-bit universal VQ on +-12 sigma heavy-tailed outliers",
+      "verdict": "NOT_PROMISING",
+      "metric": "Weight MSE jumps 3.66x from 0.11360 (clean Gaussian) to 0.41579 (+-12 sigma outliers, 2.18x worse than Hadamard-rotated E8P-SRAM-VecQ 0.19045), degrading GEMV cosine similarity from 0.96141 to 0.90429",
+      "regime": "2.0 bpw universal 8 KB codebook without Hadamard incoherence rotation under >= 6-12 sigma outliers"
+    },
+    {
+      "id": "C7",
+      "pathway": "Pure VQ decode without fallback at large batch B >= B*",
+      "verdict": "NOT_PROMISING",
+      "metric": "Hits codebook-gather dequant compute wall past B* = 28 (H100), B* = 25 (B200), B* = 5 (AVX-512); at B=64..256 on H100, pure VQ takes 30.39..109.56 us vs W4A16 16.22..52.89 us (1.87x-2.07x slower); on AVX-512 B=16, 524.35 us vs W4A16 328.22 us (1.60x slower)",
+      "regime": "Compute-bound large-batch decode/prefill B >= B* on H100, B200, and AVX-512"
+    },
+    {
+      "id": "C8",
+      "pathway": "FP16 dense GEMV at small-batch decode B=1",
+      "verdict": "NOT_PROMISING",
+      "metric": "Memory-bandwidth bound at 16 bpw: 45.22 us on H100 (4.93x slower than E8P-SRAM-VecQ), 20.78 us on B200 (3.67x slower), and 491.49 us on AVX-512 CPU (7.74x slower)",
+      "regime": "Memory-bound small-batch autoregressive decode B=1..16 on H100, B200, and AVX-512"
+    }
+  ]
+}
