@@ -1,0 +1,859 @@
+{
+  "schema_version": "1.0",
+  "verifier_lab": "verifier-wave-29-to-32",
+  "audit_scope": "Waves 29-32 (20 Labs)",
+  "lean_binary": "/home/spark/.elan/bin/lean",
+  "elapsed_sec": 38.301,
+  "all_passed": true,
+  "wave_summaries": {
+    "wave_29": {
+      "labs_total": 5,
+      "labs_passed": 5,
+      "lean_theorems_total": 51,
+      "stray_elf_total": 0
+    },
+    "wave_30": {
+      "labs_total": 5,
+      "labs_passed": 5,
+      "lean_theorems_total": 48,
+      "stray_elf_total": 0
+    },
+    "wave_31": {
+      "labs_total": 5,
+      "labs_passed": 5,
+      "lean_theorems_total": 55,
+      "stray_elf_total": 0
+    },
+    "wave_32": {
+      "labs_total": 5,
+      "labs_passed": 5,
+      "lean_theorems_total": 56,
+      "stray_elf_total": 0
+    }
+  },
+  "grand_totals": {
+    "labs_total": 20,
+    "labs_passed": 20,
+    "lean_passed": 20,
+    "verify_passed": 20,
+    "readme_present": 20,
+    "graveyard_present": 20,
+    "lean_theorems_total": 210,
+    "lean_sorry_total": 0,
+    "lean_mathlib_total": 0,
+    "lean_axiom_total": 0,
+    "stray_elf_total": 0
+  },
+  "labs": [
+    {
+      "lab": "vlm-dynamic-highres-tile-budget",
+      "wave": "wave_29",
+      "passed": true,
+      "readme_exists": true,
+      "graveyard_exists": true,
+      "stray_elf_count": 0,
+      "stray_elf_files": [],
+      "lean": {
+        "exists": true,
+        "compiled": true,
+        "returncode": 0,
+        "theorem_count": 8,
+        "theorems": [
+          "visual_token_budget_ceiling",
+          "spatial_pooling_2x2_token_reduction",
+          "quadratic_prefill_attention_flop_savings",
+          "aspect_ratio_distortion_bound",
+          "ocr_density_retention_threshold",
+          "entropy_guided_allocation_beats_random_drop",
+          "prefill_latency_monotonicity_and_slo_bound",
+          "uniform_max_tile_quadratic_blowup"
+        ],
+        "sorry_count": 0,
+        "mathlib_count": 0,
+        "axiom_count": 0,
+        "compile_sec": 2.308,
+        "stderr": ""
+      },
+      "verify": {
+        "mode": "verify_py",
+        "exists": true,
+        "passed": true,
+        "returncode": 0,
+        "elapsed_sec": 1.213,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "video-3d-rope-spatiotemporal-patch",
+      "wave": "wave_29",
+      "passed": true,
+      "readme_exists": true,
+      "graveyard_exists": true,
+      "stray_elf_count": 0,
+      "stray_elf_files": [],
+      "lean": {
+        "exists": true,
+        "compiled": true,
+        "returncode": 0,
+        "theorem_count": 11,
+        "theorems": [
+          "rope3d_relative_offset_invariant",
+          "rope3d_phase_diff_invariant",
+          "tubelet_token_compression_bound",
+          "quadratic_attention_speedup_exact",
+          "quadratic_attention_speedup_le",
+          "kv_cache_linear_compression",
+          "staticTubeletSum_eq_mul",
+          "static_background_lossless_merge",
+          "static_background_weighted_attn_exact",
+          "uniform_subsampling_event_miss",
+          "naive_reindex_corrupts_temporal_offset"
+        ],
+        "sorry_count": 0,
+        "mathlib_count": 0,
+        "axiom_count": 0,
+        "compile_sec": 2.734,
+        "stderr": ""
+      },
+      "verify": {
+        "mode": "verify_py",
+        "exists": true,
+        "passed": true,
+        "returncode": 0,
+        "elapsed_sec": 2.162,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "diffusion-dit-tea-cache-reuse",
+      "wave": "wave_29",
+      "passed": true,
+      "readme_exists": true,
+      "graveyard_exists": true,
+      "stray_elf_count": 0,
+      "stray_elf_files": [],
+      "lean": {
+        "exists": true,
+        "compiled": true,
+        "returncode": 0,
+        "theorem_count": 9,
+        "theorems": [
+          "cumulative_cache_error_triangle_bound",
+          "speedup_ratio_conservation_monotonicity",
+          "reset_on_threshold_error_ceiling",
+          "non_uniform_curvature_dominance",
+          "cfg_scale_error_amplification_bound",
+          "aggressive_threshold_error_blowup",
+          "endpoint_pinning_step_floor",
+          "end_to_end_cache_speedup_threshold",
+          "poly_estimator_monotone"
+        ],
+        "sorry_count": 0,
+        "mathlib_count": 0,
+        "axiom_count": 0,
+        "compile_sec": 2.916,
+        "stderr": ""
+      },
+      "verify": {
+        "mode": "verify_py",
+        "exists": true,
+        "passed": true,
+        "returncode": 0,
+        "elapsed_sec": 3.055,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "audio-rvq-streaming-latency-jitter",
+      "wave": "wave_29",
+      "passed": true,
+      "readme_exists": true,
+      "graveyard_exists": true,
+      "stray_elf_count": 0,
+      "stray_elf_files": [],
+      "lean": {
+        "exists": true,
+        "compiled": true,
+        "returncode": 0,
+        "theorem_count": 10,
+        "theorems": [
+          "causal_delay_step_count",
+          "delay_strictly_fewer_steps_than_flat_ar",
+          "delay_asymptotic_speedup_factor",
+          "causal_conditioning_order",
+          "delay_interleave_roundtrip_index",
+          "streaming_lookahead_bound",
+          "grouped_stagger_total_steps_bound",
+          "conversational_latency_budget_guard",
+          "jitter_underrun_one_percent_bound",
+          "realtime_factor_flat_ar_violation"
+        ],
+        "sorry_count": 0,
+        "mathlib_count": 0,
+        "axiom_count": 0,
+        "compile_sec": 2.71,
+        "stderr": ""
+      },
+      "verify": {
+        "mode": "verify_py",
+        "exists": true,
+        "passed": true,
+        "returncode": 0,
+        "elapsed_sec": 1.54,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "verifier-wave-25-to-28",
+      "wave": "wave_29",
+      "passed": true,
+      "readme_exists": true,
+      "graveyard_exists": true,
+      "stray_elf_count": 0,
+      "stray_elf_files": [],
+      "lean": {
+        "exists": true,
+        "compiled": true,
+        "returncode": 0,
+        "theorem_count": 13,
+        "theorems": [
+          "waveProofViolations_append",
+          "waveElfs_append",
+          "labPassed_implies_zero_violations",
+          "cumulative_theorem_conservation_append",
+          "cumulative_theorem_strict_growth",
+          "four_wave_theorem_conservation",
+          "zero_sorry_zero_axiom_soundness",
+          "zero_elf_hygiene_invariant",
+          "full_pass_rate_witness_invariant",
+          "pass_count_additivity_and_bound",
+          "pass_rate_monotonicity_on_pass",
+          "nested_meta_verifier_soundness",
+          "wave_25_28_audit_certificate"
+        ],
+        "sorry_count": 0,
+        "mathlib_count": 0,
+        "axiom_count": 0,
+        "compile_sec": 2.895,
+        "stderr": ""
+      },
+      "verify": {
+        "mode": "audit_report_json",
+        "exists": true,
+        "passed": true,
+        "returncode": 0,
+        "elapsed_sec": 0.0003,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "muon-newton-schulz-ortho-stability",
+      "wave": "wave_30",
+      "passed": true,
+      "readme_exists": true,
+      "graveyard_exists": true,
+      "stray_elf_count": 0,
+      "stray_elf_files": [],
+      "lean": {
+        "exists": true,
+        "compiled": true,
+        "returncode": 0,
+        "theorem_count": 10,
+        "theorems": [
+          "cubic_ns_fixed_point_at_one",
+          "quintic_ns_exact_fixed_point_at_one",
+          "cubic_ns_quadratic_error_identity",
+          "quintic_ns_cubic_error_identity",
+          "quintic_strictly_beats_cubic_near_one",
+          "muon_small_sv_amplification_dominates_cubic",
+          "frobenius_prenorm_spectral_safety_bound",
+          "unnormalized_cubic_ns_divergence_witness",
+          "ns5_rectangular_flop_reduction_vs_full_svd",
+          "bf16_vs_fp32_bandwidth_halving"
+        ],
+        "sorry_count": 0,
+        "mathlib_count": 0,
+        "axiom_count": 0,
+        "compile_sec": 3.032,
+        "stderr": ""
+      },
+      "verify": {
+        "mode": "verify_py",
+        "exists": true,
+        "passed": true,
+        "returncode": 0,
+        "elapsed_sec": 2.061,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "adamw-8bit-blockwise-quant-state",
+      "wave": "wave_30",
+      "passed": true,
+      "readme_exists": true,
+      "graveyard_exists": true,
+      "stray_elf_count": 0,
+      "stray_elf_files": [],
+      "lean": {
+        "exists": true,
+        "compiled": true,
+        "returncode": 0,
+        "theorem_count": 9,
+        "theorems": [
+          "hbm_8bit_blockwise_exact_savings",
+          "hbm_4bit_blockwise_exact_savings",
+          "blockwise_outlier_isolation_bound",
+          "second_moment_strict_nonnegativity_and_nonunderflow",
+          "linear_int8_underflow_counterexample",
+          "dynamic_exponent_relative_error_ceiling",
+          "adamw_ema_strict_positivity_invariant",
+          "block_size_metadata_overhead_monotonicity",
+          "outlier_block_granularity_reduction"
+        ],
+        "sorry_count": 0,
+        "mathlib_count": 0,
+        "axiom_count": 0,
+        "compile_sec": 2.332,
+        "stderr": ""
+      },
+      "verify": {
+        "mode": "verify_py",
+        "exists": true,
+        "passed": true,
+        "returncode": 0,
+        "elapsed_sec": 3.891,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "wsd-warmup-stable-decay-lr-sched",
+      "wave": "wave_30",
+      "passed": true,
+      "readme_exists": true,
+      "graveyard_exists": true,
+      "stray_elf_count": 0,
+      "stray_elf_files": [],
+      "lean": {
+        "exists": true,
+        "compiled": true,
+        "returncode": 0,
+        "theorem_count": 9,
+        "theorems": [
+          "wsd_plateau_horizon_independence",
+          "wsd_cumulative_lr_area_bound",
+          "continual_extension_two_stage_savings",
+          "continual_extension_three_stage_savings",
+          "concrete_1t_2t_4t_savings_exact",
+          "optimal_decay_window_monotonicity",
+          "decay_fraction_plateau_tradeoff",
+          "too_short_decay_residual_lower_bound",
+          "wsd_plateau_exploration_dominance"
+        ],
+        "sorry_count": 0,
+        "mathlib_count": 0,
+        "axiom_count": 0,
+        "compile_sec": 1.879,
+        "stderr": ""
+      },
+      "verify": {
+        "mode": "verify_py",
+        "exists": true,
+        "passed": true,
+        "returncode": 0,
+        "elapsed_sec": 1.446,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "mup-maximal-update-param-transfer",
+      "wave": "wave_30",
+      "passed": true,
+      "readme_exists": true,
+      "graveyard_exists": true,
+      "stray_elf_count": 0,
+      "stray_elf_files": [],
+      "lean": {
+        "exists": true,
+        "compiled": true,
+        "returncode": 0,
+        "theorem_count": 10,
+        "theorems": [
+          "mup_hidden_update_theta_one",
+          "mup_readout_update_theta_one_and_bounded_init",
+          "sp_adam_update_blowup",
+          "mup_vs_sp_attention_logit_scaling",
+          "ntk_lazy_feature_collapse",
+          "mup_lr_transfer_invariance",
+          "sp_optimal_lr_shrinks_inversely",
+          "sp_sqrt_blowup_strict_monotone",
+          "ntk_lazy_decay_strict_monotone",
+          "mup_proxy_hp_transfer_compute_savings"
+        ],
+        "sorry_count": 0,
+        "mathlib_count": 0,
+        "axiom_count": 0,
+        "compile_sec": 1.493,
+        "stderr": ""
+      },
+      "verify": {
+        "mode": "verify_py",
+        "exists": true,
+        "passed": true,
+        "returncode": 0,
+        "elapsed_sec": 28.578,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "chinchilla-inference-aware-overtrain",
+      "wave": "wave_30",
+      "passed": true,
+      "readme_exists": true,
+      "graveyard_exists": true,
+      "stray_elf_count": 0,
+      "stray_elf_files": [],
+      "lean": {
+        "exists": true,
+        "compiled": true,
+        "returncode": 0,
+        "theorem_count": 10,
+        "theorems": [
+          "lifecycle_compute_decomposition",
+          "chinchilla_recovery_at_zero_demand",
+          "overtraining_breakeven_serving_volume",
+          "overtraining_strictly_worse_below_breakeven",
+          "overtraining_dominance_preserved_above_breakeven",
+          "optimal_N_monotone_nonincreasing_in_Dinf",
+          "strict_optimal_N_reduction_under_higher_demand",
+          "iso_loss_smaller_N_implies_larger_overtrain_ratio",
+          "lifecycle_compute_gap_strictly_grows_with_demand",
+          "training_amortization_within_1_over_m"
+        ],
+        "sorry_count": 0,
+        "mathlib_count": 0,
+        "axiom_count": 0,
+        "compile_sec": 3.076,
+        "stderr": ""
+      },
+      "verify": {
+        "mode": "verify_py",
+        "exists": true,
+        "passed": true,
+        "returncode": 0,
+        "elapsed_sec": 1.744,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "async-inmemory-rdma-checkpoint-zero-stall",
+      "wave": "wave_31",
+      "passed": true,
+      "readme_exists": true,
+      "graveyard_exists": true,
+      "stray_elf_count": 0,
+      "stray_elf_files": [],
+      "lean": {
+        "exists": true,
+        "compiled": true,
+        "returncode": 0,
+        "theorem_count": 11,
+        "theorems": [
+          "stall_free_pcie_rdma_condition",
+          "cleared_denom_pcie_rdma_bw",
+          "double_buffer_host_ram_fit",
+          "two_mul_le_sq_sum",
+          "young_daly_am_gm_lower_bound",
+          "goodput_gain_over_sync_storage",
+          "peer_replication_durability",
+          "local_nvme_single_failure_data_loss",
+          "pfs_volume_scales_linearly_with_gpus",
+          "unbuffered_copy_incurs_stall",
+          "joint_zerostall_durable_window"
+        ],
+        "sorry_count": 0,
+        "mathlib_count": 0,
+        "axiom_count": 0,
+        "compile_sec": 1.991,
+        "stderr": ""
+      },
+      "verify": {
+        "mode": "verify_py",
+        "exists": true,
+        "passed": true,
+        "returncode": 0,
+        "elapsed_sec": 1.208,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "straggler-mitigation-tail-sync-allreduce",
+      "wave": "wave_31",
+      "passed": true,
+      "readme_exists": true,
+      "graveyard_exists": true,
+      "stray_elf_count": 0,
+      "stray_elf_files": [],
+      "lean": {
+        "exists": true,
+        "compiled": true,
+        "returncode": 0,
+        "theorem_count": 12,
+        "theorems": [
+          "order_stat_tail_barrier_ge_member",
+          "straggler_barrier_dominance",
+          "global_batch_conservation_donor_spread",
+          "global_batch_conservation_multi_straggler",
+          "optimal_shed_balances_straggler",
+          "elastic_shedding_throughput_recovery",
+          "shedding_crossover_threshold",
+          "concrete_3x_straggler_shed_beats_sync",
+          "static_timeout_drop_loses_batch_size",
+          "naive_drain_transient_loss_wall",
+          "cusum_nonneg_invariant",
+          "cusum_detection_latency_bound"
+        ],
+        "sorry_count": 0,
+        "mathlib_count": 0,
+        "axiom_count": 0,
+        "compile_sec": 2.038,
+        "stderr": ""
+      },
+      "verify": {
+        "mode": "verify_py",
+        "exists": true,
+        "passed": true,
+        "returncode": 0,
+        "elapsed_sec": 1.649,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "gpu-thermal-throttling-clock-governor",
+      "wave": "wave_31",
+      "passed": true,
+      "readme_exists": true,
+      "graveyard_exists": true,
+      "stray_elf_count": 0,
+      "stray_elf_files": [],
+      "lean": {
+        "exists": true,
+        "compiled": true,
+        "returncode": 0,
+        "theorem_count": 11,
+        "theorems": [
+          "cubic_power_strictly_monotone",
+          "cubic_power_doubling_eightfold",
+          "dynamic_energy_per_token_quadratic",
+          "thermal_steady_state_equilibrium_bound",
+          "worst_gpu_governs_fleet_thermal_safety",
+          "locked_frequency_zero_barrier_jitter",
+          "heterogeneous_frequency_positive_jitter",
+          "locked_fleet_saves_power_same_barrier",
+          "edp_cubic_amgm",
+          "edp_global_optimality",
+          "sawtooth_throttle_throughput_loss"
+        ],
+        "sorry_count": 0,
+        "mathlib_count": 0,
+        "axiom_count": 0,
+        "compile_sec": 2.875,
+        "stderr": ""
+      },
+      "verify": {
+        "mode": "verify_py",
+        "exists": true,
+        "passed": true,
+        "returncode": 0,
+        "elapsed_sec": 1.96,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "nvlink-link-degradation-reroute-collectives",
+      "wave": "wave_31",
+      "passed": true,
+      "readme_exists": true,
+      "graveyard_exists": true,
+      "stray_elf_count": 0,
+      "stray_elf_files": [],
+      "lean": {
+        "exists": true,
+        "compiled": true,
+        "returncode": 0,
+        "theorem_count": 11,
+        "theorems": [
+          "uniform_ring_bottleneck_collapse",
+          "uniform_ring_straggler_waste",
+          "weighted_traffic_conservation",
+          "maxflow_mincut_recovery_1_degraded",
+          "maxflow_mincut_recovery_2_degraded",
+          "weighted_beats_uniform_general",
+          "weighted_bounded_by_healthy_mincut",
+          "naive_single_bypass_no_gain",
+          "double_bypass_collision_worse_than_uniform",
+          "restart_vs_continue_crossover",
+          "degraderoute_reduces_cumulative_penalty"
+        ],
+        "sorry_count": 0,
+        "mathlib_count": 0,
+        "axiom_count": 0,
+        "compile_sec": 1.94,
+        "stderr": ""
+      },
+      "verify": {
+        "mode": "verify_py",
+        "exists": true,
+        "passed": true,
+        "returncode": 0,
+        "elapsed_sec": 1.388,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "deterministic-fp-reduction-reproducibility",
+      "wave": "wave_31",
+      "passed": true,
+      "readme_exists": true,
+      "graveyard_exists": true,
+      "stray_elf_count": 0,
+      "stray_elf_files": [],
+      "lean": {
+        "exists": true,
+        "compiled": true,
+        "returncode": 0,
+        "theorem_count": 10,
+        "theorems": [
+          "superacc_add_assoc",
+          "superacc_add_comm",
+          "superacc_splitk_invariant",
+          "superacc_reverse_invariant",
+          "superacc_swap_invariant",
+          "fixed_tree_eval_eq_sumInt",
+          "binary_tree_log_depth_bound",
+          "balanced_tree_exact_span",
+          "fp_non_associativity_witness",
+          "ozaki_three_slice_exact_reconstruction"
+        ],
+        "sorry_count": 0,
+        "mathlib_count": 0,
+        "axiom_count": 0,
+        "compile_sec": 2.401,
+        "stderr": ""
+      },
+      "verify": {
+        "mode": "verify_py",
+        "exists": true,
+        "passed": true,
+        "returncode": 0,
+        "elapsed_sec": 1.936,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "rag-hybrid-bm25-dense-rrf-calibration",
+      "wave": "wave_32",
+      "passed": true,
+      "readme_exists": true,
+      "graveyard_exists": true,
+      "stray_elf_count": 0,
+      "stray_elf_files": [],
+      "lean": {
+        "exists": true,
+        "compiled": true,
+        "returncode": 0,
+        "theorem_count": 9,
+        "theorems": [
+          "rrf_strict_monotonicity_in_rank",
+          "rrf_bounded_score_range",
+          "rrf_rank_inversion_stability",
+          "top_k_recall_union_lower_bound",
+          "uncalibrated_sum_scale_domination_cliff",
+          "convex_minmax_calibration_bounds",
+          "wand_early_termination_soundness",
+          "wand_pruning_latency_speedup_bound",
+          "calibrated_k_star_beats_unsmoothed_k0"
+        ],
+        "sorry_count": 0,
+        "mathlib_count": 0,
+        "axiom_count": 0,
+        "compile_sec": 2.742,
+        "stderr": ""
+      },
+      "verify": {
+        "mode": "verify_py",
+        "exists": true,
+        "passed": true,
+        "returncode": 0,
+        "elapsed_sec": 2.894,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "hnsw-diskann-quantized-graph-recall",
+      "wave": "wave_32",
+      "passed": true,
+      "readme_exists": true,
+      "graveyard_exists": true,
+      "stray_elf_count": 0,
+      "stray_elf_files": [],
+      "lean": {
+        "exists": true,
+        "compiled": true,
+        "returncode": 0,
+        "theorem_count": 9,
+        "theorems": [
+          "ram_compression_factor_bound",
+          "billion_scale_ram_feasibility",
+          "nvme_beam_io_round_reduction",
+          "nvme_beam_strict_round_savings",
+          "rerank_candidate_recall_monotonicity",
+          "exact_rerank_recovers_top_k",
+          "io_latency_floor_dominance",
+          "latency_recall_pareto_inequality",
+          "composite_error_latency_dominance"
+        ],
+        "sorry_count": 0,
+        "mathlib_count": 0,
+        "axiom_count": 0,
+        "compile_sec": 2.109,
+        "stderr": ""
+      },
+      "verify": {
+        "mode": "verify_py",
+        "exists": true,
+        "passed": true,
+        "returncode": 0,
+        "elapsed_sec": 3.094,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "agent-tool-speculation-rollback-cost",
+      "wave": "wave_32",
+      "passed": true,
+      "readme_exists": true,
+      "graveyard_exists": true,
+      "stray_elf_count": 0,
+      "stray_elf_files": [],
+      "lean": {
+        "exists": true,
+        "compiled": true,
+        "returncode": 0,
+        "theorem_count": 11,
+        "theorems": [
+          "idemp_gate_zero_side_effect_violation_step",
+          "idemp_gate_zero_violations_dag",
+          "violations_append",
+          "rollback_append",
+          "unguarded_write_miss_triggers_violation",
+          "spec_hit_latency_reduction_exact",
+          "spec_hit_latency_bounds",
+          "dag_critical_path_latency_reduction_bound",
+          "breakeven_confidence_threshold_iff",
+          "wasted_api_cost_upper_bound",
+          "gated_dag_nonnegative_expected_gain"
+        ],
+        "sorry_count": 0,
+        "mathlib_count": 0,
+        "axiom_count": 0,
+        "compile_sec": 1.945,
+        "stderr": ""
+      },
+      "verify": {
+        "mode": "verify_py",
+        "exists": true,
+        "passed": true,
+        "returncode": 0,
+        "elapsed_sec": 1.547,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "structured-json-fsm-batch-mask-cache",
+      "wave": "wave_32",
+      "passed": true,
+      "readme_exists": true,
+      "graveyard_exists": true,
+      "stray_elf_count": 0,
+      "stray_elf_files": [],
+      "lean": {
+        "exists": true,
+        "compiled": true,
+        "returncode": 0,
+        "theorem_count": 10,
+        "theorems": [
+          "masked_step_preserves_validity",
+          "constrained_trace_valid",
+          "jump_forward_exact_equivalence",
+          "jump_chain_exact_equivalence",
+          "bitset_lookup_beats_vocab_scan",
+          "decode_step_conservation",
+          "decode_step_reduction_ratio",
+          "batch_mask_cache_memory_and_indexing",
+          "amortized_compile_breakeven",
+          "unconstrained_validity_strictly_worse"
+        ],
+        "sorry_count": 0,
+        "mathlib_count": 0,
+        "axiom_count": 0,
+        "compile_sec": 1.247,
+        "stderr": ""
+      },
+      "verify": {
+        "mode": "verify_py",
+        "exists": true,
+        "passed": true,
+        "returncode": 0,
+        "elapsed_sec": 5.863,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "multi-turn-kv-prefix-eviction-fairness",
+      "wave": "wave_32",
+      "passed": true,
+      "readme_exists": true,
+      "graveyard_exists": true,
+      "stray_elf_count": 0,
+      "stray_elf_files": [],
+      "lean": {
+        "exists": true,
+        "compiled": true,
+        "returncode": 0,
+        "theorem_count": 17,
+        "theorems": [
+          "total_hbm_capacity_invariant",
+          "pin_budget_sum_le",
+          "pin_budget_no_oom",
+          "sum_le_of_all_le",
+          "sum_lt_of_all_le_exists_lt",
+          "pigeonhole_reclaimable_excess",
+          "per_tenant_min_guarantee",
+          "work_conserving_beats_static",
+          "two_mul_le_sq_add_sq",
+          "cross_term_le_sq",
+          "jain_fairness_bounded_one",
+          "sum_ge_of_all_ge",
+          "sumSq_le_of_all_le",
+          "jain_fairness_lower_bound",
+          "jain_perfect_equality",
+          "thrashing_free_working_set",
+          "unbounded_pin_starvation"
+        ],
+        "sorry_count": 0,
+        "mathlib_count": 0,
+        "axiom_count": 0,
+        "compile_sec": 1.569,
+        "stderr": ""
+      },
+      "verify": {
+        "mode": "verify_py",
+        "exists": true,
+        "passed": true,
+        "returncode": 0,
+        "elapsed_sec": 6.09,
+        "stderr": ""
+      }
+    }
+  ]
+}
