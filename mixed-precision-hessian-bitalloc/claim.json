@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "lab": "mixed-precision-hessian-bitalloc",
+  "audit_section": "Wave 35 — Layer-Wise & Channel-Wise Mixed-Precision Bit Allocation (2/3/4/6/8-Bit) via Exact Hutchinson Trace Knapsack DP",
+  "verify_command": "python3 mixed-precision-hessian-bitalloc/verify.py",
+  "exactness_contract": "Exact 0.00e+00 optimality gap between MCKP DP and exhaustive brute force (6 layers, 15,625 states), exact 0.00e+00 diagonal Hessian trace error for Rademacher probes, exact 3-layer Greedy suboptimality counterexample (170.0 vs 164.0), and 10 machine-checked theorems in pure Lean 4.36.0 core (proofs.lean, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `Exact-Hutchinson-Knapsack-DP` (Rademacher/Hutch++ Hessian Trace + Exact Layer-Wise MCKP DP over {2,3,4,6,8}-Bit)",
+      "verdict": "PROMISING",
+      "metric": "0.00e+00 optimality gap vs brute force; cuts spiked Hessian trace error by 624.7x via Hutch++ (0.21 vs 132.39) with 0.00e+00 diagonal error; reduces 12-layer transformer quantization perturbation by 2.75x vs Uniform-4Bit (0.303345 vs 0.833984) at exact 4.00 avg bits/param.",
+      "regime": "Heterogeneous transformer weight quantization over discrete {2,3,4,6,8}-bit hardware formats"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `ChannelGroup-Pareto-MCKP` (Two-Level Layer + 4-Channel-Group Exact MCKP DP)",
+      "verdict": "PROMISING",
+      "metric": "Cuts quantization perturbation by an additional 1.95x over Layer-Wise DP (0.155484 vs 0.303345) and 5.36x over Uniform-4Bit at exact 4.00 avg bits/param, and still beats Uniform-4Bit by >2.2x at 3.50 avg bits/param.",
+      "regime": "Layers with skewed intra-layer outlier channels carrying 70%+ of layer Hessian trace"
+    },
+    {
+      "id": "C3",
+      "pathway": "Dead End D1: `Uniform-4Bit-Allocation` (Homogeneous 4-Bit Across All Layers & Channels)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Incurs 2.75x higher perturbation than Layer-DP and 5.36x higher perturbation than Channel-DP (0.833984 vs 0.155484) at identical 4.00 avg bits/param.",
+      "regime": "Any transformer with >=10x Hessian trace skew between attention/edge layers and middle FFNs"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D2: `Greedy-Ratio-BitAlloc` (Greedy Marginal Gain-Per-Bit Heuristic Without DP) & Gaussian Hutchinson Probes",
+      "verdict": "NOT_PROMISING",
+      "metric": "Greedy traps budget on heterogeneous layer sizes (provable counterexample: cost 170.0 [3,2,2] vs Exact DP 164.0 [2,3,3]), while Gaussian probes incur 51.7 mean error on diagonal Hessians where Rademacher has 0.00e+00 error.",
+      "regime": "Tight discrete bit budgets with heterogeneous layer parameter counts and spiked/diagonal Hessians"
+    }
+  ]
+}
