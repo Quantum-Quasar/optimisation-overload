@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "diffusion-cfg-distill-half-nfe",
+  "audit_section": "Wave 69 — CFG Distillation + Interval-Limited CFG (2x NFE Reduction)",
+  "verify_command": "python3 diffusion-cfg-distill-half-nfe/verify.py",
+  "exactness_contract": "Exact FP64 parity (<1e-13 FID diff) at w=1.0; exact closed-form Gaussian Fréchet Distance (FID) on analytic GMM score benchmark; 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `IntervalCFG-MidNoise-Gate`",
+      "verdict": "PROMISING",
+      "metric": "Cuts diffusion NFE by >=1.25x-1.33x while strictly improving (lowering) FID vs full-schedule dual-pass CFG and preserving >=98% mode accuracy.",
+      "regime": "28-50 step DDIM sampling with guidance w=4.0-5.0"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `CFG-GuidanceDistill-wEmbed`",
+      "verdict": "PROMISING",
+      "metric": "Cuts diffusion NFE by exact 2.00x (S vs 2S) with zero FID degradation (FID <= Full-CFG) and >=98% mode accuracy.",
+      "regime": "Single-pass guidance-distilled student trained on interval-CFG teacher"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving exact 2x NFE reduction, strict interval NFE ordering, w=1 identity, and 4x quadratic error inflation from step halving.",
+      "regime": "Exact natural arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `FullSchedule-DualPass-CFG`",
+      "verdict": "NOT_PROMISING",
+      "metric": "1.00x NFE speedup (2S passes) and worse FID than interval-limited CFG due to low-noise variance collapse.",
+      "regime": "Unrestricted dual-pass CFG across t in [0, 1]"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `DropCFG-w1-SinglePass`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Degrades FID by >2.5x and drops mode accuracy below 85% despite 2x NFE reduction.",
+      "regime": "Unguided conditional sampling (w=1.0)"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `NaiveHalfSteps-DualCFG`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Coarsening discretization step size to compensate for dual-pass CFG degrades FID relative to distilled CFG.",
+      "regime": "Low-step dual-pass CFG"
+    }
+  ]
+}
