@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "vla-action-chunking-horizon-opt",
+  "audit_section": "Wave 79 — VLA Action-Chunking Horizon & Temporal Ensembling Latency vs Tracking Error",
+  "verify_command": "python3 vla-action-chunking-horizon-opt/verify.py",
+  "exactness_contract": "Deterministic closed-loop 3-DoF 50Hz VLA control with tau_inf=4 latency (0 deadline stalls for Alg1/Alg2; >=1.8x RMSE advantage over open-loop H=32 and latency-uncompensated chunking); 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `RecedingHorizon-LatComp-ExpEnsemble`",
+      "verdict": "PROMISING",
+      "metric": "Cuts VLM calls by ~4.0x (S=4, H=16) with 0 real-time stalls, >1.8x lower tracking RMSE than open-loop H=32 and uncompensated latency chunking, and lower action jerk than non-ensembled execution.",
+      "regime": "50Hz 3-DoF manipulation with tau_inf=4 (80ms) VLM inference latency under contact disturbances"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `AdaptiveHorizon-DriftTriggered`",
+      "verdict": "PROMISING",
+      "metric": "Cuts VLM calls by >=5.0x with 0 real-time stalls by stretching stride to S=10 in free-space and triggering S=4 replanning on contact-induced tracking innovation.",
+      "regime": "Piecewise calm + contact-disturbance manipulation trajectories"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving 4x call reduction, D1 real-time infeasibility at tau=4, D2 zero overlap, and adaptive horizon call dominance.",
+      "regime": "Exact natural arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `SingleStep-H1-NoChunking`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suffers >=100 real-time deadline stalls out of 200 ticks when tau_inf=4 > S=1, breaking closed-loop 50Hz control.",
+      "regime": "Single-step unchunked VLA inference under realistic VLM latency"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `OpenLoop-H32-NoOverlap`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Zero temporal overlap causes >1.8x worse tracking RMSE under contact disturbances.",
+      "regime": "Long open-loop action execution without receding-horizon replanning"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Uncompensated-Latency-Chunking`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Systematic 4-tick phase lag causes >1.8x worse tracking RMSE vs latency-compensated index alignment.",
+      "regime": "Action chunking without discarding stale tau_inf prefix actions"
+    }
+  ]
+}
