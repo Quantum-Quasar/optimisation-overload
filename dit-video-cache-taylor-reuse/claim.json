@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "lab": "dit-video-cache-taylor-reuse",
+  "audit_section": "Sec 4.7 / Sec 6.3 (Wave 30 — Taylor-Series Feature Caching & Spatiotemporal DiT Block-Skipping)",
+  "verify_command": "python3 dit-video-cache-taylor-reuse/verify.py",
+  "exactness_contract": "Exact FP64 parity (<1e-13, measured 5.805e-16 rel L2) for order-2 Newton/Taylor forecasting on degree-<=2 trajectories with non-uniform keyframes; bounded adaptive drift (<0.5% rel L2, >=47 dB PSNR) on 40-block 50-step video DiT trajectories with high-curvature phase transitions; 10 core theorems machine-checked in pure Lean 4.36.0 core (`proofs.lean`, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "TaylorCache-DriftGuard (Order-2 Newton/Taylor Feature Forecasting + Exact 3rd-Divided-Difference Drift Reset)",
+      "verdict": "PROMISING",
+      "metric": "Exact FP64 parity (5.805e-16 rel L2 vs 0.02060 order-1 and 0.12555 order-0) on quadratic trajectories; on 40-block 50-step 4K 60fps DiT trajectories achieves 2.62x FLOP reduction (61.85% skip, 763/2000 block evals, 451 adaptive resets) at 0.004358 rel L2 (47.21 dB PSNR) — 20.97x lower error than Naive-ZeroOrder-FeatureCache and 143.6x lower error than Blind-FixedStride-NoReset",
+      "regime": "40-block, 50-step 4K 60fps video DiT (3700 TFLOPs baseline), 10x boundary-layer gain, early/late high-curvature phase transitions, eps_tol=0.025, deterministic seed=42"
+    },
+    {
+      "id": "C2",
+      "pathway": "SpatioTemporal-BlockSkip-Scheduler (Depth-Heterogeneous DiT Block-Skipping + 4K 60fps Static-Patch Temporal Reuse)",
+      "verdict": "PROMISING",
+      "metric": "Achieves 3.50x DiT FLOP reduction (71.46% effective skip, 570.875/2000 effective block evals, 1056.1 vs 3700.0 TFLOPs), reducing 4K 60fps clip latency from 3.083s to 0.880s (<1.0s real-time budget) at 0.001087 rel L2 (59.28 dB PSNR) — 84.1x lower error than Naive-ZeroOrder-FeatureCache and 112.1x lower error than Uniform-AllLayer-BlockSkip",
+      "regime": "40-block, 50-step 4K 60fps video DiT with 25% dynamic foreground / 75% static background patches (4x background temporal reuse), boundary stride cap=3, mid stride cap=9, seed=42"
+    },
+    {
+      "id": "C3",
+      "pathway": "Naive-ZeroOrder-FeatureCache (Static K=0 Feature Reuse at Fixed Stride N=5)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Incurs O(h) linear truncation drift: 0.12555 rel L2 even on exact quadratic trajectories and 0.09137 rel L2 (20.78 dB PSNR) on 40-block DiT trajectories — 84.1x worse error than SpatioTemporal-BlockSkip-Scheduler",
+      "regime": "50-step video DiT with fixed K=0 static reuse stride N=5 across all layers"
+    },
+    {
+      "id": "C4",
+      "pathway": "Blind-FixedStride-NoReset (Open-Loop Order-2 Taylor Extrapolation Without Drift Reset, Stride N=10)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Open-loop cubic remainder M_3*h^3 explodes across early/late high-curvature phase transitions: rel L2 collapses to 0.62570 (4.07 dB PSNR), 575.7x worse error than SpatioTemporal-BlockSkip-Scheduler",
+      "regime": "50-step video DiT with fixed stride N=10 and no 3rd-divided-difference curvature guard"
+    },
+    {
+      "id": "C5",
+      "pathway": "Uniform-AllLayer-BlockSkip (Homogeneous Order-2 Stride N=6 Ignoring 10x Boundary-Block Sensitivity)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Applying identical skip strides to 10x-gain boundary blocks (0..3, 36..39) and smooth mid blocks inflates trajectory rel L2 to 0.12188 (18.28 dB PSNR), 112.1x worse error than SpatioTemporal-BlockSkip-Scheduler",
+      "regime": "40-block video DiT with heterogeneous boundary/mid sensitivity profile and uniform stride N=6"
+    }
+  ]
+}
