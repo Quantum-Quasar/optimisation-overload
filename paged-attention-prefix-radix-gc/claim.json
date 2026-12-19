@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "lab": "paged-attention-prefix-radix-gc",
+  "audit_section": "Sec 4.5 / Sec 6.4 (Wave 33 — Lock-Free Radix-Tree KV Prefix Cache GC & Fragmentation-Bounded Slab Compaction)",
+  "verify_command": "python3 paged-attention-prefix-radix-gc/verify.py",
+  "exactness_contract": "0 use-after-free violations, exact physical KV block conservation invariant across all runs, 0.00 ms stop-the-world pause, and external slab fragmentation 3.00% <= theoretical ceiling; 9 core theorems + 1 witness machine-checked in pure Lean 4.36.0 core (proofs.lean, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "LockFree-Epoch-RadixGC",
+      "verdict": "PROMISING",
+      "metric": "Eliminates stop-the-world GC pauses completely (6.66 ms -> 0.00 ms) with 0 use-after-free violations, exact block conservation, 70.2% multi-tenant prefix hit rate, and 3.36x prefill compute reduction vs EagerFree-NoPrefixCache (2,094 vs 7,035 prefill blocks)",
+      "regime": "320 requests across 8 tenants (16 shared prefix blocks + ~6 unique suffix blocks), 48 slabs x 32 blocks (1,536 total blocks), concurrency window=8, seed 42"
+    },
+    {
+      "id": "C2",
+      "pathway": "BoundedFrag-Slab-Compactor",
+      "verdict": "PROMISING",
+      "metric": "Reduces external slab fragmentation by 16.49x vs Naive-LRU-NoCompaction (49.48% -> 3.00%) and frees 23 of 48 physical slabs (25 vs 48 used slabs) with only 187 incremental CoW block copies",
+      "regime": "48 slabs x 32 blocks/slab, compaction threshold alpha=0.75, low-watermark GC sweep"
+    },
+    {
+      "id": "C3",
+      "pathway": "STW-GlobalLock-RadixGC",
+      "verdict": "NOT_PROMISING",
+      "metric": "Incurs 6.66 ms stop-the-world global-lock GC pauses during radix-tree sweeps, stalling concurrent decode/prefill steps",
+      "regime": "320 requests, 48 slabs x 32 blocks, global tree mutex mark-and-sweep (4.5 us/node)"
+    },
+    {
+      "id": "C4",
+      "pathway": "Naive-LRU-NoCompaction",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suffers 49.48% external slab fragmentation with 48/48 slabs pinned (0 empty slabs returnable to OS/KV pool), 16.49x worse than BoundedFrag-Slab-Compactor",
+      "regime": "48 slabs x 32 blocks/slab, uncompacted paged LRU eviction"
+    },
+    {
+      "id": "C5",
+      "pathway": "EagerFree-NoPrefixCache",
+      "verdict": "NOT_PROMISING",
+      "metric": "0.0% prefix cache hit rate, requiring 7,035 prefill blocks vs 2,094 (3.36x higher prefill compute)",
+      "regime": "320 multi-tenant requests with 16 shared prefix blocks per tenant"
+    }
+  ]
+}
