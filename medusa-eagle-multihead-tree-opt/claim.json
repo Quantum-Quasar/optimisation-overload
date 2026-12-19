@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "lab": "medusa-eagle-multihead-tree-opt",
+  "audit_section": "Sec 4.4 (Wave 33 — Optimal EAGLE-3 Tree Topology & Roofline-Aware Dynamic Draft-Depth Controller)",
+  "verify_command": "python3 medusa-eagle-multihead-tree-opt/verify.py",
+  "exactness_contract": "Exact lossless speculative rejection sampling (max TVD = 2.131e-16 < 1e-14 across 200 random distributions); globally optimal prefix-closed tree topology; 9 core theorems machine-checked in pure Lean 4.36.0 core (proofs.lean, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Eagle3-Roofline-OptTree (Exact Prefix-Product Optimal EAGLE-3 Tree Builder)",
+      "verdict": "PROMISING",
+      "metric": "Exact TVD = 2.131e-16; at M=32, D=6 achieves E[tau] = 4.2225 tokens/step (+26.72% vs Uniform-Complete-kAry-Tree 3.3322; +38.56% vs Naive-Independent-Head-Draft 3.0474)",
+      "regime": "Zipfian sibling acceptance (alpha=1.65, base_top1=0.78, depth_decay=0.96), M=32, D=6, seed 42"
+    },
+    {
+      "id": "C2",
+      "pathway": "Roofline-DynDepth-Ctrl (Batch-Size Roofline-Aware Dynamic M*, D* Controller)",
+      "verdict": "PROMISING",
+      "metric": "B200 70B FP8 (L=4096): 4.01x AR at B=1 (M*=64), 3.37x AR at B=32 (M*=12), 2.94x AR / 5.52x vs Static64 at B=128 (M*=4), 2.97x AR / 6.49x vs Static64 at B=256 (M*=4), and exact M*=0 AR fallback at B=512, L=256; H100: 4.19x AR at B=1 and 5.35x vs Static64 at B=128",
+      "regime": "70B FP8 model on NVIDIA B200 (4500 TFLOP/s, 8.0 TB/s) & H100 (1979 TFLOP/s, 3.35 TB/s), B in [1..512]"
+    },
+    {
+      "id": "C3",
+      "pathway": "Static-FullTree-HighBatch (Fixed M=64, D=6 Tree Across All Batch Sizes)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Regresses below pure AR by B=32 (0.98x), collapsing to 0.53x AR at B=128 and 0.46x AR at B=256 on B200 (0.56x AR at B=128 on H100)",
+      "regime": "70B FP8 on B200/H100, B >= 32, L=4096"
+    },
+    {
+      "id": "C4",
+      "pathway": "Uniform-Complete-kAry-Tree (Symmetric k=3 Breadth-First Tree)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Yields E[tau] = 3.3322 at M=32 (21.08% lower than Eagle3-Roofline-OptTree 4.2225) by wasting verification budget on low-probability deep right branches",
+      "regime": "M=32, k=3, D=6, Zipfian sibling acceptance alpha=1.65"
+    },
+    {
+      "id": "C5",
+      "pathway": "Naive-Independent-Head-Draft (Medusa Unconditioned Independent Heads)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Drops to E[tau] = 3.0474 at M=32 (27.83% lower than EAGLE-3 conditioned 4.2225) due to super-exponential unconditioned depth decay",
+      "regime": "M=32, D=6, independent head decay 0.72^(d-1)"
+    }
+  ]
+}
