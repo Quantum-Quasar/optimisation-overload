@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "lab": "exascale-grid-thermal-abft-plane",
+  "audit_section": "Sec 5.3 / Sec 4.12 / Sec 9 (Wave 26 — Loop 2/15, 2028+ Frontier #9)",
+  "verify_command": "python3 exascale-grid-thermal-abft-plane/verify.py",
+  "exactness_contract": "RK4 2-node RC thermal ODE convergence 2.209e-8 K (<1e-6 K); exact finite-horizon Bellman spot-MDP residual 0.000e+0 (<1e-12); exact RandProj-FP32-ABFT FP64 algebraic linearity 2.189e-15 (<1e-13), 0.00% clean FPR (0/60), 100.0% sign/exp bit-flip detection (120/120), 100.0% anti-symmetric dual-flip detection (80/80 vs 0.0% all-ones); 12 theorems machine-checked in pure Lean 4.36.0 core (`proofs.lean`, Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Unified-ExaGrid-ThermalABFT-MPC (Smith-Predictor 2-Node RC Thermal MPC + Live Grid-DR Cap + G=6 PhaseStagger-SlewGuard + Thermal-Adaptive RandProj-FP32-ABFT)",
+      "verdict": "PROMISING",
+      "metric": "Eliminates 100% of PROCHOT cascades (7,514 -> 0), 120 kW breaker violations (337 -> 0), and grid-DR cap violations (743 -> 0) on 180s NVL72 rack trace (max T_j = 80.99 C < 85 C); slashes electrical bus slew 9.56x (18.84 -> 1.97 kW/ms < 6.0 kW/ms VRM droop threshold); cuts thermal/droop SDC amplification 2.23x (6.12x -> 2.74x) with 100.0% ABFT detection at 0.1465%-0.2197% FLOP overhead (455x-682x < DMR); raises useful rack throughput 2.02x vs Siloed-Greedy (98.88 vs 49.00 PFLOPS) and 2.22x vs Naive-DMR-StaticCap (44.45 PFLOPS), reaching 1,264.8 TFLOPS/kW (2.75x Siloed-Greedy, 1.77x Naive-DMR)",
+      "regime": "120 kW NVL72 direct-to-chip liquid-cooled rack (72 GPUs, TIM tail R_tot up to 0.034 K/W, tau_delay = 8s), 180s dt=0.1s RK4 trace with 88 kW grid-frequency DR curtailment window and N=4096 FP8/FP4 Tensor Core GEMMs"
+    },
+    {
+      "id": "C2",
+      "pathway": "GridFreq-SpotCarbon-CoDispatch (Joint Carbon-Price-DR-Hawkes-Thermal Hysteresis Co-Dispatcher + Bellman Spot-Elastic MDP + M*=2 Multi-AZ 30s Peer-Drain)",
+      "verdict": "PROMISING",
+      "metric": "Achieves $0.599-$0.605/useful-PFLOP-hr (8.73x-8.82x cheaper than Naive-DMR-StaticCap $5.282-$5.283; 1.39x-1.40x cheaper than Siloed-Greedy $0.831-$0.842; 1.18x-1.19x cheaper than DelayBlind-PID $0.712-$0.717; -9.2% to -11.5% vs Unified-NoGridDR-NoCoDispatch ablation $0.666-$0.677) and 0.179-0.183 kgCO2/useful-PFLOP-hr (-74.3% / 3.89x cleaner than Naive-DMR-StaticCap; -57.3% to -58.3% vs static ablation; -25.6% to -26.9% vs Siloed-Greedy) at 95.4%-95.6% effective goodput, 100% SLA (3/3 seeds), 0 SIGKILLs, 0 PROCHOT slots, 22-23 migrations (nearly matching OracleDP 25), and +$1,029 to +$1,116 grid-DR revenue",
+      "regime": "7-day (672 x 15-min slots) 4-region coupled carbon/price/grid-freq/Hawkes-spot trace (16 NVL72 racks = 1,152 GPUs, 140 GB Int8-Muon 100G WAN delta checkpoints, M*=2 AZs), deterministic seeds 42/101/202"
+    },
+    {
+      "id": "C3",
+      "pathway": "Siloed-Greedy-ThermalCarbonSpot (Uncoordinated Reactive PROCHOT + Myopic Follow-the-Sun Carbon + Single-AZ PFS Spot + Loss-Spike-Only SDC Rollback)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suffers 7,514 rack PROCHOT events (max T_j = 87.09 C), 337 breaker violations, 743 DR violations, 18.84 kW/ms slew, and 6.12x SDC hazard spike on 180s rack trace (49.00 PFLOPS, 460.3 TFLOPS/kW); over 7 days thrashes 40-44 migrations (1.8x-2.0x CoDispatch), incurs 23-29 SIGKILLs, 521-536 PROCHOT slots, 103-126 loss-spike SDC rollbacks (150-step lag), -$1,800 to -$1,980 DR demand penalties, collapses goodput to 70.7%-71.6% (0% SLA), and inflates cost to $0.831-$0.842/PFh and 0.244-0.246 kgCO2/PFh",
+      "regime": "Siloed controllers without Smith-predictor MPC, PhaseStagger, joint hysteresis, Multi-AZ peer-drain, or RandProj-FP32-ABFT"
+    },
+    {
+      "id": "C4",
+      "pathway": "Naive-DMR-StaticGridBlindCap (2x DMR Recomputation + Static 680 W/GPU Grid-Blind Cap + Static Home On-Demand)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Holds 0 PROCHOT and 100% SDC detection but permanently destroys 63.2% of cluster capacity (36.8% effective goodput, 44.45 useful PFLOPS, 0% SLA across 3/3 seeds), inflating cost 8.73x-8.82x ($5.282-$5.283 vs $0.599-$0.605/useful-PFLOP-hr) and lifecycle carbon 3.81x-3.89x (0.697-0.698 vs 0.179-0.183 kgCO2/useful-PFLOP-hr)",
+      "regime": "Static over-provisioned reliability (2x DMR) + conservative uniform 680 W/GPU cap + single-region On-Demand without DR or carbon co-dispatch"
+    },
+    {
+      "id": "C5",
+      "pathway": "DelayBlind-PID-CarbonOnly-NoABFT (Delay-Blind Coolant PID + Hysteresis Carbon-Only Migration Ignoring Hawkes Spot & ABFT)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Coolant transport delay (tau_d = 8s) triggers 12 rack PROCHOT crossings (max T_j = 85.52 C), 50 breaker violations, 144 DR violations, and 18.80 kW/ms slew (4.06x SDC mult); over 7 days, spot-blind carbon hops land in Hawkes waves causing 30-34 single-AZ SIGKILLs, 327-347 PROCHOT slots, and 29-33 loss-spike SDC rollbacks, dropping goodput to 83.6%-84.1% (0% SLA) at $0.712-$0.717/PFh and 0.205-0.207 kgCO2/PFh",
+      "regime": "Partial siloed mitigation (carbon hysteresis only) without Smith-predictor delay compensation, Multi-AZ Hawkes-aware co-dispatch, or RandProj-FP32-ABFT"
+    }
+  ]
+}
