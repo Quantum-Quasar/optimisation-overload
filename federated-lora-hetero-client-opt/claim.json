@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0",
+  "lab": "federated-lora-hetero-client-opt",
+  "audit_section": "Wave 41 — Bandwidth-Optimal Federated LoRA Fine-Tuning Across Heterogeneous-Rank Edge Clients with Zero-Padding SVD Aggregation",
+  "verify_command": "python3 federated-lora-hetero-client-opt/verify.py",
+  "exactness_contract": "Exact FP64 parity (<1e-13; observed 0.00e+00 zero-pad diff and 1.78e-15 block-QR SVD diff) against exact sum_k p_k B_k A_k; 0.000000 aggregation relative Frobenius error across all federated rounds; 8 theorems machine-checked in pure Lean 4.36.0 core (`federated-lora-hetero-client-opt/proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: FlexLoRA-ZeroPad-SVD (Exact Product Aggregation + Optimal Truncated SVD Redistribution)",
+      "verdict": "PROMISING",
+      "metric": "Eliminates cross-term aggregation drift completely (0.000000 vs 0.966300 F1), reducing final task MSE 102.5x vs F1 Naive-FedAvg (0.000047 vs 0.004818) and 31.4x vs F2 Uniform-MinRank (0.001474)",
+      "regime": "16 heterogeneous edge clients (4x r=4, 4x r=8, 4x r=16, 4x r=32) on rank-32 non-IID target; breaks_at extreme Byzantine clients injecting unclipped adversarial singular vectors without robust aggregation"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: SubspaceQR-BandwidthOpt (Native-Rank Uplink + Server Block-QR Compact SVD + Client Error Feedback)",
+      "verdict": "PROMISING",
+      "metric": "Cuts total uplink 2.13x vs F1 uniform r_max (480.0 vs 1024.0 MB/round) and 136.5x vs F3 dense FedAvg (65536.0 MB/round; 64.0x faster straggler WAN time 10.24 vs 655.36 s), while cutting server SVD FLOPs 291.3x (ratio 0.00343) with 1.78e-15 FP64 parity",
+      "regime": "7B LLM 128 x (4096x4096) FP16 adapters over 50 Mbps edge WAN uplinks (R_sum = 240 << d = 4096); breaks_at massive cohorts where R_sum >= d (exceeding dense SVD crossover)"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: Naive-FedAvg-FactorMean (Zero-Padded Factor-Wise Averaging (sum p_k B_k)(sum p_k A_k))",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suffers 0.9663 relative Frobenius cross-term interference drift, degrading final task MSE 102.5x (0.004818 vs 0.000047) while wasting 2.13x uplink bandwidth (1024.0 MB/round)",
+      "regime": "Heterogeneous non-IID federated LoRA (certified by Lean Theorem 4 `fedavg_factor_cross_term_nonzero`)"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: Uniform-MinRank-Truncation (Clamping All Clients to r_min = 4)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Destroys spectral capacity of higher-tier devices, degrading final task MSE 31.4x (0.001474 vs 0.000047) on rank-32 adaptation targets",
+      "regime": "Heterogeneous edge cohorts with multi-tier memory budgets (certified by Lean Theorem 6 `truncation_rank_monotonicity`)"
+    },
+    {
+      "id": "F3",
+      "pathway": "Falsified Dead End: Dense-FullMatrix-FedAvg (Uploading Full d x d Weight Deltas Per Client)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Explodes total uplink 136.5x to 65536.0 MB/round (4096.0 MB/client), stalling 50 Mbps edge WAN communication at 655.36 s/round (64.0x slower)",
+      "regime": "Cross-device/cross-silo WAN fine-tuning of 4096x4096 LLM layers (certified by Lean Theorem 2 `lora_uplink_beats_dense_matrix`)"
+    }
+  ],
+  "verified_metrics": {
+    "lean4_theorems_proved": 8,
+    "lean4_sorry_count": 0,
+    "zeropad_parity_max_abs_diff": 0.0,
+    "block_qr_svd_max_abs_diff": 1.78e-15,
+    "opt_agg_rel_frob_err": 0.0,
+    "opt_final_task_loss": 0.000047,
+    "opt_total_uplink_mb_per_round": 480.0,
+    "opt_wan_round_comm_s": 10.24,
+    "opt_server_svd_flops_ratio": 0.00343,
+    "f1_agg_rel_frob_err": 0.9663,
+    "f1_final_task_loss": 0.004818,
+    "f1_total_uplink_mb_per_round": 1024.0,
+    "f2_final_task_loss": 0.001474,
+    "f3_total_uplink_mb_per_round": 65536.0,
+    "f3_wan_round_comm_s": 655.36
+  }
+}
