@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "lab": "nerf-instant-ngp-hashgrid-opt",
+  "audit_section": "Sec 5.4 / Sec 6.4 (Wave 39 — Cache-Coherent Multi-Resolution Hash-Grid Encoding & Morton-Ordered Ray Marching)",
+  "verify_command": "python3 nerf-instant-ngp-hashgrid-opt/verify.py",
+  "exactness_contract": "Exact FP64 trilinear parity (<1e-13, measured 0.00e+00 rel L2), 0 Morton 3D roundtrip mismatches, and 0 coarse-level hash collisions on levels with (N_l+1)^3 <= T; 9 core theorems machine-checked in pure Lean 4.36.0 core (`proofs.lean`, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Morton-ZOrder-Occupancy-RayBatcher (3D Morton Z-Order Sample Sorting + Occupancy-Grid Empty-Space Skipping)",
+      "verdict": "PROMISING",
+      "metric": "Exact FP64 parity (0.00e+00 rel L2, 0 Morton mismatches); skips 89.7% empty samples, reduces L2 cache miss rate from 35.60% to 22.80% (1.56x fewer L2 misses vs RowMajor-PrimeXOR-HashOnly: 9,193 vs 14,354; 15.63x fewer vs Naive-Unsorted-Uniform-RayMarch: 143,655), achieving 0.793 ms modeled H100 frame time",
+      "regime": "6-level Instant-NGP hash grid (res [16..128], T=16384, F=2), 512 rays x 16 steps (scaled to 200k rays/frame), 256-line LRU L2 cache (128B lines), seed=42"
+    },
+    {
+      "id": "C2",
+      "pathway": "CoarseDense-FineTiled-HashGrid (Bijective Dense Coarse Levels + L2-Coherent Macro-Voxel Tiled Fine Hash + Morton Ray Batching)",
+      "verdict": "PROMISING",
+      "metric": "Eliminates 100% of coarse-level hash collisions (0 vs 7,558 for Prime-XOR), cuts L2 miss rate to 16.54% (6,667 misses — 2.15x fewer than RowMajor-PrimeXOR-HashOnly and 21.55x fewer than Naive-Unsorted-Uniform-RayMarch) with 0.00e+00 FP64 parity and 0.756 ms (<1.0 ms) sub-millisecond frame time (11.30x speedup vs Naive)",
+      "regime": "6-level Instant-NGP hash grid (coarse N in {16,24}, fine N in {32,64,96,128} with 4x4x4 Morton tiles), 256-line LRU L2 cache, H100 3.35 TB/s roofline, seed=42"
+    },
+    {
+      "id": "C3",
+      "pathway": "Naive-Unsorted-Uniform-RayMarch (Uniform Ray Marching Without Occupancy Skipping or Morton Sorting)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Evaluates 89.7% empty-space samples (8,192 vs 840 active) and incurs 143,655 L2 misses (36.53% miss rate, 21.55x more misses than CoarseDense-FineTiled-HashGrid), inflating modeled frame latency to 8.544 ms (11.30x slower)",
+      "regime": "Sparse 3D bounded NeRF scene (~10.3% occupied volume) with uniform scanline ray marching"
+    },
+    {
+      "id": "C4",
+      "pathway": "RowMajor-PrimeXOR-HashOnly (All-Levels Prime-XOR Hash Without Dense Coarse Shortcut, Tiling, or Morton Sorting)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suffers 7,558 avoidable coarse-level hash collisions on levels where (N_l+1)^3 <= T and 35.60% L2 miss rate (14,354 misses — 2.15x more L2 misses than CoarseDense-FineTiled-HashGrid)",
+      "regime": "Occupancy-skipped rays evaluated in unsorted ray order with un-tiled prime-XOR hash tables"
+    },
+    {
+      "id": "C5",
+      "pathway": "Lossy-NearestNeighbor-Lookup (1-Corner Nearest-Neighbor Replacement for 8-Corner Trilinear Interpolation)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Destroys C^0 continuity and feature fidelity: relative L2 error explodes to 1.25e+00 (11.69 dB PSNR vs 120.00 dB exact trilinear) and increases per-access L2 miss rate to 58.12%",
+      "regime": "Instant-NGP multi-resolution hash grid with nearest-neighbor corner lookup"
+    }
+  ]
+}
