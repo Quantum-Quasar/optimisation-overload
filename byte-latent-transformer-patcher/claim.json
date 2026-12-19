@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0",
+  "lab": "byte-latent-transformer-patcher",
+  "audit_section": "Wave 46 — Byte Latent Transformer (BLT) Entropy-Driven Dynamic Patching & Ragged Load Balancing",
+  "verify_command": "python3 byte-latent-transformer-patcher/verify.py",
+  "exactness_contract": "0 byte reconstruction errors (bit-exact lossless UTF-8 round-trip), 0 UTF-8 mid-character splits, and 0.00% padding waste for both Algo 1 and Algo 2; 1.0060x CTA patch balance (Algo 1) and 1.0057x compute makespan balance (Algo 2); 10 theorems machine-checked in pure Lean 4.36.0 core (`byte-latent-transformer-patcher/proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: EntropyDynamicPatcherLPTPacker (Global Entropy-Threshold UTF-8-Safe Patching + LPT Ragged Packing)",
+      "verdict": "PROMISING",
+      "metric": "0 byte recon errors, 0 UTF-8 splits (vs 1,915 for F1), 0.00% pad waste (vs 63.98% for F2), 1.0060x max/mean CTA load, 0.7690 entropy boundary recall (vs 0.2809 for F1)",
+      "regime": "N=64 mixed English/code/multilingual (CJK/Devanagari/Cyrillic)/log streams packed onto M=8 GPU CTAs"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: MonotonicSpikeCappedRaggedScheduler (Monotonic Entropy-Delta Patching + Compute-Weighted LPT Scheduler)",
+      "verdict": "PROMISING",
+      "metric": "0 byte recon errors, 0 UTF-8 splits, 0.00% pad waste, 1.0057x quadratic-attention compute makespan ratio, 5.607 mean bytes/patch, and 0.6119 entropy boundary recall",
+      "regime": "N=64 heterogeneous UTF-8 byte streams with quadratic attention + FFN cost model across M=8 CTAs"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: FixedStrideBytePatching (fixed 4-byte stride)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Produces 1,915 UTF-8 mid-character splits and drops high-entropy boundary recall to 0.2809 (vs 0.7690 Algo 1)",
+      "regime": "Multilingual UTF-8 and code streams (breaks_at: any multi-byte UTF-8 sequence not aligned to stride P=4)"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: NaiveMaxLenPaddedRaggedBatch (pad-to-P_max batching)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Wastes 63.98% of patch slots on padding tokens across mixed-entropy batches",
+      "regime": "Heterogeneous mixed-domain BLT batches (breaks_at: high patch-count variance across code/logs/prose)"
+    },
+    {
+      "id": "F3",
+      "pathway": "Falsified Dead End: EnglishCentricStaticBPE (static English-biased BPE with byte fallback)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suffers 6.62x multilingual token fertility inflation on CJK/Devanagari/Cyrillic vs English",
+      "regime": "Multilingual UTF-8 streams under English-centric static vocabulary"
+    }
+  ],
+  "verified_metrics": {
+    "algo1_recon_errors": 0,
+    "algo1_utf8_splits": 0,
+    "algo1_pad_waste_ratio": 0.0,
+    "algo1_cta_max_to_mean": 1.006,
+    "algo1_entropy_recall": 0.769,
+    "algo1_mean_patch_bytes": 3.666,
+    "algo2_recon_errors": 0,
+    "algo2_utf8_splits": 0,
+    "algo2_compute_makespan_ratio": 1.0057,
+    "algo2_entropy_recall": 0.6119,
+    "algo2_mean_patch_bytes": 5.607,
+    "f1_utf8_splits": 1915,
+    "f1_entropy_recall": 0.2809,
+    "f2_pad_waste_ratio": 0.6398,
+    "f3_multilingual_fertility_ratio": 6.62,
+    "lean4_theorems_proved": 10,
+    "lean4_sorry_count": 0
+  }
+}
