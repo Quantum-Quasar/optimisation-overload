@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "lab": "constrained-fsm-grammar-mask-zero",
+  "audit_section": "Sec 4.5 (Wave 33 — Zero-Overhead GPU Compressed FSM/PDA Masking & Speculative Verification)",
+  "verify_command": "python3 constrained-fsm-grammar-mask-zero/verify.py",
+  "exactness_contract": "0 bit mismatches vs brute-force per-token parser across all states and PDA stack regimes; exact speculative constrained verification (max TVD = 1.650e-16 < 1e-14, 0 grammar violations); 9 core theorems machine-checked in pure Lean 4.36.0 core (proofs.lean, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "CSR-Bitset-FusedMask (Split CI uint64 Packed Bitset + CD CSR Stack-Gated GPU Masking)",
+      "verdict": "PROMISING",
+      "metric": "0 bit mismatches vs brute-force parser; 113.37x memory compression at S=4096, V=128K (2000.00 MB -> 17.64 MB); 1526.5x lower masking latency vs CPU regex (18.370 ms -> 0.0120 ms/step, zero CPU-GPU sync stall)",
+      "regime": "S=4096 states, V=128,000 vocab, 4x state equiv dedup, 128 CD tokens/state, B200 8 TB/s HBM, seed 42"
+    },
+    {
+      "id": "C2",
+      "pathway": "SpecTree-FSM-ExactVerify (O(M) Tree-Parallel FSM State Propagation + Exact Masked Rejection Sampling)",
+      "verdict": "PROMISING",
+      "metric": "Exact TVD = 1.650e-16, 0 grammar violations, 16.0 transitions/step (O(M) independent of V), sustaining 0.8241 mean acceptance on rigid syntax states (38.47x higher than unconstrained drafting 0.0214)",
+      "regime": "M=16 draft tree, rigid JSON/SQL syntax states (~1.5% valid vocab), 200 steps, seed 42"
+    },
+    {
+      "id": "C3",
+      "pathway": "CPU-Regex-PerStep-Mask (Per-Step CPU Vocabulary Scan + PCIe H2D Mask Copy)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Incurs 18.370 ms/step masking latency (1526.5x slower than GPU CSR-Bitset 0.0120 ms), exceeding a full GPU decode step",
+      "regime": "V=128,000, 140 ns/token CPU regex + 0.45 ms PCIe sync"
+    },
+    {
+      "id": "C4",
+      "pathway": "Unconstrained-Draft-PostFilter (Speculative Drafting Without FSM Mask Tracking)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Collapses acceptance rate on rigid syntax states to 0.0214 (38.47x lower than SpecTree-FSM 0.8241) and exhibits 0.9355 TVD leakage between unconstrained and constrained target distributions",
+      "regime": "Rigid syntax states (~1.5% valid vocab), 200 steps, seed 42"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dense-State-Vocab-Table (Dense int32 (S, V) Mask Table in HBM)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Consumes 2000.00 MB per grammar at S=4096, V=128K (113.37x larger than CSR-Bitset 17.64 MB), exhausting GPU L2/HBM under multi-tenant schemas",
+      "regime": "S=4096, V=128,000, int32 dense mask table"
+    }
+  ]
+}
