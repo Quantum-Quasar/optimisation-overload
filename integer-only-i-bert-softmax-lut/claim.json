@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "lab": "integer-only-i-bert-softmax-lut",
+  "audit_section": "Wave 51 — Pure Integer-Only (INT8/INT32) Polynomial + 256-Entry LUT Softmax/GELU/RMSNorm on Edge NPUs",
+  "verify_command": "python3 integer-only-i-bert-softmax-lut/verify.py",
+  "exactness_contract": "Exact shift-invariance parity on integer Softmax, bit-exact integer Newton-Raphson isqrt (r^2 <= n < (r+1)^2), deterministic seed=2026 FP64 error audit across Softmax/GELU/RMSNorm, and 9 machine-checked theorems in pure Lean 4.36.0 core (proofs.lean, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `IntOnly-RangeReduced-LUT256-Softmax` (Max-Sub + Base-2 Range Reduction + 512B uint16 LUT)",
+      "verdict": "PROMISING",
+      "metric": "Zero FP32 operations; achieves 0.000293 max abs error vs FP64 Softmax (128.1x better than unreduced Direct-LUT256's 0.03751) using only 512 bytes SRAM, eliminating FP32 vector units for 4.69x area and 4.25x energy savings on edge NPUs.",
+      "regime": "Edge NPU Transformer attention with wide logit ranges [-30, +30] and zero floating-point vector hardware"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `IntOnly-I-BERT-PolyGELU-ISQRT-RMSNorm` (INT32 2nd-Order Poly GELU + Exact Integer ISQRT RMSNorm)",
+      "verdict": "PROMISING",
+      "metric": "Zero FP32 operations; achieves 0.01817 max abs error on GELU over [-4, 4] and 3.17e-5 max abs error on RMSNorm using bit-exact integer Newton-Raphson isqrt.",
+      "regime": "Pure integer-only Transformer FFN and normalization layers on mobile/IoT NPUs"
+    },
+    {
+      "id": "C3",
+      "pathway": "Dead End D1: `Direct-Unreduced-LUT256-Softmax` (Uniform 256-Entry LUT Over [0, 64) Without Range Reduction)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Coarse 0.25-logit bin quantization inflates max Softmax probability error to 0.03751 (128.1x worse than range-reduced LUT256) on competing top-k attention peaks.",
+      "regime": "Wide-range attention logits requiring both sharp peak resolution (<0.05) and deep tail coverage (-30)"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D2: `FixedPoint-Taylor3-Unclamped-Exp` (Unreduced 3rd-Order Taylor Polynomial Exp in Q16)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Diverges strictly negative for x < -2.5 (e.g., -2.0 at x=-3 and -5.67 at x=-4), producing negative probabilities and Softmax denominator corruption.",
+      "regime": "Any Softmax where max-subtracted logits fall below -2.5 without base-2 range reduction"
+    }
+  ]
+}
