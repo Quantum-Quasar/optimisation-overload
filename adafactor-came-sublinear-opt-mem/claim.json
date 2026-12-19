@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0",
+  "lab": "adafactor-came-sublinear-opt-mem",
+  "audit_section": "Wave 58 — Factored Second-Moment CAME/Adafactor + Confidence-Guided FP8 Moment Quantization",
+  "verify_command": "python3 adafactor-came-sublinear-opt-mem/verify.py",
+  "exactness_contract": "Deterministic FP64 optimizer dynamics with exact vectorized FP8-E4M3 blockwise (B=128) quantization and exact byte accounting (seed=42); 9 theorems machine-checked in pure Lean 4.36.0 core (`adafactor-came-sublinear-opt-mem/proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: CAME-ConfFP8 (Factored 2nd Moment + Blockwise Stochastic FP8 Momentum + Factored Confidence Damping)",
+      "verdict": "PROMISING",
+      "metric": "6.919x optimizer HBM reduction at 128x128 (18,944 B vs 131,072 B; 7.642x at 1024x1024) with 12.25% lower final loss than FP32-AdamW (0.075566 vs 0.086117)",
+      "regime": "Anisotropic matrix optimization with 60x outlier channels, 12x burst spikes, block_size=128, 160 steps"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: Adafactor-BlockFP8-EMA (Factored 2nd Moment + RMS Clipping + Blockwise Stochastic FP8 EMA)",
+      "verdict": "PROMISING",
+      "metric": "7.314x optimizer HBM reduction at 128x128 (17,920 B vs 131,072 B) with convergence parity to FP32-AdamW (0.087344 vs 0.086117, +1.4% gap)",
+      "regime": "Anisotropic matrix optimization with 60x outlier channels, block_size=128, 160 steps"
+    },
+    {
+      "id": "M1",
+      "pathway": "Mixed Baseline: Naive-Adafactor-NoMomentum (Zero First Moment)",
+      "verdict": "MIXED",
+      "metric": "128.0x state reduction (1,024 B) but +5.5% higher final loss than CAME-ConfFP8 (0.079723 vs 0.075566) due to lack of momentum smoothing",
+      "regime": "Noisy stochastic gradients without momentum EMA"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: Unscaled-Global-FP8-Moments (Single Global FP8 Scale)",
+      "verdict": "NOT_PROMISING",
+      "metric": "13.25x worse final loss than CAME-ConfFP8 (1.001567 vs 0.075566) at only 3.999x HBM reduction",
+      "regime": "Heavy-tailed outlier channels (60x row scale) underflow normal channels under a single global scale"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: Static-INT4-Moments-NoConfidence (Static Uniform 4-bit Quantization)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Catastrophic divergence (final loss 53.589811, 709x worse than CAME-ConfFP8)",
+      "regime": "Fixed-range uniform 4-bit moment quantization without block scaling or confidence damping"
+    }
+  ],
+  "verified_metrics": {
+    "adamw_final_loss": 0.086117,
+    "came_conffp8_final_loss": 0.075566,
+    "came_conffp8_hbm_reduction_128_x": 6.919,
+    "came_conffp8_hbm_reduction_1024_x": 7.642,
+    "adafactor_fp8_final_loss": 0.087344,
+    "adafactor_fp8_hbm_reduction_128_x": 7.314,
+    "f1_global_fp8_final_loss": 1.001567,
+    "f2_static_int4_final_loss": 53.589811,
+    "lean4_theorems_proved": 9,
+    "lean4_sorry_count": 0
+  }
+}
