@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "lora-punica-sgmv-batch-sorting",
+  "audit_section": "Wave 76 — Punica SGMV Batched LoRA Kernel Sorting & Rank-Bucket Padding Overhead Minimization",
+  "verify_command": "python3 lora-punica-sgmv-batch-sorting/verify.py",
+  "exactness_contract": "Exact FP64 LoRA delta-projection parity (1.1e-15 < 1e-13 max abs diff between per-request x_i @ A_i @ B_i and sorted/rank-bucketed zero-padded SGMV after inverse permutation scatter-back, 0 adapter cross-contamination); 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `Adapter-Sorted-SGMV-Coalesce`",
+      "verdict": "PROMISING",
+      "metric": "Coalesces 504 fragmented segments down to 64 (0.0% padding, 154.1 MB HBM), cutting layer LoRA latency to 150.5 us (3.28x faster than D1 Unsorted, 2.00x faster than D2 Global-MaxPad, 8.81x faster than D3 Seq-GEMM) with 1.1e-15 FP64 parity.",
+      "regime": "H100 SXM5 70B 7-module multi-tenant LoRA serving (B=512 tokens, U=64 heterogeneous adapters, ranks 4-64)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `DP-Rank-Bucket-SGMV-Opt`",
+      "verdict": "PROMISING",
+      "metric": "Exact 1D DP finds optimal 3-bucket partition ((4,), (8, 16), (32, 64)) at 128.0 us (-15.0% faster than per-rank Sorted-SGMV, 3.86x faster than D1, 2.35x faster than D2, 10.36x faster than D3) with 36.5% vs 464.2% padding.",
+      "regime": "Heterogeneous Zipfian LoRA ranks {4, 8, 16, 32, 64} balancing HBM weight bandwidth vs kernel-launch latency"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+      "regime": "Exact natural arithmetic over segment coalescing, HBM weight-load savings, rank-padding waste, DP optimality, and launch fusion"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Unsorted-PerToken-SGMV`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Fragments batch into 504 segments, ballooning HBM adapter reads to 1,318.5 MB (8.56x blowup) and latency to 493.6 us (3.86x slower than DP-Rank-Bucket-SGMV-Opt).",
+      "regime": "Arrival-order Punica SGMV without adapter-ID batch permutation"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Global-MaxRank-Pad-BMM`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Incurs 464.2% rank-padding waste and 939.5 MB HBM weight reads (300.5 us, 2.35x slower than DP-Rank-Bucket-SGMV-Opt).",
+      "regime": "Uniform padding of all low-rank (r=4/8) adapters up to r_max=64"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Sequential-PerAdapter-GEMM`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suffers severe kernel-launch storm (64 launch pairs = 128 launches/layer), blowing latency to 1,326.0 us (10.36x slower than DP-Rank-Bucket-SGMV-Opt).",
+      "regime": "Per-adapter unbatched GEMM loop across 64 concurrent multi-tenant LoRA adapters"
+    }
+  ]
+}
