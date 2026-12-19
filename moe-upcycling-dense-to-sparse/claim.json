@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "moe-upcycling-dense-to-sparse",
+  "audit_section": "Wave 75 — Sparse Upcycling from Dense Checkpoints: Router Warm-Start & Expert Symmetry Breaking",
+  "verify_command": "python3 moe-upcycling-dense-to-sparse/verify.py",
+  "exactness_contract": "Exact step-0 dense checkpoint function preservation (<1e-13 relative error for Alg 2 and exact <1e-13 anti-symmetric pair cancellation for Alg 1); 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `ZeroSum-Orthogonal-WarmStart-Upcycle`",
+      "verdict": "PROMISING",
+      "metric": "Paired anti-symmetric perturbation + centroid router warm-start achieves <5% step-0 error and >=8% post-upcycling loss reduction over continued dense training.",
+      "regime": "Dense-to-MoE upcycling (E=6..8, top_k=2) on multi-domain representations"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `ExactPreserve-CentroidWarmStart-Upcycle`",
+      "verdict": "PROMISING",
+      "metric": "Exact <1e-13 step-0 dense parity, 1-step gradient symmetry breaking (strictly lower expert cosine than D1), and >=8% loss reduction over continued dense training.",
+      "regime": "Zero-loss-spike dense checkpoint upcycling with cluster-centroid router warm-start"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving exact convex preservation, anti-symmetric cancellation, symmetry trap invariance, 1-step gradient breaking, and unnormalized shrinkage.",
+      "regime": "Exact integer and natural arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Naive-Clone-ZeroRouter-SymmetryTrap`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Locked in permanent expert symmetry (mean pairwise cosine >=0.99) with >1.18x higher final loss than Alg 2.",
+      "regime": "Exact cloning with zero-initialized uniform router"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `LargeGaussian-Perturb-Upcycle`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Destroys pretrained dense checkpoint at step 0 with >=90% relative output error.",
+      "regime": "Naive large Gaussian noise symmetry breaking (sigma=0.30)"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Unnormalized-TopK-Scaling-Upcycle`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Shrinks step-0 output by factor ~k/E, inducing >=50% step-0 relative output error.",
+      "regime": "Top-k softmax gating without post-selection renormalization"
+    }
+  ]
+}
