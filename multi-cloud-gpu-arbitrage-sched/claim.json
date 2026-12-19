@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0",
+  "lab": "multi-cloud-gpu-arbitrage-sched",
+  "audit_section": "Wave 42 — Cross-Cloud Spot/Reserved GPU Arbitrage & Egress-Aware Placement MDP",
+  "verify_command": "python3 multi-cloud-gpu-arbitrage-sched/verify.py",
+  "exactness_contract": "Exact finite-horizon Bellman DP optimal placement and exact convex Newsvendor reserved-base sizing over deterministic 168-hour 3-cloud trace (seed=20261218, 76,152M tokens); 10 theorems machine-checked in pure Lean 4.36.0 core (`multi-cloud-gpu-arbitrage-sched/proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: EgressAware-Hysteresis-MDP (Exact Finite-Horizon Bellman DP + Online Hysteresis Band)",
+      "verdict": "PROMISING",
+      "metric": "Cuts total cost to $0.11373/1M tok (Bellman optimal, 0 migrations) and $0.12214/1M tok (online hysteresis, 10 migrations), saving 42.03% vs F1 Greedy Spot Chasing ($0.21069/1M tok) and 66.84% vs F2 Static Peak Reserved",
+      "regime": "3-cloud spot market (AWS/GCP/NeoCloud), 168h diurnal trace (16-64 GPUs), 45 GB stateful KV/checkpoint migration, $0.05-$0.09/GB egress"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: ReservedBase-SpotBurst-Portfolio (Newsvendor Reserved Base + Zero-State-Egress Multi-Cloud Spot Burst)",
+      "verdict": "PROMISING",
+      "metric": "Finds exact interior reserved base R*=12 GPUs for zero-preemption stateful SLA and offloads stateless burst to multi-cloud spot, achieving $0.17067/1M tok (53.66% cheaper than F2 Static Peak Reserved and 19.00% cheaper than F1)",
+      "regime": "Diurnal 3.5:1 peak-to-trough serving demand with 24-GPU spot capacity cap and on-demand overflow"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: Greedy-CheapestSpot-Chasing (Zero-Hysteresis Instantaneous Spot Arbitrage)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Triggers 66 weekly cross-cloud migrations on 45 GB stateful nodes, wasting 51.12% of total spend on egress + cold-start overhead and inflating cost to $0.21069/1M tok",
+      "regime": "Any stateful GPU workload with state_gb >= 10 GB and egress >= $0.05/GB (breaks_at: (c_i - c_j) * H < C_mig)"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: Static-SingleCloud-ReservedPeak (100% Peak-Provisioned Single-Cloud Reserved Fleet)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Provisions 64 reserved GPUs for diurnal peak while average utilization is 59.96%, burning 40.04% idle GPU-hours and inflating cost to $0.36831/1M tok (3.24x Bellman optimal)",
+      "regime": "Any diurnal AI serving traffic with peak-to-trough ratio >= 2.0 (breaks_at: idle_fraction >= 30%)"
+    }
+  ],
+  "verified_metrics": {
+    "total_million_tokens": 76152.0,
+    "algo1_bellman_cost_per_mtok": 0.11373,
+    "algo1_bellman_migrations": 0,
+    "algo1_online_cost_per_mtok": 0.12214,
+    "algo1_online_migrations": 10,
+    "algo2_portfolio_cost_per_mtok": 0.17067,
+    "algo2_optimal_reserved_gpus": 12,
+    "f1_greedy_cost_per_mtok": 0.21069,
+    "f1_greedy_migrations": 66,
+    "f1_greedy_egress_share_pct": 51.12,
+    "f2_static_peak_cost_per_mtok": 0.36831,
+    "f2_static_peak_idle_pct": 40.04,
+    "algo1_savings_vs_f1_pct": 42.03,
+    "algo2_savings_vs_f2_pct": 53.66,
+    "lean4_theorems_proved": 10,
+    "lean4_sorry_count": 0
+  }
+}
