@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "lab": "kv-cache-compression-svd-lowrank",
+  "audit_section": "Sec 4.1 (Wave 54 — Online Incremental SVD Low-Rank KV-Cache Compression)",
+  "verify_command": "python3 kv-cache-compression-svd-lowrank/verify.py",
+  "exactness_contract": "Exact FP64 parity (<1e-12) between fused projection attention (q*U_K)@C_K.T and materialized low-rank attention, orthonormal basis parity (<1e-11), bounded K reconstruction error (<0.09), and 9 theorems machine-checked in pure Lean 4.36.0 core (proofs.lean, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Incremental-BrandSVD-FusedProj",
+      "verdict": "PROMISING",
+      "metric": "Achieves 5.02x KV compression, 80.1% decode HBM bandwidth reduction, 7.12x lower compression FLOPs than Full-Recompute-SVD (311.2 vs 2,214.6 MFLOPs), 0.0814 K rel Frobenius error (within 0.0014 of offline optimal), and 2.99x lower attention L2 error than Static-Prefill-Basis (0.1285 vs 0.3836)",
+      "regime": "L=2048 streaming decode, D=128, block B=64, rank r=24, mid-stream 8D subspace drift, FP16 KV storage, seed 42"
+    },
+    {
+      "id": "C2",
+      "pathway": "Residual-Protected-Oja-LowRank",
+      "verdict": "PROMISING",
+      "metric": "Achieves 4.45x KV compression, 77.5% HBM reduction, 7.41x lower compression FLOPs than Full-Recompute-SVD (299.0 MFLOPs), and 0.0802 K rel Frobenius error with exact uncompressed W=64 recent window",
+      "regime": "L=2048 streaming decode, D=128, dense recent window W=64 + rank-24 Brand-SVD history, seed 42"
+    },
+    {
+      "id": "C3",
+      "pathway": "Full-Recompute-SVD-PerBlock",
+      "verdict": "NOT_PROMISING",
+      "metric": "Incurs quadratic 2,214.6 MFLOPs compression cost (7.12x higher than Brand-SVD) to achieve virtually identical accuracy (0.0800 vs 0.0814 K error)",
+      "regime": "Recomputing full LxD SVD every B=64 tokens during decode"
+    },
+    {
+      "id": "C4",
+      "pathway": "Static-Prefill-Basis-NoUpdate",
+      "verdict": "NOT_PROMISING",
+      "metric": "Fails under mid-sequence semantic drift with 0.2296 K error (2.82x worse) and 0.3836 attention output L2 error (2.99x worse than Brand-SVD)",
+      "regime": "PCA basis frozen on first 256 tokens across a mid-stream 8D subspace shift"
+    },
+    {
+      "id": "C5",
+      "pathway": "Naive-Decompress-Before-Attn",
+      "verdict": "NOT_PROMISING",
+      "metric": "Incurs -119.9% HBM savings (2.20x MORE HBM traffic than uncompressed KV) by writing and re-reading materialized LxD tensors",
+      "regime": "Rank-24 compressed KV decompressed back to LxD in HBM before standard attention"
+    }
+  ]
+}
