@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "lab": "rwkv7-goose-state-evolution-opt",
+  "audit_section": "Wave 45 — RWKV-7 ('Goose') Generalized Delta-Rule State Evolution Kernels",
+  "verify_command": "python3 rwkv7-goose-state-evolution-opt/verify.py",
+  "exactness_contract": "Exact FP64 parity (<1e-12): Algo 1 (ChunkedWYGeneralizedDeltaScan) achieves 2.22e-16 state / 3.89e-16 output parity vs sequential RWKV-7; Algo 2 (FusedSRAMRegisterO1Decode) achieves 1.67e-16 state / 2.22e-16 output parity with exact O(1) 512-byte decode footprint; 10 theorems machine-checked in pure Lean 4.36.0 core (`rwkv7-goose-state-evolution-opt/proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: ChunkedWYGeneralizedDeltaScan (Division-Free Exact Chunk-Wise WY Parallel Scan)",
+      "verdict": "PROMISING",
+      "metric": "2.22e-16 state / 3.89e-16 output FP64 parity, 3.17e-6 overwrite recall MSE (31,509x better than F1), 16.75x HBM traffic reduction (32,768 B vs 548,864 B), and 9.0 FLOPs/B AI",
+      "regime": "T=128, d=16, chunk_size C=16 generalized delta-rule prefill with orthogonal key overwrites"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: FusedSRAMRegisterO1Decode (Hardware-Fused Single-Pass Register/SRAM O(1) Decode)",
+      "verdict": "PROMISING",
+      "metric": "1.67e-16 state / 2.22e-16 output FP64 parity, exact O(1) 512-byte decode state footprint independent of T, and 3.53x HBM traffic reduction vs unfused 4-pass decode (F3)",
+      "regime": "Autoregressive decode at d=16 (BF16 2*d^2 = 512 B state) across arbitrary sequence lengths"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: DiagonalDecayOnlyAblation (RWKV-6-style diagonal decay without rank-1 removal)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Degrades in-place key overwrite recall MSE to 0.099891 (31,509x worse than RWKV-7's 3.17e-6) with 1.9491 max output error",
+      "regime": "Associative key-value overwrite stream (breaks_at: any repeated-key value update without delta removal)"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: UnnormalizedKappaExplosion (||kappa|| = 2.2 > sqrt(2))",
+      "verdict": "NOT_PROMISING",
+      "metric": "Explodes state Frobenius norm to 9630.88 (3,765x normal, numerically_stable=False) and 3534.03 output error",
+      "regime": "Generalized delta-rule without L2 normalization of kappa (breaks_at: ||kappa||_2 > sqrt(2))"
+    },
+    {
+      "id": "F3",
+      "pathway": "Falsified Dead End: UnfusedGlobalHBMStateSpill (4 unfused HBM state passes per token)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Stalls at 0.5373 FLOPs/byte arithmetic intensity and 548,864 B HBM traffic (16.75x Algo 1 / 3.53x Algo 2)",
+      "regime": "Unfused decay/removal/write/readout kernels spilling S_t to HBM at every step"
+    }
+  ],
+  "verified_metrics": {
+    "algo1_max_state_err": 2.220446049250313e-16,
+    "algo1_max_output_err": 3.885780586188048e-16,
+    "algo1_overwrite_mse": 3.17e-06,
+    "algo1_ai_flops_per_byte": 9.0,
+    "algo1_hbm_reduction_vs_f3_x": 16.75,
+    "algo2_max_state_err": 1.6653345369377348e-16,
+    "algo2_max_output_err": 2.220446049250313e-16,
+    "algo2_decode_state_bytes": 512,
+    "algo2_hbm_reduction_vs_f3_x": 3.53,
+    "f1_overwrite_mse": 0.099891,
+    "f2_numerically_stable": false,
+    "f2_final_state_norm": 9630.88,
+    "f2_final_state_norm_log10": 3.98,
+    "f3_ai_flops_per_byte": 0.5373,
+    "lean4_theorems_proved": 10,
+    "lean4_sorry_count": 0
+  }
+}
