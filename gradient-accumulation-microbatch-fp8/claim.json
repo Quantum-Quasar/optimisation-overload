@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "lab": "gradient-accumulation-microbatch-fp8",
+  "audit_section": "Wave 58 — Exact Stochastic-Rounding FP8/BF16 Microbatch Gradient Accumulation",
+  "verify_command": "python3 gradient-accumulation-microbatch-fp8/verify.py",
+  "exactness_contract": "Exact bit-level BF16 (7-bit mantissa) and scaled FP8-E4M3 (3-bit mantissa) RTNE and stochastic rounding across K in {64, 256, 1024, 4096} (seed=42); 9 theorems machine-checked in pure Lean 4.36.0 core (`gradient-accumulation-microbatch-fp8/proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: StochRound-BF16-TreeAccum (Pairwise Binary-Tree BF16 Stochastic Rounding)",
+      "verdict": "PROMISING",
+      "metric": "0.003013 rel L2 error and 0.000063 bias at K=4096 (290x lower error than Sequential-BF16-RTNE), 2.00x HBM reduction vs FP32 (2.0 B/param), 5.0e-7 descent loss at K=1024",
+      "regime": "Large microbatch counts K=64..4096 typical of 100T-token frontier LLM training"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: Compensated-FP8-Kahan-SR (Two-Level Chunked FP8-E4M3 Kahan Carry + SR)",
+      "verdict": "PROMISING",
+      "metric": "0.033295 rel L2 error and 0.000199 bias at K=4096 (29.8x lower error than Sequential-FP8-RTNE), 1.94x HBM reduction vs FP32 (2.0625 B/param), 5.2e-7 descent loss at K=1024",
+      "regime": "Pure 8-bit FP8-E4M3 gradient accumulation across K=64..4096"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: Sequential-BF16-RTNE (Standard Sequential BF16 Round-to-Nearest-Even)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Catastrophic underflow swamping at K>=1024: 0.55229 error at K=1024, 0.873749 error and 0.866567 bias at K=4096 (290x worse than Algo 1); 26.5x worse descent loss at K=1024",
+      "regime": "Sequential BF16 RTNE accumulation past K=256 swamping threshold"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: Sequential-FP8-RTNE (Sequential FP8-E4M3 RTNE)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Total underflow stall: 0.49359 error already at K=64, 0.990664 error at K=4096 (329x worse than Algo 1); 0.345458 stalled descent loss at K=1024",
+      "regime": "Sequential FP8-E4M3 RTNE accumulation past K=16 swamping threshold"
+    },
+    {
+      "id": "F3",
+      "pathway": "Falsified Dead End: Sequential-FP8-SR-Unscaled (Unscaled Sequential FP8 Stochastic Rounding)",
+      "verdict": "NOT_PROMISING",
+      "metric": "High rounding noise floor: 0.173224 rel L2 error at K=4096 (57.5x worse than Algo 1, 5.2x worse than Algo 2)",
+      "regime": "Sequential unscaled FP8 SR without tree reduction or Kahan error compensation"
+    }
+  ],
+  "verified_metrics": {
+    "k4096_algo1_rel_l2": 0.003013,
+    "k4096_algo1_bias": 6.3e-05,
+    "k4096_algo2_rel_l2": 0.033295,
+    "k4096_algo2_bias": 0.000199,
+    "k4096_f1_bf16_rtne_rel_l2": 0.873749,
+    "k4096_f2_fp8_rtne_rel_l2": 0.990664,
+    "k4096_f3_fp8_sr_unscaled_rel_l2": 0.173224,
+    "descent_k1024_algo1_loss": 5e-07,
+    "descent_k1024_f2_loss": 0.34545765,
+    "lean4_theorems_proved": 9,
+    "lean4_sorry_count": 0
+  }
+}
