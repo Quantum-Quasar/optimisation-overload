@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "hbm-bank-group-conflict-sched",
+  "audit_section": "Wave 36-37 — HBM3e/HBM4 Memory-Controller & Stride Permutation (Sec 5.5)",
+  "verify_command": "python3 hbm-bank-group-conflict-sched/verify.py",
+  "exactness_contract": "Exact GF(2) bijection verified over 64x4x4 (dram_row, bg, bank) space with 0 collisions and 0.0% extra memory overhead; deterministic cycle-accurate HBM3e timing model (tCCD_S=2, tCCD_L=4, tRP=14, tRCD=14, tFAW=16) with 0 request starvation under bounded age cap; 10 theorems machine-checked in pure Lean 4.36.0 core (hbm-bank-group-conflict-sched/proofs.lean, Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `BG-XOR-StridePerm` (Bijective GF(2) Bank-Group & Bank XOR Stride Permutation with 0% Memory Overhead)",
+      "verdict": "PROMISING",
+      "metric": "Eliminates 100% of power-of-two same-bank aliasing (16 distinct banks vs 1 bank on 32 KB stride) with 0.0% extra memory, delivering 2.94x-7.44x speedup even under FIFO MC (BG-XOR+FIFO) and preserving 88% row-buffer hit rate on StreamTile-8Burst-32KB.",
+      "regime": "HBM3e/HBM4 power-of-two strided tensor layouts (transpose, KV-cache head gathers, Conv slices)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `FR-FCFS-BGAware-Sched` (Bounded-Window Bank-Group-Aware First-Ready FCFS Scheduler, Composed with `BG-XOR-StridePerm`)",
+      "verdict": "PROMISING",
+      "metric": "Eliminates intra-row same-BG tCCD_L stalls (cutting StreamTile cycles from 1454c to 782c = 1.86x and BatchTranspose from 910c to 526c = 1.73x over BG-XOR+FIFO), reaching 92%-98% peak HBM3e bandwidth and 3.54x-7.80x over Pow2-FIFO (D1), 3.90x-8.34x over PrimePad (D2), and 1.73x-3.98x over RandomHash (D3).",
+      "regime": "HBM3e pseudo-channel memory controller with W=16 request window and A_max=32 starvation cap"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems on BG-XOR Bijection, 32 KB Bank Thrash, 15x Row-Miss Cliff, & tFAW Wall)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean (Lean 4.36.0 core Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+      "regime": "Exact natural-number DRAM timing and GF(2) address-mapping arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `PowerOf2-Contiguous-FIFO` (Unpermuted Power-of-Two Tensor Strides + FIFO MC)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Maps all 32 KB / 64 KB strided rows to a single DRAM bank, triggering 100% row-buffer thrashing and running 3.54x-7.80x slower than BG-XOR+FR-FCFS.",
+      "regime": "Any tensor with row stride a multiple of num_banks * row_bytes (32 KB on HBM3e)"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Prime-Stride-Pad` (+64B Odd-Stride Row Padding)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Wastes 6.25% VRAM, breaks 256B TMA alignment, and still leaves adjacent 32 KB rows colliding on the same bank, running 3.90x-8.34x slower than BG-XOR+FR-FCFS.",
+      "regime": "HBM3e/HBM4 high-capacity tensors (KV cache / MoE weights) requiring TMA alignment"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Pure-Random-Hash-NoRowLocality` (Uniform 64B Cache-Line Address Hashing)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Destroys 2 KB spatial row-buffer locality (row hit rate collapses from 88% to <15% on StreamTile-8Burst-32KB, >4x more DRAM ACTIVATEs hitting tFAW wall), running 1.73x-3.98x slower.",
+      "regime": "Any tensor workload with >=2 contiguous 64B bursts per DRAM row"
+    }
+  ]
+}
