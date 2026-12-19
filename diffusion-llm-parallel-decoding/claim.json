@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "diffusion-llm-parallel-decoding",
+  "audit_section": "Wave 19 / Sec 4.5",
+  "verify_command": "python3 diffusion-llm-parallel-decoding/verify.py",
+  "exactness_contract": "Exact H100-80GB BF16 roofline model (16.0 GB weights, 128 KB/tok KV cache, 217.8-tok ridge point); deterministic discrete coupled-pair graphical simulator with 0.0% coherence violation for BlockDiff-EntRemask and lossless AR/EAGLE-3 (TVD=0); 8 pure Lean 4 Init theorems machine-checked in `proofs.lean` (0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "BlockDiff-EntRemask (Block-Causal KV-Cached Diffusion + Entropy-Gated Unmask & Bounded Remask)",
+      "verdict": "PROMISING",
+      "metric": "At L_p=2048, L_g=512 (pair_fraction=0.25, B_blk=64), reaches 1323.0 tok/s (k_eff=7.76, 0.0% coherence violation): 7.76x faster than Causal-AR (170.6 tok/s), 2.86x faster than AR+EAGLE-3 (462.6 tok/s), and 22.97x faster than Full-Bidir-MDLM (57.6 tok/s) with 78.1x fewer FLOPs (72.8 vs 5682.7 TFLOPs)",
+      "regime": "8B Llama-3-class BF16 on 1x H100-80GB SXM (640 TFLOPs eff, 2.8 TB/s HBM eff), L_p=512..4096, L_g=512 (seed=42)"
+    },
+    {
+      "id": "C2",
+      "pathway": "BlockDiff-EntRemask Adaptive Entropy-Throughput Scaling",
+      "verdict": "PROMISING",
+      "metric": "Across low/medium/high coupling densities (pair_fraction=0.25/0.40/0.85 at L_p=2048), automatically adapts k_eff (7.76 -> 6.32 -> 4.06) while holding 0.0% coherence violation (1323.0 / 1078.0 / 693.0 tok/s vs EAGLE-3 462.6 / 403.8 / 326.1 tok/s)",
+      "regime": "8B BF16 on H100, L_p=2048, L_g=512, B_blk=64, tau_unmask=0.80, tau_remask=0.55, max_remasks_per_pos=1"
+    },
+    {
+      "id": "C3",
+      "pathway": "Full-Sequence Bidirectional MDLM Without KV Caching Past L*",
+      "verdict": "NOT_PROMISING",
+      "metric": "Breaks below Causal-AR past L*=928 tokens and below EAGLE-3 past L*=352 tokens; at L_p=4096 (L=4608), drops to 30.2 tok/s (10862.2 TFLOPs): 5.57x slower than Causal-AR (167.8 tok/s), 43.16x slower than BlockDiff-EntRemask (1301.7 tok/s), and 140.5x more FLOPs",
+      "regime": "Full-sequence bidirectional attention (no KV cache, q=L, kv=L) at k=4 unmask/step"
+    },
+    {
+      "id": "C4",
+      "pathway": "Greedy Unguarded Parallel Unmasking on High-Entropy Correlated Spans",
+      "verdict": "NOT_PROMISING",
+      "metric": "Unmasking fixed_k=8 tokens simultaneously without entropy gating or remasking causes 54.9% coherence violation on coupled pairs (pair_fraction=0.40, H=1.0 bit marginals) vs 0.0% for BlockDiff-EntRemask and AR+EAGLE-3",
+      "regime": "Adjacent coupled token pairs with p_max=0.50 before conditioning, fixed_k=8"
+    },
+    {
+      "id": "C5",
+      "pathway": "Too-Small Block Size (B_blk <= 4) in Block-Causal Diffusion",
+      "verdict": "NOT_PROMISING",
+      "metric": "At B_blk=4 (L_p=2048, pair_fraction=0.25), effective parallelism caps at k_eff=2.08 (355.0 tok/s), running 1.30x slower than lossless AR+EAGLE-3 (462.6 tok/s) and 3.73x slower than B_blk=64 (1323.0 tok/s)",
+      "regime": "Block-causal diffusion with B_blk <= 4 vs EAGLE-3 SpecDec (gamma=5, alpha=0.78)"
+    },
+    {
+      "id": "C6",
+      "pathway": "Unbounded Remasking Without Per-Position Remask Budget Cap",
+      "verdict": "NOT_PROMISING",
+      "metric": "With tau_remask=0.90 >= tau_unmask=0.80 and no remask budget cap, fails to terminate cleanly and hits 3080 steps (46.67x step blowup vs guarded 66 steps, collapsing throughput to 28.3 tok/s)",
+      "regime": "Block-causal diffusion with unguarded remask threshold and no finite budget R_max"
+    }
+  ]
+}

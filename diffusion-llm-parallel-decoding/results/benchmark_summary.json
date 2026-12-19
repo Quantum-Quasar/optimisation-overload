@@ -1,0 +1,441 @@
+{
+  "hardware": {
+    "model_params_b": 8.0,
+    "weight_gb": 16.0,
+    "kv_kb_per_tok": 128.0,
+    "compute_tflops_eff": 640.0,
+    "hbm_bw_tbps_eff": 2.8,
+    "ridge_point_tokens_at_2k": 217.79
+  },
+  "context_sweep": {
+    "Lp_512": [
+      {
+        "decoder_name": "Causal-AR-KVCache",
+        "prompt_len": 512,
+        "gen_len": 512,
+        "total_time_ms": 2964.6132721371423,
+        "throughput_tok_per_s": 172.7038075461719,
+        "total_steps": 512,
+        "effective_k": 1.0,
+        "total_tflops": 8.398292647936,
+        "coherence_violation_rate": 0.0,
+        "total_remasks": 0,
+        "terminated_cleanly": true
+      },
+      {
+        "decoder_name": "AR-EAGLE3-SpecDec",
+        "prompt_len": 512,
+        "gen_len": 512,
+        "total_time_ms": 1096.2192598069762,
+        "throughput_tok_per_s": 467.05984721537703,
+        "total_steps": 145,
+        "effective_k": 3.5218199968,
+        "total_tflops": 14.309278839404405,
+        "coherence_violation_rate": 0.0,
+        "total_remasks": 0,
+        "terminated_cleanly": true
+      },
+      {
+        "decoder_name": "Full-Bidir-MDLM",
+        "prompt_len": 512,
+        "gen_len": 512,
+        "total_time_ms": 3391.8711627776,
+        "throughput_tok_per_s": 150.94912967765075,
+        "total_steps": 128,
+        "effective_k": 4.0,
+        "total_tflops": 2167.520744177664,
+        "coherence_violation_rate": 0.40625,
+        "total_remasks": 0,
+        "terminated_cleanly": true
+      },
+      {
+        "decoder_name": "BlockDiff-EntRemask",
+        "prompt_len": 512,
+        "gen_len": 512,
+        "total_time_ms": 382.2545005714286,
+        "throughput_tok_per_s": 1339.421770664874,
+        "total_steps": 66,
+        "effective_k": 7.757575757575758,
+        "total_tflops": 69.3556740096,
+        "coherence_violation_rate": 0.0,
+        "total_remasks": 1,
+        "terminated_cleanly": true
+      }
+    ],
+    "Lp_2048": [
+      {
+        "decoder_name": "Causal-AR-KVCache",
+        "prompt_len": 2048,
+        "gen_len": 512,
+        "total_time_ms": 3001.427277531428,
+        "throughput_tok_per_s": 170.58550904525083,
+        "total_steps": 512,
+        "effective_k": 1.0,
+        "total_tflops": 8.810609508352,
+        "coherence_violation_rate": 0.0,
+        "total_remasks": 0,
+        "terminated_cleanly": true
+      },
+      {
+        "decoder_name": "AR-EAGLE3-SpecDec",
+        "prompt_len": 2048,
+        "gen_len": 512,
+        "total_time_ms": 1106.6723793382807,
+        "throughput_tok_per_s": 462.6482141951923,
+        "total_steps": 145,
+        "effective_k": 3.5218199968,
+        "total_tflops": 15.011728471908008,
+        "coherence_violation_rate": 0.0,
+        "total_remasks": 0,
+        "terminated_cleanly": true
+      },
+      {
+        "decoder_name": "Full-Bidir-MDLM",
+        "prompt_len": 2048,
+        "gen_len": 512,
+        "total_time_ms": 8884.31476736,
+        "throughput_tok_per_s": 57.62965556792652,
+        "total_steps": 128,
+        "effective_k": 4.0,
+        "total_tflops": 5682.6846511104,
+        "coherence_violation_rate": 0.40625,
+        "total_remasks": 0,
+        "terminated_cleanly": true
+      },
+      {
+        "decoder_name": "BlockDiff-EntRemask",
+        "prompt_len": 2048,
+        "gen_len": 512,
+        "total_time_ms": 387.0000559542857,
+        "throughput_tok_per_s": 1322.9972247354917,
+        "total_steps": 66,
+        "effective_k": 7.757575757575758,
+        "total_tflops": 72.757288108032,
+        "coherence_violation_rate": 0.0,
+        "total_remasks": 1,
+        "terminated_cleanly": true
+      }
+    ],
+    "Lp_4096": [
+      {
+        "decoder_name": "Causal-AR-KVCache",
+        "prompt_len": 4096,
+        "gen_len": 512,
+        "total_time_ms": 3050.5126180571438,
+        "throughput_tok_per_s": 167.84064323133018,
+        "total_steps": 512,
+        "effective_k": 1.0,
+        "total_tflops": 9.36036532224,
+        "coherence_violation_rate": 0.0,
+        "total_remasks": 0,
+        "terminated_cleanly": true
+      },
+      {
+        "decoder_name": "AR-EAGLE3-SpecDec",
+        "prompt_len": 4096,
+        "gen_len": 512,
+        "total_time_ms": 1120.6098720466855,
+        "throughput_tok_per_s": 456.8940652511668,
+        "total_steps": 145,
+        "effective_k": 3.5218199968,
+        "total_tflops": 15.948327981912813,
+        "coherence_violation_rate": 0.0,
+        "total_remasks": 0,
+        "terminated_cleanly": true
+      },
+      {
+        "decoder_name": "Full-Bidir-MDLM",
+        "prompt_len": 4096,
+        "gen_len": 512,
+        "total_time_ms": 16977.2310462464,
+        "throughput_tok_per_s": 30.158039235332264,
+        "total_steps": 128,
+        "effective_k": 4.0,
+        "total_tflops": 10862.151069597696,
+        "coherence_violation_rate": 0.40625,
+        "total_remasks": 0,
+        "terminated_cleanly": true
+      },
+      {
+        "decoder_name": "BlockDiff-EntRemask",
+        "prompt_len": 4096,
+        "gen_len": 512,
+        "total_time_ms": 393.32746313142854,
+        "throughput_tok_per_s": 1301.7143423542677,
+        "total_steps": 66,
+        "effective_k": 7.757575757575758,
+        "total_tflops": 77.292773572608,
+        "coherence_violation_rate": 0.0,
+        "total_remasks": 1,
+        "terminated_cleanly": true
+      }
+    ]
+  },
+  "regime_sweep": {
+    "structured_low_ent": [
+      {
+        "decoder_name": "Causal-AR-KVCache",
+        "prompt_len": 2048,
+        "gen_len": 512,
+        "total_time_ms": 3001.427277531428,
+        "throughput_tok_per_s": 170.58550904525083,
+        "total_steps": 512,
+        "effective_k": 1.0,
+        "total_tflops": 8.810609508352,
+        "coherence_violation_rate": 0.0,
+        "total_remasks": 0,
+        "terminated_cleanly": true
+      },
+      {
+        "decoder_name": "AR-EAGLE3-SpecDec",
+        "prompt_len": 2048,
+        "gen_len": 512,
+        "total_time_ms": 1106.6723793382807,
+        "throughput_tok_per_s": 462.6482141951923,
+        "total_steps": 145,
+        "effective_k": 3.5218199968,
+        "total_tflops": 15.011728471908008,
+        "coherence_violation_rate": 0.0,
+        "total_remasks": 0,
+        "terminated_cleanly": true
+      },
+      {
+        "decoder_name": "BlockDiff-GreedyUnguarded",
+        "prompt_len": 2048,
+        "gen_len": 512,
+        "total_time_ms": 375.2727815314285,
+        "throughput_tok_per_s": 1364.340888008476,
+        "total_steps": 64,
+        "effective_k": 8.0,
+        "total_tflops": 70.552521801728,
+        "coherence_violation_rate": 0.4375,
+        "total_remasks": 0,
+        "terminated_cleanly": true
+      },
+      {
+        "decoder_name": "BlockDiff-EntRemask",
+        "prompt_len": 2048,
+        "gen_len": 512,
+        "total_time_ms": 387.0000559542857,
+        "throughput_tok_per_s": 1322.9972247354917,
+        "total_steps": 66,
+        "effective_k": 7.757575757575758,
+        "total_tflops": 72.757288108032,
+        "coherence_violation_rate": 0.0,
+        "total_remasks": 1,
+        "terminated_cleanly": true
+      }
+    ],
+    "general_med_ent": [
+      {
+        "decoder_name": "Causal-AR-KVCache",
+        "prompt_len": 2048,
+        "gen_len": 512,
+        "total_time_ms": 3001.427277531428,
+        "throughput_tok_per_s": 170.58550904525083,
+        "total_steps": 512,
+        "effective_k": 1.0,
+        "total_tflops": 8.810609508352,
+        "coherence_violation_rate": 0.0,
+        "total_remasks": 0,
+        "terminated_cleanly": true
+      },
+      {
+        "decoder_name": "AR-EAGLE3-SpecDec",
+        "prompt_len": 2048,
+        "gen_len": 512,
+        "total_time_ms": 1267.954641872163,
+        "throughput_tok_per_s": 403.79993344558505,
+        "total_steps": 167,
+        "effective_k": 3.0738783231999998,
+        "total_tflops": 17.200133325027515,
+        "coherence_violation_rate": 0.0,
+        "total_remasks": 0,
+        "terminated_cleanly": true
+      },
+      {
+        "decoder_name": "BlockDiff-GreedyUnguarded",
+        "prompt_len": 2048,
+        "gen_len": 512,
+        "total_time_ms": 375.2727815314285,
+        "throughput_tok_per_s": 1364.340888008476,
+        "total_steps": 64,
+        "effective_k": 8.0,
+        "total_tflops": 70.552521801728,
+        "coherence_violation_rate": 0.5490196078431373,
+        "total_remasks": 0,
+        "terminated_cleanly": true
+      },
+      {
+        "decoder_name": "BlockDiff-EntRemask",
+        "prompt_len": 2048,
+        "gen_len": 512,
+        "total_time_ms": 474.9546141257142,
+        "throughput_tok_per_s": 1077.9977386733638,
+        "total_steps": 81,
+        "effective_k": 6.320987654320987,
+        "total_tflops": 89.293035405312,
+        "coherence_violation_rate": 0.0,
+        "total_remasks": 1,
+        "terminated_cleanly": true
+      }
+    ],
+    "high_ent_coupled": [
+      {
+        "decoder_name": "Causal-AR-KVCache",
+        "prompt_len": 2048,
+        "gen_len": 512,
+        "total_time_ms": 3001.427277531428,
+        "throughput_tok_per_s": 170.58550904525083,
+        "total_steps": 512,
+        "effective_k": 1.0,
+        "total_tflops": 8.810609508352,
+        "coherence_violation_rate": 0.0,
+        "total_remasks": 0,
+        "terminated_cleanly": true
+      },
+      {
+        "decoder_name": "AR-EAGLE3-SpecDec",
+        "prompt_len": 2048,
+        "gen_len": 512,
+        "total_time_ms": 1570.248390243261,
+        "throughput_tok_per_s": 326.0630631314843,
+        "total_steps": 206,
+        "effective_k": 2.4821046432,
+        "total_tflops": 21.300448905621554,
+        "coherence_violation_rate": 0.0,
+        "total_remasks": 0,
+        "terminated_cleanly": true
+      },
+      {
+        "decoder_name": "BlockDiff-GreedyUnguarded",
+        "prompt_len": 2048,
+        "gen_len": 512,
+        "total_time_ms": 375.2727815314285,
+        "throughput_tok_per_s": 1364.340888008476,
+        "total_steps": 64,
+        "effective_k": 8.0,
+        "total_tflops": 70.552521801728,
+        "coherence_violation_rate": 0.47706422018348627,
+        "total_remasks": 0,
+        "terminated_cleanly": true
+      },
+      {
+        "decoder_name": "BlockDiff-EntRemask",
+        "prompt_len": 2048,
+        "gen_len": 512,
+        "total_time_ms": 738.81828864,
+        "throughput_tok_per_s": 692.9985462900195,
+        "total_steps": 126,
+        "effective_k": 4.063492063492063,
+        "total_tflops": 138.900277297152,
+        "coherence_violation_rate": 0.0,
+        "total_remasks": 2,
+        "terminated_cleanly": true
+      }
+    ]
+  },
+  "block_size_sweep": [
+    {
+      "decoder_name": "BlockDiff-B4",
+      "prompt_len": 2048,
+      "gen_len": 512,
+      "total_time_ms": 1442.1092856685705,
+      "throughput_tok_per_s": 355.0355060383886,
+      "total_steps": 246,
+      "effective_k": 2.0813008130081303,
+      "total_tflops": 16.933663997952,
+      "coherence_violation_rate": 0.0,
+      "total_remasks": 0,
+      "terminated_cleanly": true
+    },
+    {
+      "decoder_name": "BlockDiff-B16",
+      "prompt_len": 2048,
+      "gen_len": 512,
+      "total_time_ms": 943.8647116800001,
+      "throughput_tok_per_s": 542.4506220692189,
+      "total_steps": 161,
+      "effective_k": 3.1801242236024843,
+      "total_tflops": 44.338508333056,
+      "coherence_violation_rate": 0.0,
+      "total_remasks": 1,
+      "terminated_cleanly": true
+    },
+    {
+      "decoder_name": "BlockDiff-B32",
+      "prompt_len": 2048,
+      "gen_len": 512,
+      "total_time_ms": 603.8774875428571,
+      "throughput_tok_per_s": 847.8540938548623,
+      "total_steps": 103,
+      "effective_k": 4.970873786407767,
+      "total_tflops": 56.74508353536,
+      "coherence_violation_rate": 0.0,
+      "total_remasks": 1,
+      "terminated_cleanly": true
+    },
+    {
+      "decoder_name": "BlockDiff-B64",
+      "prompt_len": 2048,
+      "gen_len": 512,
+      "total_time_ms": 387.0000559542857,
+      "throughput_tok_per_s": 1322.9972247354917,
+      "total_steps": 66,
+      "effective_k": 7.757575757575758,
+      "total_tflops": 72.757288108032,
+      "coherence_violation_rate": 0.0,
+      "total_remasks": 1,
+      "terminated_cleanly": true
+    },
+    {
+      "decoder_name": "BlockDiff-B128",
+      "prompt_len": 2048,
+      "gen_len": 512,
+      "total_time_ms": 357.7732458057143,
+      "throughput_tok_per_s": 1431.0740280396406,
+      "total_steps": 61,
+      "effective_k": 8.39344262295082,
+      "total_tflops": 134.621741187072,
+      "coherence_violation_rate": 0.0,
+      "total_remasks": 2,
+      "terminated_cleanly": true
+    }
+  ],
+  "graveyard_probes": {
+    "G1_full_mdlm_quadratic_wall": {
+      "L_star_vs_AR": 928,
+      "L_star_vs_EAGLE3": 352,
+      "at_L_4608_mdlm_tps": 30.158039235332264,
+      "at_L_4608_ar_tps": 167.84064323133018,
+      "at_L_4608_blockdiff_tps": 1301.7143423542677,
+      "at_L_4608_mdlm_tflops": 10862.151069597696,
+      "at_L_4608_blockdiff_tflops": 77.292773572608,
+      "mdlm_slowdown_vs_ar": 5.565369881033017,
+      "mdlm_slowdown_vs_blockdiff": 43.163095988986505
+    },
+    "G2_greedy_parallel_coherence_collapse": {
+      "pair_fraction": 0.4,
+      "greedy_violation_rate": 0.5490196078431373,
+      "ent_remask_violation_rate": 0.0,
+      "ent_remask_tps": 1077.9977386733638
+    },
+    "G3_small_block_B4_ceiling": {
+      "block_size": 4,
+      "b4_effective_k": 2.0813008130081303,
+      "b4_tps": 355.0355060383886,
+      "eagle3_tps": 462.6482141951923,
+      "b64_tps": 1322.9972247354917,
+      "b4_slowdown_vs_eagle3": 1.3031040736110713
+    },
+    "G4_unbounded_remask_thrashing": {
+      "unbounded_steps": 3080,
+      "unbounded_terminated_cleanly": false,
+      "unbounded_tps": 28.349940530046247,
+      "guarded_steps": 66,
+      "guarded_terminated_cleanly": true,
+      "guarded_tps": 1322.9972247354917,
+      "step_blowup_ratio": 46.666666666666664
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "lab": "synthetic-curriculum-difficulty-sched",
+  "audit_section": "Sec 4.11 / Wave 19 Frontier (Online Difficulty-Adaptive RLVR/GRPO Curriculum Scheduling)",
+  "verify_command": "python3 synthetic-curriculum-difficulty-sched/verify.py",
+  "exactness_contract": "Exact analytical Bernoulli variance maximization at p=0.5 (|var(0.5)-0.25| < 1e-15, var(0)=var(1)=0.0) and P_active(p,G)=1-p^G-(1-p)^G monotonicity verified across 1,001 grid points; 5-seed deterministic iso-rollout (B=256/step, 160 steps) RLVR benchmark verified; 10/10 pure Lean 4.37.1 Init theorems in proofs.lean pass with 0 sorry, 0 import Mathlib, and 0 custom axioms in <20s CPU.",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel `VarMax-OnlineCurr` (Hierarchical Discounted Beta-Bernoulli Thompson/UCB + Dynamic G(p) + 14% Anti-Forgetting Anchor)",
+      "verdict": "PROMISING",
+      "metric": "Reaches 81.30% overall pass rate (T0=100.0%, T1=99.6%, T2=90.4%, T3=35.3%) at exact iso-rollout budget (B=256/step, 160 steps): +36.54 pp over Uniform-Random (44.76%), +30.30 pp over Static-Buckets (51.00%), +57.63 pp over Hardest-First (23.67%); cuts mean zero-gradient waste 2.14x vs Uniform (28.7% vs 61.3%, 1.84x active rollouts/step) and late waste 2.45x vs Static-Buckets (29.0% vs 71.1%), reaching 60%/70% pass in 97.8/128.0 steps while no baseline reaches 60%",
+      "regime": "4-tier IRT/Rasch RLVR pool (400 prompts, d in [-2.8, 5.8]), iso-rollout B=256/step, 160 steps, 5 deterministic seeds"
+    },
+    {
+      "id": "C2",
+      "pathway": "Pure Lean 4.37.1 Init Formalization of GRPO Variance Maximization & Effective-Compute Speedup (`proofs.lean`)",
+      "verdict": "PROMISING",
+      "metric": "10/10 pure Lean 4.37.1 Init theorems compiled (exit 0, 0 sorry, 0 import Mathlib, 0 custom axioms) proving exact discrete Bernoulli variance upper bound 4*p*(N-p) <= N*N with equality iff 2*p = N, exact zero-gradient waste at p in {0, N}, monotonic increase of P_active(p,G) in G, boundary impossibility for all finite G >= 1, and iso-work effective-compute speedup bound k*rCurr <= rBase",
+      "regime": "Pure Lean 4.37.1 Init core (zero external dependencies)"
+    },
+    {
+      "id": "C3",
+      "pathway": "`VarMax-FixedG8` Ablation (Online Beta-Bernoulli Frontier + 14% Anchor, Fixed Group Size G=8)",
+      "verdict": "MIXED",
+      "metric": "Achieves lowest raw zero-gradient waste (16.8% mean / 18.7% late vs 28.7% for dynamic G(p)) because G=8 raises per-group P_active(0.5,8)=99.22% vs P_active(0.5,4)=87.50%, but underperforms dynamic G(p) by -6.09 pp overall pass (75.21% vs 81.30%, T3=20.8% vs 35.3%) and reaches 70% pass 1.125x slower (144.0 vs 128.0 steps) because G=4 doubles frontier prompt throughput per rollout budget",
+      "regime": "Iso-rollout budget B=256/step comparing G(p) in {4, 8, 12} vs fixed G=8"
+    },
+    {
+      "id": "C4",
+      "pathway": "Uniform Random Prompt Sampling (Fixed G=8)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Wastes 61.3% of all rollouts (61.0% late-training waste) on all-0 and all-1 zero-variance groups; stalls at 44.76% overall pass (T2=12.2%, T3=0.5%, never reaches 60% within 160 steps)",
+      "regime": "Wide multi-tier difficulty pool (4 tiers) under GRPO G=8"
+    },
+    {
+      "id": "C5",
+      "pathway": "Static Difficulty Buckets (Calibrated Once at t=0, Fixed G=8)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Goes stale as policy capability rises past initial t=0 calibration: late zero-gradient waste surges from 47.5% mean to 71.1% late (saturation to p -> 1), stalling at 51.00% overall pass (T2=22.3%, T3=1.2%, never reaches 60%)",
+      "regime": "Non-stationary RLVR post-training where capability delta_theta > 1.5 shifts frontier out of frozen t=0 bucket"
+    },
+    {
+      "id": "C6",
+      "pathway": "Pure Hardest-First Prompt Sampling (Fixed G=8)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Collapses immediately onto the p=0 zero-gradient cliff: 99.9% zero-gradient rollout waste, 0.0% Tier-3 pass, and 23.67% final overall pass (virtually zero learning from initialization)",
+      "regime": "Top-20% hardest prompts with initial pass probability p < 0.005"
+    },
+    {
+      "id": "C7",
+      "pathway": "Zero-Anchor Pure-Frontier `VarMax-NoAnchor` (anchor_frac = 0.0)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Drops Tier-0 retention by -8.9 pp (100.0% -> 91.1% catastrophic forgetting once Tier-0 exits the p~0.5 frontier), cuts overall pass rate by -8.48 pp (81.30% -> 72.82%), and slows steps-to-70% by +14.8% (128.0 -> 147.0 steps)",
+      "regime": "Multi-tier sequential RLVR with interference forgetting when rehearsal fraction falls below 3%"
+    }
+  ]
+}

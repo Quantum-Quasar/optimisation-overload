@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "lab": "dpo-grpo-memory-ref-free",
+  "audit_section": "Sec 7.3 / Sec 8.1",
+  "verify_command": "python3 dpo-grpo-memory-ref-free/verify.py",
+  "exactness_contract": "Exact 70B FSDP HBM byte accounting; Offline FP16 LogProbCache DPO parameter parity 1.9e-5 rel-L2 & exact 0.9531 win-rate parity vs BF16 Ref; deterministic fixed-seed CPU simulation (<3s); 8 pure Lean 4.37.1 Init theorems (`dpo-grpo-memory-ref-free/proofs.lean`, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Method: INT4Ref-LogProbCache — Static DPO Offline FP16 Log-Prob Cache",
+      "verdict": "PROMISING",
+      "metric": "Eliminates 100% of 70B online ref weights (140.00 GB -> 0.00 GB, <0.5 MB/batch cache, 8.0x activation headroom unlocking B_max=6 vs BF16 OOM B_max=0 on 16x H100-80GB) and achieves exact 1.33x (4/3) step-time speedup with 1.9e-5 parameter rel-L2 parity and identical 0.9531 win-rate vs Full BF16 Ref",
+      "regime": "70B LLM static offline preference alignment (DPO) on 16x H100-80GB FSDP"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Method: INT4Ref-LogProbCache — Dynamic GRPO Online W4A16 (g=128) Ref + KL-Clipping Guard",
+      "verdict": "PROMISING",
+      "metric": "Compresses 70B online ref HBM 3.88x (140.00 GB -> 36.09 GB, saving 103.91 GB and unlocking B_max=5 vs BF16 OOM B_max=0) at ~1.01x step latency, holding GRPO policy divergence to 0.0020 rel-L2 vs BF16 Ref (47.6x better than Naive INT2) and cutting spurious Schulman KL noise 35.6x (0.0274 vs 0.9758 nats)",
+      "regime": "70B LLM on-policy dynamic rollout alignment (GRPO, G=8) on 16x H100-80GB FSDP"
+    },
+    {
+      "id": "C3",
+      "pathway": "Reference-Free Alignment (SimPO / ORPO) Without KL Reference Anchor",
+      "verdict": "NOT_PROMISING",
+      "metric": "Breaks sharply past beta >= 0.50 on verbosity-correlated preference datasets: KL drift climbs monotonically from 0.53 (beta=0.10) to 3.25 (0.50), 3.73 (1.00), 4.57 (2.00), and 6.65 (4.00 — 35.0x higher than DPO-Cache 0.19), while response length inflates to 1.98x-2.40x (vs 1.22x-1.39x for DPO-Cache)",
+      "regime": "Reference-free DPO/SimPO alignment with beta >= 0.50 under realistic dataset verbosity bias"
+    },
+    {
+      "id": "C4",
+      "pathway": "Un-Pipelined CPU-Offloaded BF16 Reference Model over PCIe Gen5",
+      "verdict": "NOT_PROMISING",
+      "metric": "Breaks sharply at micro-batch budgets <= 2048 tokens/GPU: streaming 140 GB over shared 100 GB/s per-node PCIe5 H2D adds a fixed 1400.0 ms transfer stall per step, slowing step time 2.99x at 512 toks/GPU (2090.3 ms vs 698.9 ms W4A16, GPU compute util 33.0%) and 1.99x at 1024 toks/GPU (49.6% util)",
+      "regime": "70B alignment with un-pipelined host-RAM BF16 ref streaming over PCIe Gen5 x16"
+    },
+    {
+      "id": "C5",
+      "pathway": "Naive INT2 Quantized Online Reference Model for GRPO",
+      "verdict": "NOT_PROMISING",
+      "metric": "Breaks immediately at 2-bit weight precision (qmax=1, only 3 symmetric levels): token log-prob MAE jumps 5.2x (0.1950 -> 1.0070 nats), preference sign-flip rate jumps 2.8x (6.25% -> 17.71%), spurious Schulman KL noise explodes 35.6x (0.0274 -> 0.9758 nats), and GRPO policy divergence climbs 47.6x (0.0020 -> 0.0971 rel-L2)",
+      "regime": "On-policy GRPO / RLHF with naive symmetric INT2 (g=128) online reference weights"
+    }
+  ]
+}

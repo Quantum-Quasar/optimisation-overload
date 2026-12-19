@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "lab": "self-speculative-layer-skipping",
+  "audit_section": "Wave 19 / Sec 4.5",
+  "verify_command": "python3 self-speculative-layer-skipping/verify.py",
+  "exactness_contract": "Exact speculative rejection-sampling preservation TVD(p_spec, p_target) < 1e-13 (observed max 1.8e-16 FP64 across all policies and B=1..256); exact KV-cache coherence (0 missing KV layers/tok, 0.000 target drift TVD over 32 steps) via fused verification KV backfill; 8 pure Lean 4 Init theorems machine-checked in proofs.lean (0 sorry, 0 Mathlib, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "SensSkip-KVSync (Sensitivity-Weighted Middle-Layer Skip + Fused Verification KV Backfill + Dynamic Controller d*(B))",
+      "verdict": "PROMISING",
+      "metric": "Delivers 1.65x speedup over 70B FP8 AR at B=1 (77.0 vs 46.7 tok/s, g=3, s=0.75, alpha=0.787) and 3.7x higher throughput than Naive Uniform Skip (0.45x) with +0.0 GB extra weights (2.0x max batch size on single 80GB H100 vs EAGLE-3: 12 vs 6 at 4K ctx), 0.000 KV-drift TVD over 32 steps, and zero high-batch inversion (1.29x at B=128, 1.18x at B=256 vs Static SensSkip 0.92x / 0.83x)",
+      "regime": "Llama-3-70B FP8 (70.0 GB weights, L=80 layers) on H100-SXM5 (3.35 TB/s, 1150 TFLOPS eff., 78 GB usable HBM), B=1..256, 4K context (seed=42)"
+    },
+    {
+      "id": "C2",
+      "pathway": "EAGLE-3 External Draft Head (+3.8 GB HBM Weights)",
+      "verdict": "MIXED",
+      "metric": "Achieves highest per-batch latency speedup when HBM headroom is unconstrained (3.60x at B=1, 167.8 tok/s, alpha=0.895; 1.88x at B=128), but consumes +3.8 GB extra draft weights, halving single-H100 80GB max batch concurrency from 12 to 6 sequences at 4K context",
+      "regime": "Llama-3-70B FP8 on H100-SXM5 80GB; dominates latency when HBM is unconstrained, penalized under tight HBM concurrency"
+    },
+    {
+      "id": "C3",
+      "pathway": "Skipping First/Last 4 Boundary Layers & Naive Uniform Layer Skipping",
+      "verdict": "NOT_PROMISING",
+      "metric": "Skipping even 1 boundary layer per end ({0, 79}) drops alpha to 0.536; skipping first/last 4 layers ({0..3, 76..79}) collapses alpha to 0.247 (0.24x speedup at B=1). Naive Uniform Skip (s=0.50) collapses alpha to 0.361, causing severe speedup inversion of 0.45x at B=1 (20.8 vs 46.7 tok/s AR) and 0.33x at B=128",
+      "regime": "70B L=80 Transformer with U-shaped layer sensitivity; breaks_at skipping >=1 boundary layer in {0..3} U {76..79}"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dropping Verification KV Backfill for Skipped Layers (Silent Long-Context Drift)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Omitting KV backfill for 40 skipped layers (s=0.50) leaves 40 missing/stale KV layers per accepted token, breaking target-distribution TVD > 0.10 at step 2 (TVD=0.105) and reaching TVD=0.365 by step 32, whereas fused verification KV backfill maintains 0 missing layers and TVD=0.000",
+      "regime": "Multi-step decode (32 steps, s=0.50, 40 skipped layers); breaks_at >= 2 decode steps without KV backfill"
+    },
+    {
+      "id": "C5",
+      "pathway": "Static Layer-Skipping Depth (g=5, s=0.55) at High Batch Size (B >= B*)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Without dynamic skip-depth control d*(B), verifying B*(g+1) tokens pushes 70B FP8 into the compute-bound regime, breaking at exact batch crossover B*=78 (0.998x < 1.0x) and inverting to 0.92x at B=128 (2459.1 vs 2680.1 tok/s AR) and 0.83x at B=256",
+      "regime": "Llama-3-70B FP8 on H100-SXM5 (1150 TFLOPS eff.); breaks_at B >= B* = 78"
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "lab": "verifiable-process-reward-pruning",
+  "audit_section": "Sec 6.2 / Test-Time Compute",
+  "verify_command": "python3 verifiable-process-reward-pruning/verify.py",
+  "exactness_contract": "Deterministic PRNG seed=42; exact soundness (0 symbolic false negatives across all verified benchmarks); 8 machine-checked pure Lean 4 Init theorems (0 sorry, 0 Mathlib, 0 custom axioms)",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "HybSym-StepPrune (2-stage PRM pre-filter + async batched m*=2 symbolic checkpoints)",
+      "verdict": "PROMISING",
+      "metric": "OOD Pass@1 89.2% at 217.8 ms (25.7x faster than sync_sym_step 5602.8 ms, +88.4 pp over neural_prm_beam 0.8%, +85.0 pp over Best-of-N 4.2%); ID Pass@1 85.8% at 199.1 ms (28.1x faster than sync_sym_step); 0 symbolic false negatives",
+      "regime": "N=120 math/code reasoning trees, depth D=8, p_step=0.45, t_v=60 ms, W=4, k=4, m*=2 (ID sigma=0.20; OOD sigma=0.50, hack_rate=0.35)"
+    },
+    {
+      "id": "C2",
+      "pathway": "HybSym-MCTS (UCT + PRM prior + m*=2 symbolic dead-end pruning)",
+      "verdict": "PROMISING",
+      "metric": "Lowest FLOPs per solved problem: 92.2 ID (79.2% Pass@1, 66.6x more FLOP-efficient than Best-of-N) and 117.0 OOD (70.8% Pass@1, 12.5x faster than sync_sym_step); 0 symbolic false negatives",
+      "regime": "N=120 math/code reasoning trees, D=8, step_budget=128, k=4, m*=2"
+    },
+    {
+      "id": "C3",
+      "pathway": "Compute-optimal branching factor k* under fixed budget",
+      "verdict": "PROMISING",
+      "metric": "Sharp interior optimum at k*=4 (W=4): 89.2% Pass@1 vs k=2 (20.0%), k=3 (65.0%), k=6 (85.8%), k=8 (69.2%)",
+      "regime": "OOD math/code trees, D=8, fixed step budget W*k ~= 16, m*=2"
+    },
+    {
+      "id": "C4",
+      "pathway": "Pure Lean 4 Init formal verification of pruning & latency invariants",
+      "verdict": "PROMISING",
+      "metric": "8 machine-checked pure Lean 4 Init theorems (0 sorry, 0 Mathlib, 0 custom axioms) proving zero-FN soundness, trajectory preservation, FLOP savings, latency wall t_v* crossover, m-step call reduction, 2-stage filter dominance, and W=1 pruning cliff",
+      "regime": "Lean 4.37.1 pure core Init"
+    },
+    {
+      "id": "C5",
+      "pathway": "Synchronous per-step heavy symbolic verifier (m=1, no pre-filter/async)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Hits verifier latency wall at t_v >= 5 ms (537.8 ms vs Best-of-N 242.0 ms), blowing up to 5602.8 ms at t_v=60 ms and 12701.3 ms at t_v=140 ms (38.3x slower than HybSym-StepPrune 331.3 ms)",
+      "regime": "D=8, W=4, k=4, t_v in {5, 20, 45, 80, 140} ms"
+    },
+    {
+      "id": "C6",
+      "pathway": "Noisy Neural-PRM Beam Search under OOD reward hacking",
+      "verdict": "NOT_PROMISING",
+      "metric": "Pass@1 collapses from 82.0% (sigma=0.10, hack=0) to 8.0% at sigma=0.25/hack=0.15, 3.0% at sigma=0.45/hack=0.30, and 0.0% at sigma=0.70/hack=0.40 (vs HybSym-StepPrune 77.0%-86.0%)",
+      "regime": "D=8, W=4, k=4, OOD reward-hacking noise sweep sigma in [0.10, 0.70]"
+    },
+    {
+      "id": "C7",
+      "pathway": "Over-aggressive greedy beam width W=1",
+      "verdict": "NOT_PROMISING",
+      "metric": "At W=1, Neural-PRM collapses to 0.0% Pass@1 and HybSym collapses to 25.8% (-63.4 pp vs W=4 89.2%)",
+      "regime": "OOD math/code trees, D=8, k=4, W in {1, 2, 4, 8}"
+    },
+    {
+      "id": "C8",
+      "pathway": "Unpruned Best-of-N with final-answer verifier only",
+      "verdict": "NOT_PROMISING",
+      "metric": "Exponential validity decay p^D yields 4.2% Pass@1 at N=32 (6144.0 FLOPs/solved, 36.0x worse than HybSym-StepPrune)",
+      "regime": "D=8, p_step=0.45, N=32"
+    }
+  ]
+}
