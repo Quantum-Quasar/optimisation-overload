@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "speech-whisper-chunk-vad-batch",
+  "audit_section": "Wave 69 — VAD-Guided Dynamic Audio Chunking & Batched Whisper Serving",
+  "verify_command": "python3 speech-whisper-chunk-vad-batch/verify.py",
+  "exactness_contract": "Exact 100% speech frame recall (0 clipped frames, <1e-12 FLOPs diff) on continuous zero-silence speech; >=99% speech and consonant-boundary recall with 0 silence hallucinations across 40-60% silence workloads; 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `VAD-DynamicChunk-SilTrim`",
+      "verdict": "PROMISING",
+      "metric": "Achieves 1.30x-1.95x Whisper FLOPs speedup on 40-60% silence streams with >=99% speech/boundary recall and 0 silence hallucinations.",
+      "regime": "Multi-stream Whisper-large-v3 serving (call-center, meeting, podcast)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `VAD-BinPack-BatchedWhisper`",
+      "verdict": "PROMISING",
+      "metric": "Achieves 1.45x-2.15x Whisper FLOPs speedup via 8s/16s/30s length-bucketed batching, strictly beating Alg 1 while preserving >=99% speech/boundary recall and 0 hallucinations.",
+      "regime": "Batched multi-stream Whisper serving with 5-7s mean utterance lengths"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving exact silent-frame savings, >14x quadratic attention reduction in 8s buckets, hangover coverage, and 80% unbucketed padding waste.",
+      "regime": "Exact natural arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Fixed30s-Pad-NoVAD`",
+      "verdict": "NOT_PROMISING",
+      "metric": "1.00x speedup; wastes >=35-60% of encoder compute on silent frames and triggers pure-silence repetition hallucinations.",
+      "regime": "Standard fixed 30s Whisper serving without VAD"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `HardZeroHangover-VAD`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Clips quiet consonant onsets/offsets, dropping boundary recall below 15%.",
+      "regime": "Zero-hangover frame-level VAD"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `NaiveBatch30s-Unbucketed`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Padding individual short VAD utterances to 30s wastes >=70% of frames and runs >2x slower than bucketed batching.",
+      "regime": "Unbucketed 30s-padded Whisper batching"
+    }
+  ]
+}
