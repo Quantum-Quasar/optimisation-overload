@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "huffman-rans-weight-entropy-decode",
+  "audit_section": "Wave 56 — Warp-Parallel rANS Weight Entropy Coding & On-the-Fly SMEM Decoding",
+  "verify_command": "python3 huffman-rans-weight-entropy-decode/verify.py",
+  "exactness_contract": "Bit-exact lossless INT4 weight codec (0 integer mismatches across all 16,384-weight round-trip tests); 10 theorems including exact rANS state invertibility machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `Warp32-Interleaved-rANS-SMEM`",
+      "verdict": "PROMISING",
+      "metric": "Bit-exact (0 mismatches) 32-lane lockstep rANS decoding from 4 KiB SMEM LUT; achieves >=1.25x effective HBM bandwidth over fixed INT4.",
+      "regime": "B200 (8.0 TB/s HBM3e, 148 SMs), quantized INT4 LLM weights with H ~ 2.6-3.0 bpw"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `Block-Adaptive-rANS-ZeroRun`",
+      "verdict": "PROMISING",
+      "metric": "Bit-exact (0 mismatches) 2-table tile-adaptive rANS strictly reducing bits/weight below Alg 1 and achieving >=1.30x effective HBM bandwidth over fixed INT4.",
+      "regime": "Heterogeneous-variance 128-weight INT4 tiles across Dense and MoE layers"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean including exact rANS state invertibility (`rans_state_invertibility`), 4 KiB SMEM fit, and >1.35x-1.44x bandwidth ratios.",
+      "regime": "Unconditional exact natural arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Fixed-INT4-Uncompressed`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Pays fixed 4.125 bpw (4.0 bpw + scale), leaving >=1.1 bpw of Shannon redundancy unexploited.",
+      "regime": "Standard uncompressed INT4 GEMV weight streaming"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Serial-SingleStream-rANS`",
+      "verdict": "NOT_PROMISING",
+      "metric": "1/32 active warp lanes cap decode throughput at ~0.30T weights/s, running <0.25x of fixed INT4 speed.",
+      "regime": "Non-interleaved single-stream rANS on GPU warps"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Variable-Length-Huffman-Divergent`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Warp divergence on variable 1-9 bit codes plus integer-bit Huffman penalty caps effective speed at <0.90x of fixed INT4.",
+      "regime": "Canonical variable-length Huffman GPU weight decoding"
+    }
+  ]
+}
