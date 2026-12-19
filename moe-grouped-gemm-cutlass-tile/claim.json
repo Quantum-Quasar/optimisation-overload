@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "moe-grouped-gemm-cutlass-tile",
+  "audit_section": "Wave 75 — CUTLASS Grouped GEMM Dynamic Tile-Size Selection for Skewed MoE Expert Token Counts",
+  "verify_command": "python3 moe-grouped-gemm-cutlass-tile/verify.py",
+  "exactness_contract": "Exact FP64 GEMM parity (<1e-12 max abs error) for both dynamic-BM tiled execution and split-K reduction; 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `Bucketed-MultiTile-GroupedGEMM`",
+      "verdict": "PROMISING",
+      "metric": "Per-expert roofline-optimal BM in {16,32,64,128} with exact FP64 parity (<1e-12), cutting latency >=1.30x vs static BM=128 and BM=16.",
+      "regime": "Skewed Zipfian (alpha=1.2..1.4) 64-128 expert MoE layers on H100 SXM5"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `CostModel-SplitK-WaveBalanced-GroupedGEMM`",
+      "verdict": "PROMISING",
+      "metric": "Single fused persistent launch with dynamic (BM, split_k) + LPT SM scheduling achieves >=1.40x speedup vs static BM=128, >=1.30x vs static BM=16, and >=2.00x vs sequential launches.",
+      "regime": "Skewed MoE decode and prefill grouped GEMMs"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving tile padding bounds, >=75% waste floor for BM=128 on M<=32, weight-read doubling on halving BM, and dynamic tile dominance.",
+      "regime": "Exact natural arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Static-LargeTile-BM128`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suffers >=45% wasted MMA FLOPs on zero-padded M-rows under skewed Zipfian expert token counts.",
+      "regime": "Static CUTLASS 128x128x64 Grouped GEMM on skewed MoE"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Static-SmallTile-BM16`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Causes >=1.35x HBM weight-traffic blowup on hot experts, resulting in >=1.30x slower latency than dynamic tiling.",
+      "regime": "Static tiny BM=16 tile across all experts"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Sequential-PerExpert-Launch`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Incurs >=30 separate launches and per-expert SM wave quantization stalls (>=2.00x slower).",
+      "regime": "Sequential per-expert cuBLAS GEMM loop"
+    }
+  ]
+}
