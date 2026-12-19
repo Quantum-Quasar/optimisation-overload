@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "prefix-cache-radix-eviction-lfu",
+  "audit_section": "Wave 76 — Radix-Tree Prefix Cache Hybrid LRU/LFU Eviction under Multi-Turn Agent Workloads",
+  "verify_command": "python3 prefix-cache-radix-eviction-lfu/verify.py",
+  "exactness_contract": "Exact FP64 KV block parity (<1e-13 max abs diff between cached KV lookup and reference KV projection, 0 dangling child pointers, 0 Swiss-cheese holes for tree-valid policies, strict HBM capacity invariant); 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `Radix-Decayed-LFU-LRU`",
+      "verdict": "PROMISING",
+      "metric": "Achieves 75.31% prefix hit rate (673.2 ms prefill), cutting prefill latency by 13.9% vs Pure-LRU (D1), 35.0% vs Pure-LFU (D2), and 24.1% vs Flat-Hash-LRU (D3) with 0 Swiss-cheese holes and 0.0e+00 FP64 KV error.",
+      "regime": "160-page H100 radix KV cache under multi-turn agent workloads with shared tool prefixes, dead fossils, and 72-page one-shot RAG scans"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `Subtree-Cost-Aware-Radix-Pin`",
+      "verdict": "PROMISING",
+      "metric": "Achieves 76.44% prefix hit rate (85.92% hot agent, 83.82% new active, 642.6 ms prefill), cutting prefill latency by 17.8% vs Pure-LRU (D1) and 37.9% vs Pure-LFU (D2) via ancestor hit propagation and scan-admission filtering.",
+      "regime": "Multi-turn agent serving with shared system/tool radix subtrees and periodic one-shot RAG bursts"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+      "regime": "Exact natural arithmetic over HBM capacity conservation, prefix contiguity, scan thrashing, frequency decay, and ancestor credit"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Pure-LRU-Leaf`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Drops to 71.32% hit rate (782.1 ms prefill, +21.7% slower than Subtree-Cost-Aware-Radix-Pin) due to one-shot 72-page RAG scan thrashing.",
+      "regime": "Pure recency leaf eviction under mixed agent + RAG scan workloads"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Pure-LFU-Undecayed`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Collapses to 62.05% hit rate (54.45% new active hit, 1035.0 ms prefill, +61.1% slower) due to frequency fossilization from dead historical sessions.",
+      "regime": "Undecayed raw-frequency eviction across shifting multi-turn agent sessions"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Flat-Hash-Block-LRU-NoRadix`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Drops to 67.46% hit rate (887.4 ms prefill) and creates 174 interior Swiss-cheese holes that invalidate downstream cached suffix blocks.",
+      "regime": "Tree-unaware flat block-hash LRU eviction on hierarchical prefix chains"
+    }
+  ]
+}
