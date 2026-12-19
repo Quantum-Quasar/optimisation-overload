@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "lab": "subquad-blocksparse-crossover",
+  "audit_section": "Audit v2 Frontier #3 (Sec 3, 4.1, 5.4)",
+  "verify_command": "python3 subquad-blocksparse-crossover/verify.py",
+  "exactness_contract": "Exact FP64 dense softmax parity (<1e-13 rel L2 for 64x64 and 128x64 tiled online-softmax); 0 violations across all Level-1 super-block and Level-2 64-token phase-invariant RoPE upper bounds; TC-RoPE-BlockFMM achieves 100.0% 1-token and 4-needle NIAH recall (0.0000% needle L2 error) and <=0.056% global rel L2 error (<0.5% target) across beta in {4, 8, 12}; 8/8 pure Lean 4 core theorems verified with zero sorry and zero custom axioms.",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "TC-RoPE-BlockFMM (Novel: 64x64/128x64 WGMMA Block-Sparse + 2-Level RoPE Envelope + Single-Tile Far-Field FMM)",
+      "verdict": "PROMISING",
+      "metric": "Calibrated FlashAttention-3 Tensor-Core crossover L*=972 (H100-SXM5, 3.97x lower than Wave 12 SA-FMM L*=3,859) and L*=889 (B200-SXM, 4.21x lower than Wave 12 L*=3,747), achieving 1.05x-1.15x @ 1K, 2.11x-2.30x @ 2K, 4.21x-4.60x @ 4K, 16.75x-18.31x @ 16K, and 65.65x-71.69x @ 64K; 100.0% 1-token & 4-needle NIAH recall (0.0000% needle L2) and 0.0000%-0.0557% global rel L2 (<0.5% target) with 0 envelope violations",
+      "regime": "Causal & bidirectional Transformer attention with clustered/topic-coherent KV caches and arbitrary distant needles at L >= 1,024 (d=128, d_nope=64, d_rope=64, H100/B200 WGMMA)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Fused 64x64 / 128x64 WGMMA Online-Softmax Tile Scheduler",
+      "verdict": "PROMISING",
+      "metric": "3.48e-16 relative L2 FP64 parity vs exact dense softmax attention (zero padding waste: 100% WGMMA tile efficiency for 64x64 and 128x64 tiles)",
+      "regime": "Hopper H100 / Blackwell B200 native wgmma.m64n64k16 tile scheduling"
+    },
+    {
+      "id": "C3",
+      "pathway": "Flat-Spectrum High-Entropy Attention (Isotropic White-Noise KV)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Normalized attention entropy H/ln(L)=0.9953 causes active_block_frac=100.0% (0% pruning); TC-RoPE-BlockFMM degrades to O(L^2) and runs 0.852x slower than FlashAttention-3 at L=1,024",
+      "regime": "Uniform/isotropic high-entropy attention heads with H/ln(L) >= 0.92 and no cluster structure"
+    },
+    {
+      "id": "C4",
+      "pathway": "Unaligned 16x16 Micro-Block Sparse Attention (WGMMA Padding Waste)",
+      "verdict": "NOT_PROMISING",
+      "metric": "93.75% WGMMA tile padding waste (6.25% useful tile efficiency inside 64x64 WGMMA instructions, proven in Lean 4); shifts crossover back to L*=4,518 (H100) / L*=4,538 (B200) and runs 0.23x vs FA3 at L=1,024",
+      "regime": "Any micro-block size B < 64 on Hopper/Blackwell WGMMA Tensor Cores"
+    },
+    {
+      "id": "C5",
+      "pathway": "Aggressive Envelope Slack / Mean-Pooled Centroid Pruning (alpha_slack = 0.0)",
+      "verdict": "NOT_PROMISING",
+      "metric": "4-needle NIAH recall collapses from 100.0% to 0.0%, global rel L2 explodes from 0.002% to 56.94%, and needle rel L2 hits 100.03% due to false block skips",
+      "regime": "Any unsafe radius/RoPE envelope discount (alpha_slack < 1.0) on orthogonal 1-token or multi-needle KV caches"
+    },
+    {
+      "id": "C6",
+      "pathway": "Short-Sequence Regime (L <= 256) & Fixed-Stride Block-Sparse Attention",
+      "verdict": "NOT_PROMISING",
+      "metric": "At L in {128, 256}, HBM bandwidth floor caps TC-RoPE-BlockFMM at 0.90x-0.91x vs FA3; Fixed-Stride 64x64 achieves 0.0% recall and 98.96%-100.92% needle L2 error on off-stride needles",
+      "regime": "Short sequences L <= 256 (HBM-bound) or static-stride masks without content-aware needle envelopes"
+    },
+    {
+      "id": "C7",
+      "pathway": "Naive Unaligned Token-Level Top-k Sparse Attention",
+      "verdict": "NOT_PROMISING",
+      "metric": "Uncoalesced gather MFU penalty (10% H100 / 8.5% B200) pushes crossover out to L*=6,327 (H100) / L*=6,329 (B200), losing heavily to FA3 across L <= 4K",
+      "regime": "Token-level irregular gather sparse attention on Tensor Core GPUs"
+    }
+  ]
+}

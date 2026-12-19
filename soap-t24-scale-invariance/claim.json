@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "lab": "soap-t24-scale-invariance",
+  "audit_section": "Audit v2 Frontier #4 (Sec 3, 4.5, 5.2, 5.4)",
+  "verify_command": "python3 soap-t24-scale-invariance/verify.py",
+  "exactness_contract": "Exact O(d^2) drift parity (<1e-14 FP64), exact doubly-stochastic second-moment energy conservation (<1e-13 FP64), 100.0% hardware-valid 90-pattern T24 masks, and 10 pure Lean 4 Init theorems (0 sorry, 0 custom axioms); lossy 50% sparse training evaluated deterministically across kappa in [1e2, 1e5]",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "SupportLock-SOAP-T24 (DD-T24 Curriculum + Doubly-Stochastic Variance Transport + Synchronized Cooldown)",
+      "verdict": "PROMISING",
+      "metric": "Beats Naive SOAP+T24 at all kappa in [1e2, 1e5] (up to 223.1x lower loss at kappa=1e2: 4.54e-3 vs 1.01e+0; 3.6x-5.0x fewer eigh refreshes), beats AdamW+Fwd24 SR-STE by 12.75x at kappa=1e5 (9.58e-4 vs 1.22e-2), and beats Dense AdamW at kappa=1e5 (9.58e-4 vs 1.20e-3) at 100.0% valid T24 and 0.00% late flips",
+      "regime": "Ill-conditioned Kronecker matrix regression kappa in [1e2, 1e5] with mid-training curvature rotation + stochastic mini-batch observation noise"
+    },
+    {
+      "id": "C2",
+      "pathway": "Block-1024 Kronecker SOAP + DD-T24 at 70B & 405B Scale",
+      "verdict": "PROMISING",
+      "metric": "Cuts Llama-3-70B Kronecker memory 18.54x (1831.25 -> 98.75 GiB; fits 32xH100 at 49.96 GiB/GPU vs 104.10 GiB OOM) and eigh FLOPs 445.99x (<0.008% amortized refresh overhead), delivering 2.06x (DD-T24) to 2.24x (Exact-T24) joint wall-clock speedup on H100/B200 (34.50x memory cut at 405B)",
+      "regime": "Llama-3-70B (64x H100-SXM5 / B200-SXM, 4M tok/batch) and Llama-3-405B (512x B200-SXM, 16M tok/batch)"
+    },
+    {
+      "id": "C3",
+      "pathway": "SupportLock-SOAP-T24 (Pure 0% Dense Warmup)",
+      "verdict": "MIXED",
+      "metric": "Maintains 100.0% valid T24, 0.00% late flips, and 2.7x-3.4x fewer refreshes than Naive SOAP+T24, but early support lock degrades loss at kappa>=1e4 (2.20e-2 vs 1.47e-3 DD-T24 at kappa=1e4; 2.76e-2 vs 9.58e-4 at kappa=1e5)",
+      "regime": "High-kappa (>=1e4) ill-conditioned landscapes without dense warmup curriculum"
+    },
+    {
+      "id": "C4",
+      "pathway": "Uncoordinated Naive SOAP + Un-damped STE T24",
+      "verdict": "NOT_PROMISING",
+      "metric": "Un-damped flips (1.77%-1.96% mean, 0.45%-0.63% late) + unrotated v_rot across T=5 refreshes (65 refreshes) cause 223.1x loss blowup at kappa=1e2 (1.012e+0 vs 4.537e-3) and 3.6x-5.0x excess eigh overhead",
+      "regime": "Curvature phase shift under uncoordinated T24 STE + fixed-period SOAP without variance transport"
+    },
+    {
+      "id": "C5",
+      "pathway": "Unregularized Kronecker Factors on Zeroed 2:4 Blocks (eps = 0)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Exact lam_min = 0.0, cond = inf, and non-finite L^{-1/2} on rank-deficient 2:4-masked 16x16 gradient block (even eps=1e-12 yields cond=2.17e14); Tikhonov floor eps>=1e-6 guarantees lam_min>=1e-6 and finite inverses",
+      "regime": "Small micro-batch / rank-deficient 2:4-masked Kronecker blocks"
+    },
+    {
+      "id": "C6",
+      "pathway": "Unblocked SOAP + T24 at 70B+ Scale",
+      "verdict": "NOT_PROMISING",
+      "metric": "Consumes 1831.25 GiB Kronecker state at 70B (104.10 GiB/GPU on 32xH100 = 1.30x OOM; 374.41 GiB/GPU on 8xGPU = 4.68x H100 / 1.95x B200 OOM) and 10,255.22 GiB at 405B",
+      "regime": "Llama-3-70B (d=8192, d_ff=28672) and Llama-3-405B (d=16384, d_ff=53248)"
+    },
+    {
+      "id": "C7",
+      "pathway": "Extreme Mask-Flip Frequency / Chattering Regime under SOAP",
+      "verdict": "NOT_PROMISING",
+      "metric": "Once per-step flip rate exceeds 2.60% (kappa=1e4), loss jumps 131.9x (1.85e-3 -> 2.44e-1), reaching 5.57e-1 at 13.71% flips and 3.21e+0 (1737x blowup) at 29.69% flips",
+      "regime": "Un-damped T24 mask chattering under noisy gradients with SOAP preconditioning"
+    }
+  ]
+}

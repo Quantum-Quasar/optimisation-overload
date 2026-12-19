@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "byzantine-geo-wan-diloco",
+  "audit_section": "Sec 4.6 / Frontier #5",
+  "verify_command": "python3 byzantine-geo-wan-diloco/verify.py",
+  "exactness_contract": "Deterministic PRNG seed=42; loss ratio <0.01 at tau=4, skew=0.6, byz_frac=0.25; 11 machine-checked Lean 4 Init theorems (0 sorry, 0 axioms)",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "ByzGuard-DelayDiLoCo (combined stress)",
+      "verdict": "PROMISING",
+      "metric": "Final loss 0.0451 (ratio 0.0008, byz_rep=0.000, honest_rep=0.898) vs DC-StreamDiLoCo divergence and CoordMedian 29.90",
+      "regime": "N=20 workers, d=48, tau=4, non-IID skew=0.6, byz_frac=0.25 sign_flip"
+    },
+    {
+      "id": "C2",
+      "pathway": "Staleness-damped outer step + SCAFFOLD control variates",
+      "verdict": "PROMISING",
+      "metric": "tau=4 final loss 0.0042 vs DC-StreamDiLoCo 39.61 (9,431x lower); tau=8 final loss 0.2110 vs UnweightedAsync 2.06e7",
+      "regime": "N=20, skew=0.6, byz_frac=0.0, tau in {1,2,4,8}"
+    },
+    {
+      "id": "C3",
+      "pathway": "Non-IID minority-domain preservation",
+      "verdict": "PROMISING",
+      "metric": "Minority-domain error 0.0074 at skew=0.7 vs CoordMedian 0.5224 (70.6x lower) and DC-StreamDiLoCo 0.9422 (127.3x lower)",
+      "regime": "N=20, tau=2, skew=0.7, byz_frac=0.0"
+    },
+    {
+      "id": "C4",
+      "pathway": "WAN wall-clock hiding (tau=4)",
+      "verdict": "PROMISING",
+      "metric": "89.1% WAN hiding, 67.0% effective MFU, 609.3x speedup vs SyncDDP (vs DC-StreamDiLoCo 197.3x)",
+      "regime": "7B INT8, 1 Gbps WAN, 180 ms RTT, H=100, disconnect_prob=0.20"
+    },
+    {
+      "id": "C5",
+      "pathway": "Byzantine impossibility cliff (f/n >= 0.50)",
+      "verdict": "NOT_PROMISING",
+      "metric": "At f/n=0.51 scaled_attack all aggregators diverge to ~4.59e9 (byz_rep=1.000)",
+      "regime": "N=20, tau=2, skew=0.4, f/n=0.51 scaled_attack"
+    },
+    {
+      "id": "C6",
+      "pathway": "Unweighted async & DC-StreamDiLoCo at tau >= 4",
+      "verdict": "NOT_PROMISING",
+      "metric": "UnweightedAsync diverges to 2.91e5 (tau=4) and 2.06e7 (tau=8); DC-StreamDiLoCo stalls at 39.61 (tau=4) and 68.84 (tau=8)",
+      "regime": "N=20, skew=0.6, byz_frac=0.0"
+    }
+  ]
+}

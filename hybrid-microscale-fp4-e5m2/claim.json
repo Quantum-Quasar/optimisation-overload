@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "lab": "hybrid-microscale-fp4-e5m2",
+  "audit_section": "Sec 4.5 / Sec 5.2.1",
+  "verify_command": "python3 hybrid-microscale-fp4-e5m2/verify.py",
+  "exactness_contract": "0 bit-level round-trip mismatches across all 770 finite codes (FP4 E2M1, FP8 E4M3FN, FP8 E5M2, E8M0); 2D-WHT orthogonality (0.00e+00) & GEMM invariance (1.69e-14 < 1e-12); deterministic fixed-seed simulation; 9 theorems machine-checked in pure Lean 4.37.1 core (`hybrid-microscale-fp4-e5m2/proofs.lean`, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm: HybMicro-FP4 (Fwd NVFP4-E4M3 B=16 + Bwd Hybrid E5M2 B=16 + Online 2D-WHT + Unbiased SR + Dynamic Subnormal-Guard)",
+      "verdict": "PROMISING",
+      "metric": "Eliminates NVFP4 backward gradient underflow from 30.40% -> 0.47% (65.4x reduction, 0.00% block-scale UF) and small-row UF from 53.60% -> 0.47% (114.0x reduction) in 120-step multi-scale Transformer MLP training, slashing NVFP4's +1.975% BF16 val-loss gap by 5.4x to +0.366% (beating OCP MXFP4 +0.607% and HybMicro-RTNE +0.431%) at 4.500 fwd / 4.508 bwd effective bits/elem",
+      "regime": "120-step 2-layer Pre-LayerNorm GELU MLP with +/-12sigma activation spikes and 6.5-decade multi-scale backward gradients (AdamW + cosine LR, CPU/NumPy bit-exact sim)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Dynamic Subnormal-Guard Threshold (tau_guard = 2^-14) on 14-Decade Extreme Gradients & Small-Row LayerNorm Gradients",
+      "verdict": "PROMISING",
+      "metric": "On 14-decade gradients (10^-12 to 10^2), cuts total underflow from 63.22% (NVFP4) and 30.79% (unguarded E5M2-FP4) and 34.58% (8-bit FP8-E5M2 per-tensor) down to 0.55% (guard triggered on 38.3% of rows) with 17.02 dB mean row SQNR (beating 8-bit FP8-E5M2 16.46 dB at 4.508 vs 8.00 bits); on LayerNorm small-row gradients (25% rows at 10^-7), cuts small-row UF from 100.0% (NVFP4) to 0.38%",
+      "regime": "128x1024 wide-dynamic-range backward gradients (7-decade 10^-6..10^1, 14-decade 10^-12..10^2) and small-row LayerNorm gradients"
+    },
+    {
+      "id": "C3",
+      "pathway": "Residual FP4-E2M1 Element Quantization Floor vs BF16 (~0.34%-0.37% Val-Loss Gap)",
+      "verdict": "MIXED",
+      "metric": "HybMicro-FP4 fully resolves the 30.4% backward-underflow cliff (closing 81.5% of NVFP4's +1.975% wide-gradient gap), but a residual +0.366% BF16 val-loss gap persists (vs +0.040% for 8-bit FP8-E5M2) due to FP4-E2M1's 1-bit element mantissa noise floor (17.0-20.4 dB SQNR)",
+      "regime": "Full FP4 forward + backward training at 4.50-4.51 eff bits/elem"
+    },
+    {
+      "id": "C4",
+      "pathway": "Uniform FP8-E4M3 Micro-Scales in Backward Pass (Blackwell NVFP4 B=16 on >5.36-Decade Gradients)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Breaks sharply above 5.36 decades (448 / 2^-9 = 229,376): total UF jumps from 6.87% (5.0 dec) to 15.73% (6.0 dec), 28.40% (7.0 dec), and 63.16% (14.0 dec) with 100.0% small-row UF on >=10 decades and LayerNorm small rows, inflating training val-loss gap to +1.975% vs BF16",
+      "regime": "Two-level (FP32 global + FP8-E4M3 local B=16) backward gradients spanning >5.36 decades"
+    },
+    {
+      "id": "C5",
+      "pathway": "FP8-E5M2 Micro-Scales in Forward Pass (Replacing E4M3 Forward Scale)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Loses -0.23 dB (Gaussian: 20.43 -> 20.20 dB), -0.39 dB (Laplace: 20.66 -> 20.27 dB), and -0.51 dB (Student-t nu=3: 20.80 -> 20.28 dB) vs E4M3 micro-scales at identical 4.50 eff bits because E5M2 sacrifices 1 scale mantissa bit (2-bit vs 3-bit) for unused exponent range in bounded (<5-decade) forward activations",
+      "regime": "Forward activations and weights with intra-tensor dynamic range <5 decades"
+    },
+    {
+      "id": "C6",
+      "pathway": "Deterministic RTNE Without Stochastic Rounding in FP4 Backward Pass",
+      "verdict": "NOT_PROMISING",
+      "metric": "Incurs exact 100.0% relative gradient bias (flushing all updates to 0.0) for any gradient magnitude |g| < 0.25 * scale (half the FP4 E2M1 subnormal step 0.5) vs 0.52%-1.86% Monte Carlo error for unbiased SR; degrades training val-loss gap from +0.366% (SR) to +0.431% (RTNE)",
+      "regime": "FP4 E2M1 backward gradient quantization and accumulation on small-magnitude updates"
+    },
+    {
+      "id": "C7",
+      "pathway": "Unrotated E5M2-FP4 Under +/-12sigma Activation/Gradient Channel Outliers",
+      "verdict": "NOT_PROMISING",
+      "metric": "Flushes 19.52% (6sigma), 29.69% (9sigma), 37.74% (12sigma), and 48.25% (16sigma) of non-outlier normal channels to exact 0.0 (vs 0.79%-2.86% with online WHT block rotation, a 13.2x-24.7x reduction) and inflates training backward UF by 15.4x (0.465% -> 7.173%)",
+      "regime": "Heavy-tailed +/-6sigma to +/-16sigma channel-outlier tensors in B=16 FP4 microscaling"
+    }
+  ]
+}
