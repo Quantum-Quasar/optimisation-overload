@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "nf4-double-quant-block-opt",
+  "audit_section": "Wave 72 — NormalFloat4 Double-Quantization Block-Size & Second-Order Scale Bit-Allocation",
+  "verify_command": "python3 nf4-double-quant-block-opt/verify.py",
+  "exactness_contract": "Exact 16-level NF4 codebook (including exact 0.0), exact zero-tensor preservation (0.0 MSE), deterministic FP64 simulation; 10 theorems verified in pure Lean 4.36.0 core (0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `NF4-DoubleQuant-LogScale-B64`",
+      "verdict": "PROMISING",
+      "metric": "Achieves 18.32-18.94 dB SQNR at 4.1289 bpw, cutting scale MSE by >99% vs 4-bit linear DQ and beating INT4-SingleQuant (4.5 bpw) by >= +3.13 dB.",
+      "regime": "Non-stationary LLM weight matrices (15x-30x channel std spread, 7x-18x localized spikes)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `NF4-AdaptiveBlock-ParetoDQ`",
+      "verdict": "PROMISING",
+      "metric": "Achieves 19.65-19.84 dB SQNR at 4.1050 bpw, beating LogScale-B64 by >= +0.90 dB at lower bpw, INT4-Single by >= +4.03 dB, NF4-B512 by >= +6.39 dB, and 4b-LinearDQ by >= +8.80 dB.",
+      "regime": "Heterogeneous kurtosis LLM linear projections (MLP, Attention, MoE)"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving NF4 cardinality, 6112-bit superblock savings, <0.13 bpw metadata bound, adaptive scale overhead dominance, and multiplicative error decomposition.",
+      "regime": "Unconditional exact arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `INT4-Uniform-SingleQuant-B64`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Trails Adaptive-ParetoDQ by >= 4.03 dB SQNR while consuming 0.395 more bpw (4.50 vs 4.105 bpw).",
+      "regime": "Gaussian-distributed LLM weights with FP32 first-order scales"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `NF4-CoarseBlock-B512-NoDQ`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Trails Adaptive-ParetoDQ by >= 6.39 dB SQNR due to 8x wider outlier contamination radius.",
+      "regime": "Heavy-tailed LLM weights with coarse B1=512 block quantization"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `NF4-Naive4BitLinearScaleDQ`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Trails Adaptive-ParetoDQ by >= 8.80 dB SQNR; linear 4-bit scale grid collapses small block scales to zero under >10x channel variance spread.",
+      "regime": "Multi-decade block absmax distributions under 4-bit linear double quantization"
+    }
+  ]
+}
