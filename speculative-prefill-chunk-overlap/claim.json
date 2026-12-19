@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "lab": "speculative-prefill-chunk-overlap",
+  "audit_section": "Sec 4.3 / Sec 6.2 (Wave 46 — Overlapped Speculative-Drafting + Chunked-Prefill Stall-Free Pipeline)",
+  "verify_command": "python3 speculative-prefill-chunk-overlap/verify.py",
+  "exactness_contract": "Exact token conservation across all prefill and decode requests (0 dropped/duplicated tokens), 0.0% ITL SLO violation invariant for novel pipelines, and 9 core theorems + 1 witness machine-checked in pure Lean 4.36.0 core (proofs.lean, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Adaptive-TokenBudget-Piggyback",
+      "verdict": "PROMISING",
+      "metric": "Achieves 0.0% ITL SLO violations (34.49 ms p99 ITL, 11.01x lower than FCFS at 379.64 ms), 83.3 tok/s per-user decode speed (3.43x over FixedLargeChunk-NoSpec at 24.3 tok/s), and cuts mean prefill TTFT by 32.4% vs static small chunk (1,670.3 vs 2,469.8 ms)",
+      "regime": "Mixed workload: 12 long-context prefills (16K-24K tokens) + 24 interactive chats (64 output tokens), ITL SLO=35.0 ms, K=4 speculative overlap, seed 42"
+    },
+    {
+      "id": "C2",
+      "pathway": "StallFree-SpecChunk-Overlap",
+      "verdict": "PROMISING",
+      "metric": "Achieves 0.0% ITL SLO violations, lowest p99 ITL (30.50 ms), and highest per-user decode throughput (98.6 tok/s, 10.21 ms TPOT, 4.06x over FixedLargeChunk-NoSpec)",
+      "regime": "Fixed 900-token SLO-safe prefill chunks overlapped with K=4 speculative drafting, ITL SLO=35.0 ms, seed 42"
+    },
+    {
+      "id": "C3",
+      "pathway": "PrefillFirst-NonChunked-FCFS",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suffers catastrophic 379.64 ms p99 ITL head-of-line blocking (11.01x worse than Adaptive), 46.41 ms mean TPOT, and 22.9 tok/s per-user decode speed",
+      "regime": "Atomic 16K-24K prefills prioritized ahead of active interactive chat decoding"
+    },
+    {
+      "id": "C4",
+      "pathway": "FixedLargeChunk-NoSpec",
+      "verdict": "NOT_PROMISING",
+      "metric": "Violates 35.0 ms ITL SLO on 49.0% of decode steps (74.96 ms p99 ITL) with slow 24.3 tok/s per-user decode speed (3.43x slower than Adaptive)",
+      "regime": "4,096-token fixed prefill chunks serialized with 1-token autoregressive decode"
+    },
+    {
+      "id": "C5",
+      "pathway": "NaiveSpec-SerializedLargeChunk",
+      "verdict": "NOT_PROMISING",
+      "metric": "Violates 35.0 ms ITL SLO on 57.9% of decode steps (84.34 ms p99 ITL) because uncoordinated K=4 drafting adds 6.5 ms serially atop oversized 4,096-token prefill chunks",
+      "regime": "Uncoordinated K=4 speculative drafting serialized with 4,096-token prefill chunks"
+    }
+  ]
+}
