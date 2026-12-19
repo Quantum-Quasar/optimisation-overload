@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "lab": "saturated-subspace-continual-lora",
+  "audit_section": "Sec 4.6, 5.4 (Wave 26 — Loop 2/15, 2028+ Frontier #6)",
+  "verify_command": "python3 saturated-subspace-continual-lora/verify.py",
+  "exactness_contract": "Exact FP64 CircuitGuard base-subspace and within-bank prior-task invariance < 1e-13 (1.16e-16 to 3.61e-16 base drift; 4.44e-16 to 7.77e-16 prior-task drift across K=100..128; exact 0.00% max forgetting and +0.00% BWT); Eckart-Young spectral energy retention >= 98.0% (99.95% verified); 12 core theorems (+ 7 helper lemmas = 19 theorems) machine-checked in pure Lean 4.36.0 core (proofs.lean, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1+2 Composed: `CircuitRouted-SparseLoRA-Bank + NullSpace-SpectralReclaim`",
+      "verdict": "PROMISING",
+      "metric": "At K=100 (K*r=800=6.25x d): 100.00% AvgAcc, 100.00% BaseAcc, +0.00% BWT (0.00% max forgetting), 3.61e-16 base drift, 4.44e-16 prior drift, 100.0% task-ID-free router accuracy, 59,392 param floats (1.93x less memory than Dense-OrthoMoE 114,688; 13.79x compression vs unmerged), and 4,096 active FLOPs/token (4.00x lower than Dense-OrthoMoE 16,384). At K=128 (K*r=1024=8.00x d): 99.56% AvgAcc, 100.00% BaseAcc, +0.00% BWT, 3.12e-16 base drift, 75,776 floats (1.84x less memory than Dense-OrthoMoE 139,264), 4.00x lower active FLOPs, 100.0% router acc.",
+      "regime": "d=128, d_out=64, C=8 circuits (s=2 active, d_act=32), rank r=8 (core_rank=4, eps_spec=0.02), base_rank r0=12, K in {28, 100, 128} sequential tasks, seed=42"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 1 Standalone: `CircuitRouted-SparseLoRA-Bank` (Mechanistic CircuitGuard + Sparse Orthogonal Banks)",
+      "verdict": "PROMISING",
+      "metric": "99.94% AvgAcc (K=100) and 99.80% AvgAcc (K=128), 100.00% BaseAcc, +0.00% BWT (0.00% max forgetting), 1.16e-16..1.39e-16 base drift, 6.66e-16..7.77e-16 prior drift, 100.0% router accuracy, 4.00x lower active FLOPs/token (4,096 vs 16,384), and 1.08x..1.12x lower memory than Dense-OrthoMoE without any spectral truncation (also validated on isotropic flat-spectrum tasks at K=100: 99.72% AvgAcc, r_eff=8.00)",
+      "regime": "Full-rank and isotropic-spectrum circuit-localized continual LoRA streams past K*r >> d (K=100..128, seed=42)"
+    },
+    {
+      "id": "C3",
+      "pathway": "Novel Algorithm 2 Standalone: `NullSpace-SpectralReclaim-Merge` (Single-Matrix M=1 SVD Tail Reclamation)",
+      "verdict": "MIXED",
+      "metric": "Doubles single-matrix unsaturated capacity from 14 to 29 tasks: at K=28 (K*r=224=1.75x d), achieves 89.84% AvgAcc, 100.00% BaseAcc, +0.00% BWT, 0 saturated tasks, and 6.66e-16 base drift (+32.70 pp over Dense-OrthoGS-Saturated 57.14% with 13 saturated tasks); past K > 29 (M=1 ceiling), saturates (71 saturated at K=100, 41.81% AvgAcc), motivating composition with Algorithm 1",
+      "regime": "Single-matrix (M=1) continual merge for intermediate streams K <= floor((d-r0)/r_eff) = 29 with decaying adapter spectra"
+    },
+    {
+      "id": "C4",
+      "pathway": "Strong Baseline: `Dense-OrthoMoE-LoRA` (Wave 18 Unlocalized Dense Orthogonal MoE Banks)",
+      "verdict": "MIXED",
+      "metric": "Sustains 100.00% (K=100) / 99.95% (K=128) AvgAcc and 100.00% BaseAcc with 0.00% forgetting, but pays 1.93x (K=100: 114,688 vs 59,392 floats) to 1.84x (K=128: 139,264 vs 75,776 floats) higher parameter memory and 4.00x higher active inference FLOPs/token (16,384 vs 4,096) than CircuitRouted+SpecReclaim",
+      "regime": "Dense unlocalized MoE banks (gamma=0.75, tau_retain=0.80) at K=100..128"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End 1: `Dense-OrthoGS-Saturated` (Single-Matrix Dense Orthogonal Gram-Schmidt Past K*r + r0 > d)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Hits exact pigeonhole saturation wall at K > (d-r0)/r = 14: 13 saturated tasks at K=28 (57.14% AvgAcc), 85 saturated at K=100 (34.34% AvgAcc, -65.66 pp vs Alg 1+2), and 113 saturated at K=128 (34.50% AvgAcc)",
+      "regime": "Single dense orthogonal bank (M=1) once K*r + r0 > d (K >= 15 at d=128, r=8, r0=12)"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End 2: `Naive-Linear-TaskArithmetic` (Uniform 1/K Linear Averaging)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Dilutes task signal energy by exact factor 1/K^2 (10,000x at K=100, 16,384x at K=128), collapsing AvgAcc to 40.59% (K=100, -20.61% BWT, 93.75% max forgetting) and 40.38% (K=128, -18.58% BWT, 93.75% max forgetting)",
+      "regime": "K >= 28..128 sequential LoRA tasks merged via (1/K) sum Delta W_t atop a full-rank pretrained base layer"
+    },
+    {
+      "id": "C7",
+      "pathway": "Dead End 3: `Blind-FixedRank1` (Aggressive Fixed Rank-1 Single-Matrix Truncation Without Energy Gate)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Destroys 3 of 4 core modes per task, collapsing AvgAcc to 48.72% (K=100, 28.12% max forgetting) and 42.65% (K=128, 34.38% max forgetting) while still hitting single-matrix saturation past K > d - r0 = 116 (12 saturated tasks at K=128)",
+      "regime": "Single-matrix fixed r_fixed=1 truncation on multi-mode (core_rank=4) tasks up to K=128"
+    },
+    {
+      "id": "C8",
+      "pathway": "Dead End 4: `Unprotected-Circuit-Sum` (Circuit-Routed Sparse Merge Without CircuitGuard Base Projection)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Aligned base bleed accumulates coherently on Circuit 0 (base_drift = 2.47 at K=100, 3.17 at K=128), obliterating Base Pretraining Accuracy to 0.00% for all K >= 28 (vs 100.00% BaseAcc and <= 3.61e-16 drift with CircuitGuard)",
+      "regime": "Circuit-routed additive merging with 10% aligned base-subspace bleed and no Q_base null-space projection"
+    }
+  ]
+}
