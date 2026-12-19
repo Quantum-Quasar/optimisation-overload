@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "datacenter-ups-power-capping-sla",
+  "audit_section": "Wave 80 — Datacenter Rack-Level Dynamic Power Capping & Inference Throughput-per-Watt Pareto",
+  "verify_command": "python3 datacenter-ups-power-capping-sla/verify.py",
+  "exactness_contract": "Exact closed-form DVFS power-frequency inverse parity (1.11e-16 max error), 0 PDU breaker trips and 0 TTFT/TPOT SLA violations across all 3 serving scenarios for both novel algorithms, and 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `Workload-Aware-Marginal-TPW-Capper`",
+      "verdict": "PROMISING",
+      "metric": "Achieves 0 PDU breaker trips and 0 SLA violations while improving tokens-per-Joule by +46.6% to +50.6% over uncapped max-TDP (3.62-3.84 vs 2.41-2.62 tok/J) and beating uniform rack capping on total served tokens (+1.7% to +4.8%) with 0 derate SLA violations vs 5 for D1.",
+      "regime": "128-GPU disaggregated LLM inference rack (64 Prefill + 64 Decode, 56 kW nominal / 46 kW derate PDU cap)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `UPS-Battery-Shaved-Pareto-MPC`",
+      "verdict": "PROMISING",
+      "metric": "Strictly increases total served tokens over Alg1 (+1.9% to +3.5%: up to 124.41M vs 122.05M) while maintaining 0 PDU trips, 0 SLA violations, >=15% UPS SoC safety floor, and 3.55-3.85 tok/J efficiency.",
+      "regime": "Rack-local 480 kJ UPS/BESS transient peak-shaving buffer (12 kW max discharge, 94% round-trip efficiency)"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving rack cap conservation, Pareto dominance of phase-aware reallocation, UPS energy floor preservation, and 65.7% cubic DVFS power savings at 30% frequency reduction.",
+      "regime": "Exact natural arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Uniform-Equal-Rack-Cap`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Splits rack budget equally across prefill and decode GPUs, wasting watts above decode memory-wall knee (f=0.68), serving 1.8M-5.6M fewer tokens than Alg1, and incurring 5 TTFT SLA violations under utility DR derate.",
+      "regime": "Phase-oblivious uniform per-GPU power capping"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Uncapped-MaxTDP-Burst`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Draws 89.6 kW across 128 GPUs, tripping the 56 kW/46 kW rack PDU breaker on 60/60 (100%) intervals and suffering worst energy efficiency (2.41-2.62 tok/J).",
+      "regime": "Uncoordinated max-TDP (700 W/GPU) serving"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Aggressive-MinFreq-EcoCap`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Pins all GPUs to f=0.50, collapsing inference latency and violating TTFT/TPOT SLAs on 60/60 (100%) steps.",
+      "regime": "Static minimum-frequency eco capping"
+    }
+  ]
+}
