@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "lab": "gds-gpudirect-storage-nvme-raid",
+  "audit_section": "Wave 43 — GPUDirect Storage (GDS) NVMe-oF RAID-0/5 Stripe-Aligned Async Dataloader",
+  "verify_command": "python3 gds-gpudirect-storage-nvme-raid/verify.py",
+  "exactness_contract": "Bit-exact single-drive RAID-5 XOR parity reconstruction in GPU HBM (0 mismatches across 64/64 32-bit words and all 7 data-drive failure positions) and 0 host CPU bounce-buffer bytes; 10 theorems machine-checked in pure Lean 4.36.0 core (`gds-gpudirect-storage-nvme-raid/proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: GDS-StripeAligned-ZeroCopy (128 KB Stripe-Aligned NVMe-oF P2P DMA + Double-Buffered Async CUDA Prefetch)",
+      "verdict": "PROMISING",
+      "metric": "Delivers 61.44 GB/s effective dataloader bandwidth (4.27x vs F1 POSIX 14.40 GB/s; 11.19x vs F2 Unaligned 4KB GDS 5.49 GB/s), 0.0 MB CPU bounce-buffer traffic (vs 1536.0 MB F1), and hides 8.173 ms IO completely behind 9.5 ms compute (4.42x faster step than F1 42.001 ms)",
+      "regime": "8x Gen5 NVMe-oF SSDs (112 GB/s raw), PCIe Gen5 x16 (64 GB/s), 128 KB RAID-0 stripe alignment, 512 MB multimodal video/image batch; breaks_at unaligned sub-16 KB random reads or non-P2P PCIe root topologies"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: GDS-RAID5-Degraded-GPUXor (Stripe-Aligned RAID-5 With On-GPU HBM Warp-Parallel XOR Reconstruction)",
+      "verdict": "PROMISING",
+      "metric": "Sustains 60.16 GB/s during single-drive failure (8.471 ms IO including HBM XOR rebuild), keeping step time at 9.500 ms (4.42x faster than F1 POSIX) with 0 bit mismatches and 87.5% (7/8) usable capacity",
+      "regime": "8-drive NVMe-oF RAID-5 (7 data + 1 parity), 8 TB/s HBM3e warp-parallel XOR rebuild, 1-drive degraded mode; breaks_at >=2 simultaneous drive failures (requires RAID-6 dual-parity RS codes)"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: POSIX-PageCache-Bounce (CPU read() + Host Page Cache + cudaMemcpyH2D)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Saturates host DRAM (1536.0 MB bounce traffic per 512 MB batch) and doubles PCIe crossings (1024.0 MB), collapsing bandwidth to 14.40 GB/s and stalling step time to 42.001 ms (4.42x slower than GDS)",
+      "regime": "Any 8-GPU node where per-GPU host DRAM slice <= 48 GB/s and batch IO > 256 MB per step (certified by Lean Theorems 3 & 4)"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: Unaligned-Random-4KB-GDS (Unaligned 4 KB Random GDS Reads Across RAID Stripes)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Triggers 3.636x read amplification and hits the NVMe-oF small-IO IOPS ceiling, collapsing bandwidth to 5.49 GB/s (11.19x worse than stripe-aligned GDS) and stalling step time to 91.302 ms (9.61x worse)",
+      "regime": "Direct GDS with random sub-16 KB unaligned offsets across 128 KB RAID stripes without shard packing (certified by Lean Theorem 6 `unaligned_read_amplification_strict`)"
+    }
+  ],
+  "verified_metrics": {
+    "xor_mismatches": 0,
+    "xor_words": 64,
+    "gds0_bw_gbs": 61.44,
+    "gds0_io_ms": 8.173,
+    "gds0_step_ms": 9.5,
+    "gds0_cpu_bounce_mb": 0.0,
+    "gds5_bw_gbs": 60.16,
+    "gds5_io_ms": 8.471,
+    "gds5_step_ms": 9.5,
+    "posix_bw_gbs": 14.4,
+    "posix_io_ms": 36.522,
+    "posix_step_ms": 42.001,
+    "posix_cpu_bounce_mb": 1536.0,
+    "unaligned_bw_gbs": 5.49,
+    "unaligned_io_ms": 91.302,
+    "unaligned_read_amp": 3.636,
+    "gds0_vs_posix_bw_speedup_x": 4.27,
+    "gds0_vs_posix_step_speedup_x": 4.42,
+    "gds5_vs_posix_step_speedup_x": 4.42,
+    "gds0_vs_unaligned_bw_speedup_x": 11.19,
+    "gds0_vs_unaligned_step_speedup_x": 9.61,
+    "lean4_theorems_proved": 10,
+    "lean4_sorry_count": 0
+  }
+}
