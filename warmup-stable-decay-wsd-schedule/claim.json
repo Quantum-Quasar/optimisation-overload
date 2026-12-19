@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "lab": "warmup-stable-decay-wsd-schedule",
+  "audit_section": "Wave 58 — Optimal Warmup-Stable-Decay (WSD) Multi-Horizon Checkpoint Branching",
+  "verify_command": "python3 warmup-stable-decay-wsd-schedule/verify.py",
+  "exactness_contract": "Deterministic FP64 power-law Hessian stochastic optimization across 4 geometric horizons T in {200, 400, 800, 1600} (dim=256, seed=42) with exact step accounting; 9 theorems machine-checked in pure Lean 4.36.0 core (`warmup-stable-decay-wsd-schedule/proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: WSD-SqrtDecay-Branch (Shared Stable Trunk + 20% 1-sqrt(tau) Cooldown)",
+      "verdict": "PROMISING",
+      "metric": "37.33% total compute saved vs Independent Cosine (1,880 vs 3,000 steps) while achieving 7.0% lower mean loss across all 4 horizons (0.9302x Cosine)",
+      "regime": "Power-law Hessian spectrum (alpha=1.15), 4 geometric horizons T in {200, 400, 800, 1600}"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: WSD-EMA-Hybrid-Cooldown (Shared Trunk + 15% Cooldown + Polyak EMA)",
+      "verdict": "PROMISING",
+      "metric": "39.67% total compute saved vs Independent Cosine (1,810 vs 3,000 steps) while achieving 10.7% lower mean loss across all 4 horizons (0.8934x Cosine)",
+      "regime": "Power-law Hessian spectrum with Polyak EMA (beta=0.70) during 15% 1-sqrt(tau) cooldown"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: Constant-LR-NoDecay (Zero Cooldown Plateau)",
+      "verdict": "NOT_PROMISING",
+      "metric": "1.8250x worse mean loss than Cosine (2.04x worse than Algo 2; 0.006258 vs 0.001862 at T=1600) due to unannealed stochastic noise floor",
+      "regime": "Constant peak LR without cooldown annealing"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: UltraShort-Decay-Cliff (1% Cooldown Fraction)",
+      "verdict": "NOT_PROMISING",
+      "metric": "1.3829x worse mean loss than Cosine (1.55x worse than Algo 2; 0.003972 vs 0.001862 at T=1600) due to insufficient variance annealing",
+      "regime": "WSD branching with alpha=0.01 ultra-short cooldown"
+    },
+    {
+      "id": "F3",
+      "pathway": "Falsified Dead End: Cosine-Rewarm-Continuation (Rewarming Decayed Cosine Checkpoints)",
+      "verdict": "NOT_PROMISING",
+      "metric": "1.0642x worse mean loss than Cosine and 19.1% worse than Algo 2 (0.8934x) due to re-warmup curvature shock",
+      "regime": "Sequential horizon continuation by re-warming LR from decayed Cosine checkpoints"
+    }
+  ],
+  "verified_metrics": {
+    "cosine_total_steps": 3000,
+    "algo1_total_steps": 1880,
+    "algo1_savings_pct": 37.33,
+    "algo1_loss_ratio_vs_cosine": 0.9302,
+    "algo2_total_steps": 1810,
+    "algo2_savings_pct": 39.67,
+    "algo2_loss_ratio_vs_cosine": 0.8934,
+    "f1_const_lr_loss_ratio": 1.825,
+    "f2_ultrashort_loss_ratio": 1.3829,
+    "f3_rewarm_loss_ratio": 1.0642,
+    "lean4_theorems_proved": 9,
+    "lean4_sorry_count": 0
+  }
+}
