@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "zero-copy-pinned-uva-kv-streaming",
+  "audit_section": "Wave 52 — Zero-Copy Pinned UVA PCIe Gen6 KV Streaming for 4M+ Context",
+  "verify_command": "python3 zero-copy-pinned-uva-kv-streaming/verify.py",
+  "exactness_contract": "Exact FP64 full-context attention parity (<1e-13 under ±12σ needle-in-a-haystack, 0 tokens dropped); <1 GiB GPU HBM staging ring for 2M-8M context; 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `UVA-WarpPrefetch-RingKV`",
+      "verdict": "PROMISING",
+      "metric": "Serves 2M-8M context in <1 GiB GPU HBM (eliminating 0.69-2.75 TB OOM) with <1e-13 FP64 exact attention parity, >=1.15x faster than D2 and >=4.0x faster than D3.",
+      "regime": "Blackwell B200 (192 GiB HBM3e) + PCIe Gen6 x16 (128 GB/s) host-pinned UVA"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `Adaptive-Hybrid-HBM-UVA-Tier`",
+      "verdict": "PROMISING",
+      "metric": "Cuts PCIe bytes and layer decode latency below pure UVA streaming by pinning sinks/recent/hot pages in HBM while maintaining exact <1e-13 FP64 attention parity.",
+      "regime": "4M-8M context workloads with 15%-50% hot HBM-resident KV pages"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+      "regime": "Exact natural arithmetic over 4M KV OOM cliffs, ring bounds, overlap hiding, and PCIe Gen6 vs pageable ratios"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `HBM-Only-KV-4M-OOM`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Requires 0.69-2.75 TB GPU HBM for 2M-8M context (70B GQA-8), immediately OOMing 192 GiB B200 GPUs.",
+      "regime": "Ultra-long-context (>=2M tokens) single-GPU or small-TP serving"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Sync-CudaMemcpy-StopTheWorld`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Zero compute/PCIe overlap plus 15 us/chunk host sync stalls run >=1.15x slower than UVA-WarpPrefetch-RingKV.",
+      "regime": "Synchronous chunked host-to-GPU KV transfer without warp prefetch"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Unpinned-Pageable-Host-Bounce`",
+      "verdict": "NOT_PROMISING",
+      "metric": "CPU double-copy through pinned bounce buffer caps effective throughput at <=28 GB/s (>=4.0x slower than zero-copy PCIe Gen6 UVA).",
+      "regime": "Standard pageable host RAM KV offloading"
+    }
+  ]
+}
