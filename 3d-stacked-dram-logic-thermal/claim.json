@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0",
+  "lab": "3d-stacked-dram-logic-thermal",
+  "audit_section": "Wave 31 — 3D Hybrid-Bonded Logic-on-HBM Thermal-Aware Dataflow & Throttling Mitigation",
+  "verify_command": "python3 3d-stacked-dram-logic-thermal/verify.py",
+  "exactness_contract": "Exact FP64 GEMM output parity (max_abs_err = 0.0 < 1e-12) for 2-phase checkerboard tile scheduling; exact 32-node SPD 3D RC thermal conductance linear solve in FP64; 9 theorems machine-checked in pure Lean 4.36.0 core (3d-stacked-dram-logic-thermal/proofs.lean, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: ThermalAware-Checkerboard-Dataflow (Complementary 2-Phase Checkerboard Tile Scheduling)",
+      "verdict": "PROMISING",
+      "metric": "Cuts peak 3D-stacked DRAM temperature by 13.01 C (77.27 C vs 90.28 C for Contiguous Hotspot) and peak logic temperature by 12.69 C (79.23 C vs 91.92 C), eliminating 100% of >85 C DRAM thermal violations at full f=1.0 with exact FP64 GEMM parity (max_abs_err = 0.0)",
+      "regime": "4x4 logic-on-HBM4 3D Cu-Cu hybrid-bonded stack, 8 active tiles (34 W/tile), T_amb=40 C, T_DRAM_max=85 C"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: Predictive-Thermal-DVFS-Control (R=G^-1 Smooth Frequency Ceiling Solver)",
+      "verdict": "PROMISING",
+      "metric": "Holds peak DRAM temperature at 84.50 C with 0 thermal violations (vs 10 violations and 85.24 C peak for Reactive Bang-Bang), delivering +7.54% higher sustained throughput (292.65 vs 272.13 TFLOP/s) and +2.43% higher power efficiency (1.0218 vs 0.9976 TFLOP/s/W)",
+      "regime": "Thermally stressed contiguous 8-tile workload over 100s transient window (200 steps, dt=0.5s, cubic P ~ f^3)"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: Contiguous-Hotspot-RowMajor-Dataflow (Thermal-Blind 2x4 Tile Packing)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Creates a vertical thermal hotspot reaching 90.28 C on the stacked DRAM tier (+5.28 C above 85 C retention limit), triggering 2x DRAM refresh overhead and mandatory throttling",
+      "regime": "3D hybrid-bonded logic-on-HBM stack at 34 W/tile active power density"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: Reactive-BangBang-Thermal-Throttle (Threshold-Triggered 1.0/0.45 Sawtooth Throttling)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suffers 10 thermal ceiling violations (peak 85.24 C) and loses 7.01% sustained throughput (272.13 vs 292.65 TFLOP/s) and 2.37% TFLOP/s/W due to Jensen convexity penalty on P(f) = c*f^3",
+      "regime": "Closed-loop thermal throttling on 3D stacked DRAM-logic under cubic dynamic power scaling"
+    }
+  ],
+  "verified_metrics": {
+    "gemm_fp64_max_abs_err": 0.0,
+    "contiguous_peak_dram_c": 90.28,
+    "checkerboard_peak_dram_c": 77.27,
+    "checkerboard_temp_reduction_c": 13.01,
+    "pred_dvfs_freq_star": 0.9526,
+    "pred_dvfs_peak_dram_c": 84.5,
+    "pred_dvfs_violations": 0,
+    "pred_dvfs_avg_tflops": 292.65,
+    "pred_dvfs_tflops_per_w": 1.0218,
+    "bangbang_peak_dram_c": 85.24,
+    "bangbang_violations": 10,
+    "bangbang_avg_tflops": 272.13,
+    "bangbang_tflops_per_w": 0.9976,
+    "dvfs_throughput_gain_pct": 7.54,
+    "dvfs_efficiency_gain_pct": 2.43,
+    "lean4_theorems_proved": 9,
+    "lean4_sorry_count": 0
+  }
+}
