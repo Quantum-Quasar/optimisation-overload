@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0",
+  "lab": "zero-overhead-dp-sgd-ghost-clip",
+  "audit_section": "Wave 30 — Memory-Optimal DP-SGD (Fused Ghost-Clipping + Microbatch-LoRA + Exact Rényi-DP)",
+  "verify_command": "python3 zero-overhead-dp-sgd-ghost-clip/verify.py",
+  "exactness_contract": "Exact FP64 parity (<1e-12; observed max_abs_err = 2.78e-17 on gradients, 1.42e-14 on norms) between FusedGhostClip-AdaptiveNorm / Microbatch-LoRA-GhostDP and naive per-sample DP-SGD reference; exact Poisson-subsampled integer-order RDP accounting (Mironov-Talwar-Zhang 2019 + Balle et al. 2020 conversion); 12 theorems machine-checked in pure Lean 4.36.0 core (`zero-overhead-dp-sgd-ghost-clip/proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: FusedGhostClip-AdaptiveNorm (Exact Ghost Gram Norm + Adaptive Gram-vs-Direct Crossover + Fused Scaled-Backprop GEMM)",
+      "verdict": "PROMISING",
+      "metric": "Eliminates O(B * d_out * d_in) per-sample gradient materialization with exact FP64 parity (max_abs_err = 2.78e-17 on gradients, 1.42e-14 on norms), cutting 7B/8B transformer DP-SGD extra HBM at B=64, T=128 from 512.0 GB stack (4.0 GB/layer) to 8.0 MB (512x single-layer, 65,536x stack reduction) while auto-switching to direct mode at 2*T^2 >= d_out*d_in",
+      "regime": "Full-rank transformer DP-SGD, d_model=4096, L=32, 4 projections/layer, B=64, T<=2896 for Ghost Gram and arbitrary T via adaptive crossover"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: Microbatch-LoRA-GhostDP + ExactRDP-SubsampledAccountant",
+      "verdict": "PROMISING",
+      "metric": "Decouples peak HBM from logical batch size B=K*m with exact FP64 parity (max_abs_err = 1.39e-17 in both Ghost and Direct modes), cutting 7B-stack DP-SGD workspace to 0.50 MB at T=128 (1,048,576x vs F1 stack) and 2.00 MB at T=2048 (1,024x vs F2 unbounded Ghost Gram); exact Poisson-subsampled RDP cuts required sigma for (eps=3.0, delta=1e-5, q=0.01, S=10000) from 13.3567 to 1.6647 (64.38x lower noise variance than F4)",
+      "regime": "LoRA fine-tuning (r=16, d=4096, microbatch m=4, logical batch B=64, K=16) across short (T=128) and long (T=2048) sequences, Poisson subsampling q=0.01"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: Naive Per-Sample Gradient Materialization DP-SGD (Opacus-style O(B * d_out * d_in))",
+      "verdict": "NOT_PROMISING",
+      "metric": "Requires 512.0 GB of extra HBM for per-sample gradients at B=64 on a 7B/8B 32-layer stack (4.0 GB per single projection), exceeding 80 GB HBM3e by 6.4x and breaking at B >= 10",
+      "regime": "7B/8B+ transformer DP-SGD on 80 GB HBM3e whenever B * L * P * d^2 * 4B > 80 GB (breaks_at: B >= 10)"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: Unbounded Sequence-Length Ghost Gram Without Adaptive Crossover",
+      "verdict": "NOT_PROMISING",
+      "metric": "Incurs O(B * T^2) memory regime inversion whenever 2*T^2 > r*(d_in + d_out) (breaks_at: T >= 257 for LoRA r=16, d=4096); at T=2048, B=64 consumes 2.00 GB per layer vs 2.00 MB for Microbatch-LoRA-GhostDP (64x per-sample / 1,024x total blowup)",
+      "regime": "Long-context LoRA or full-rank DP-SGD when 2*T^2 > r*(d_in+d_out) (T >= 257 for LoRA r=16, d=4096; T >= 2897 for full-rank d=4096)"
+    },
+    {
+      "id": "F3",
+      "pathway": "Falsified Dead End: Naive Per-Microbatch Independent Gaussian Noise Injection",
+      "verdict": "NOT_PROMISING",
+      "metric": "Injecting independent N(0, sigma^2 C^2 I) noise per microbatch across K=16 microbatches inflates effective logical-step noise variance by 16.12x empirical (16.00x exact theoretical, 4.00x std dev blowup)",
+      "regime": "Any virtual-batched DP-SGD with K = B/m >= 2 microbatches (breaks_at: K >= 2)"
+    },
+    {
+      "id": "F4",
+      "pathway": "Falsified Dead End: Non-Subsampled / Strong-Composition Privacy Accounting (DRV10 without RDP)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Without quadratic Poisson-subsampled RDP amplification, Strong Composition overestimates eps at sigma=1.0, q=0.01, S=10,000 as 51,491.42 vs exact RDP 6.72 (7,663x looser), and forces sigma=13.3567 vs 1.6647 for eps=3.0 (64.38x higher noise variance)",
+      "regime": "Multi-step subsampled DP-SGD (S >= 1000, q <= 0.05, delta=1e-5)"
+    }
+  ],
+  "verified_metrics": {
+    "algo1_norm_max_abs_err": 1.4210854715202004e-14,
+    "algo1_grad_max_abs_err": 2.7755575615628914e-17,
+    "algo2_direct_grad_max_abs_err": 1.3877787807814457e-17,
+    "algo2_ghost_grad_max_abs_err": 1.3877787807814457e-17,
+    "algo2_norm_max_abs_err": 1.4210854715202004e-14,
+    "mem_short_t128_f1_stack_gb": 512.0,
+    "mem_short_t128_algo1_mb": 8.0,
+    "mem_short_t128_algo2_mb": 0.5,
+    "mem_short_t128_algo1_vs_f1_layer_x": 512.0,
+    "mem_short_t128_algo1_vs_f1_stack_x": 65536.0,
+    "mem_short_t128_algo2_vs_f1_stack_x": 1048576.0,
+    "mem_long_t2048_f2_unbounded_ghost_gb": 2.0,
+    "mem_long_t2048_algo2_mb": 2.0,
+    "mem_long_t2048_algo2_vs_f2_x": 1024.0,
+    "f3_k16_empirical_var_ratio": 16.119439086520536,
+    "rdp_eps_at_sigma1_q001_s10k": 6.719402117938751,
+    "f4_strong_comp_eps_at_sigma1_q001_s10k": 51491.41597714519,
+    "sigma_req_eps3_rdp": 1.6646522767313552,
+    "sigma_req_eps3_f4": 13.35670306716235,
+    "sigma_var_saving_vs_f4_x": 64.38007590292331,
+    "lean4_theorems_proved": 12,
+    "lean4_sorry_count": 0
+  }
+}
