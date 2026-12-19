@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "lab": "gpu-telemetry-anomaly-ebpf-zero",
+  "audit_section": "Wave 50 — Zero-Overhead eBPF + Hardware-Counter Streaming Anomaly & Straggler Root-Cause Localization at 100K-GPU Scale",
+  "verify_command": "python3 gpu-telemetry-anomaly-ebpf-zero/verify.py",
+  "exactness_contract": "Exact analytical 100K-GPU fabric bandwidth/overhead model and deterministic 240-episode fault-injection simulation (G=16 collective rings, seed=20261218); 9 theorems machine-checked in pure Lean 4.36.0 core (`gpu-telemetry-anomaly-ebpf-zero/proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: eBPF-RingBuf-CountMin-Sketch (Zero-Copy eBPF Ring Buffer + Async mmap CUPTI/DCGM Counter Fusion + 3-Level Tree Sketch)",
+      "verdict": "PROMISING",
+      "metric": "Cuts 100K-GPU step overhead to 0.0893% (124.3x lower than F1's 11.1%) and control-plane traffic to 0.512 Gbps (0.128% of 400 Gbps spine, 6,000.0x lower than F1's 3,072.0 Gbps) with 112.0 ms localization latency",
+      "regime": "100,000 GPUs (12,500 x 8-GPU nodes, 312 racks, 8 rails), 60 kHz kernel launches/GPU, 400 Gbps telemetry ingest spine"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: Causal-Collective-DAG-Localizer (Barrier Arrival-Skew + HW Counter Delta + Shared-Rail ECN Correlation Voting)",
+      "verdict": "PROMISING",
+      "metric": "Achieves 100.0% top-1 root-cause precision/recall, 0.0% victim false-positive rate, and 100.0% shared-rail fault accuracy in 118.4 ms across 240 injected fault episodes (vs F2's 0.0% precision and 56.14% victim FP rate)",
+      "regime": "Synchronous collective rings (G=16) with single-GPU faults (75%) and 4-GPU shared-rail IB ECN faults (25%)"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: Full-CUPTI-Sync-Trace-Ship (Unfiltered Synchronous CUPTI Activity API + Centralized Raw Trace Shipping)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Incurs 11.1% training step slowdown and 3,072.0 Gbps raw ingest load (768.0% of 400 Gbps telemetry spine), inflating localization latency to 2,633.8 ms",
+      "regime": "Any cluster with N > 2,000 GPUs or kernel launch rate > 50 kHz (breaks_at: N * K * 64 B * 8 > 400 Gbps or c * R > 1%)"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: Naive-StepTime-Outlier-Blame (Barrier-Blind Collective-Wait Thresholding)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Collapses to 0.0% top-1 root-cause precision, 56.14% victim false-positive rate, and 0.0% rail-fault accuracy because early-arriving innocent victims spin longest at NCCL barriers",
+      "regime": "Any synchronous collective group G >= 8 with pre-barrier compute stalls (breaks_at: victim wait t_s - t_v > straggler wait 0)"
+    }
+  ],
+  "verified_metrics": {
+    "num_gpus": 100000,
+    "algo1_step_overhead_pct": 0.0893,
+    "algo1_control_plane_gbps": 0.512,
+    "algo1_control_plane_util_pct": 0.128,
+    "algo1_localization_latency_ms": 112.0,
+    "algo2_top1_precision_pct": 100.0,
+    "algo2_top1_recall_pct": 100.0,
+    "algo2_victim_fp_pct": 0.0,
+    "algo2_rail_fault_acc_pct": 100.0,
+    "f1_step_overhead_pct": 11.1,
+    "f1_control_plane_gbps": 3072.0,
+    "f1_control_plane_util_pct": 768.0,
+    "f2_top1_precision_pct": 0.0,
+    "f2_victim_fp_pct": 56.14,
+    "bw_reduction_x": 6000.0,
+    "overhead_reduction_x": 124.3,
+    "lean4_theorems_proved": 9,
+    "lean4_sorry_count": 0
+  }
+}
