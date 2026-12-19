@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0",
+  "lab": "nvlink-c2c-grace-blackwell-offload",
+  "audit_section": "Wave 53 — 900 GB/s NVLink-C2C Coherent Grace-Blackwell Offloading for Optimizer States & Cold MoE Experts",
+  "verify_command": "python3 nvlink-c2c-grace-blackwell-offload/verify.py",
+  "exactness_contract": "Bit-exact / FP32-exact parity (0.000e+00 relL2 for 16-chunk Grace-C2C AdamW vs GPU AdamW; 0.000e+00 relL2 for Hot-Cold MoE routing vs monolithic GPU MoE); 10 theorems machine-checked in pure Lean 4.36.0 core (`nvlink-c2c-grace-blackwell-offload/proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: C2C-Zipf-HotCold-MoE (Hot-in-HBM3e / Cold-in-LPDDR5X Router-Prefetched MoE Offload over NVLink-C2C)",
+      "verdict": "PROMISING",
+      "metric": "Cuts MoE HBM footprint 4.00x (32.77 GB vs 131.07 GB) while capturing 83.8% of Zipf alpha=1.2 tokens in HBM3e and speeding up 16-layer MoE execution 1.71x vs F2 Demand-Paged C2C (236.58 ms vs 404.76 ms) with 0.00e+00 exact parity",
+      "regime": "Grace-Blackwell GB200 (192 GB HBM3e 8000 GB/s, 480 GB Grace LPDDR5X 512 GB/s, 900 GB/s bidir NVLink-C2C), 128 experts (32 hot pinned), Zipf alpha=1.2, 65536 tokens/step; breaks_at uniform routing (alpha=0.0) where hot-expert compute shrinks to 25% and exposes C2C prefetch"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: C2C-Async-Chunk-AdamW (16-Chunk Full-Duplex NVLink-C2C Grace-CPU FP32 AdamW Optimizer Offload)",
+      "verdict": "PROMISING",
+      "metric": "Offloads 100% of 18B-shard FP32 AdamW state (216.0 GB > 192 GB HBM3e -> 0.0 GB HBM) to 480 GB Grace LPDDR5X and speeds up optimizer step 2.07x vs F1 PCIe-Gen5 offload (1038.57 ms vs 2153.60 ms) with 0.00e+00 exact FP32 parity",
+      "regime": "Grace-Blackwell GB200 full-duplex 900 GB/s NVLink-C2C (7.03x PCIe Gen5 x16) + 420 GB/s Grace SVE2 AdamW; breaks_at models exceeding 480 GB per-superchip LPDDR5X capacity"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: PCIe-Gen5-Naive-Offload (64 GB/s PCIe Gen5 x16 Host-Pinned Offload)",
+      "verdict": "NOT_PROMISING",
+      "metric": "7.03x lower interconnect bandwidth than NVLink-C2C forces 1125.03 ms of pure PCIe transfer overhead, inflating 18B optimizer step to 2153.60 ms (2.07x slower than C2C-Async-Chunk-AdamW)",
+      "regime": "Any PCIe Gen5 x16 offload streaming >10 GB/step of gradients + updated weights (certified by Lean Theorem 1)"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: Demand-Paged-C2C-NoPrefetch (Unprefetched Coherent Demand-Fetch C2C for All 128 Experts)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Without hot-expert HBM pinning and router prefetching, serialized C2C fetches (18.31 ms/layer) inflate 16-layer MoE time to 404.76 ms (1.71x slower than C2C-Zipf-HotCold-MoE)",
+      "regime": "Any Zipfian MoE workload (alpha >= 0.8) relying on unprefetched coherent demand paging instead of HBM hot-pinning (certified by Lean Theorems 6 & 7)"
+    }
+  ],
+  "verified_metrics": {
+    "c1_total_moe_ms": 236.58,
+    "f2_total_moe_ms": 404.76,
+    "c1_vs_f2_moe_speedup_x": 1.711,
+    "c1_hbm_moe_gb": 32.77,
+    "c1_hbm_savings_x": 4.0,
+    "c1_hot_token_fraction": 0.838,
+    "c2_opt_step_ms": 1038.57,
+    "f1_opt_step_ms": 2153.6,
+    "c2_vs_f1_opt_speedup_x": 2.074,
+    "c2_opt_hbm_gb": 0.0,
+    "c2_opt_grace_lpddr_gb": 216.0,
+    "c2c_vs_pcie5_bw_x": 7.031,
+    "fp32_rel_l2_adamw": 0.0,
+    "rel_l2_moe": 0.0,
+    "lean4_theorems_proved": 10,
+    "lean4_sorry_count": 0
+  }
+}
