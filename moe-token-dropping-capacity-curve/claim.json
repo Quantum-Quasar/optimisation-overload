@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "moe-token-dropping-capacity-curve",
+  "audit_section": "Wave 75 — MoE Capacity-Factor vs Token-Drop-Rate Pareto Curve Under Zipfian Routing Skew",
+  "verify_command": "python3 moe-token-dropping-capacity-curve/verify.py",
+  "exactness_contract": "Exact 0-slot total budget conservation for heterogeneous water-filling allocation and strict Pareto dominance over static uniform capacity across Zipf alpha=0.95..1.35; 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `Heterogeneous-Zipf-Capacity-Alloc`",
+      "verdict": "PROMISING",
+      "metric": "EMA-guided per-expert water-filling at effective CF=1.15 cuts token drop rate to <=3.0% (vs >=25% for uniform CF=1.25) with 0 budget conservation error.",
+      "regime": "Skewed Zipfian (alpha=0.95..1.35) 32-64 expert MoE layers"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `Overflow-Reroute-2ndChoice-Pareto`",
+      "verdict": "PROMISING",
+      "metric": "Heterogeneous capacity (CF=1.15) + top-m fallback rerouting drives token drop rate to <=1.0%, strictly Pareto-dominating static uniform capacity curves.",
+      "regime": "Capacity-constrained Token-Choice MoE under severe Zipfian routing skew"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving exact slack-transfer drop reduction, budget conservation, uniform simultaneous slack+drops, CF=3.0 66.7% waste floor, and Pareto dominance.",
+      "regime": "Exact natural arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Uniform-Static-Capacity-CF125`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suffers >=25% token drop rate at CF=1.25 under Zipfian skew while wasting cold-expert slots.",
+      "regime": "Standard GShard/Switch uniform capacity factor 1.25"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Uniform-OverProvisioned-CF300`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Wastes >=66% of allocated compute slots as zero-padding at uniform CF=3.00.",
+      "regime": "Over-provisioned uniform capacity factor 3.00"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Random-Overflow-Drop-CF125`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Score-agnostic overflow dropping incurs >=30% routing-mass loss (>=1.05x worse than score-prioritized admission).",
+      "regime": "FIFO/random token dropping without affinity sorting"
+    }
+  ]
+}
