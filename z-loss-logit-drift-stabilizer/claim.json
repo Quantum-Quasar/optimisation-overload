@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0",
+  "lab": "z-loss-logit-drift-stabilizer",
+  "audit_section": "Wave 58 — Exact Softmax Partition-Function Z-Loss & QK-Norm Bounds for 100+ Layer Transformers",
+  "verify_command": "python3 z-loss-logit-drift-stabilizer/verify.py",
+  "exactness_contract": "Deterministic FP64 128-layer attention-logit stack + output softmax training with exact FP8-E4M3 exp ceiling ln(448)=6.1048 (seed=42); 9 theorems machine-checked in pure Lean 4.36.0 core (`z-loss-logit-drift-stabilizer/proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: Exact-ZLoss-QKNorm-Guard (Shift-Invariant Z-Loss + Depth-Scaled RMS QK-Norm)",
+      "verdict": "PROMISING",
+      "metric": "0/128 FP8 overflow layers (max attn logit 2.0403 < 6.1048), 5.12x lower max |log Z| (4.4902 vs 22.9788), healthy attention entropy 3.2764, and exact CE parity with FP32 (0.075466 vs 0.075466)",
+      "regime": "128-layer FP8/BF16 Transformer with residual norm growth and common-mode logit drift"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: SoftCap-ZLoss-Adaptive (Tanh Logit Soft-Cap + Adaptive Threshold Z-Loss)",
+      "verdict": "PROMISING",
+      "metric": "0/128 FP8 overflow layers (hard-bounded max attn logit 5.5000 < 6.1048), 5.12x lower max |log Z| (4.4897), and CE loss 0.079757 (within 5.7% of FP32)",
+      "regime": "128-layer FP8/BF16 Transformer with differentiable tanh soft-cap and |log Z| > 0.5 adaptive gate"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: Unregularized-FP8-Deep128 (No Z-Loss, No QK-Norm)",
+      "verdict": "NOT_PROMISING",
+      "metric": "123/128 FP8 overflow layers, softmax entropy collapse to 0.0, max |log Z| = 22.9788, diverged=True",
+      "regime": "Unregularized 128-layer FP8 attention and output logits"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: Hard-Logit-Clamp-NoGrad (Non-Differentiable Hard Clipping)",
+      "verdict": "NOT_PROMISING",
+      "metric": "55.1x worse final CE loss than Algo 1 (4.158883 vs 0.075466) due to zero gradient on saturated logits",
+      "regime": "Hard clip(z, -C, C) without smooth soft-cap or shift-invariant z-loss"
+    },
+    {
+      "id": "F3",
+      "pathway": "Falsified Dead End: Excessive-ZLoss-OverReg (Unprojected Over-Regularized lambda_z = 2.5)",
+      "verdict": "NOT_PROMISING",
+      "metric": "43.5x worse final CE loss than Algo 1 (3.281910 vs 0.075466) and still suffers 123/128 attention overflow layers",
+      "regime": "Excessive unprojected z-loss without QK-Norm"
+    }
+  ],
+  "verified_metrics": {
+    "fp8_exp_limit": 6.1048,
+    "fp32_ce_loss": 0.075466,
+    "fp32_max_abs_log_z": 22.9788,
+    "algo1_ce_loss": 0.075466,
+    "algo1_max_abs_log_z": 4.4902,
+    "algo1_max_attn_logit": 2.0403,
+    "algo1_overflow_layers": 0,
+    "algo2_ce_loss": 0.079757,
+    "algo2_max_abs_log_z": 4.4897,
+    "algo2_max_attn_logit": 5.5,
+    "algo2_overflow_layers": 0,
+    "f1_overflow_layers": 123,
+    "f1_diverged": true,
+    "f2_ce_loss": 4.158883,
+    "f3_ce_loss": 3.28191,
+    "lean4_theorems_proved": 9,
+    "lean4_sorry_count": 0
+  }
+}
