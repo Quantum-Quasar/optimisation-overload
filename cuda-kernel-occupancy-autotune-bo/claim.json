@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "cuda-kernel-occupancy-autotune-bo",
+  "audit_section": "Wave 60 — Hardware-Constraint-Pruned BO for Triton/CUTLASS Autotuning",
+  "verify_command": "python3 cuda-kernel-occupancy-autotune-bo/verify.py",
+  "exactness_contract": "0% oracle loss from hardware constraint pruning (>=80% search-space reduction from 2,400 configs); >=96% oracle in 20 evals (Alg1) and >=98% oracle in 15 evals (Alg2) with 0 infeasible probes; 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: HW-Constraint-Pruned-GP-EI",
+      "verdict": "PROMISING",
+      "metric": "Prunes >80% of 2,400 configs with 0% oracle loss and reaches >=96% oracle TFLOPS in 20 evals (<25) with 0 infeasible probes.",
+      "regime": "H100 BF16 GEMM (4096x4096x4096) over 2,400 Triton/CUTLASS tile/stage configs"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: Roofline-Prior-MultiFidelity-BO",
+      "verdict": "PROMISING",
+      "metric": "Reaches >=98% oracle TFLOPS in 15 evals (160x fewer than exhaustive grid) with 0 infeasible probes via analytical roofline GP mean prior.",
+      "regime": "H100 BF16 GEMM tile & TMA pipeline autotuning (<25 eval budget)"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (proofs.lean: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+      "regime": "SMEM feasibility monotonicity, upward-closed OOM pruning, 80% space reduction, and 160x eval reduction"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: Unpruned-Random-Search-25",
+      "verdict": "NOT_PROMISING",
+      "metric": "Wastes evals on SMEM/register-infeasible configs and underperforms pruned BO within 25 evals.",
+      "regime": "Unconstrained 2,400-config Triton/CUTLASS search space"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: Exhaustive-Grid-Search",
+      "verdict": "NOT_PROMISING",
+      "metric": "Requires 2,400 kernel compilations/benchmarks (96x above the 25-eval budget).",
+      "regime": "JIT/AOT Triton & CUTLASS kernel autotuning"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: Unpruned-Vanilla-BO-ZeroPrior",
+      "verdict": "NOT_PROMISING",
+      "metric": "Wastes budget probing infeasible OOM configs with zero-reward plateaus and trails Roofline-Prior BO.",
+      "regime": "25-eval budget without hardware feasibility pruning or roofline prior"
+    }
+  ]
+}
