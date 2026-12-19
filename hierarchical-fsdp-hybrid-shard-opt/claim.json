@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0",
+  "lab": "hierarchical-fsdp-hybrid-shard-opt",
+  "audit_section": "Wave 53 — Exact HSDP Replica-Group Sizing Optimizer Under Rack-Scale Bandwidth Cliffs",
+  "verify_command": "python3 hierarchical-fsdp-hybrid-shard-opt/verify.py",
+  "exactness_contract": "Exact FP64 two-level gradient-averaging equivalence (1.57e-16 relL2 vs global mean across all N GPUs); 10 theorems machine-checked in pure Lean 4.36.0 core (`hierarchical-fsdp-hybrid-shard-opt/proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: Exact-HSDP-Cliff-Optimizer (Exact Divisor DP Finding Rack-Aligned S*=64, R*=16)",
+      "verdict": "PROMISING",
+      "metric": "Cuts cross-rack WAN traffic 102.3x (4.10 GB vs 419.59 GB/GPU) and step time 6.50x (5243.32 ms vs 34058.71 ms in F1 Flat-FSDP) while fitting comfortably in 17.5 GB/56 GB HBM with 1.57e-16 FP64 gradient parity",
+      "regime": "N=1024 GPUs, 8 GPUs/node (900 GB/s), 64 GPUs/rack (100 GB/s), 12.5 GB/s cross-rack WAN cliff, 70B model on 80 GB HBM; breaks_at >250B models where even S=64 exceeds 56 GB HBM and forces cross-rack sharding"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: Overlapped-HSDP-Bucket-AR (Rack-Aligned S*=64 HSDP + 16-Bucket Async WAN AllReduce)",
+      "verdict": "PROMISING",
+      "metric": "Hides 93.75% of cross-rack WAN AllReduce latency (exposed comm cut 16.0x from 328.12 ms to 20.51 ms), reaching 4935.71 ms step time (6.90x vs F1 Flat-FSDP, 1.06x vs unbucketed C1)",
+      "regime": "Same 1024-GPU 70B regime with 16 asynchronous gradient buckets overlapped with backward compute; breaks_at tiny microbatches where backward compute window is shorter than WAN AllReduce"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: Flat-Global-FSDP (S=1024, R=1 Global Sharding Across WAN Cliff)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Forces 419.59 GB/GPU of AllGather/ReduceScatter across the 12.5 GB/s cross-rack WAN cliff, inflating step time to 34058.71 ms (6.90x slower than Overlapped-HSDP-Bucket-AR)",
+      "regime": "Any multi-rack cluster with a rack-to-spine bandwidth cliff >= 4x when the model fits within a single rack (certified by Lean Theorems 4 & 5)"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: Pure-DDP-and-NodeOnly-HSDP (S=1 Pure DDP / S=8 Node-Only Sharding)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Requires 1120.0 GB/GPU (S=1) or 140.0 GB/GPU (S=8) model state, strictly exceeding the 56.0 GB available HBM budget (immediate OOM; S=8 also emits 8.5x more WAN traffic than S*=64)",
+      "regime": "Any 70B+ model on 80 GB HBM GPUs (certified by Lean Theorem 2)"
+    }
+  ],
+  "verified_metrics": {
+    "optimal_shard_size": 64,
+    "optimal_replica_count": 16,
+    "c1_step_ms": 5243.32,
+    "c2_step_ms": 4935.71,
+    "f1_step_ms": 34058.71,
+    "c1_wan_gb_per_gpu": 4.1,
+    "f1_wan_gb_per_gpu": 419.59,
+    "wan_reduction_x": 102.3,
+    "c1_exposed_comm_ms": 328.12,
+    "c2_exposed_comm_ms": 20.51,
+    "c1_vs_f1_speedup_x": 6.5,
+    "c2_vs_f1_speedup_x": 6.9,
+    "f2_ddp_state_gb": 1120.0,
+    "f2_node_state_gb": 140.0,
+    "fp64_rel_l2_grad": 1.567e-16,
+    "lean4_theorems_proved": 10,
+    "lean4_sorry_count": 0
+  }
+}
