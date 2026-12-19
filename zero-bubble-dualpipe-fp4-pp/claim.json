@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "zero-bubble-dualpipe-fp4-pp",
+  "audit_section": "Wave 27-28 — Frontier PP Scaling (Sec 4.6.1 / Sec 4.5 / 100K-GPU Cluster Pareto)",
+  "verify_command": "python3 zero-bubble-dualpipe-fp4-pp/verify.py",
+  "exactness_contract": "Exact discrete-event DAG verification (0 F->F, F->B, B->B, B->W dependency violations, 0 rank overlaps, exact 3*M*P synchronous SGD completeness, exact sweep-line peak activation HBM) across PP in {4, 8, 16, 32, 64} and M in {16, 32, 64, 128}; exact orthonormal H_16 parity (max_err < 1e-14) and deterministic FP4/FP8 quantization fidelity (seed=42); 10 theorems machine-checked in pure Lean 4.36.0 core (zero-bubble-dualpipe-fp4-pp/proofs.lean, Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `DualPipe-FP4-Pareto` (V-Shape Weight-Sharing Bidirectional DualPipe + Selective MXFP4-16/FP8 Activation Tiering + W-Deferral Slack Absorption + FP8 P2P)",
+      "verdict": "PROMISING",
+      "metric": "At 102,400 GPUs (TP=8, PP=16, DP=800, M=64): 72.50 GB peak HBM (fits 80 GB GPU; 2.06x lower than DualPipe-BF16's 149.00 GB and 1.77x lower than 1F1B-BF16's 128.00 GB) at 58.13% MFU (+6.27 pp vs 1F1B-BF16's 51.86%, within 0.53 pp of DualPipe-BF16's 58.66%). At PP=64, M=128: 31.50 GB HBM (2.60x lower than DualPipe-BF16's 82.00 GB) and 53.56% MFU (+3.70 pp vs DualPipe-BF16's 49.86%, +17.41 pp vs 1F1B-BF16's 36.15%). Interior MXFP4-16+Had achieves 19.73 dB SQNR & 0.99471 backward gradient cosine similarity (boundary FP8-E4M3: 34.51 dB, 0.99982).",
+      "regime": "102,400-GPU frontier training clusters (TP=8, PP in {16, 32, 64}, DP in {200, 400, 800}, 1.2T-param model, NVLink5 + IB-800G 3-tier fat-tree)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `SlackAbsorb-100K-CoOpt` (MXFP4-16 Inter-Rail P2P Compression + Slack-Budgeted Selective Bottleneck Recomputation)",
+      "verdict": "PROMISING",
+      "metric": "Strictly dominates Recompute-All DualPipe (Dead End D2) on BOTH peak HBM and MFU at PP=16/M=64 (42.33 GB vs 48.00 GB HBM, 52.90% vs 44.44% MFU, +8.46 pp) and PP=32/M=128 (24.54 GB fits 30 GB cap vs 30.12 GB OOM, 52.69% vs 44.12% MFU, +8.57 pp); at PP=64/M=128 fits 22 GB cap (21.52 GB) at 48.01% MFU (+10.73 pp vs Recompute-All's 37.28%).",
+      "regime": "Memory-constrained 100K-GPU training runs where peak total HBM per GPU must stay strictly <= 22-52 GB"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems on Bubble Reduction, Exact MXFP4/FP8 Compression, Comm-Hiding, & Pareto Dominance)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean (Lean 4.36.0 core Init only, 0 Mathlib, 0 sorry, 0 custom axioms), proving 32/9x (>3.55x) MXFP4-16 compression, strict 5-tier activation HBM ordering, 2x V-shape weight savings, P2P comm-hiding restoration at PP=64, and exact 4/3x compute inflation of Recompute-All.",
+      "regime": "Exact integer/natural arithmetic over pipeline schedule & OCP FP4/FP8 bit-widths"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: Naive Uniform FP4-E2M1 Activation Checkpointing (Coarse Block Scale, No Hadamard, No Boundary FP8 Protection)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Collapses activation SQNR to 11.06 dB (-8.67 dB worse than MXFP4-16+Had's 19.73 dB) with 28.00% relative L2 error (2.71x worse than 10.32%) and backward gradient cosine similarity dropping to 0.96219 on +/-10 sigma outlier channels.",
+      "regime": "Heavy-tailed Transformer activations with persistent >=10 sigma outlier channels"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: Full Activation Recomputation Inside Bidirectional DualPipe (`Recompute-All DualPipe`)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Inflates backward compute by +1.0x T_F (exact 4/3x total compute work), pushing effective overhead to 27.27%-39.18% and collapsing 100K-GPU MFU to 44.44% (PP=16) / 44.12% (PP=32) / 37.28% (PP=64) — strictly dominated by SlackAbsorb-100K-CoOpt (+8.46 to +10.73 pp higher MFU).",
+      "regime": "Any balanced T_F ~= T_B ~= T_W DualPipe regime where full recomputation breaks 1:1:1 symmetry"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: Deep Unquantized BF16 P2P Pipeline at 100K-GPU Scale (`PP=64` over Inter-Rail IB-800G)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Inter-rail fat-tree P2P latency exceeds per-stage compute hiding slack at PP=64, inflating 1F1B-BF16 bubble fraction to 41.02% (36.15% MFU) and DualPipe-BF16 bubble fraction to 18.65% (49.86% MFU, -8.80 pp collapse vs PP=16's 58.66%).",
+      "regime": "Deep pipeline parallelism (PP >= 64) across multi-SU IB fat-tree rails without FP8/MXFP4 P2P compression"
+    }
+  ]
+}
