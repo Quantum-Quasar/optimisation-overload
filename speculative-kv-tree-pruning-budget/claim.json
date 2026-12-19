@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "lab": "speculative-kv-tree-pruning-budget",
+  "audit_section": "Sec 6.8 (Wave 59 — Memory-Budget-Constrained Speculative Tree Pruning)",
+  "verify_command": "python3 speculative-kv-tree-pruning-budget/verify.py",
+  "exactness_contract": "Exact lossless speculative verification per step, strict zero-OOM KV budget invariance (sum(L_i + w_i) <= M_KV on every step), and 9 theorems machine-checked in pure Lean 4.36.0 core (proofs.lean, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Lagrange-Budget-TreePruner",
+      "verdict": "PROMISING",
+      "metric": "Achieves 5,326.5 tok/s goodput (1.80x over AR, +39.4% over Static Full-Tree) with 0 KV OOM events, 0 preemptions, and 22.9 ms P99 latency (3.48x lower than Static Full-Tree)",
+      "regime": "B=48 heterogeneous sessions, 96,000-block KV budget under 86%-99.2% utilization wave, W_max=32, 800 steps, seed 42"
+    },
+    {
+      "id": "C2",
+      "pathway": "PressureAware-Hysteresis-WidthCap",
+      "verdict": "PROMISING",
+      "metric": "O(1) pressure-aware width cap achieves 4,835.6 tok/s goodput (1.63x over AR, +26.5% over Static Full-Tree) with 0 KV OOM events, 0 preemptions, and 22.9 ms P99 latency",
+      "regime": "O(1) uniform safe cap floor(free_kv / B) with hysteresis degradation above 96% KV util, seed 42"
+    },
+    {
+      "id": "C3",
+      "pathway": "Static-FullTree-NoBudgetGuard",
+      "verdict": "NOT_PROMISING",
+      "metric": "Triggers 124 KV OOM events and 124 sequence preemptions, spiking P99 step latency to 79.6 ms (3.48x) and degrading goodput to 3,821.7 tok/s",
+      "regime": "Fixed W=32 tree width per session without KV headroom enforcement"
+    },
+    {
+      "id": "C4",
+      "pathway": "Hard-Cutoff-SpecDisable-75pct",
+      "verdict": "NOT_PROMISING",
+      "metric": "Collapses completely to AR throughput (2,960.0 tok/s, 1.00x) across 86%-99% KV pressure, forfeiting 100% of speculative speedup despite free headroom",
+      "regime": "Binary speculation disable switch triggered at 75% KV utilization"
+    },
+    {
+      "id": "C5",
+      "pathway": "NoSpec-AR-Baseline",
+      "verdict": "NOT_PROMISING",
+      "metric": "Stuck at 2,960.0 tok/s (1.80x slower than Lagrange-Budget-TreePruner) due to w=1 autoregressive decoding",
+      "regime": "Standard autoregressive decoding (w=1) across 48 sessions"
+    }
+  ]
+}
