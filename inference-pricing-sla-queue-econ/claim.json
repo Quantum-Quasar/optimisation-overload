@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0",
+  "lab": "inference-pricing-sla-queue-econ",
+  "audit_section": "Wave 50 — Multi-Tier Priority-Queue Token Pricing & Capacity-Reservation Mechanism Design",
+  "verify_command": "python3 inference-pricing-sla-queue-econ/verify.py",
+  "exactness_contract": "Exact single-crossing IC/IR mechanism verification and deterministic 168-hour 10 MW datacenter simulation (12,500 GPUs, 3.5:1 diurnal RT trace, seed=20261218); 9 theorems machine-checked in pure Lean 4.36.0 core (`inference-pricing-sla-queue-econ/proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: PowerShadow-VCG-Priority-Pricing (IC/IR 3-Tier Pricing + Strict Preemptive Priority Queue)",
+      "verdict": "PROMISING",
+      "metric": "Achieves 100.0% RT SLO compliance, $4.0776/provisioned-kW-hr (+160.4% vs F1, +8.6% vs F2), and highest consumed-energy yield ($4.5342/consumed-kW-hr) with verified IC/IR separation",
+      "regime": "10 MW datacenter (12,500 GPUs @ 0.80 kW peak / 0.30 kW idle), 3-tier RT/Flex/Batch serving over 168h diurnal trace"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: ValleyFill-Capacity-Reservation-DP (Dynamic RT Headroom Reservation + 24h Batch Backlog Valley-Filling)",
+      "verdict": "PROMISING",
+      "metric": "Maximizes datacenter yield at $4.2876/provisioned-kW-hr (+173.8% vs F1, +14.2% vs F2) and $7.203M weekly net revenue while holding 100.0% RT SLO compliance and 95.22% average power utilization",
+      "regime": "Fixed 10 MW power envelope with 3.5:1 diurnal RT peak-to-trough demand and 24h async Batch SLA"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: Flat-FIFO-SingleTier-Pricing (Uniform Token Price + Single FIFO Queue)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Drops RT SLO compliance to 91.97% via FIFO HoL blocking, prices out 100% of Batch demand (0.0 B tokens), and collapses yield to $1.5661/provisioned-kW-hr ($2.631M net revenue)",
+      "regime": "Any mixed latency-sensitive + elastic inference cluster with utilization > 0.65 (breaks_at: T_batch + T_rt > D_slo or p_flat > WTP_batch)"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: Static-Partition-NoPreempt (Hard 50% RT / 25% Flex / 25% Batch Partition Without Borrowing)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Drops peak RT requests (93.18% RT SLO), leaves 13.11% of 10 MW power envelope underutilized in diurnal valleys, and forfeits $896.7K/week vs Algo 2 ($3.7538 vs $4.2876/prov-kW-hr)",
+      "regime": "Any diurnal AI serving workload with peak-to-trough >= 2.5 and idle power floor >= 30% (breaks_at: non-work-conserving partition walls)"
+    }
+  ],
+  "verified_metrics": {
+    "datacenter_power_mw": 10.0,
+    "num_gpus": 12500,
+    "algo1_net_revenue_usd": 6850439.81,
+    "algo1_rev_per_prov_kw_hr": 4.0776,
+    "algo1_rev_per_cons_kw_hr": 4.5342,
+    "algo1_rt_slo_pct": 100.0,
+    "algo2_net_revenue_usd": 7203114.62,
+    "algo2_rev_per_prov_kw_hr": 4.2876,
+    "algo2_rev_per_cons_kw_hr": 4.5029,
+    "algo2_rt_slo_pct": 100.0,
+    "algo2_avg_power_util_pct": 95.22,
+    "algo2_batch_served_btok": 1582.34,
+    "f1_net_revenue_usd": 2631047.34,
+    "f1_rev_per_prov_kw_hr": 1.5661,
+    "f1_rt_slo_pct": 91.97,
+    "f2_net_revenue_usd": 6306430.99,
+    "f2_rev_per_prov_kw_hr": 3.7538,
+    "f2_rt_slo_pct": 93.18,
+    "f2_avg_power_util_pct": 86.89,
+    "lean4_theorems_proved": 9,
+    "lean4_sorry_count": 0
+  }
+}
