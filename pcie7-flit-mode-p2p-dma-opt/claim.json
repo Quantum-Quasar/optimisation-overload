@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "pcie7-flit-mode-p2p-dma-opt",
+  "audit_section": "Wave 61 — PCIe Gen7 256 GB/s FLIT-Mode P2P DMA Coalescing & Credit-Flow Control",
+  "verify_command": "python3 pcie7-flit-mode-p2p-dma-opt/verify.py",
+  "exactness_contract": "Exact FP64 AllReduce parity (<1e-13 max abs error, 0 dropped bytes); 0.0% credit starvation on BDP-Paced-Adaptive-Credit-Flow; 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `FLIT-256B-Coalesced-P2P-DMA`",
+      "verdict": "PROMISING",
+      "metric": "Eliminates intra-FLIT padding waste via 512B MPS FLIT packing over direct switch P2P (>3.5x FLIT efficiency vs D1) with <1e-13 FP64 AllReduce parity.",
+      "regime": "PCIe Gen7 x16 (256 GB/s unidir, 256B FLIT) 8-16 GPU hostless collectives"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `BDP-Paced-Adaptive-Credit-Flow`",
+      "verdict": "PROMISING",
+      "metric": "Achieves 0.0% credit starvation and >=225 GB/s goodput (>88% wire rate), beating Alg 1 by >=1.30x, D1/D2 by >=3.0x, and D3 by >=4.0x.",
+      "regime": "PCIe Gen7 x16 switch fabric with 800 ns RTT (204.8 KB BDP)"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving 256B FLIT layout, 204.8 KB BDP, 256 KB credit sufficiency, >6x 32 KB starvation, and >3.6x coalescing gain.",
+      "regime": "Exact natural arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Uncoalesced-64B-Direct-P2P`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Uncoalesced 64B writes waste 75% of each 256B FLIT (>=3.0x slower than Alg 2).",
+      "regime": "Fine-grained MoE token / gradient P2P without FLIT packing"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Host-Bounce-RootComplex-DMA`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Root-Complex host DRAM bounce doubles PCIe link hops and caps goodput at ~61 GB/s (>=3.0x slower than Alg 2).",
+      "regime": "Host-mediated GPU-to-GPU transfers"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Static-SmallCredit-NoBDP`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Legacy 32 KB static credits cover <16% of the 204.8 KB Gen7 BDP, stalling transmitter for 84% of every RTT (>=4.0x slower than Alg 2).",
+      "regime": "Unadjusted Gen4/5 posted-write credit pools on Gen7 links"
+    }
+  ]
+}
