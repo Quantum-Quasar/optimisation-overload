@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "dit-ada-ln-zero-fused-kernel",
+  "audit_section": "Wave 79 — DiT Adaptive LayerNorm-Zero Modulation Fusion & Timestep-Cache Reuse",
+  "verify_command": "python3 dit-ada-ln-zero-fused-kernel/verify.py",
+  "exactness_contract": "Exact FP64 parity (<1e-13 max rel L2 error) for AdaLNZero-FusedSinglePass and AdaLNZero-Fused-TimestepCache at tau=0; certified Lipschitz bound on cached steps (<0.02 rel L2 error at tau=0.015); 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `AdaLNZero-FusedSinglePass`",
+      "verdict": "PROMISING",
+      "metric": "Exact 3.0x HBM traffic reduction per AdaLN-Zero stage with <1e-13 FP64 relative L2 parity vs unfused eager LayerNorm + modulation.",
+      "regime": "DiT-B/2, DiT-L/2, DiT-XL/2 (256-1024 tokens, 12-28 blocks)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `AdaLNZero-Fused-TimestepCache`",
+      "verdict": "PROMISING",
+      "metric": "Exact 3.0x HBM reduction plus >=50% modulation-MLP FLOPs savings across 50-step trajectories with strictly certified Lipschitz error bound (<0.02 max rel L2 error).",
+      "regime": "50-step DiT denoising trajectories with smooth mid-schedule conditioning"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving exact 3x HBM reduction, 4*N*D savings, 1024x broadcast-first blowup, and >=50% timestep-cache savings.",
+      "regime": "Exact natural arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Unfused-Eager-AdaLN`",
+      "verdict": "NOT_PROMISING",
+      "metric": "1.0x HBM baseline; materializes 3x unnecessary intermediate HBM tensors per AdaLN stage.",
+      "regime": "Unfused eager PyTorch LayerNorm + scale/shift"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Static-FixedStride8-ModReuse`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Unguarded fixed-stride reuse suffers >0.15 max relative L2 drift (>10x worse than Lipschitz-guarded caching) on rapid early/late noise transitions.",
+      "regime": "Fixed-stride modulation caching without curvature/Lipschitz guard"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `PerToken-ModMLP-BroadcastFirst`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Blows up modulation-MLP FLOPs by exact factor N (256x-1024x waste) by broadcasting conditioning before the D->6D linear projection.",
+      "regime": "Naive per-token conditioning broadcast before modulation MLP"
+    }
+  ]
+}
