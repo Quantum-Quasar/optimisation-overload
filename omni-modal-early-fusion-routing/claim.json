@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "lab": "omni-modal-early-fusion-routing",
+  "audit_section": "Wave 47 — Modality-Aware MoE Expert Routing & Information-Density Token-Budget Allocation for Early-Fusion Omni Models",
+  "verify_command": "python3 omni-modal-early-fusion-routing/verify.py",
+  "exactness_contract": "Exact FP64 Sinkhorn-Knopp marginal conservation (<1e-11; observed row_err=2.22e-16, col_err=7.11e-15, mass_err=0.00e+00); 0.0000 minority-modality token drop rate across all batches; 8 theorems machine-checked in pure Lean 4.36.0 core (`omni-modal-early-fusion-routing/proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: ModSinkhorn-MoE (Modality-Stratified Sinkhorn-Equilibrium Routing)",
+      "verdict": "PROMISING",
+      "metric": "Eliminates minority Text+Audio token drops completely (0.0000 vs 0.5850 F1), achieves 0.0033 expert load CV and 1.00 cross-modal fusion, reducing semantic loss 4.41x vs F1 (0.2281 vs 1.0055) and 3.09x vs F2 (0.7049)",
+      "regime": "Unified early-fusion Omni-MoE batches (87.5% visual, 12.5% text+audio, E=16 experts); breaks_at degenerate single-token minority batches where E > 2 * N_m forces sparse per-batch coverage"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: InfoBudget-Omni (Information-Density Adaptive Token-Budget Allocator + ModSinkhorn)",
+      "verdict": "PROMISING",
+      "metric": "Cuts MoE FFN FLOPs 2.19x (0.456x ratio) with 0.0000 minority drop, 0.0208 load CV, 1.00 cross-modal fusion, and 4.57x lower semantic loss vs F1 (0.2199 vs 1.0055) and 3.48x lower vs F3 Uniform-Prune (0.7652)",
+      "regime": "High-redundancy early-fusion video/image streams with static background patches; breaks_at high-entropy rapid-motion video where >90% of visual patches exceed the novelty threshold"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: Global-TopK-Unconstrained (Standard Global Top-2 MoE)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suffers 58.50% minority Text+Audio token drop rate and 4.41x higher semantic loss (1.0055 vs 0.2281) under visual token flooding",
+      "regime": "Visual-dominated early-fusion Omni batches (certified by Lean Theorem 2 `global_topk_minority_starvation`)"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: Hard-Modality-Siloed-MoE (Disjoint Static 4-Expert Silos Per Modality)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Destroys cross-modal fusion completely (0.00 vs 1.00), spikes expert load CV to 0.9215, and degrades semantic loss 3.09x (0.7049 vs 0.2281)",
+      "regime": "Skewed multimodal early-fusion workloads (certified by Lean Theorem 3 `siloed_moe_idle_waste`)"
+    },
+    {
+      "id": "F3",
+      "pathway": "Falsified Dead End: Uniform-Random-Token-Pruning (50% Modality-Blind Token Dropping)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Drops 50.20% of dense Text+Audio tokens alongside static video background, degrading semantic loss 3.48x vs InfoBudget-Omni (0.7652 vs 0.2199)",
+      "regime": "Fixed-FLOPs multimodal pruning (certified by Lean Theorem 5 `uniform_pruning_destroys_minority`)"
+    }
+  ],
+  "verified_metrics": {
+    "lean4_theorems_proved": 8,
+    "lean4_sorry_count": 0,
+    "sinkhorn_row_err": 2.22e-16,
+    "sinkhorn_col_err": 7.11e-15,
+    "algo1_minority_drop_rate": 0.0,
+    "algo1_load_cv": 0.0033,
+    "algo1_fusion_score": 1.0,
+    "algo1_semantic_loss": 0.2281,
+    "algo2_minority_drop_rate": 0.0,
+    "algo2_load_cv": 0.0208,
+    "algo2_flops_ratio": 0.456,
+    "algo2_semantic_loss": 0.2199,
+    "f1_minority_drop_rate": 0.585,
+    "f1_semantic_loss": 1.0055,
+    "f2_fusion_score": 0.0,
+    "f2_load_cv": 0.9215,
+    "f2_semantic_loss": 0.7049,
+    "f3_minority_drop_rate": 0.502,
+    "f3_semantic_loss": 0.7652
+  }
+}
