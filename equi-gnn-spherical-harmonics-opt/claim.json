@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "lab": "equi-gnn-spherical-harmonics-opt",
+  "audit_section": "Sec 9.1 (Wave 41-42 — Scientific AI: Fused Clebsch-Gordan & Gaunt Spherical-Harmonics Kernels)",
+  "verify_command": "python3 equi-gnn-spherical-harmonics-opt/verify.py",
+  "exactness_contract": "Exact FP64 parity (<1e-13) between Gaunt-Fused-SO2-TP (1.599e-14), BlockSparse-Gaunt-ChannelMix (1.776e-15), and dense SO(3) Gaunt reference; exact SO(3) rotational equivariance (3.109e-15); 10 theorems machine-checked in pure Lean 4.36.0 core (0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Gaunt-Fused-SO2-TP (Z-Aligned SO(2) Edge-Frame Gaunt Tensor Product Fused in SRAM)",
+      "verdict": "PROMISING",
+      "metric": "Exact FP64 parity (1.599e-14) and SO(3) equivariance (3.109e-15) vs dense SO(3) Gaunt reference; collapses O((L+1)^6) contraction to O((L+1)^3) sparse m1=mo kernel and eliminates (E,C,D,D) HBM materialization, yielding 26.0x B200 speedup at L=4 (2.73 -> 0.10 ms) and 50.0x at L=6 (10.28 -> 0.21 ms)",
+      "regime": "E = 65,536 edges, C = 128 channels, L_max in {4, 6}, BF16 HBM roofline on NVIDIA B200 (8 TB/s) & H100 SXM (3.35 TB/s), seed 42"
+    },
+    {
+      "id": "C2",
+      "pathway": "BlockSparse-Gaunt-ChannelMix (Parity-Filtered Gaunt-Basis Fused Radial-Angular Kernel)",
+      "verdict": "PROMISING",
+      "metric": "Exact FP64 parity (1.776e-15) on even-parity radial-weighted tensor products; prunes 83/125 (66.4%) invalid/odd-parity triples at L=4 and fuses channel mixing GEMM to lift arithmetic intensity 5.68x over dense HBM baseline (12.0 -> 68.2 FLOP/B at L=4, 71.6 FLOP/B at L=6)",
+      "regime": "E = 65,536 edges, C = 128 channels, L_max = 4..6, even-parity spherical-harmonic tensor products, seed 42"
+    },
+    {
+      "id": "C3",
+      "pathway": "Dense-Unfused-CG-HBM (Unfused Dense O(L^6) Clebsch-Gordan Tensor Materialization in HBM)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Materializing (E, C, D, D) outer products to HBM caps AI at 12.0 FLOP/B (L=4) and takes 2.73 ms at L=4 (26.0x slower) and 10.28 ms at L=6 (50.0x slower than Gaunt-Fused-SO2-TP)",
+      "regime": "E = 65,536 edges, C = 128 channels, L_max = 4..6, NVIDIA B200 BF16"
+    },
+    {
+      "id": "C4",
+      "pathway": "Naive-DropHighL-Truncate (Truncating Angular Channels to L <= 1)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Incurs 99.46% relative L2 error on L=4 equivariant features and 100.0% relative error on pure l=2 quadrupolar molecular environments (loses all (L+1)^2 - 4 higher multipole modes)",
+      "regime": "L_max = 4 equivariant node features and pure l=2 quadrupole counterexample, seed 42"
+    },
+    {
+      "id": "C5",
+      "pathway": "FP16-Unscaled-WignerD (Direct FP16 Accumulation of Wigner-D & CG Contractions)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Breaks SO(3) rotational equivariance with relative error 6.86e-04 (>10^11x worse than FP64 3.11e-15), exceeding 1e-5 symplectic MD force-conservation tolerances",
+      "regime": "L_max = 4, unnormalized radial scale 250.0, IEEE FP16 accumulation, seed 42"
+    }
+  ]
+}
