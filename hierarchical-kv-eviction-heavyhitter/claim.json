@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "lab": "hierarchical-kv-eviction-heavyhitter",
+  "audit_section": "Sec 4.3 / Sec 5.2 (Wave 32 — Multi-Tier Sink+HeavyHitter+Recency KV Eviction & O(1) Bucket Evictor)",
+  "verify_command": "python3 hierarchical-kv-eviction-heavyhitter/verify.py",
+  "exactness_contract": "Exact TVD identity (|TVD - evicted_mass| < 1e-13) and certified L2 output error bound ||o_exact - o_evict||_2 <= 2 * delta * V_max verified across all policies; 9 core theorems + 1 witness machine-checked in pure Lean 4.36.0 core (proofs.lean, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Tiered-SHHR-Certified-KV",
+      "verdict": "PROMISING",
+      "metric": "At 16.0x KV compression (8192 -> 512 tokens), retains 97.13% attention mass (TVD = 0.0287), 100.0% distant needle recall, and L2 output error 0.0779 <= certified bound 0.6116 (35.0x lower L2 error than SinkOnly-NoHH and 35.9x lower than FIFO)",
+      "regime": "L=8192, M=512 (M_sink=4, M_hh=252, M_rec=256), d_h=64, 16 distant needles + 4 sinks + power-law recency, seed 42"
+    },
+    {
+      "id": "C2",
+      "pathway": "O1-Bucket-HH-Evictor",
+      "verdict": "PROMISING",
+      "metric": "Reduces eviction metadata operations by 41.44x vs Naive-LinearScan-H2O (47,092 vs 1,951,480 ops) in O(1) worst-case/amortized time per token while matching exact H2O within 0.0004 TVD (0.0287 vs 0.0283)",
+      "regime": "32 logarithmic score buckets with 32-bit CTZ occupancy bitmask, M_hh=252, L=8192"
+    },
+    {
+      "id": "C3",
+      "pathway": "Naive-LinearScan-H2O",
+      "verdict": "NOT_PROMISING",
+      "metric": "Requires O(M) linear scan per eviction step (1,951,480 ops at L=8192, M=512; 41.44x slower than O1-Bucket-HH-Evictor) for negligible 0.0004 TVD improvement",
+      "regime": "L=8192, M=512 (M_hh=252), O(L * M) total metadata scaling"
+    },
+    {
+      "id": "C4",
+      "pathway": "SinkOnly-NoHH-Streaming",
+      "verdict": "NOT_PROMISING",
+      "metric": "0.0% distant needle recall, TVD = 0.4902 (49.02% mass lost), and L2 output error = 2.7216 once needles fall outside the recency window",
+      "regime": "L=8192, M=512 (M_sink=4, M_rec=508), needles planted in [132, 4096]"
+    },
+    {
+      "id": "C5",
+      "pathway": "SlidingWindow-NoSink-FIFO",
+      "verdict": "NOT_PROMISING",
+      "metric": "Catastrophic softmax mass collapse: TVD = 0.9970 (only 0.30% attention mass retained), L2 error = 2.7999, 0.0% needle recall",
+      "regime": "L=8192, M=512 pure FIFO sliding window"
+    }
+  ]
+}
