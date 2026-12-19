@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "linear-attn-mamba3-chunk-ssd",
+  "audit_section": "Sec 4.4 / Sec 5.2 (Wave 27 — Linear Attention & Hybrid SSM)",
+  "verify_command": "python3 linear-attn-mamba3-chunk-ssd/verify.py",
+  "exactness_contract": "Exact FP64 parity against sequential recurrences: Chunk-Local SSD max output/state err = 2.442e-15 (<1e-13) and Fused Chunk-WY Gated DeltaNet max output err = 1.998e-15 / max state err = 3.109e-15 (<1e-13); 10 core theorems + 1 calibrated witness machine-checked in pure Lean 4.36.0 core (`proofs.lean`, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "LogStabilized-ChunkSSD-WY (Per-Chunk Local Log-Decay Resetting SSD + Fused Chunk-WY Gated DeltaNet Tensor Core Kernel)",
+      "verdict": "PROMISING",
+      "metric": "Exact FP64 parity vs sequential recurrence (SSD: 2.442e-15; Gated DeltaNet WY: 1.998e-15 output / 3.109e-15 state); eliminates 1M-context FP32 cancellation by 18,454x (L_mat err 5.970e-3 -> 3.235e-7, Y rel L2 3.450e-3 -> 1.635e-7) and prevents BF16 collapse (0.965 -> 3.235e-7); achieves 85.33 FLOP/B arithmetic intensity and 85.33x prefill speedup over sequential scan on B200 (549.76 -> 6.44 ms) and H100 (1,312.85 -> 15.38 ms) with 64.0 KB WY SRAM footprint",
+      "regime": "L = 1,048,576 context, Q = 64-128 Tensor Core tiles, d_head = d_state = 128, NVIDIA B200 (2250 TFLOP/s, 8 TB/s) & H100 (989 TFLOP/s, 3.35 TB/s), deterministic seed 42"
+    },
+    {
+      "id": "C2",
+      "pathway": "HybridAlloc-OptKV (Constrained Interleaved Softmax-SSM Layer & KV Memory Allocator)",
+      "verdict": "PROMISING",
+      "metric": "Reduces 1M-context 70B-GQA8 state memory by 7.97x at 1:7 ratio (320.00 -> 40.14 GiB, decode HBM 42.95 -> 5.41 ms/tok) and 15.88x at 1:15 ratio (320.00 -> 20.15 GiB, 2.72 ms/tok), fitting cleanly on 1x 192 GB B200 while preserving 100.0% MQAR associative recall at K=256 needles (vs 25.8% for pure SSM at d_state=64)",
+      "regime": "70B-GQA8 (80 layers, 8 KV heads, 32 SSM heads, d=128) at 1M context on 192 GB B200; MQAR with d_state=64, K=16..256 needles"
+    },
+    {
+      "id": "C3",
+      "pathway": "GlobalCumsum-FP32-SSD (Unreset Global Cumulative Log-Decay SSD in FP32/BF16)",
+      "verdict": "NOT_PROMISING",
+      "metric": "At 1M context (|g_prefix| = 57,668.2), catastrophic cancellation inflates FP32 intra-chunk decay error 18,454x to 5.970e-3 (Y rel L2 = 3.450e-3) and completely collapses BF16 (L_mat max err = 0.965, Y rel L2 = 1.129); naive FP32 cumprod underflows to 0.0 at token 1,613",
+      "regime": "1M-token sequence with per-step log_a in [-0.10, -0.01], global unreset prefix sum in FP32/BF16"
+    },
+    {
+      "id": "C4",
+      "pathway": "Unchunked-SeqScan-Recurrence (Token-by-Token Sequential SSM/DeltaNet Scan)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Memory-bandwidth bound at 0.50 FLOP/B arithmetic intensity (0.18% MFU on B200), taking 549.76 ms/layer on B200 and 1,312.85 ms/layer on H100 for 1M prefill (85.33x slower than LogStabilized-ChunkSSD-WY)",
+      "regime": "1M-token prefill, 32 heads, d_head=128, d_state=128, BF16 HBM state read/write per token"
+    },
+    {
+      "id": "C5",
+      "pathway": "PureSSM-NoSoftmax-Recall (100% Pure SSM / Gated DeltaNet with Zero Softmax Layers)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Hits finite-state rank bottleneck once K_needles > d_state: MQAR retrieval accuracy collapses from 100.0% (K=16) to 92.2% (K=64), 50.0% (K=128), and 25.8% (K=256) at d_state=64 (vs 100.0% for HybridAlloc-OptKV)",
+      "regime": "Dense Multi-Query Associative Recall (MQAR) with d_state=64, K=16..256 key-value pairs"
+    },
+    {
+      "id": "C6",
+      "pathway": "Uniform-FullSoftmax-1M (100% Dense Softmax Attention at 1M Context)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Requires 320.00 GiB KV cache for a single 1M-token 70B-GQA8 request (strict OOM on 1x 192 GB B200 and 1x 80 GB H100) and incurs 42.95 ms/tok decode HBM scan (7.94x-15.79x slower than HybridAlloc-OptKV)",
+      "regime": "Single-request 1M context, 70B-GQA8 (80 softmax layers, 8 KV heads, d=128, FP16)"
+    }
+  ]
+}
