@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "gqa-kv-head-replication-tp",
+  "audit_section": "Wave 74 — GQA KV-Head Replication vs All-Gather Trade-Off When TP Degree Exceeds KV Heads",
+  "verify_command": "python3 gqa-kv-head-replication-tp/verify.py",
+  "exactness_contract": "Exact FP64 GQA attention parity (<1e-13 max abs error; observed 4.44e-16) between unsharded full-KV GQA and Subgroup-SeqShard-LSE-Merge-TP; 10 theorems verified in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `Subgroup-SeqShard-LSE-Merge-TP`",
+      "verdict": "PROMISING",
+      "metric": "Exact R x cluster KV memory reduction (2x at TP16/H_kv8, 4x at TP32/H_kv8), 16132x less communication than full KV AllGather at L=128K, 1.66x-3.63x faster than D1 and 8.78x-50.1x faster than D2 at L>=32K with 4.44e-16 FP64 parity.",
+      "regime": "Long-context GQA decode (L >= 32K) when TP degree P > H_kv"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `Adaptive-Dual-Regime-KV-Router`",
+      "verdict": "PROMISING",
+      "metric": "Zero OOM across all regimes; matches Replication at short context (200 us at L=2K vs 743 us for Alg1) and switches to Subgroup-SeqShard above L_crit (3851 us at 32K, 7070 us at 128K).",
+      "regime": "Full context-length spectrum (2K to 128K+) across TP=16 and TP=32"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving exact R x KV memory reduction, >16000x comm savings at 128K, max batch scaling by R x, and dual-regime dominance.",
+      "regime": "Exact natural arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Naive-Full-KV-Replication`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Duplicates KV cache R x (85.90 GB/rank at TP32 128K -> HBM OOM vs 40 GB budget) and reads R x more KV bytes per rank, 1.66x-3.63x slower than Alg1 at long L.",
+      "regime": "Long-context decode (L >= 32K) with P > H_kv"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Unoverlapped-KV-AllGather-Every-Step`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Transmits O(B * L * d) KV cache per layer (4033x-16132x more bytes than Alg1), collapsing latency to 33.8 ms (32K) and 354.5 ms (128K).",
+      "regime": "Any decode step with L >> G"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Duplicate-KV-With-Redundant-Comm`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Strictly dominated: pays both R x replicated KV memory (OOM at 128K) AND subgroup collective latency every layer.",
+      "regime": "All TP > H_kv regimes"
+    }
+  ]
+}
