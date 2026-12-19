@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "lab": "hierarchical-ring-tree-topo-opt",
+  "audit_section": "Wave 35 — Topology-Aware Dragonfly & Rail-Optimized Fat-Tree Collective Synthesis",
+  "verify_command": "python3 hierarchical-ring-tree-topo-opt/verify.py",
+  "exactness_contract": "Exact FP64 3-tier AllReduce parity (max abs err 2.49e-14, relL2 5.57e-16 across 256 GPUs); 9 theorems machine-checked in pure Lean 4.36.0 core (`hierarchical-ring-tree-topo-opt/proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: Rail-Local-Hierarchical-RingTree (3-Tier Locality-First Collective Synthesis)",
+      "verdict": "PROMISING",
+      "metric": "Cuts cross-spine/global optical traffic by 9.12x vs Flat Ring (14.0 MB vs 127.75 MB per rank on 128 MB AllReduce), achieving 20.08x speedup on Fat-Tree (2.57 ms vs 51.62 ms) and 23.62x on Dragonfly (3.33 ms vs 78.64 ms) at 60% background interference",
+      "regime": "512-GPU Rail-Optimized Fat-Tree and 8-group Dragonfly (8 GPUs/node, 8 rails/groups); breaks_at severe single-rail background saturation (>80%) where static rail assignment still crosses u > 1.0"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: Congestion-Aware-Adaptive-UGAL-RailTree (Multi-Job Interference-Avoiding Adaptive Router)",
+      "verdict": "PROMISING",
+      "metric": "Caps max spine/global link utilization at 0.78 (vs 1.10 for static A1, 2.22 for F2 ECMP, 2.73 for F1 Ring) under 60% skewed noisy-neighbor load, achieving 21.88x/26.13x mean speedup vs F1 and 16.78x/19.95x p99 speedup vs F2 ECMP on Fat-Tree/Dragonfly",
+      "regime": "Multi-tenant 512-GPU Fat-Tree and Dragonfly clusters with skewed noisy-neighbor interference (rho_bg up to 0.60); breaks_at uniform cluster-wide saturation (>85% on all spine/global links simultaneously)"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: Topology-Agnostic Flat Rank-Order Ring",
+      "verdict": "NOT_PROMISING",
+      "metric": "Incurs 1022 cross-spine hops and 2.73x spine oversubscription at 60% background load, stalling to 51.62 ms (Fat-Tree) and 78.64 ms (Dragonfly) — 21.88x to 26.13x slower than A2",
+      "regime": "Any multi-node Fat-Tree or Dragonfly cluster with N >= 16 GPUs (certified by Lean Theorem 2 `flat_ring_cross_spine_blowup`)"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: Static Single-Shortest-Path ECMP Tree",
+      "verdict": "NOT_PROMISING",
+      "metric": "Hash collisions on noisy-neighbor hot links drive utilization to 2.22x, inflating p99 latency to 40.28 ms (Fat-Tree) and 61.04 ms (Dragonfly) — 16.78x to 19.95x worse p99 than A2",
+      "regime": "Multi-job clusters with skewed background load rho_bg >= 0.35 and ECMP collision fan-in k >= 2 (certified by Lean Theorem 3 `ecmp_collision_oversubscription`)"
+    }
+  ]
+}
