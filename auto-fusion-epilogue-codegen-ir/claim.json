@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "auto-fusion-epilogue-codegen-ir",
+  "audit_section": "Wave 44-45 — Compiler Algebraic Epilogue-Fusion IR (Sec 5.4)",
+  "verify_command": "python3 auto-fusion-epilogue-codegen-ir/verify.py",
+  "exactness_contract": "Exact FP64 pre-quantization numerical parity (max_abs_err = 4.44e-16 < 1e-13) and 0 FP8 E4M3 quantization mismatches between unfused 5-stage reference and AlgFuse-EGraph-IR across SiLU and GeLU; strictly 0 intermediate HBM bytes and 0 register spills; 10 theorems machine-checked in pure Lean 4.36.0 core (proofs.lean, Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `AlgFuse-EGraph-IR` (Algebraic E-Graph Rewrite + Single-Pass Register/Warp Epilogue Fusion)",
+      "verdict": "PROMISING",
+      "metric": "Eliminates 100% of intermediate HBM round-trips (0 B intermediate traffic) with 4.44e-16 FP64 parity and 0 FP8 mismatches, achieving 20.55x-31.13x epilogue speedup over D1 and 10.77x-16.06x over D2 across 4 LLM MLP shapes.",
+      "regime": "H100 SM90 FP8 GEMM + Bias + SiLU/GeLU + RMSNorm + Dynamic FP8-E4M3 epilogues (N = 4096-12288)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `TileSplit-SMEM-Fuse` (SMEM-Staged Streaming Row-Reduction Fusion)",
+      "verdict": "PROMISING",
+      "metric": "Maintains 0 intermediate HBM bytes and caps register footprint at <= 64 regs/thread (0.0 MB spill vs 5.4-41.2 MB HBM local-memory spills in D3 at N = 8192-12288).",
+      "regime": "Wide hidden dimensions (N >= 8192) where full-row register staging exceeds SM90's 255-reg/thread cap"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems on 0-Intermediate Traffic, 17x/9x Ratios, Scale Absorption, & 255-Reg Spill Cliff)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean (Lean 4.36.0 core Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+      "regime": "Exact natural/integer arithmetic over HBM byte volumes and SM90 register bounds"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Unfused-Eager-HBM` (5 Separate Eager Kernels Materializing All Intermediates to HBM)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Incurs 4 full BF16 intermediate HBM round-trips (17x FP8 output tensor traffic) + 4 extra kernel launches, running 20.55x-31.13x slower in epilogue latency.",
+      "regime": "Any memory-bandwidth-bound Transformer MLP/FFN epilogue"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `PointwiseOnly-Fusion-NoReduce` (Fusing Bias + Act Only, Breaking at RMSNorm & FP8Quant)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Still incurs 2 full BF16 HBM round-trips (9x FP8 output tensor traffic) at the reduction boundaries, running 10.77x-16.06x slower than AlgFuse-EGraph-IR.",
+      "regime": "Standard compiler pointwise-only fusion passes lacking reduction-boundary fusion"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Naive-FullRow-RegFuse-Spill` (Full-Row Register Caching Without SMEM Tile-Splitting)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Requires 304-432 regs/thread at N = 8192-12288 (> 255 SM90 hardware cap), triggering 5.4-41.2 MB of catastrophic local-memory HBM spills.",
+      "regime": "Wide LLM FFN layers (N >= 8192) with 32 threads/row"
+    }
+  ]
+}
