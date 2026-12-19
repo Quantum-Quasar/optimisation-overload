@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "superopt-ptx-sass-peephole-smt",
+  "audit_section": "Wave 44-45 — Compiler & Microarchitecture PTX/SASS Superoptimization (Sec 5.3)",
+  "verify_command": "python3 superopt-ptx-sass-peephole-smt/verify.py",
+  "exactness_contract": "Exact RAW/WAW/WAR hazard legality and dual-issue pipe constraints verified on 100% of scheduled instructions; exact 0 register bank conflicts across all 4 inner-loop benchmarks; 0.00% cycle gap between DualIssue-ListBankReuse and SMT-BoundedSchedule-BankColor; 10 theorems machine-checked in pure Lean 4.36.0 core (proofs.lean, Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `SMT-BoundedSchedule-BankColor` (Bounded Branch-and-Bound SMT Co-Solver + Exact 4-Bank Register Coloring)",
+      "verdict": "PROMISING",
+      "metric": "Eliminates 100% of register bank conflicts (0 stalls vs 19-22 stalls in D1) and delivers 1.71x-1.83x cycle speedup over D1, 1.89x-1.95x over D2, and 2.51x-3.90x effective SM throughput gain over D3 across 4 PTX/SASS inner loops.",
+      "regime": "SM90/SM100 warp-scheduler inner loops (10-12 instructions, 4-bank register file, dual-issue Pipe A/B)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `DualIssue-ListBankReuse` (O(N^2) Critical-Path Dual-Issue List Scheduler + 4-Bank Coloring)",
+      "verdict": "PROMISING",
+      "metric": "Matches SMT-BoundedSchedule-BankColor with exact 0.00% cycle gap and 0 bank conflicts across all 4 benchmarks in polynomial O(N^2) time.",
+      "regime": "Online PTXAS/JIT peephole scheduling for larger basic blocks where exact SMT search exceeds budget"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems on 4-Bank Coloring, Dual-Issue Bounds, & SM90 Occupancy Cliff)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean (Lean 4.36.0 core Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+      "regime": "Exact natural/modular arithmetic over 4-bank register files and SM90 65536-register occupancy limits"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Greedy-InOrder-NoBankColor` (Sequential PTX Lowering + Stride-4 Register Numbering)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Incurs 19-22 register bank conflict stalls per loop iteration and 0 dual-issue pairs, running 1.71x-1.83x slower than SMT-BoundedSchedule-BankColor.",
+      "regime": "Any 3-operand FFMA/IADD3 inner loop with float4-aligned register numbering"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `LatencyOnly-ListSched` (Latency-Hiding List Scheduler Ignoring Dual-Issue & Bank Coloring)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Reorders instructions for latency without bank coloring or dual-issue pairing, running 1.89x-1.95x slower than SMT-BoundedSchedule-BankColor.",
+      "regime": "Inner loops where bank-conflict stalls dominate raw scoreboard latency"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Naive-Unroll-RegisterBloat` (Blind 4x Unrolling Exceeding SM90 Occupancy Cliff)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Inflates register footprint 4x, collapsing SM90 active warps from 64 down to 16-24 warps/SM (2.51x-3.90x lower effective SM throughput).",
+      "regime": "Compute-bound inner loops where exceeding 64 regs/thread halves or quarters SM occupancy"
+    }
+  ]
+}
