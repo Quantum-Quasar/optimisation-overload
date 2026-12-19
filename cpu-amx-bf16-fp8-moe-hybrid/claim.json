@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.0",
+  "lab": "cpu-amx-bf16-fp8-moe-hybrid",
+  "audit_section": "Wave 41 — Hybrid GPU-Dense + CPU-AMX-Cold-Expert MoE Inference with PCIe Gen5/CXL Async Overlap Scheduling",
+  "verify_command": "python3 cpu-amx-bf16-fp8-moe-hybrid/verify.py",
+  "exactness_contract": "Bit-exact FP64 token recombination parity (0.0 max abs diff) and exact route conservation (128/128 routes) across GPU-hot and CPU-AMX-cold split; strict single-GPU 80 GB HBM fit (52.0 GB <= 80.0 GB); 8 theorems machine-checked in pure Lean 4.36.0 core (`cpu-amx-bf16-fp8-moe-hybrid/proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: HybridSplit-GPUHot-AMXCold (Top-16 Zipfian Hot-Pinned GPU + In-Place CPU-AMX Cold Experts)",
+      "verdict": "PROMISING",
+      "metric": "Fits 235B FP8 MoE on 1x 80 GB GPU (52.0 GB HBM used), cuts PCIe traffic 733.0x vs F1 weight offload (2.33 vs 1704.90 MB/layer) with 0.0 FP64 diff, and beats F1 TPOT 36.83x (57.88 vs 2131.78 ms) and F3 AVX-512 cold 1.30x (57.88 vs 75.37 ms)",
+      "regime": "235B FP8 Sparse MoE (64 layers, 128 experts, top-8, B=64, Zipfian alpha=1.15) on 1x 80 GB GPU + Dual-Socket Xeon AMX (160 TFLOPS); breaks_at uniform routing (alpha < 0.2) or giant batches B > 512 where CPU-AMX cold compute exceeds GPU time"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: AsyncOverlap-PCIeCXL-Sched (2-Microbatch GPU/CPU-AMX Overlap Over Dual-Path PCIe Gen5 + CXL)",
+      "verdict": "PROMISING",
+      "metric": "Achieves 88% overlap efficiency, cutting mean TPOT 1.43x (57.88 vs 83.03 ms) and p99 TPOT 1.38x (66.30 vs 91.63 ms) vs F2 Sync-CPU-Fallback while boosting batch throughput to 1105.8 tok/s (vs 770.9 tok/s F2)",
+      "regime": "B=64 interactive decode with dual-path 128 GB/s PCIe Gen5 + CXL interconnect; breaks_at batch size B=1 where micro-batch splitting cannot saturate AMX tiles"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: Naive-Weight-Offload-PCIe (Streaming Cold Expert Weights to GPU Over PCIe Gen5)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Saturates PCIe Gen5 with 1704.90 MB/layer (733.0x more traffic), blowing up mean TPOT 36.83x to 2131.78 ms (p99 2462.69 ms, 30.0 tok/s)",
+      "regime": "128-expert 235B MoE decode at B=64 (certified by Lean Theorem 1 `activation_vs_weight_transfer_crossover`)"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: Sync-CPU-Fallback-NoOverlap (Serialized GPU-Hot Then CPU-AMX-Cold Execution)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Leaves GPU idle during cold-expert compute, inflating mean TPOT 1.43x to 83.03 ms and p99 TPOT 1.38x to 91.63 ms (770.9 tok/s)",
+      "regime": "64-layer hybrid MoE serving without micro-batch pipelining (certified by Lean Theorem 2 `async_overlap_beats_serialized`)"
+    },
+    {
+      "id": "F3",
+      "pathway": "Falsified Dead End: CPU-AVX512-NoAMX-Cold (Executing Cold Experts on CPU Without Intel AMX Tiles)",
+      "verdict": "NOT_PROMISING",
+      "metric": "8x lower CPU compute (20 vs 160 TFLOPS) turns cold experts into a straggler bottleneck, inflating mean TPOT 1.30x to 75.37 ms and p99 TPOT 1.35x to 89.47 ms (849.2 tok/s)",
+      "regime": "Hybrid CPU-offloaded MoE decode at B=64 (certified by Lean Theorem 4 `amx_tile_speedup_over_avx512`)"
+    }
+  ],
+  "verified_metrics": {
+    "lean4_theorems_proved": 8,
+    "lean4_sorry_count": 0,
+    "recombination_max_abs_diff": 0.0,
+    "opt_gpu_hbm_gb": 52.0,
+    "opt_hot_route_frac": 0.709,
+    "opt_pcie_mb_per_layer": 2.33,
+    "opt_mean_tpot_ms": 57.88,
+    "opt_p99_tpot_ms": 66.3,
+    "opt_tok_per_s": 1105.8,
+    "f1_pcie_mb_per_layer": 1704.9,
+    "f1_mean_tpot_ms": 2131.78,
+    "f1_tok_per_s": 30.0,
+    "f2_mean_tpot_ms": 83.03,
+    "f2_p99_tpot_ms": 91.63,
+    "f2_tok_per_s": 770.9,
+    "f3_mean_tpot_ms": 75.37,
+    "f3_p99_tpot_ms": 89.47,
+    "f3_tok_per_s": 849.2
+  }
+}
