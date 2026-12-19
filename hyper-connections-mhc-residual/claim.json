@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0",
+  "lab": "hyper-connections-mhc-residual",
+  "audit_section": "Wave 46 — Multi-Stream Manifold-Constrained Hyper-Connections (mHC) Sinkhorn Residual Routing",
+  "verify_command": "python3 hyper-connections-mhc-residual/verify.py",
+  "exactness_contract": "Depth-64 composite spectral norm <= 1.0 (1.000000000000), Sinkhorn doubly-stochastic marginal error 1.00e-12 (<1e-11), stream-mean conservation drift 8.88e-16 (<1e-12); Algo 2 fused register kernel achieves 4.44e-16 forward and 1.42e-14 backward FP64 parity with 3.0x HBM traffic reduction; 10 theorems machine-checked in pure Lean 4.36.0 core (`hyper-connections-mhc-residual/proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: LogDomainSinkhornMHCKernel (Log-Domain Gauge-Fixed Sinkhorn Projection onto Birkhoff Polytope B_n)",
+      "verdict": "PROMISING",
+      "metric": "Exact 1.000000000000 composite depth-64 spectral norm (vs 35,255.52 for F1), 1.00e-12 marginal error, 8.88e-16 stream-mean drift, and overflow-immune at tau=0.02 with 20x logits",
+      "regime": "L=64 layers, n=4 residual streams, d=32, B=16"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: FusedRegisterTileMHCKernel (Single-Pass Register-Resident Fused mHC Forward + Adjoint Backward)",
+      "verdict": "PROMISING",
+      "metric": "4.44e-16 forward parity, 1.42e-14 adjoint backward parity, and exact 3.0x HBM residual traffic reduction (8,192 B vs 24,576 B/layer for F3)",
+      "regime": "n=4 streams (16-scalar register-resident H_res), d=32, B=16"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: UnconstrainedHyperConnections (raw HC without Birkhoff projection)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Explodes depth-64 composite spectral norm to 35,255.52 (log10=4.55) and stream-mean drift to 30,548.17",
+      "regime": "L=64 layers with unconstrained H_res = I + 0.35 * Delta (breaks_at: depth L >= 16 without spectral/Birkhoff constraint)"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: RowStochasticOnlyRouting (row-softmax without column normalization)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Amplifies max column sum to 3.4951 (2.4951 marginal error), spectral norm to 1.2841, and breaks stream-mean conservation (1.1686 drift)",
+      "regime": "L=64 layers with row-only softmax at tau=0.25 (breaks_at: any asymmetric logits concentrating multiple rows on one stream)"
+    },
+    {
+      "id": "F3",
+      "pathway": "Falsified Dead End: UnfusedMultiPassMHC (3 separate HBM passes for H_pre, H_res, H_post)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Incurs 3.0x residual HBM traffic amplification (24,576 B vs 8,192 B/layer for Algo 2)",
+      "regime": "Unfused multi-stream residual kernels at n=4 streams"
+    }
+  ],
+  "verified_metrics": {
+    "algo1_composite_spectral_norm": 1.0,
+    "algo1_max_marginal_err": 9.99866855977416e-13,
+    "algo1_stream_mean_drift": 8.881784197001252e-16,
+    "algo2_fwd_parity_err": 4.440892098500626e-16,
+    "algo2_bwd_parity_err": 1.4210854715202004e-14,
+    "algo2_hbm_reduction_x": 3.0,
+    "f1_composite_spectral_norm_log10": 4.55,
+    "f1_stream_mean_drift_log10": 4.48,
+    "f2_max_col_sum": 3.4951,
+    "f2_stream_mean_drift": 1.1686,
+    "f2_composite_spectral_norm": 1.2841,
+    "f3_hbm_bytes_per_layer": 24576,
+    "lean4_theorems_proved": 10,
+    "lean4_sorry_count": 0
+  }
+}
