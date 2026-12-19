@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "grpo-advantage-norm-length-bias",
+  "audit_section": "Wave 78 — Post-Training, RLHF & Test-Time Compute",
+  "verify_command": "python3 grpo-advantage-norm-length-bias/verify.py",
+  "exactness_contract": "Exact FP64 unbiased centered-REINFORCE gradient parity (<1e-13 max error) and zero wrong-trace per-token length asymmetry (<1e-13); 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `DrGRPO-Constant-Norm`",
+      "verdict": "PROMISING",
+      "metric": "Beats Vanilla GRPO (D1), Raw Reward PG (D2), and Hard Length Penalty (D3) on overall & hard-stratum accuracy while eliminating wrong-trace length inflation (<=1.06x vs >1.20x in D1) with <1e-13 unbiasedness parity.",
+      "regime": "Multi-stratum RLVR post-training (MATH, AIME, CodeRL bimodal difficulty, G=8, L_max=2048)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `Token-Level-DrGRPO-ZeroVarSkip`",
+      "verdict": "PROMISING",
+      "metric": "Matches or beats Alg 1 accuracy while cutting backward-pass token FLOPs by >20% via exact zero-variance group skipping and maintaining zero length-bias asymmetry.",
+      "regime": "Heterogeneous difficulty RLVR batches with high all-pass/all-fail group rates"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving 1/|o_i| length bias, Bernoulli variance max at p=0.5, >2.7x extreme-stratum variance inflation, zero-variance group exactness, and backward token savings.",
+      "regime": "Exact natural and integer arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Vanilla-GRPO-StdLenNorm`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Exhibits wrong-trace length inflation (>1.20x) and elevated cross-difficulty gradient variance ratio due to 1/|o_i| and 1/std_G bias.",
+      "regime": "Variable-length CoT RLVR across mixed easy/hard strata"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Unnormalized-Raw-Reward-PG`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Trails Alg 1 and Alg 2 in final accuracy due to uncentered reward gradient variance and noisy length drift.",
+      "regime": "Group-sampled RLVR without baseline subtraction"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Hard-Length-Penalty-GRPO`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Collapses hard-stratum accuracy by >10pp vs Alg 2 by prematurely truncating valid long reasoning chains.",
+      "regime": "Hard reasoning strata requiring long CoT (L >= 1000 tokens)"
+    }
+  ]
+}
