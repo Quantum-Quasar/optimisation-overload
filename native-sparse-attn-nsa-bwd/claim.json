@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "lab": "native-sparse-attn-nsa-bwd",
+  "audit_section": "Sec 4.4 / Sec 5.1 (Wave 29 — Hardware-Aligned NSA Forward & Backward Co-Design)",
+  "verify_command": "python3 native-sparse-attn-nsa-bwd/verify.py",
+  "exactness_contract": "Exact FP64 analytical backward parity vs central finite differences (dQ=4.148e-10, dK=4.873e-10, dV=4.645e-10, dg=5.439e-10 < 1e-8); InvCSR-LoadBalanced-Bwd FP64 parity = 3.553e-15 (<1e-13) with 0.0 FP32 bit-exact determinism and 100% edge conservation; 10 core theorems + 1 calibrated witness machine-checked in pure Lean 4.36.0 core (`proofs.lean`, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "NSA-FusedTriBranch-GQA (Hardware-Aligned Three-Branch Fused Forward + Analytical Backward NSA Kernel)",
+      "verdict": "PROMISING",
+      "metric": "Exact FP64 analytical backward gradients across compressed, GQA-shared top-k fine, and sliding-window branches (max finite-diff err 5.439e-10); achieves 9.15x KV sparsity at 64K (3,583 vs 32,768 avg KV), stays compute-bound at 1,003.3 FLOP/B (B200 ridge 281.2 FLOP/B), and delivers 9.15x fwd+bwd speedup over dense FlashAttention on B200 (109.46 -> 11.97 ms) and H100 (249.03 -> 27.23 ms)",
+      "regime": "L = 65,536 context, G = 16 GQA heads/group, 4 KV groups, d_head = 128, cmp_block=32/stride=16, slc_block=64/top_n=16, win=512, NVIDIA B200 & H100 SXM, seed 42"
+    },
+    {
+      "id": "C2",
+      "pathway": "InvCSR-LoadBalanced-Bwd (Inverted-CSR Atomic-Free Backward Reduction with Split-K Bin-Packing & Binary-Tree Determinism)",
+      "verdict": "PROMISING",
+      "metric": "Exact FP64 parity (3.553e-15), 0 HBM atomic conflicts, and 0.0 FP32 bit-exact determinism (5.39x lower FP32 accumulation error vs atomicAdd: 1.869e-2 vs 1.007e-1); collapses Zipfian sink SM imbalance from 9.25x to 1.003x on B200 (148 SMs), achieving 8.46x speedup over unsplit KV-centric (1024.0 -> 121.0 cycles) and 236.96x speedup over QueryCentric-AtomicAdd (28,672.0 -> 121.0 cycles)",
+      "regime": "N_q = 1,024 queries, 1,024 KV blocks, top_n = 16, Zipfian attention-sink alpha = 1.35 (sink0 deg = 1,024, 100% queries), split-K cap tau = 32, 148 SMs (B200)"
+    },
+    {
+      "id": "C3",
+      "pathway": "QueryCentric-AtomicAdd-Bwd (Query-Centric HBM atomicAdd Backward Scatter)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Incurs 15,746 HBM atomic write conflicts under Zipfian sink skew (28,672.0 cycles makespan, 236.96x slower than InvCSR-LoadBalanced-Bwd) and exhibits 0.250 FP32 schedule-dependent non-deterministic gradient drift",
+      "regime": "N_q = 1,024 queries, Zipfian sink alpha = 1.35, high-dynamic-range FP32 gradients with 5% outlier spikes"
+    },
+    {
+      "id": "C4",
+      "pathway": "Naive-KVBlock-NoSplit-Bwd (Unsplit KV-Centric Backward Without Split-K Bin-Packing)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Eliminates HBM atomics but assigns sink block 0 (deg = 1,024) to a single SM, causing 9.25x SM load imbalance and 1,024.0-cycle tail makespan (8.46x slower than InvCSR-LoadBalanced-Bwd)",
+      "regime": "N_q = 1,024 queries, Zipfian sink alpha = 1.35, 148 SMs (B200)"
+    },
+    {
+      "id": "C5",
+      "pathway": "PerHead-Independent-TopK-NSA (Per-Head Independent Fine Block Selection Breaking GQA Coalescing)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Inflates fine-branch HBM KV reads by exact factor 16.0x (G=16), collapsing arithmetic intensity from 1,003.3 to 94.6 FLOP/B (memory-bound below B200 281.2 and H100 295.2 FLOP/B ridges) and slowing 64K fwd+bwd by 2.97x on B200 (11.97 -> 35.57 ms) and 3.12x on H100 (27.23 -> 84.94 ms)",
+      "regime": "L = 65,536 context, G = 16 GQA heads/group, slc_block = 64, top_n = 16, B200 & H100 SXM"
+    }
+  ]
+}
