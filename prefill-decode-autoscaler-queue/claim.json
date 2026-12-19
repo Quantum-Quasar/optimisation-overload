@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "lab": "prefill-decode-autoscaler-queue",
+  "audit_section": "Sec 4.5 (Wave 54 — Dynamic Prefill-to-Decode GPU Pool Ratio Autoscaler)",
+  "verify_command": "python3 prefill-decode-autoscaler-queue/verify.py",
+  "exactness_contract": "Exact GPU pool conservation (N_P + N_D = 32 on every tick, 0 leaked GPUs), deterministic M/G/c queueing evaluation (seed 42), and 10 theorems machine-checked in pure Lean 4.36.0 core (proofs.lean, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "MGc-CUSUM-Hysteresis-Autoscaler",
+      "verdict": "PROMISING",
+      "metric": "Achieves 63.79 req/s SLO-compliant goodput (97.0% SLO attainment, 1.66x over Static-50-50-Split and 1.51x over Colocated), 516.9 ms p95 TTFT, 29.4 ms p95 ITL, with only 55 GPU migrations (8.82x fewer than Reactive)",
+      "regime": "32-GPU cluster, 240-tick diurnal shift (L_p 512 -> 15.5K, L_d 520 -> 120), TTFT SLO=1000 ms, ITL SLO=50 ms, 12s drain cost, seed 42"
+    },
+    {
+      "id": "C2",
+      "pathway": "Predictive-Fluid-Proactive-Scaler",
+      "verdict": "PROMISING",
+      "metric": "Achieves 62.43 req/s goodput (95.0% SLO attainment, 1.63x over Static), 533.4 ms p95 TTFT, 33.1 ms p95 ITL, and 63 GPU migrations (7.70x fewer than Reactive)",
+      "regime": "32-GPU cluster, 240-tick diurnal shift with trend-extrapolated fluid balance and 25% warm drain reduction, seed 42"
+    },
+    {
+      "id": "C3",
+      "pathway": "Static-50-50-Split",
+      "verdict": "NOT_PROMISING",
+      "metric": "Collapses to 38.35 req/s goodput (58.3% SLO attainment) with 9,731.3 ms p95 TTFT and 107.6 ms p95 ITL during diurnal regime extremes",
+      "regime": "Fixed N_P=16, N_D=16 across 512-to-15.5K prompt-length shifts"
+    },
+    {
+      "id": "C4",
+      "pathway": "Reactive-QueueDepth-NoHysteresis",
+      "verdict": "NOT_PROMISING",
+      "metric": "Triggers 485 GPU migrations (8.82x thrashing overhead, 5,820 GPU-s downtime) and violates ITL SLO (62.3 ms p95 ITL > 50 ms, 90.8% SLO attainment)",
+      "regime": "Unguarded utilization-ratio switching without hysteresis or dwell-time gating"
+    },
+    {
+      "id": "C5",
+      "pathway": "Colocated-Uniform-NoDisagg",
+      "verdict": "NOT_PROMISING",
+      "metric": "Degrades to 42.16 req/s goodput (64.1% SLO attainment) and 113.2 ms p95 ITL (2.26x over 50 ms SLO) due to long-prefill interference on active decode",
+      "regime": "32 shared P+D GPUs without disaggregation under 15.5K-token afternoon prompts"
+    }
+  ]
+}
