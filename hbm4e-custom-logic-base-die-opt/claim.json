@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "hbm4e-custom-logic-base-die-opt",
+  "audit_section": "Wave 71 — HBM4E Custom Logic Base-Die Near-Memory Reduction & Bank-Level Command Coalescing",
+  "verify_command": "python3 hbm4e-custom-logic-base-die-opt/verify.py",
+  "exactness_contract": "Exact FP64 reduction parity (<1e-12 max abs error); 0.0% bank-group conflict rate on both novel algorithms; junction temp <= 85.0C on thermal-guarded Alg 2; 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `BaseDie-TreeReduce-Coalesce`",
+      "verdict": "PROMISING",
+      "metric": "0.0% bank-group conflict rate, >= 8.0x off-package I/O traffic reduction, >= 3.0x lower energy vs host pull, and < 1e-12 FP64 reduction parity.",
+      "regime": "HBM4E 16-Hi stack with 3nm logic base die, 64 PCs, fan-in R = 8..32 reductions"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `TSV-Pipelined-FusedRed-ThermalGuard`",
+      "verdict": "PROMISING",
+      "metric": "Beats Alg 1 by >= 1.50x, D1 (host pull) by >= 4.0x, D2 (uncoalesced) by >= 6.0x, and D3 (overheated base die) by >= 2.5x while holding T_j <= 85.0C and < 1e-12 FP64 parity.",
+      "regime": "HBM4E 3nm logic base die with double-buffered SRAM accumulators, lookahead precharge, and thermal guard"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving 1024-bank geometry, (R+1)x I/O reduction, >3x–4x energy reduction, XOR BG conflict-freedom, 100% lookahead hiding, and >60x thermal-guard refresh savings.",
+      "regime": "Exact natural & Fin 4 arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Host-Pull-NoBaseDieReduce`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Off-package I/O bus bottleneck and 3.9 pJ/bit PHY energy make it >= 4.0x slower and >= 3.0x higher energy than Alg 2.",
+      "regime": "Host-side reduction over 2048-bit off-package HBM4E bus"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Uncoalesced-Random-BankCmd`",
+      "verdict": "NOT_PROMISING",
+      "metric": "32B uncoalesced reads without XOR swizzle incur >85% BG conflict rate + frequent row misses (>= 6.0x slower than Alg 2).",
+      "regime": "Uncoalesced near-memory reads on HBM4E"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Unthrottled-Overclock-BaseDie`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Exceeding 85C (98.5C) triggers tREFI/2 2x refresh + thermal throttling (>= 2.5x slower than Alg 2).",
+      "regime": "Unthrottled 45W base-die ALU operation above 85C DRAM retention cliff"
+    }
+  ]
+}
