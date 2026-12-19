@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "lab": "stochastic-computing-bitstream-nn",
+  "audit_section": "Wave 51 — Low-Discrepancy Sobol-Sequence Stochastic-Computing Bitstream MACs for Sensor-Edge Inference",
+  "verify_command": "python3 stochastic-computing-bitstream-nn/verify.py",
+  "exactness_contract": "Exact 0.00e+00 dyadic product parity on 2D Sobol(64) (0,m,2)-net, exact SCC=+1 counterexample (0.0 vs -0.25), deterministic seed=2026 L=64 MAC & early-exit classifier sweep, 28nm gate/energy model, and 9 machine-checked theorems in pure Lean 4.36.0 core (proofs.lean, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `Sobol-LD-Bipolar-XNOR-APC` (2D Sobol (0,m,2)-Net Bitstreams + 1-Gate XNOR + APC)",
+      "verdict": "PROMISING",
+      "metric": "At L=64 cycles achieves 0.18181 dot-product RMSE (5.51x lower than LFSR's 1.00254), exact 0.00e+00 parity on dyadic products, 5.0x smaller gate area than Binary INT8 (84 vs 420 NAND2), and lower energy (204.8 vs 280.0 fJ/MAC).",
+      "regime": "Ultra-low-power 28nm always-on IoT/sensor-edge neural inference (KWS, ECG, IMU)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `Progressive-EarlyExit-Sobol-SC` (Prefix-Uniform Adaptive L in {16, 32, 64} Inference)",
+      "verdict": "PROMISING",
+      "metric": "Cuts average bitstream length to 27.47 cycles (2.33x speedup over fixed L=64) and MAC energy to 83.2 fJ (3.37x lower than Binary INT8) while maintaining 93.33% sensor classification accuracy (within 0.83% of fixed L=64).",
+      "regime": "Margin-separable sensor-edge binary/multi-class classification using nested power-of-2 Sobol prefixes"
+    },
+    {
+      "id": "C3",
+      "pathway": "Dead End D1: `LFSR-Pseudorandom-SC-MAC` (Traditional Galois LFSR Stochastic Computing)",
+      "verdict": "NOT_PROMISING",
+      "metric": "At L=64 suffers 1.00254 RMSE (5.51x worse than Sobol); matching Sobol L=64 accuracy requires L=2048 cycles, burning 5734.4 fJ/MAC (20.48x worse than Binary INT8).",
+      "regime": "Any multi-layer SC neural network requiring <0.20 dot-product RMSE under edge energy budgets"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D2: `SameSeed-Correlated-Sobol-XNOR` (Shared Sobol Dimension Across Both XNOR Operands)",
+      "verdict": "NOT_PROMISING",
+      "metric": "SCC=+1 collapses XNOR into 1 - |x - w| instead of x*w (e.g. 0.0 instead of -0.25 at x=0.5, w=-0.5), blowing up dot-product RMSE to 6.0057 (33.03x worse than 2D Sobol).",
+      "regime": "Any attempt to save bitstream generator area by sharing one Sobol dimension across XNOR inputs"
+    }
+  ]
+}
