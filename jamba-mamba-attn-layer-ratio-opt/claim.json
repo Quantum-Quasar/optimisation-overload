@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "jamba-mamba-attn-layer-ratio-opt",
+  "audit_section": "Wave 74 — Hybrid Mamba-Transformer Layer Interleaving Ratio for KV-Memory vs Recall Pareto",
+  "verify_command": "python3 jamba-mamba-attn-layer-ratio-opt/verify.py",
+  "exactness_contract": "Deterministic FP64 linear-algebraic MQAR associative-recall simulation (seed=42) + exact analytical KV/SSM byte accounting; 10 theorems verified in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `Information-Capacity-Pareto-Ratio-Opt`",
+      "verdict": "PROMISING",
+      "metric": "Finds Pareto-optimal 1:15 ratio (k=2/32 at 4.33 GB, k=4/64 at 8.67 GB) achieving 100.0% MQAR recall with 15.8x-15.9x lower state memory than pure Transformer (D2 OOM at 68.7-137.4 GB).",
+      "regime": "Long-context hybrid serving (L in {32, 64}, N in {128K, 256K, 512K})"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `Uniform-Strided-Anchor-Placement`",
+      "verdict": "PROMISING",
+      "metric": "At canonical 1:7 Jamba ratio, cuts max SSM gap by 4.7x-8.0x (6 vs 28 on 32L; 7 vs 56 on 64L), achieving 100.0% MQAR recall vs 64.1% (32L) and 6.2% (64L) for clustered placement D3 at identical KV memory.",
+      "regime": "Fixed attention-budget hybrid architectures (1:7 ratio)"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving exact hybrid memory savings, monotonicity in k, 8x KV reduction at 1:7, exact 8x gap reduction (7 vs 56) at 64L/k=8, and pigeonhole optimality.",
+      "regime": "Exact natural arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Pure-SSM-Zero-Attention`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Collapses to 32.8% MQAR recall when num_kv_pairs (128) exceeds SSM state capacity (d_state=16).",
+      "regime": "Associative recall / needle-in-a-haystack tasks"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Pure-Transformer-Full-Attention`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Consumes 68.7 GB (32L 128K) to 137.4 GB (64L 128K/256K, 32L 512K) state memory -> OOM across all four long-context regimes (8.0x-15.9x larger than Alg1/Alg2).",
+      "regime": "Long-context serving (N >= 128K) under 40 GB HBM KV budget"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Clustered-Top-Only-Attention`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Identical KV memory to Alg2 (8.63-17.25 GB) but creates unbroken SSM chains of length 28 (32L) and 56 (64L), collapsing recall to 64.1% and 6.2%.",
+      "regime": "Non-uniform clustered attention placement in hybrid stacks"
+    }
+  ]
+}
