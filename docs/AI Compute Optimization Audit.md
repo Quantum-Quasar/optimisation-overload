@@ -2,9 +2,8 @@
 
 ---
 
-## Waves 26–28 Execution Update (15-Loop Extension Loops 2–4/15 — 15 New Frontier & Deep-Systems Labs Verified)
+## Waves 29–30 Execution Update (15-Loop Extension Loops 5–6/15 — 10 Additional Frontier Labs Verified)
 
-Fifteen additional verified research labs bring the repository to **`133` total labs** (`95` pure Lean 4.36.0 core modules, **`1,151` machine-checked theorems**, `0 sorry`, `0` custom axioms):
-- **Wave 26 (2028+ Frontiers #6–#10 — `79` Lean 4 thms, `36/36` pytest):** `saturated-subspace-continual-lora/`, `scaleout-macsec-tee-ibgda/`, `closed-loop-worldmodel-vla-200hz/`, `exascale-grid-thermal-abft-plane/`, `autonomous-sci-discovery-selfplay/`.
-- **Wave 27 (Silicon, SSM, Video & Pipeline — `53` Lean 4 thms, `38/38` pytest):** `wafer-scale-sram-dataflow-moe/`, `analog-photonic-mzi-noise-calib/`, `linear-attn-mamba3-chunk-ssd/`, `dynamic-token-merging-vit-video/`, `zero-bubble-dualpipe-fp4-pp/`.
-- **Wave 28 (Compilers, Serving, Agents & Failover — `53` Lean 4 thms, `45/45` pytest):** `triton-warp-spec-register-alloc/`, `multi-tenant-lora-batched-sgmv/`, `agentic-tool-spec-prefetch-dag/`, `process-reward-mcts-kv-sharing/`, `erasure-coded-rdma-kv-failover/`.
+Ten additional verified research labs bring the repository to **`143` total labs** (`105` pure Lean 4.36.0 core modules, **`1,257` machine-checked theorems**, `0 sorry`, `0` custom axioms):
+- **Wave 29 (Optimizers, Sub-2-Bit, Sparse Attention & SHARP — `52` Lean 4 thms, `31/31` pytest):** `muon-newton-schulz-fp8-comm/`, `ternary-bitnet-158-lut-kernels/`, `native-sparse-attn-nsa-bwd/`, `cross-layer-kv-sharing-mla-v2/`, `sharp-in-network-fp8-allreduce/`.
+- **Wave 30 (Elastic MoE, Video/Audio Gen & Privacy/Security — `54` Lean 4 thms, `34/34` pytest):** `elastic-ep-moe-hot-expert-mig/`, `dit-video-cache-taylor-reuse/`, `neural-audio-codec-rvq-stream/`, `zero-overhead-dp-sgd-ghost-clip/`, `hardware-sidechannel-kv-timing/`.
