@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "lab": "neural-audio-codec-rvq-stream",
+  "audit_section": "Sec 5.4 / Sec 6.4 (Wave 30 — Sub-10ms Causal Streaming RVQ Neural Audio Codec)",
+  "verify_command": "python3 neural-audio-codec-rvq-stream/verify.py",
+  "exactness_contract": "Bit-exact FP64 causal streaming vs offline equivalence (max_abs_err = 0.0, <1e-13) with 0 codebook index mismatches, exact RVQ residual telescoping (max_err = 1.110e-16), and 0 monotonic distortion violations; 10 core theorems machine-checked in pure Lean 4.36.0 core (`proofs.lean`, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "CausalRVQ-DelayedParallel (Strictly Causal 24kHz Streaming RVQ + d=1 Delayed-Pattern Parallel Codebook Decoding)",
+      "verdict": "PROMISING",
+      "metric": "Achieves 9.0 ms end-to-end latency (<10.0 ms real-time budget), 0.0 streaming-vs-offline max abs error (0 codebook mismatches), 1 parallel step/frame (8.0x fewer serial steps than Flattened-AR-Sequential-RVQ, RTF=0.25), and 55.11 dB SNR (MSE=4.672e-7) at 20.0 kbps — +47.80 dB higher SNR (60,238x lower MSE) than ZeroDelay-Independent-Parallel-RVQ",
+      "regime": "24 kHz audio, hop H=96 samples (4.0 ms frame, 250 Hz), Q=8 RVQ codebooks, V=1024 (10 bits/cb), d=1 semantic-acoustic delay, 0 conv lookahead, deterministic seed=42"
+    },
+    {
+      "id": "C2",
+      "pathway": "ParetoBitrate-RVQ-Allocator (Energy-Gated Dynamic Codebook Depth Allocation on the Exact R-D-L Pareto Frontier)",
+      "verdict": "PROMISING",
+      "metric": "Cuts average bitrate by 33.75% (20.00 -> 13.25 kbps, avg_Q=5.30 across 45% low-energy/pause frames) while preserving identical 9.0 ms (<10 ms) latency, RTF=0.25, and 32.14 dB high-fidelity SNR",
+      "regime": "200-frame conversational speech duty cycle (55% active / 45% pause), Q_low=2, Q_max=8, energy_threshold=0.005, 9.0 ms sub-10ms latency budget, seed=42"
+    },
+    {
+      "id": "C3",
+      "pathway": "NonCausal-Lookahead-Codec (Symmetric Non-Causal Conv Encoder/Decoder with 4-Frame Lookahead)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Violates sub-10ms real-time latency wall by 2.1x (21.0 ms total latency); forcibly truncating future taps to 0 lookahead for streaming collapses SNR to 8.95 dB (-46.16 dB vs CausalRVQ-DelayedParallel)",
+      "regime": "24 kHz streaming audio with 4.0 ms frames and 4-frame symmetric lookahead"
+    },
+    {
+      "id": "C4",
+      "pathway": "Flattened-AR-Sequential-RVQ (Serial Autoregressive Token-by-Token Decoding Across Q=8 Codebooks)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Requires 8 serial steps/frame (12.0 ms compute per 4.0 ms frame), causing RTF=3.0 (>1.0 real-time overload), 16.0 ms single-frame latency (>10 ms), and 800.0 ms unbounded queue backlog over 100 frames (400 ms audio)",
+      "regime": "Q=8 RVQ codebooks at 1.5 ms/token serial AR decode on 4.0 ms (250 Hz) frames"
+    },
+    {
+      "id": "C5",
+      "pathway": "ZeroDelay-Independent-Parallel-RVQ (Delay-0 Unconditioned Parallel Codebook Prediction)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Omitting d=1 coarse-codeword conditioning induces severe conditional residual mismatch, collapsing SNR from 55.11 dB to 7.31 dB (-47.80 dB) and inflating MSE 60,238x (0.02814 vs 4.672e-7)",
+      "regime": "Q=8 RVQ parallel decoding at delay d=0 without realized coarse-token conditioning"
+    }
+  ]
+}
