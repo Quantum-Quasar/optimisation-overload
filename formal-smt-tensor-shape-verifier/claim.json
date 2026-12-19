@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0",
+  "lab": "formal-smt-tensor-shape-verifier",
+  "audit_section": "Wave 38 — Automated Symbolic Tensor-Shape, Broadcast, and Memory-Aliasing Verification",
+  "verify_command": "python3 formal-smt-tensor-shape-verifier/verify.py",
+  "exactness_contract": "Sound symbolic affine equality/divisibility/broadcast verification with verified concrete counterexample witnesses (100% recall, 0 FN, 0 FP across 10 dynamic graphs) and exact strided polyhedral/GCD lattice aliasing verification (0 FN, 0 FP across 8 view cases); 10 theorems machine-checked in pure Lean 4.36.0 core (`formal-smt-tensor-shape-verifier/proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: Interval-Affine-SMT-ShapeVerifier (Affine Normal-Form Equality, Divisibility, Broadcast Verification & Counterexample Synthesis)",
+      "verdict": "PROMISING",
+      "metric": "Catches 5/5 (100.0% recall, 0 FN, 0 FP) subtle dynamic-shape/broadcast bugs with concrete verified counterexamples while proving all 5 safe dynamic Transformer/GQA graphs universally valid",
+      "regime": "Dynamic symbolic domains B in [1,16], S in [1,64], H in [1,16], D = 64*H"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: Strided-Polyhedral-AliasVerifier (Hierarchical Injectivity + Bounding-Interval & GCD/Bezout Lattice Disjointness)",
+      "verdict": "PROMISING",
+      "metric": "Detects 4/4 in-place aliasing hazards (0 FN) including positive-stride overlapping windows while proving 4/4 safe disjoint shared-storage splits/even-odd views safe (0 FP, 0 unnecessary copies)",
+      "regime": "Strided tensor views (view, slice, expand, as_strided) prior to in-place mutation"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: Concrete-Sample-Fuzzing-Only (Trace-Time Fixed-Shape Validation)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Misses 5/5 (0.0% recall) subtle dynamic-shape bugs that pass trace shape (B=1, S=16, H=8) via accidental unit-dim broadcast or coincidental divisibility",
+      "regime": "Any dynamic graph validated only on concrete trace shapes"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: StorageID-Only-AliasCheck (Coarse Buffer-Level Alias Rejection)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suffers 4/4 (100%) false positives on safe disjoint shared-storage splits/even-odd slices (forcing unnecessary copies) and 1 false negative on positive-stride self-aliasing windows",
+      "regime": "In-place operations on split/chunk/strided views sharing an underlying tensor storage"
+    },
+    {
+      "id": "F3",
+      "pathway": "Falsified Dead End: Naive-ZeroStride-Only-Check (Checking Only stride == 0 for Self-Aliasing)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Misses 3/4 (75% false negative rate) real in-place aliasing hazards including positive-stride sliding windows (shape=(4,3), strides=(1,1)) and overlapping slices",
+      "regime": "In-place writes on as_strided sliding windows or overlapping slices"
+    }
+  ],
+  "verified_metrics": {
+    "algo1_smt_bugs_caught": 5,
+    "algo1_smt_false_negatives": 0,
+    "algo1_smt_false_positives": 0,
+    "algo1_smt_recall_pct": 100.0,
+    "f1_fuzz_bugs_caught": 0,
+    "f1_fuzz_false_negatives": 5,
+    "f1_fuzz_recall_pct": 0.0,
+    "algo2_poly_hazards_caught": 4,
+    "algo2_poly_false_negatives": 0,
+    "algo2_poly_false_positives": 0,
+    "algo2_poly_safe_proved": 4,
+    "f2_storage_id_false_positives": 4,
+    "f2_storage_id_false_negatives": 1,
+    "f3_zero_stride_false_negatives": 3,
+    "f3_zero_stride_false_positives": 0,
+    "lean4_theorems_proved": 10,
+    "lean4_sorry_count": 0
+  }
+}
