@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "lab": "batched-beam-search-trie-prune",
+  "audit_section": "Sec 4.5 / Sec 6.6 (Wave 46 — Memory-Bounded Batched Beam Search with Live Prefix-Trie KV Dedup & Exact Branch-and-Bound Pruning)",
+  "verify_command": "python3 batched-beam-search-trie-prune/verify.py",
+  "exactness_contract": "Exact top-B sequence parity (0 mismatches across 16x8=128 beams), bit-exact FP64 score parity (max_score_abs_diff = 0.0 < 1e-12), exact trie KV refcount conservation (0 leaks), and 9 core theorems + 1 witness machine-checked in pure Lean 4.36.0 core (proofs.lean, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Exact-BnB-Trie-BeamPrune",
+      "verdict": "PROMISING",
+      "metric": "Reduces peak KV memory by 4.65x vs Naive-DenseCopy (1,157 vs 5,376 blocks, staying within 1,600-block bound) and cuts node expansions by 1.50x (1,691 vs 2,544) with 0 top-B sequence mismatches and 0.0e+00 FP64 score diff",
+      "regime": "Batched structured generation: batch=16, beam_width=8, max_steps=22, memory_bound=1,600 blocks, seed 42"
+    },
+    {
+      "id": "C2",
+      "pathway": "LivePrefixTrie-KVDedup",
+      "verdict": "PROMISING",
+      "metric": "Reduces peak KV memory by 3.80x vs Naive-DenseCopy (1,415 vs 5,376 blocks, within 1,600-block bound) with exact refcount GC conservation, 0 top-B mismatches, and 0.0e+00 score diff",
+      "regime": "Batched structured generation: batch=16, beam_width=8, max_steps=22, live refcounted prefix trie, seed 42"
+    },
+    {
+      "id": "C3",
+      "pathway": "Naive-DenseCopy-BeamSearch",
+      "verdict": "NOT_PROMISING",
+      "metric": "Requires 5,376 peak KV blocks (4.65x higher than Exact-BnB-Trie-BeamPrune), exceeding the 1,600-block bounded HBM budget by 3.36x (OOM)",
+      "regime": "Independent per-beam contiguous KV allocation across batch=16, B=8, T=22"
+    },
+    {
+      "id": "C4",
+      "pathway": "Heuristic-ScoreGap-Prune",
+      "verdict": "NOT_PROMISING",
+      "metric": "Breaks top-B exactness with 108/128 sequence mismatches (84.4% error rate) and 4.2 nat max score error due to uncertified delta=0.35 gap pruning",
+      "regime": "Score-gap heuristic beam pruning (delta=0.35) on structured generation"
+    },
+    {
+      "id": "C5",
+      "pathway": "FullExpand-TrieOnly-NoBnB",
+      "verdict": "NOT_PROMISING",
+      "metric": "Wastes 50.4% more node expansions (2,544 vs 1,691) and 22.3% higher peak KV (1,415 vs 1,157 blocks) by expanding provably dominated partial beams without branch-and-bound pruning",
+      "regime": "Prefix-trie deduplication without exact branch-and-bound pruning or early stopping"
+    }
+  ]
+}
