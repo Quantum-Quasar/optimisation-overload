@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "chunked-prefill-stall-free-batch",
+  "audit_section": "Wave 76 — Chunked Prefill Token-Budget Sizing for Stall-Free Inter-Token Latency (ITL) SLOs",
+  "verify_command": "python3 chunked-prefill-stall-free-batch/verify.py",
+  "exactness_contract": "Exact FP64 causal self-attention parity (<1e-13 max abs diff between monolithic full-prompt prefill and incremental chunked prefill, 0 dropped tokens, exact token conservation across chunks); 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `SLO-Bounded-Roofline-Chunker`",
+      "verdict": "PROMISING",
+      "metric": "Achieves 0 ITL SLO violations (p99 ITL = 40.00 ms vs 40 ms SLO), 31,314 tok/s prefill throughput (12.0x vs D2 Tiny-Chunk-64), and 2.8e-16 FP64 causal attention parity.",
+      "regime": "H100 SXM5 70B FP8 serving with mixed 1k-12k prompts and time-varying decode concurrency (18-50 active requests)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `Adaptive-Piggyback-Chunk-Scheduler`",
+      "verdict": "PROMISING",
+      "metric": "Achieves 0 ITL SLO violations with 1.5 ms jitter headroom (p99 ITL = 38.50 ms), cuts mean TTFT by 45.4% vs FIFO roofline chunking (514.0 ms vs 941.4 ms) and 38.4x vs D2 Tiny-Chunk-64.",
+      "regime": "Continuous batching with mixed short/long prompt arrivals under strict 40 ms ITL SLO"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+      "regime": "Exact natural arithmetic over chunk token conservation, roofline SLO headroom, weight-load thrashing, and SRPT TTFT optimality"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Prefill-Prioritizing-Unchunked`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Causes 14 ITL SLO violations (35.9% violation rate) with p99 ITL spiking to 179.50 ms (4.5x above the 40 ms SLO).",
+      "regime": "Unchunked 4k-12k prefills co-scheduled with active decode requests"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Tiny-Fixed-Chunk-64`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Collapses prefill throughput to 2,613 tok/s and balloons mean TTFT to 19,726.9 ms (38.4x worse than Adaptive-Piggyback-Chunk-Scheduler) due to repeated HBM weight reloads.",
+      "regime": "Fixed tiny 64-token prefill chunks far below the H100 Tensor Core ridge point"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Static-Large-Chunk-2048`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suffers 46 ITL SLO violations (92.0% violation rate, p99 ITL = 54.95 ms) whenever active decode concurrency rises to 36-50 requests.",
+      "regime": "Concurrency-blind static 2048-token chunk size under fluctuating decode load"
+    }
+  ]
+}
