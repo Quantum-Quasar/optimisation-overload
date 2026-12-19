@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0",
+  "lab": "model-extraction-query-rate-guard",
+  "audit_section": "Wave 42 — Information-Theoretic Query-Budget & Logit-Perturbation Model Extraction Defense",
+  "verify_command": "python3 model-extraction-query-rate-guard/verify.py",
+  "exactness_contract": "Exact 0.00% benign top-1 accuracy loss for Algo 1 and Algo 2 (0/250 mismatches), exact 0.0000 nats benign KL for Algo 2, exact 32.0x channel-capacity reduction (256 -> 8 bits/query), deterministic SGD distillation benchmark (seed=20261218); 10 theorems machine-checked in pure Lean 4.36.0 core (`model-extraction-query-rate-guard/proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: InfoBudget-FisherLogitGuard (Arg-Max-Preserving Margin-Capped Quantization + MI Budget Accountant)",
+      "verdict": "PROMISING",
+      "metric": "Cuts per-query channel capacity 32.0x (256 -> 8 bits/query) with exact 0.00% benign top-1 accuracy loss while slashing black-box student distillation fidelity from 89.60% to 47.20% (-42.4 pp)",
+      "regime": "Black-box top-K=8 softmax API (d=16, 90 OOD extraction queries, 250 ID benign eval queries)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: Adaptive-OOD-EntropyTarpit (Sequential SPRT OOD Detector + Progressive Arg-Max-Preserving Tarpit)",
+      "verdict": "PROMISING",
+      "metric": "Preserves exact 0.0000 nats KL distortion and 0.00% top-1 accuracy loss on benign ID traffic, detects OOD extraction at query 2, and collapses attacker student fidelity from 89.60% to 28.80% (-60.8 pp)",
+      "regime": "Mixed ID/OOD multi-tenant API traffic with Mahalanobis SPRT threshold tau=8.0"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: Isotropic-Gaussian-LogitNoise (Uncalibrated Additive Gaussian Noise on All Logits)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Fails at both ends of the utility-security frontier: small sigma=0.25 is broken by M=16 query averaging (90.00% attacker fidelity), while large sigma=2.5 destroys benign top-1 accuracy (53.20% loss)",
+      "regime": "Any API allowing repeated queries or requiring high top-1 accuracy (breaks_at: M >= 16 at sigma <= 0.5, or sigma >= 1.5 for benign utility)"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: Static-QPS-Cap-Only (Fixed Per-Key QPS Limit Serving Raw FP32 Logprobs)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Bypassed 10.0x in aggregate rate by S=10 Sybil accounts while leaking 256 bits/query of full FP32 dark knowledge (89.60% student fidelity)",
+      "regime": "Any public API without logprob capacity capping or cross-account OOD accounting (breaks_at: S >= 2 Sybil accounts)"
+    }
+  ],
+  "verified_metrics": {
+    "raw_capacity_bits_per_query": 256.0,
+    "algo1_capacity_bits_per_query": 8.0,
+    "algo1_query_amplification_x": 32.0,
+    "algo1_benign_top1_acc_loss_pct": 0.0,
+    "undefended_attacker_fidelity": 0.896,
+    "algo1_attacker_fidelity": 0.472,
+    "algo2_benign_kl_nats": 0.0,
+    "algo2_benign_top1_acc_loss_pct": 0.0,
+    "algo2_ood_trigger_query": 2,
+    "algo2_attacker_fidelity": 0.288,
+    "f1_small_noise_avg_m16_fidelity": 0.9,
+    "f1_large_noise_benign_acc_loss_pct": 53.2,
+    "f2_sybil_s10_rate_bypass_x": 10.0,
+    "f2_sybil_attacker_fidelity": 0.896,
+    "lean4_theorems_proved": 10,
+    "lean4_sorry_count": 0
+  }
+}
