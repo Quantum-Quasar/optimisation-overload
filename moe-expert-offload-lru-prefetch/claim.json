@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "moe-expert-offload-lru-prefetch",
+  "audit_section": "Wave 65 — Layer-l Router-Lookahead Prefetching for Offloaded Cold MoE Experts",
+  "verify_command": "python3 moe-expert-offload-lru-prefetch/verify.py",
+  "exactness_contract": "Exact FP64 MoE output parity (<1e-13 max abs error via exact layer l+1 router execution + fallback fetch); >95% DMA overlap across all 4 workstation GPU configs; 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `LayerL-Router-Lookahead-Prefetch`",
+      "verdict": "PROMISING",
+      "metric": ">95% PCIe/NVMe DMA overlap across RTX 4090/5090/6000Ada workloads with <1e-13 FP64 parity.",
+      "regime": "Consumer/workstation GPUs (24-48GB VRAM) with >=96% lookahead top-(k+1) recall"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `Frequency-Tiered-LFU-LRU-Pinning-Prefetch`",
+      "verdict": "PROMISING",
+      "metric": ">95% overlap, strictly higher VRAM hit rate than pure LRU (D2), >20x lower exposed stall than D1, >=1.5x faster than D1 and >=6.0x faster than D3.",
+      "regime": "Zipfian MoE routing with periodic cold-tail bursts on 24-48GB workstation GPUs"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving >95% overlap <=> <=5% exposed stall, 25x stall cut at 96% recall, and 8x streaming waste.",
+      "regime": "Exact natural arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Demand-Only-Synchronous-Offload`",
+      "verdict": "NOT_PROMISING",
+      "metric": "0% DMA overlap; exposed PCIe/NVMe stalls make layer latency >=1.5x slower than Alg 2 (>20x higher stall).",
+      "regime": "Reactive post-router expert offloading without prefetch"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Pure-LRU-NoPinning-Thrash`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Cold-tail bursts evict hot experts and 0% lookahead overlap yields >=1.14x slower layer latency than Alg 2.",
+      "regime": "Unpinned LRU VRAM cache under bursty Zipfian MoE routing"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `All-Expert-Sequential-Streaming`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Streams all E experts every layer (E/k excess bytes), running >=6.0x slower than Alg 2.",
+      "regime": "Non-selective layer-by-layer MoE weight streaming over PCIe/NVMe"
+    }
+  ]
+}
