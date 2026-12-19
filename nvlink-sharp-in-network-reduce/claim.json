@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "nvlink-sharp-in-network-reduce",
+  "audit_section": "Wave 80 — NVLink Switch SHARP In-Network FP16/BF16 AllReduce Bandwidth & Latency Speedup",
+  "verify_command": "python3 nvlink-sharp-in-network-reduce/verify.py",
+  "exactness_contract": "Exact analytical collective latency/bandwidth model, 0/256 FP16 overflows with <5e-3 relative parity vs FP64 reference (actual 2.80e-3) via block-exponent prescaling at P=72, and 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `SHARP-Adaptive-Chunked-Pipeline`",
+      "verdict": "PROMISING",
+      "metric": "Achieves 28.13x latency speedup over Classic Ring on NVL72 256 KB decode TP (2.80 us vs 78.67 us), 1.64x-1.70x speedup on 64-128 MB training gradients, 1.87x-1.90x speedup over unchunked SHARP, and 0/256 FP16 overflows (max_rel_err=2.80e-3 vs FP64).",
+      "regime": "H100 NVL8, GB200 NVL36/NVL72 NVLink Switch fabrics (256 KB - 128 MB FP16/BF16 AllReduce)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `Hybrid-SHARP-Ring-Crossover-Router`",
+      "verdict": "PROMISING",
+      "metric": "Matches pure SHARP on latency-bound small tensors and cuts large-tensor latency by an additional 10.5%-10.6% under contended SHARP ALUs (195.95 us vs 219.30 us on NVL72 128 MB; 100.24 us vs 112.00 us on NVL36 64 MB).",
+      "regime": "Multi-tenant NVL36/NVL72 switches with partial SHARP ALU contention (sharp_alu_eff = 0.72) and residual P2P NVLink bandwidth"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving SHARP < Ring traffic for P>=3, 71x fewer NVL72 latency hops, chunked pipeline dominance over store-and-forward, and FP16 prescaling overflow safety.",
+      "regime": "Exact natural arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Classic-Ring-AllReduce`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Pays 2(P-1) latency hops (78.67 us vs 2.80 us at NVL72 256 KB) and ~2x algorithmic byte traffic (372.22 us vs 195.95 us at NVL72 128 MB).",
+      "regime": "Large-P NVLink Switch domains (P = 8..72)"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Unchunked-StoreAndForward-SHARP`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Serializing full tensor Tx and Rx without chunk pipelining increases 64-128 MB latency by 1.87x-1.90x (416.45 us vs 219.30 us on NVL72 128 MB).",
+      "regime": "Large tensors (>= 16 MB) without streaming chunk overlap"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Unscaled-Naive-FP16-SwitchReduce`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Overflows 256/256 (100%) of high-variance FP16 gradient entries above 65504 when reducing across P=72 GPUs without block-exponent prescaling.",
+      "regime": "Direct FP16 in-switch summation across large NVL72 domains"
+    }
+  ]
+}
