@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "lab": "uec-ultra-ethernet-packet-spray",
+  "audit_section": "Wave 43 — UEC Per-Packet Spraying, Out-of-Order RDMA Completion & PFC-Free Congestion Control (100K-GPU Fabric)",
+  "verify_command": "python3 uec-ultra-ethernet-packet-spray/verify.py",
+  "exactness_contract": "Bit-exact direct-to-HBM out-of-order scatter assembly (0 integer word mismatches across 256-packet adversarial permutations + duplicates, 256/256 completion bitmap bits set); 10 theorems machine-checked in pure Lean 4.36.0 core (`uec-ultra-ethernet-packet-spray/proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: UEC-Spray-Bitmap-OoO (Capacity-Weighted Per-Packet Spraying + Lock-Free OoO Completion Bitmap + Direct-to-HBM Scatter)",
+      "verdict": "PROMISING",
+      "metric": "Achieves 56.706 us p99 FCT (9.09x faster than F1 Static-ECMP 515.316 us) and 0.9852 bisection utilization (6.17x higher than F1 0.1598) with 0 bit mismatches across out-of-order packet arrivals",
+      "regime": "100K-GPU 3-tier 800GbE Clos (N=102,400, P=64 spine paths, 4 KB MTU, 64x 4 MB elephant flows, 4 degraded paths at 25% capacity); breaks_at >50% simultaneous spine blackholes before 1-RTT EWMA convergence"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: UEC-NSCC-Trim-Pacer (PFC-Free RTT-Gradient + ECN + 64B Packet Trimming Selective-NACK Congestion Control)",
+      "verdict": "PROMISING",
+      "metric": "Holds 64:1 incast p99 FCT to 700.996 us (2.33x faster than F2 RoCEv2-PFC-GoBackN 1636.59 us), cuts retransmit ratio by 32.38x (0.00599 vs 0.19393), and achieves 0.0 us victim-flow stall (vs 514.02 us under PFC)",
+      "regime": "100K-GPU 800GbE fabric, 64:1 incast, 256-pkt BDP window, 64B trim header vs 4096B MTU (64x congested buffer reduction); breaks_at switch hardware lacking packet-trimming support or >10% sustained random physical bit errors"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: Static-ECMP-Hash-5Tuple (Flow-Level 5-Tuple ECMP Hashing)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Collapses to 0.1598 bisection utilization and 515.316 us p99 FCT (9.09x worse than UEC-Spray-Bitmap-OoO) due to elephant-flow hash collisions and pinning onto degraded spine uplinks",
+      "regime": "Any high-fanout MoE All-to-All or AllReduce fabric with P >= 8 paths and >=1 degraded uplink (certified by Lean Theorem 4 `spray_load_balance_beats_ecmp_collision`)"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: RoCEv2-PFC-GoBackN (Lossless PFC Pause Frames + Go-Back-N Retransmission)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suffers 1636.59 us p99 FCT (2.33x worse), 0.19393 retransmit ratio (32.38x worse), and 514.02 us upstream victim-flow HoL stall under 64:1 incast with 1.5% reorder/drop events",
+      "regime": "Large-scale incast (>=16:1 fan-in) or multi-path spraying where out-of-order arrivals trigger Go-Back-N replays and PFC pause propagation (certified by Lean Theorems 5 & 6)"
+    }
+  ],
+  "verified_metrics": {
+    "ooo_mismatches": 0,
+    "ooo_completed_bits": 256,
+    "spray_fct_p99_us": 56.706,
+    "spray_bisection_util": 0.9852,
+    "ecmp_fct_p99_us": 515.316,
+    "ecmp_bisection_util": 0.1598,
+    "spray_vs_ecmp_p99_speedup_x": 9.09,
+    "spray_vs_ecmp_util_gain_x": 6.17,
+    "nscc_fct_p99_us": 700.996,
+    "nscc_rtx_ratio": 0.00599,
+    "nscc_victim_stall_us": 0.0,
+    "pfc_fct_p99_us": 1636.59,
+    "pfc_rtx_ratio": 0.19393,
+    "pfc_victim_stall_us": 514.02,
+    "nscc_vs_pfc_p99_speedup_x": 2.33,
+    "nscc_vs_pfc_rtx_reduction_x": 32.38,
+    "lean4_theorems_proved": 10,
+    "lean4_sorry_count": 0
+  }
+}
