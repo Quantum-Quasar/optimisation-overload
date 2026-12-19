@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "speculative-eagle3-feature-fuse",
+  "audit_section": "Wave 76 — EAGLE-3 Multi-Layer Hidden-Feature Fusion Draft Head Acceptance-Rate vs Latency",
+  "verify_command": "python3 speculative-eagle3-feature-fuse/verify.py",
+  "exactness_contract": "Exact lossless speculative rejection-sampling distribution parity (TVD = 2.5e-17 < 1e-13 FP64 across low/medium/high temperatures, 0 distribution drift); 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `EAGLE3-TriLayer-Fuse-Head`",
+      "verdict": "PROMISING",
+      "metric": "Achieves 2.49x net speedup (tau=3.46, draft=0.72 ms), beating EAGLE-1 (D1, 1.80x) by +38.3% and AllLayer-Concat (D2, 1.14x) by 2.18x with TVD = 2.5e-17.",
+      "regime": "H100 SXM5 70B 80-layer model across mixed-entropy workloads (35% code, 35% reasoning, 30% creative)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `Entropy-Adaptive-EAGLE3-Depth`",
+      "verdict": "PROMISING",
+      "metric": "Achieves 2.70x net speedup (tau=3.66, mean K=5.50) and 1.45x speedup on high-entropy spans (+43.6% over Fixed-Deep-K12 D3 and +13.3% over fixed TriLayer).",
+      "regime": "Mixed-entropy speculative decoding with online marginal break-even depth stopping"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+      "regime": "Exact natural arithmetic over lossless rejection mass, >26x projection width ratio, tail-step latency waste, and break-even speedup"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `TopLayer-Only-EAGLE1`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Stalls at 1.80x net speedup (tau=2.41), losing 33.3% throughput vs Entropy-Adaptive-EAGLE3-Depth due to missing low/mid-layer features.",
+      "regime": "Single top-layer hidden-state conditioning on 70B models"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `AllLayer-Concat-DraftHead`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Collapses to 1.14x overall speedup and 0.58x net slowdown on high-entropy spans because [80d -> d] projection inflates draft latency to 4.95 ms/step.",
+      "regime": "Full 80-layer hidden-state concatenation on 70B serving"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Fixed-Deep-Draft-K12`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Drops to 2.37x overall and 1.01x on high-entropy spans as tail draft steps 5-12 add pure latency with negligible survival probability.",
+      "regime": "Unadaptive deep drafting (K=12) across high-entropy dialogue/creative spans"
+    }
+  ]
+}
