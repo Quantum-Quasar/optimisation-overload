@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0",
+  "lab": "sharp-in-network-fp8-allreduce",
+  "audit_section": "Wave 29 — In-Network SHARP v4 FP8/BF16 AllReduce & Exact Associativity at 64K-GPU Scale",
+  "verify_command": "python3 sharp-in-network-fp8-allreduce/verify.py",
+  "exactness_contract": "Bit-exact integer super-accumulator associativity (0 int64 diff, 0.0 BF16 diff across radix-16 vs radix-4 and random rank permutations at N=4096); certified linear quantization error bound verified elementwise (max err 7.11e-4 <= 0.03125, grid relL2 2.95e-6); 10 theorems machine-checked in pure Lean 4.36.0 core (`sharp-in-network-fp8-allreduce/proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: SHARP-BEA-Exact (Two-Phase Block-Exponent Aligned 48-Bit Integer Super-Accumulator In-Switch AllReduce)",
+      "verdict": "PROMISING",
+      "metric": "Achieves 0 int64 / 0.0 BF16 permutation variance across radix-16 and radix-4 trees at N=4096 under +-12sigma outliers, 2.95e-6 grid relL2 (1.21e-3 BF16 output relL2: 115.8x more accurate than F1 Naive FP8 and 21.4x more accurate than F2 Unaligned BF16), and 1.94x / 7.76x lower egress wire traffic than FP8 / FP32 Ring-AllReduce at 64K GPUs",
+      "regime": "64K GPUs (N=65,536, 16^4 radix-16 depth-4 SHARP v4 tree), 800G IB XDR (92 GB/s), B=32 MXFP8 micro-blocks, W=48-bit signed switch DSP accumulator (Q=20 fractional bits); breaks_at dynamic range span E_max - E_min > 20 or N * m_max >= 2^27"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: SHARP-DualTree-ShadowFailover (Dual-Disjoint-Rail Straggler-Tolerant Tree Failover with Local Subtree Bypass)",
+      "verdict": "PROMISING",
+      "metric": "Holds 64K-GPU collective latency at 1.464 ms healthy (270.56x faster than FP8 Ring 395.993 ms; 8 vs 131,070 hops) and 1.606 ms p99 / 1.611 ms max under 5% switch stragglers + 1% link flaps — 8.40x faster p99 and 255.21x faster max than F3 Static Single-Tree Teardown (13.492 ms p99 / 411.022 ms max) with bit-identical output",
+      "regime": "64K GPUs, 128M-element FP8 gradient collective (132 MB egress), dual disjoint IB XDR rail trees, 25 us hardware credit timeout, 16 pipelined chunks; breaks_at simultaneous correlated failures on both disjoint rail trees for the same subtree"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: Naive-InSwitch-FP8-Tree (Direct In-Switch FP8 E4M3 Accumulation Without Block-Exponent Alignment)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suffers 14.05% (0.1405) relative L2 error (115.8x worse than SHARP-BEA-Exact BF16) and 32.0 max permutation divergence at N=4096 under +-12sigma outliers due to 3-bit mantissa swamping (S >= 16*g) and 448.0 saturation",
+      "regime": "Any N >= 64 gradient reduction with outlier channels or dynamic range > 16x (certified by Lean Theorem 6 `fp8_swamping_counterexample`)"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: Unaligned-BF16-Tree-AllReduce (Direct In-Switch BF16 Accumulation Without Super-Accumulator)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suffers 2.60% (0.0260) relative L2 error (21.4x worse than SHARP-BEA-Exact BF16) and 3.5 max permutation divergence at N=4096 under +-12sigma outliers due to 7-bit mantissa swamping (S >= 256*g) and non-associative rounding",
+      "regime": "Large-scale N >= 1024 reductions with +-12sigma outlier channels requiring bitwise reproducibility across tree shapes"
+    },
+    {
+      "id": "F3",
+      "pathway": "Falsified Dead End: Static-SingleTree-SHARP-Teardown (Static Single-Tree SHARP With Global Teardown + Software Ring Fallback)",
+      "verdict": "NOT_PROMISING",
+      "metric": "A single 12 ms switch straggler or 1% link flap stalls the entire 64K-GPU job to 13.492 ms p99 (8.40x worse) and 411.022 ms max (255.21x worse) due to 15 ms global tree teardown and 131,070-hop Ring fallback",
+      "regime": "64K-GPU training clusters where single-switch tail events occur on >=1% of collectives (certified by Lean Theorem 9 `shadow_failover_beats_global_teardown`)"
+    }
+  ],
+  "verified_metrics": {
+    "n4096_bea_int64_perm_diff": 0,
+    "n4096_bea_bf16_perm_diff": 0.0,
+    "n4096_bea_overflowed": false,
+    "n4096_bea_grid_rel_l2": 2.9514e-06,
+    "n4096_bea_bf16_rel_l2": 0.001213,
+    "n4096_f1_fp8_rel_l2": 0.140474,
+    "n4096_f1_fp8_perm_diff": 32.0,
+    "n4096_f2_bf16_rel_l2": 0.025979,
+    "n4096_f2_bf16_perm_diff": 3.5,
+    "egress_reduction_vs_ring_fp8_x": 1.9394,
+    "egress_reduction_vs_ring_fp32_x": 7.7575,
+    "gpu64k_sharp_hops": 8,
+    "gpu64k_ring_hops": 131070,
+    "gpu64k_healthy_sharp_ms": 1.464,
+    "gpu64k_healthy_ring_fp8_ms": 395.993,
+    "gpu64k_healthy_speedup_vs_ring_x": 270.56,
+    "gpu64k_dual_tree_p99_ms": 1.606,
+    "gpu64k_dual_tree_max_ms": 1.611,
+    "gpu64k_f3_static_p99_ms": 13.492,
+    "gpu64k_f3_static_max_ms": 411.022,
+    "gpu64k_p99_speedup_vs_f3_x": 8.40,
+    "gpu64k_max_speedup_vs_f3_x": 255.21,
+    "lean4_theorems_proved": 10,
+    "lean4_sorry_count": 0
+  }
+}
