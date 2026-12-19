@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "ulysses-alltoall-head-sharding",
+  "audit_section": "Wave 64 — DeepSpeed-Ulysses All-to-All Communication-Overlap & GQA Head-Replication Optimization",
+  "verify_command": "python3 ulysses-alltoall-head-sharding/verify.py",
+  "exactness_contract": "Exact FP64 GQA attention parity (<1e-13 max abs error) between single-GPU reference and unreplicated-KV Ulysses across P=8 > H_kv=4; 10 theorems verified in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `GQA-Unreplicated-Multicast-Ulysses`",
+      "verdict": "PROMISING",
+      "metric": "Cuts KV All-to-All bytes by exact 8.0x vs pre-replicated H_q (D1) and 2.0x-4.0x vs P-replicated (D2), reducing total Q+K+V+O traffic by 43.75% with <1e-13 FP64 parity.",
+      "regime": "Llama-3 70B / Qwen-72B GQA (H_q=64, H_kv=8) at sequence-parallel P in {16, 32}, N in {64K, 128K}"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `MicroChunk-Pipelined-Ulysses-Overlap`",
+      "verdict": "PROMISING",
+      "metric": "Hides >=60% of All-to-All communication behind FlashAttention compute via 4-chunk head-group pipelining while preserving exact 8x KV traffic reduction and <1e-13 FP64 parity.",
+      "regime": "Dual-stream NCCL + FlashAttention execution at N=64K-128K, P in {16, 32}"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving exact 8x/4x KV cuts, >43% total traffic savings, 75% pipeline comm hiding bound, and 50% padding waste at P=2*H_q.",
+      "regime": "Exact natural arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Naive-PreReplicated-GQA-Ulysses`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Pre-replicating KV heads to H_q inflates KV All-to-All bytes by 8.0x and total traffic by 1.78x.",
+      "regime": "Naive GQA-to-MHA expansion before Ulysses All-to-All"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Sync-Bulk-AllToAll-NoOverlap`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Exposes 100% of All-to-All latency on the critical path (0% overlap) alongside P/H_kv KV replication waste.",
+      "regime": "Synchronous single-stream Ulysses attention"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Ulysses-Over-P-Exceeds-Hq`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Scaling pure Ulysses past P > H_q (e.g., P=128, H_q=64) forces 50% dummy head padding, wasting half of attention compute and comm.",
+      "regime": "Pure Ulysses sequence parallelism beyond H_q ranks"
+    }
+  ]
+}
