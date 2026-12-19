@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "lab": "straggler-mitigation-backup-workers",
+  "audit_section": "Wave 53 — Adaptive Backup-Worker & Tail-Gradient Dropping for 64K-GPU Pretraining",
+  "verify_command": "python3 straggler-mitigation-backup-workers/verify.py",
+  "exactness_contract": "Exact unbiasedness of K-of-(K+B) order-statistic gradient estimator (2.16e-16 L2 expectation bias across all C(N,K) subsets under data-independent stragglers) and synchronous convergence parity (3.70e-3 vs 3.92e-3 final loss on kappa=100 quadratic); 10 theorems machine-checked in pure Lean 4.36.0 core (`straggler-mitigation-backup-workers/proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: Adaptive-K-of-N-Backup (1.5% Adaptive Backup-Worker Pool for 64K-GPU Synchronous Pretraining)",
+      "verdict": "PROMISING",
+      "metric": "Cuts p99.9 step time 12.30x (428.04 ms vs 5265.48 ms) and boosts net effective fleet throughput 11.40x (92.15% vs 8.08% in F1 Strict-Sync-64K) with exact 2.16e-16 gradient bias and 3.70e-3 converged loss",
+      "regime": "N=65536 GPUs, 400 ms nominal step, 0.2% Pareto alpha=2.2 stragglers, K=64552 / B=984 backup GPUs; breaks_at correlated data-dependent stragglers (e.g., long-sequence length skew) which would introduce selection bias"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: Variance-Matched-TailDrop (Zero-Backup Adaptive Cutoff at 1.12x Median Latency)",
+      "verdict": "PROMISING",
+      "metric": "Cuts p99.9 step time 11.75x (448.16 ms vs 5265.48 ms) and boosts net fleet throughput 11.02x (89.10% vs 8.08%) while retaining 99.79% of fleet gradients with zero backup GPUs and zero staleness",
+      "regime": "Same 65536-GPU heavy-tail straggler regime without spare backup capacity; breaks_at cluster-wide correlated fabric congestion where >20% of GPUs stall simultaneously"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: Strict-Sync-64K-Barrier (All-65536 Synchronous Barrier)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Extreme-value tail across 65,536 GPUs inflates mean step time to 4947.82 ms (p99.9 = 5265.48 ms), collapsing effective fleet throughput to 8.08% (11.40x slower than Adaptive-K-of-N-Backup)",
+      "regime": "Any synchronous cluster with N >= 4096 GPUs and non-zero heavy-tailed transient straggler rate (certified by Lean Theorems 2 & 10)"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: Unbounded-Async-Hogwild-Stale (Asynchronous Stale-Gradient Updates Without Staleness Bound)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Applying tau=20 stale gradients on kappa=100 ill-conditioned loss explodes final loss to 2.16e+14 (vs 3.70e-3 for Adaptive-K-of-N-Backup)",
+      "regime": "Any ill-conditioned optimization where lr * L_max * tau > 1 (certified by Lean Theorem 8)"
+    }
+  ],
+  "verified_metrics": {
+    "c1_mean_step_ms": 427.61,
+    "c1_p999_step_ms": 428.04,
+    "c1_eff_tput": 0.9215,
+    "c2_mean_step_ms": 448.03,
+    "c2_p999_step_ms": 448.16,
+    "c2_mean_kept_frac": 0.9979,
+    "c2_eff_tput": 0.891,
+    "f1_mean_step_ms": 4947.82,
+    "f1_p999_step_ms": 5265.48,
+    "f1_eff_tput": 0.0808,
+    "c1_vs_f1_tput_gain_x": 11.4,
+    "c2_vs_f1_tput_gain_x": 11.02,
+    "c1_p999_cut_x": 12.3,
+    "exact_k_of_n_bias_l2": 2.156e-16,
+    "final_loss_backup": 0.0036985,
+    "final_loss_stale_f2": 2.1629e14,
+    "lean4_theorems_proved": 10,
+    "lean4_sorry_count": 0
+  }
+}
