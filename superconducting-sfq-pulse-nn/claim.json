@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "lab": "superconducting-sfq-pulse-nn",
+  "audit_section": "Wave 43 — Superconducting SFQ/AQFP Pulse-Stream Neural Inference with JJ Jitter Bounds vs CMOS",
+  "verify_command": "python3 superconducting-sfq-pulse-nn/verify.py",
+  "exactness_contract": "Exact deterministic FP64 4.2K superconducting electro-thermal & JJ jitter erfc BER model (449.59x 4.2K wall-plug multiplier, BER<=1e-9 cap, 55.0 fJ/MAC 300K CMOS baseline); 10 theorems machine-checked in pure Lean 4.36.0 core (`superconducting-sfq-pulse-nn/proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: JitterBounded-AQFP-PulseMAC-Scheduler",
+      "verdict": "PROMISING",
+      "metric": "Achieves 21.82 fJ/MAC wall-plug energy (2.52x better than 300K 3nm CMOS at 55.0 fJ/MAC even after 449.59x 4.2K cryocooling) with BER < 1e-15 and 512.0 GMAC/s at 4.0 GHz, D=32, L=8, weight reuse R=2048",
+      "regime": "4.2K liquid-Helium AQFP (12 zJ/JJ), 320 JJs/MAC, 0.35 ps JJ jitter, 1.8 ps skew, on-chip superconducting weight reuse R=2048"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: CryoWallPlug-SFQ-vs-CMOS-Pareto-Router",
+      "verdict": "PROMISING",
+      "metric": "Constructs 7-point strictly monotonic (wall-plug fJ/MAC, GMAC/s) AQFP/ERSFQ Pareto frontier and certifies exact minimum weight-reuse I/O amortization threshold R*=610 required to beat 300K CMOS",
+      "regime": "4.2K cryostat I/O heat load 8 fJ/bit (64 fJ/INT8 weight) amplified by 449.59x cooling multiplier"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: StaticBiased-RSFQ-4K",
+      "verdict": "NOT_PROMISING",
+      "metric": "Consumes 16,991.70 fJ/MAC wall-plug (308.94x worse than 300K CMOS) because 22x static DC bias resistor dissipation is amplified by 449.59x 4.2K cryocooling",
+      "regime": "Classic resistive-bias RSFQ at 10 GHz, 4.2K"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: Overclocked-50GHz-D64-NoRetime",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suffers 0.0017 timing-slip BER (exceeding 1e-9 limit by >1.7e6x) as sqrt(64)*0.35ps JJ jitter collapses the 10 ps half-period timing window",
+      "regime": "50 GHz SFQ clock across 64 unretimed JJ stages with 1.8 ps clock skew"
+    },
+    {
+      "id": "F3",
+      "pathway": "Falsified Dead End: OffChip-WeightStream-R1",
+      "verdict": "NOT_PROMISING",
+      "metric": "Consumes 28,781.51 fJ/MAC wall-plug (523.3x worse than 300K CMOS) as unamortized 300K->4.2K I/O heat leak swamps zeptojoule AQFP compute",
+      "regime": "Streaming INT8 weights from 300K DRAM with reuse R=1 into 4.2K cryostat"
+    }
+  ],
+  "verified_metrics": {
+    "wall_mult_4k": 449.59,
+    "cmos_wall_fj_mac": 55.0,
+    "algo1_e_wall_fj_mac": 21.82,
+    "algo1_speedup_vs_cmos_x": 2.52,
+    "algo1_gmac_s": 512.0,
+    "algo2_pareto_points": 7,
+    "algo2_reuse_breakeven_r_star": 610,
+    "f1_rsfq_e_wall_fj_mac": 16991.7,
+    "f2_overclock_ber": 0.0017,
+    "f3_offchip_e_wall_fj_mac": 28781.51,
+    "lean4_theorems_proved": 10,
+    "lean4_sorry_count": 0
+  }
+}
