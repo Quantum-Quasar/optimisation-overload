@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0",
+  "lab": "battery-bess-peak-shaving-ai",
+  "audit_section": "Wave 38 — On-Site BESS + Demand-Response Peak Shaving for 100MW+ AI Campuses",
+  "verify_command": "python3 battery-bess-peak-shaving-ai/verify.py",
+  "exactness_contract": "Exact deterministic 96-step (24-hour, 15-min) power-balance and SoC conservation simulation over a 128 MW peak AI campus with 100 MWh / 45 MW LFP BESS; 10 theorems machine-checked in pure Lean 4.36.0 core (`battery-bess-peak-shaving-ai/proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: Lookahead-MPC-PeakShaver (Predictive Valley Pre-Charging + Ramp-Band Tracking)",
+      "verdict": "PROMISING",
+      "metric": "Eliminates 100% of grid ramp-rate violations (32 -> 0, max ramp <= 10 MW/15-min) and reduces peak grid draw from 128.00 MW to 114.31 MW with 100% compute retention; also proves BESS-only energy insufficiency when DR gap exceeds usable BESS MWh",
+      "regime": "128 MW peak AI campus, 100 MWh / 45 MW LFP BESS (10%-90% SoC), 10 MW/15-min utility ramp limit"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: Coordinated-DR-DVFS-BESS (Closed-Form DR Energy-Deficit Blending + Anticipatory Pre-DR Ramp-Down)",
+      "verdict": "PROMISING",
+      "metric": "Achieves 0 DR violations, 0 ramp violations, 100.00 MW peak grid draw (21.88% peak reduction vs 128.00 MW F2), 22.13% net daily TCO reduction ($275,296.67 -> $214,384.62), and 96.55% daily AI compute throughput retention",
+      "regime": "3-hour DR event (85 MW cap vs 124-128 MW load), $22k/MW-month demand charge, $35k DR compliance credit"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: Myopic-Threshold-BESS (Greedy Fixed-Threshold Shaving Without Lookahead)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Depletes SoC to 10% cliff mid-DR, suffering 12 DR violations, spiking grid back to full 128.00 MW peak, and raising net daily cost to $275,615.81 (worse than no-BESS F2)",
+      "regime": "Multi-hour DR event following daytime peak ripples without anticipatory pre-charging"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: No-BESS-Grid-Direct (Direct Utility Draw Without On-Site Storage)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suffers 32 utility ramp-rate violations (up to 42.0 MW/15-min jump), 128.00 MW unshaved peak, 12 DR violations, and $275,296.67 net daily cost",
+      "regime": "Bursty AI training checkpoint restarts and diurnal serving ramps on 100MW+ campuses"
+    },
+    {
+      "id": "F3",
+      "pathway": "Falsified Dead End: OverCycled-Arbitrage-BESS (Aggressive High-C-Rate Ripple Micro-Cycling)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Incurs $73,719.65/day in quadratic C-rate battery wear — 10.23x higher degradation cost than Algo 2 ($7,203.78/day)",
+      "regime": "High-frequency max-C-rate cycling under quadratic battery degradation"
+    }
+  ],
+  "verified_metrics": {
+    "algo1_peak_mw": 114.31,
+    "algo1_ramp_violations": 0,
+    "algo1_dr_violations": 12,
+    "algo1_net_cost_usd": 270295.28,
+    "algo2_peak_mw": 100.0,
+    "algo2_ramp_violations": 0,
+    "algo2_dr_violations": 0,
+    "algo2_wear_cost_usd": 7203.78,
+    "algo2_net_cost_usd": 214384.62,
+    "algo2_throughput_retention_pct": 96.55,
+    "f1_peak_mw": 128.0,
+    "f1_dr_violations": 12,
+    "f1_net_cost_usd": 275615.81,
+    "f2_peak_mw": 128.0,
+    "f2_ramp_violations": 32,
+    "f2_max_ramp_mw": 42.0,
+    "f2_net_cost_usd": 275296.67,
+    "f3_wear_cost_usd": 73719.65,
+    "f3_vs_algo2_wear_ratio_x": 10.23,
+    "algo2_peak_reduction_vs_f2_pct": 21.88,
+    "algo2_net_cost_savings_vs_f2_pct": 22.13,
+    "lean4_theorems_proved": 10,
+    "lean4_sorry_count": 0
+  }
+}
