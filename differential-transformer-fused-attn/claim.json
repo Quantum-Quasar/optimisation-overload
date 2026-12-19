@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "differential-transformer-fused-attn",
+  "audit_section": "Wave 57 — Fused Two-Stream Differential Transformer Attention",
+  "verify_command": "python3 differential-transformer-fused-attn/verify.py",
+  "exactness_contract": "Exact FP64 parity (<1e-12) against two-stream Differential Transformer attention with RMSNorm; 1 V HBM read and 0 intermediate O1/O2 HBM bytes; >=5x common-mode distractor noise cancellation; 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `Fused-SinglePass-DiffFlash`",
+      "verdict": "PROMISING",
+      "metric": "Cuts V HBM reads from 2 to 1, collapses 3 launches to 1, and eliminates 100% of intermediate O1/O2 HBM traffic with <1e-12 FP64 parity.",
+      "regime": "Differential Transformer 3B-70B decode (S = 8K..32K) on H100 SXM5"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `Fused-SplitK-DiffDecode-SharedV`",
+      "verdict": "PROMISING",
+      "metric": "Combines single-pass V reuse with Split-K parallel decode and exact dual-stream LSE merge, achieving >=1.75x speedup over D1 with <1e-12 FP64 parity.",
+      "regime": "Long-context low-batch decode (B = 4..8, S = 8K..32K) on H100 SXM5"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean (Init only, 0 Mathlib, 0 sorry, 0 custom axioms) proving common-mode cancellation, linearity, and 3-to-2 KV HBM reduction.",
+      "regime": "Exact integer/natural arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Naive-TwoCall-FlashAttn`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Reads V twice from HBM, writes/reads O1 and O2 (4*oBytes), and pays 3 launches/layer, running >=1.75x slower than Fused-SplitK-DiffDecode-SharedV.",
+      "regime": "Unfused two-call FlashAttention wrapper"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `SingleAccum-SharedDenom-Approx`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Sharing one softmax denominator across Stream 1 and Stream 2 breaks exactness with >0.05 L-inf output error.",
+      "regime": "Approximate single-denominator register-saving hack"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Standard-SingleStream-Softmax`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Retains >=5x more common-mode distractor attention mass than Differential Attention on needle-in-a-haystack.",
+      "regime": "Standard single-stream softmax under high distractor noise"
+    }
+  ]
+}
