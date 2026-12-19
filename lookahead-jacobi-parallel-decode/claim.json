@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "lookahead-jacobi-parallel-decode",
+  "audit_section": "Wave 66 — Draft-Free N-Gram Pool Jacobi / Lookahead Parallel Decoding",
+  "verify_command": "python3 lookahead-jacobi-parallel-decode/verify.py",
+  "exactness_contract": "Bit-exact greedy decoding parity (0 token mismatches vs sequential AR across code and mixed workloads); 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `JacobiPool-Lookahead`",
+      "verdict": "PROMISING",
+      "metric": "Achieves >=2.0x lossless decode throughput speedup over sequential AR on structured code without any auxiliary draft model (0 mismatches).",
+      "regime": "H100-SXM-7B and B200-32B, structured code/JSON generation, memory-bound batch-1 decode"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `AdaptiveWindow-TrieLookahead`",
+      "verdict": "PROMISING",
+      "metric": "Strictly reduces total verification tokens and improves tokens/sec over fixed JacobiPool-Lookahead on mixed code/prose workloads while preserving 0 mismatches.",
+      "regime": "Mixed 50% code + 50% high-entropy prose workloads on H100 and B200"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+      "regime": "Exact natural arithmetic over greedy fixed-point invariance, roofline hiding, and trie savings"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Pure-Jacobi-NoPool`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Stalls at <1.25x speedup even on repetitive structured code because causal dependencies cap convergence without an N-gram pool.",
+      "regime": "Vanilla Jacobi fixed-point decoding without candidate N-gram harvesting"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Unbounded-Oversized-Pool`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Verifying G=128 unpruned N-grams exceeds the GPU arithmetic-intensity ridge point, degrading throughput by >35% below JacobiPool-Lookahead.",
+      "regime": "Unpruned candidate pools exceeding ~295 tokens/step on H100 / ~281 on B200"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Lossy-EarlyAccept-Threshold`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Accepting unverified tokens with confidence >=0.70 causes >10% token mismatches, violating lossless greedy decoding.",
+      "regime": "Confidence-thresholded early acceptance without exact argmax prefix verification"
+    }
+  ]
+}
