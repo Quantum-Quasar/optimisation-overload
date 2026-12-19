@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0",
+  "lab": "eval-harness-adaptive-item-select",
+  "audit_section": "Wave 47 — Computerized Adaptive Testing (CAT) Fisher-Information LLM Benchmark Subsetting",
+  "verify_command": "python3 eval-harness-adaptive-item-select/verify.py",
+  "exactness_contract": "Exact 10.0x item compute reduction (100 of 1,000 items), exact 100% 4-domain quota conservation in Algo 2, 0.0% EAP divergence rate, calibrated 95% CI coverage (92.9%–97.6%), and 9 theorems machine-checked in pure Lean 4.36.0 core (eval-harness-adaptive-item-select/proofs.lean, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: CAT-MFI-EAP-AdaptiveEval (2PL Maximum Fisher Information + Incremental Bayesian EAP)",
+      "verdict": "PROMISING",
+      "metric": "Cuts item evaluation compute by exact 10.0x (100/1000 items, 10.23x token reduction) while tightening SE by 1.96x (0.1133 vs 0.2221; 3.84x lower variance) and RMSE by 1.91x (0.1239 vs 0.2366) vs F1 Uniform 10%, with 92.86% 95%-CI coverage and 3.56x tighter frontier SE vs F2",
+      "regime": "N=1,000 calibrated 2PL item bank (b in [-3.5, 3.5], a in [0.8, 2.2]), K=100 adaptive items across 42 checkpoints spanning theta in [-2.5, +2.5]"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: Stratified-CostAware-CAT (4-Domain Balanced Fisher-Per-Token Selection)",
+      "verdict": "PROMISING",
+      "metric": "Cuts total evaluation token compute by 17.61x vs full benchmark (59,038 vs 1,039,454 tokens) with 100% exact domain balance (25 items/domain), RMSE=0.1044, mean SE=0.1248, and 97.62% 95%-CI coverage",
+      "regime": "4-domain multi-benchmark bank with heterogeneous item inference token costs in [250, 1800]"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: Uniform Random 10% Subsampling (K=100 Random Items)",
+      "verdict": "NOT_PROMISING",
+      "metric": "1.96x wider SE (0.2221 vs 0.1133; 3.84x higher variance) and 1.91x higher RMSE (0.2366 vs 0.1239) at identical 10% item budget",
+      "regime": "Fixed 10% benchmark budget across diverse model abilities theta in [-2.5, +2.5]"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: Static Medium-Difficulty Anchor Subset (K=100 Items near b=0)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suffers catastrophic frontier Fisher collapse at theta=2.5: 3.56x wider SE (0.4089 vs 0.1150; 12.6x higher variance) and 2.39x worse overall SE (0.2707 vs 0.1133)",
+      "regime": "Frontier LLM evaluation (theta >= 2.0) evaluated on static medium-difficulty anchor items"
+    },
+    {
+      "id": "F3",
+      "pathway": "Falsified Dead End: Greedy Unregularized MLE-CAT (No Bayesian Prior)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Diverges (|theta_hat| -> inf) on 88.0% of frontier warmup trials (first 5 items all-correct) vs 0.0% divergence under Bayesian EAP",
+      "regime": "Early-stage CAT warmup (K <= 5) on strong (theta=2.5) or weak (theta=-2.5) models"
+    }
+  ],
+  "verified_metrics": {
+    "item_compute_reduction_x": 10.0,
+    "algo1_mean_se": 0.11332273806177419,
+    "algo1_rmse": 0.12387206721889303,
+    "algo1_ci95_coverage": 0.9285714285714286,
+    "algo2_token_reduction_vs_full_x": 17.606667271822506,
+    "algo2_rmse": 0.10438980597230375,
+    "algo2_ci95_coverage": 0.9761904761904762,
+    "algo1_vs_f1_se_tightening_x": 1.959665982977798,
+    "algo1_vs_f1_rmse_reduction_x": 1.9101557646396787,
+    "algo1_vs_f2_frontier_se_tightening_x": 3.555169168204822,
+    "f3_mle_divergence_rate": 0.88,
+    "lean4_theorems_proved": 9,
+    "lean4_sorry_count": 0
+  }
+}
