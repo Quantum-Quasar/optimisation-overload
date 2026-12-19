@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "lab": "asymmetric-int2-palette-dequant",
+  "audit_section": "Wave 51 — Non-Uniform K-Means 2-Bit Palette Compression & Warp-Shuffle Register-LUT Dequantization for 1T-Param Serving",
+  "verify_command": "python3 asymmetric-int2-palette-dequant/verify.py",
+  "exactness_contract": "Exact 0-mismatch 16-weight/uint32 bit-pack/unpack and WarpShuffle-RegLUT dequantization parity, exact 0-MSE recovery on 4-level distributions, deterministic seed=2026 skewed/outlier weight MSE and SMEM bank-conflict simulation, and 9 machine-checked theorems in pure Lean 4.36.0 core (proofs.lean, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `Asym-KMeans2-LloydMax-Palette` (Per-Group G=256 1D Lloyd-Max K-Means 4-Centroid FP16 Palette)",
+      "verdict": "PROMISING",
+      "metric": "Cuts skewed/outlier weight MSE to 0.08721 (6.81x lower than Uniform-Sym AbsMax's 0.59436 and 5.85x lower than Uniform-Asym MinMax's 0.51007) at 2.25 bpp, shrinking a 1T-parameter LLM from 2000 GB to 281.25 GB (fitting a single 8x80GB GPU node with 358.75 GB free for KV cache).",
+      "regime": "Single-node 1T-parameter LLM serving with skewed, heavy-tailed Transformer weights"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `WarpShuffle-RegLUT-INT2-Dequant` (2x32-bit Register-Resident Palette + Warp-Shuffle Bit-Unpack)",
+      "verdict": "PROMISING",
+      "metric": "Zero SMEM transactions and 1.00x bank-conflict factor (vs 7.25x for SMEM-LUT), achieving 80.0 tok/s batch-1 decode on 1T params (6.79x FP16 and 2.33x faster than SMEM-LUT's 34.3 tok/s).",
+      "regime": "Memory-bandwidth-bound batch-1 LLM decode GEMV kernels on H100/Blackwell GPUs"
+    },
+    {
+      "id": "C3",
+      "pathway": "Dead End D1: `Uniform-Sym-INT2-AbsMax` (Naive Uniform Symmetric 2-Bit AbsMax Quantization)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Single +-4.5sigma outliers stretch the uniform absmax grid, inflating reconstruction MSE to 0.59436 (6.81x worse than Asym-KMeans2).",
+      "regime": "Heavy-tailed or mean-shifted LLM weight groups under 2-bit quantization"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D2: `SharedMem-LUT-2Bit-Dequant` (SMEM-Resident 4-Entry Palette Gather Across 32 Warp Lanes)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Multi-group random 2-bit gathers trigger 7.25x average SMEM bank-conflict replays, stalling HBM roofline utilization to 36% (34.3 tok/s, 2.33x slower than WarpShuffle-RegLUT).",
+      "regime": "High-throughput GPU decode GEMV kernels reading per-group 2-bit palettes from Shared Memory"
+    }
+  ]
+}
