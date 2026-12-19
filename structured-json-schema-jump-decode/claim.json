@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "lab": "structured-json-schema-jump-decode",
+  "audit_section": "Sec 6.4 (Wave 54 — Deterministic Schema-Forced Multi-Token Jump-Forward Decoding)",
+  "verify_command": "python3 structured-json-schema-jump-decode/verify.py",
+  "exactness_contract": "Exact token-ID sequence parity (0 mismatches, 0 BPE boundary splits, 0 KV-cache corruptions across 60/60 JSON/XML/SQL outputs), exact token conservation (fwd + jumped = 1,881), and 9 theorems machine-checked in pure Lean 4.36.0 core (proofs.lean, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Lookahead-PrefixTrie-JumpSpec",
+      "verdict": "PROMISING",
+      "metric": "Achieves 5.13x end-to-end speedup over token-by-token logit masking, cutting GPU forward passes from 1,881 to 360 (80.9% zero-step jumped tokens) with 0 KV corruptions and 0 BPE mismatches",
+      "regime": "60 structured outputs (20 JSON API, 20 XML order, 20 SQL query), 1,881 tokens, t_decode=14.0 ms, t_kv_tok=0.08 ms, seed 42"
+    },
+    {
+      "id": "C2",
+      "pathway": "Coalesced-DFA-JumpForward-BatchedKV",
+      "verdict": "PROMISING",
+      "metric": "Achieves 3.21x speedup over token-by-token masking, cutting GPU forward passes from 1,881 to 581 (69.1% jumped tokens) with 100% exact token and KV parity",
+      "regime": "60 JSON/XML/SQL structured outputs, structural DFA chain coalescing + piggybacked batched KV pass, seed 42"
+    },
+    {
+      "id": "C3",
+      "pathway": "TokenByToken-LogitMask-Only",
+      "verdict": "NOT_PROMISING",
+      "metric": "Executes 1,881 serial GPU forward passes (1.00x baseline), wasting 69.1%-80.9% of forward passes on 100%-determined schema tokens",
+      "regime": "Standard constrained logit masking without singular-chain jump-forward"
+    },
+    {
+      "id": "C4",
+      "pathway": "Naive-SkipKV-JumpForward",
+      "verdict": "NOT_PROMISING",
+      "metric": "Corrupts KV cache on 60/60 outputs (100% failure, exact_output_parity=False) while gaining only ~1% speed over exact piggybacked KV sync (3.24x vs 3.21x)",
+      "regime": "Skipping KV-cache prefill for jumped structural tokens"
+    },
+    {
+      "id": "C5",
+      "pathway": "CharNaive-Unaligned-Jump",
+      "verdict": "NOT_PROMISING",
+      "metric": "Causes 280 BPE token-boundary mismatches across 60 documents (exact_output_parity=False), breaking canonical tokenization and downstream logit distribution",
+      "regime": "Character-level jump concatenation ignoring BPE merge boundaries"
+    }
+  ]
+}
