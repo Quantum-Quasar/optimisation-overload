@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "lab": "open-weights-serving-slo-autoscale",
+  "audit_section": "Wave 50 — Predictive Cold-Start-Aware GPU Autoscaling with RDMA/NVMe Weight-Streaming Restore",
+  "verify_command": "python3 open-weights-serving-slo-autoscale/verify.py",
+  "exactness_contract": "Exact analytical 70B FP8 cold-start restore model and deterministic 3,600-second bursty serving simulation (417,696 requests, 6 sharp burst spikes, seed=20261218); 9 theorems machine-checked in pure Lean 4.36.0 core (`open-weights-serving-slo-autoscale/proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: LayerStream-RDMA-NVMe-Restore (Pipelined Layer-Wise 400G RDMA/NVMe Weight-Streaming + CRIU/CUDA Snapshot Restore)",
+      "verdict": "PROMISING",
+      "metric": "Cuts 70B FP8 effective cold start 29.63x from 48.0 s to 1.62 s, eliminating scale-out TTFT SLO violations to 0.0% (vs F1's 26.34%) while using 35.68 GPU-hrs (-73.8% vs F2 Static Peak HotPool)",
+      "regime": "70B FP8 open-weights serving (70 GB, 80 layers, 250 ms TTFT SLO), 50 GB/s peer-GPU RDMA / 20 GB/s local NVMe RAID-0"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: Predictive-LeadTime-MPC-Autoscale (EWMA-Smoothed Conformal Lead-Time Forecaster + Hysteresis Cooldown + RDMA/NVMe Restore)",
+      "verdict": "PROMISING",
+      "metric": "Pre-warms replicas over 2 s restore lead time for 0.0% TTFT SLO violations (0/417,696) at 38.21 GPU-hrs (-71.9% GPU cost vs F2, -12.0% vs F1) and 32.52% idle waste (vs F2's 81.04%)",
+      "regime": "Bursty diurnal + 6 flash-crowd/agentic spikes (11-15 s ramp) with 250 ms TTFT SLO"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: Reactive-HPA-S3-ColdStart (Reactive 85% Utilization HPA + 48 s Blocking S3 Weight Pull & CUDA Init)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Violates TTFT SLO on 26.34% of requests (110,014/417,696) during scale-out cliffs while burning 43.43 GPU-hrs (more GPUs than Algo 1 & 2 due to 48 s warming stalls)",
+      "regime": "Any bursty traffic with spike ramp time < T_cold_s3 = 48 s (breaks_at: T_cold * (lam - mu) > 0.25 * cap)"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: Static-Peak-HotPool (Always-On Peak-Provisioned Hot GPU Pool)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Achieves 0.0% SLO violations only by burning 136.0 GPU-hrs (3.81x Algo 1, 3.56x Algo 2) with 81.04% idle GPU waste across diurnal and inter-burst troughs",
+      "regime": "Any bursty or diurnal serving workload with peak-to-mean ratio >= 2.2 (breaks_at: idle_waste_pct > 50%)"
+    }
+  ],
+  "verified_metrics": {
+    "total_requests": 417696,
+    "s3_blocking_cold_start_sec": 48.0,
+    "nvme_blocking_cold_start_sec": 3.9,
+    "rdma_pipelined_cold_start_sec": 1.62,
+    "cold_start_speedup_x": 29.63,
+    "algo1_slo_violation_pct": 0.0,
+    "algo1_gpu_hours": 35.68,
+    "algo1_idle_waste_pct": 27.74,
+    "algo2_slo_violation_pct": 0.0,
+    "algo2_gpu_hours": 38.21,
+    "algo2_idle_waste_pct": 32.52,
+    "f1_slo_violation_pct": 26.3382,
+    "f1_slo_violations": 110014,
+    "f1_gpu_hours": 43.43,
+    "f2_gpu_hours": 136.0,
+    "f2_idle_waste_pct": 81.04,
+    "lean4_theorems_proved": 9,
+    "lean4_sorry_count": 0
+  }
+}
