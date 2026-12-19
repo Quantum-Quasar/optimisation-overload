@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "lab": "block-floating-point-bfp-mx6",
+  "audit_section": "Wave 51 — Shared-Exponent Block Floating Point (MX6 / BFP-12) Systolic Array Area-Energy Pareto vs FP8/FP4",
+  "verify_command": "python3 block-floating-point-bfp-mx6/verify.py",
+  "exactness_contract": "FWHT B=32 inner-product isometry parity (<1e-11, measured 1.42e-14), exact integer BFP parity on small-integer blocks, deterministic seed=2026 +-12sigma outlier GEMM sweep (K=256), 4nm CMOS systolic Pareto model, and 10 machine-checked theorems in pure Lean 4.36.0 core (proofs.lean, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `MX6-DualTile-SharedExp-Systolic` (B=32 Hadamard-Rotated 6-Bit BFP + Shared E8M0 Systolic Array)",
+      "verdict": "PROMISING",
+      "metric": "Achieves 0.04215 outlier GEMM RMSE (7.04x lower than MXFP4's 0.29654 and 2.59x lower than unrotated B128's 0.10908) while cutting memory by 21.875% vs FP8 (6.25 vs 8.0 bpp) and delivering 14.29 TOPS/W (1.79x FP8) and 133.3 TOPS/mm^2 (1.87x FP8) on 4nm CMOS.",
+      "regime": "High-throughput Transformer GEMMs with +-12sigma activation outliers on shared-exponent systolic arrays"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `BFP12-Hybrid-CSA-Pareto` (B=16 12-Bit Mantissa BFP + Shared E8M0 CSA Tree)",
+      "verdict": "PROMISING",
+      "metric": "Delivers 0.000711 outlier GEMM RMSE (near-FP16 precision) at 6.25 TOPS/W (1.94x FP16's 3.23 TOPS/W), 1.88x higher area density (34 vs 64 um^2/MAC), and 21.875% lower memory footprint than FP16.",
+      "regime": "Accuracy-critical attention projections, residual paths, and training master-weight GEMMs"
+    },
+    {
+      "id": "C3",
+      "pathway": "Dead End D1: `Unrotated-LargeBlock-BFP-B128` (Naive B=128 BFP-6 Without Hadamard Rotation)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Sparse +-12sigma outliers lift the shared exponent by 4 bits across all 128 elements, flushing normal channels to <=1 bit and driving GEMM RMSE to 0.10908 (2.59x worse than MX6-Hadamard).",
+      "regime": "Heavy-tailed Transformer activations with block size B >= 64 and no orthogonal outlier spreading"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D2: `PerLane-ExpAlign-MX6-Naive` (MX6 Implemented With Unamortized Per-Lane FP Alignment Shifters)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Retaining per-lane alignment shifters burns 0.24 pJ/MAC and 26.0 um^2/MAC (8.33 TOPS/W, only 1.04x FP8), forfeiting >90% of the shared-exponent CMOS efficiency gain.",
+      "regime": "Retrofitting MX6 onto conventional per-lane IEEE FP8 systolic PEs without factoring block exponent alignment"
+    }
+  ]
+}
