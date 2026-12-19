@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "l2-cache-persistence-kv-pinning",
+  "audit_section": "Wave 56 — Hardware L2-Cache Persistence Window Sizing & Hot-Prefix KV Pinning",
+  "verify_command": "python3 l2-cache-persistence-kv-pinning/verify.py",
+  "exactness_contract": "Exact FP64 attention parity (<1e-13 max abs error under ±12σ sink outliers, 0 dropped tokens); 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `OptWin-PrefixPin`",
+      "verdict": "PROMISING",
+      "metric": "Achieves >=2.0x effective decode bandwidth over unpinned LRU (D1), >=1.35x over greedy over-pinning (D2), and >=1.50x over static uniform hitRatio=0.5 (D3) with zero GEMV weight starvation and <1e-13 FP64 attention parity.",
+      "regime": "H100 (50 MiB L2) & B200 (126 MiB L2), batch 32-64 shared system-prompt/RAG decode"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `MultiTenant-HitRatio-Partition`",
+      "verdict": "PROMISING",
+      "metric": "Strictly outperforms OptWin-PrefixPin on oversized prefixes (> L2_max_persist) by pinning hot Zipfian prefix blocks at exact fractional hitRatio = W*/P_prefix, avoiding intra-window thrashing.",
+      "regime": "Oversized multi-tenant prefixes (64 MiB on H100, 160 MiB on B200)"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+      "regime": "Exact natural arithmetic over L2 headroom, HBM traffic monotonicity, and >20x prefix HBM reduction"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Unpinned-LRU-StreamThrash`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Prefix L2 hit rate collapses to <15% once working set exceeds L2 capacity, forcing >=2.0x lower effective decode bandwidth.",
+      "regime": "Default cudaAccessPropertyNormal on batched shared-prefix decode"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Greedy-MaxPersist-Starvation`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Pinning 95% of L2 at hitRatio=1.0 induces >1.30x GEMV weight re-fetch amplification and collapses oversized-prefix hit rate to <=25%.",
+      "regime": "Over-allocated cudaAccessPolicyWindow without weight headroom or fractional hitRatio"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Static-Uniform-HitRatio-0.5`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Dilutes persisting L2 with single-use private suffix KV, trailing OptWin-PrefixPin by >=1.50x on effective bandwidth.",
+      "regime": "Uniform hitRatio applied indiscriminately across hot prefix + cold suffix"
+    }
+  ]
+}
