@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "sla-priority-preempt-swap-recomp",
+  "audit_section": "Wave 66 — Optimal Swap-vs-Recompute Preemption Policy under HBM KV Exhaustion",
+  "verify_command": "python3 sla-priority-preempt-swap-recomp/verify.py",
+  "exactness_contract": "Exact KV restoration parity (<1e-13 FP64 max abs diff between PCIe-swapped and recomputed KV, 0 dropped tokens, exact HBM deficit conservation); 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `Crossover-SwapRecomp-Opt`",
+      "verdict": "PROMISING",
+      "metric": "Cuts total preemption recovery latency by >15% vs Always-Swap (D1) and >2.2x vs Always-Recompute (D2) on mixed workloads with <1e-13 FP64 KV parity.",
+      "regime": "H100 PCIe Gen5 (50 GB/s), 70B GQA serving under HBM KV exhaustion with mixed sequence lengths (1k-32k) and prefix hit rates"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `SLA-Weighted-HybridEvict`",
+      "verdict": "PROMISING",
+      "metric": "Achieves 0 P0 interactive evictions, strictly lower recovery latency than Crossover-SwapRecomp-Opt via async DMA overlap, and >10x lower SLA penalty than FCFS-Blind-Victim (D3).",
+      "regime": "Multi-tenant P0/P1/P2 SLA-tiered LLM serving under bursty HBM exhaustion"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+      "regime": "Exact natural arithmetic over crossover optimality, prefix-hit monotonicity, HBM conservation, and 4x quadratic scaling"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Always-Swap-PCIe`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Incurs >15% higher recovery latency than Crossover-SwapRecomp-Opt by swapping short/high-prefix-hit sequences over PCIe instead of recomputing tiny uncached suffixes.",
+      "regime": "Static PCIe offload regardless of sequence length or prefix cache hit rate"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Always-Recompute-Drop`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Incurs >2.2x higher recovery latency than Crossover-SwapRecomp-Opt due to quadratic prefill blowup on 24k-32k low-hit requests.",
+      "regime": "Static drop-and-recompute preemption on long low-prefix-hit contexts"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `FCFS-Blind-Victim`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Preempts >=2 latency-critical P0 interactive requests, causing >10x higher SLA-weighted penalty than SLA-Weighted-HybridEvict.",
+      "regime": "SLA-unaware FCFS/LIFO victim selection under HBM exhaustion"
+    }
+  ]
+}
