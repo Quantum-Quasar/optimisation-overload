@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "lab": "protein-diffusion-se3-frame-opt",
+  "audit_section": "Sec 9.4 (Wave 48-49 — Scientific AI: Fused SE(3) Frame-Attention & Invariant-Point-Attention Kernels)",
+  "verify_command": "python3 protein-diffusion-se3-frame-opt/verify.py",
+  "exactness_contract": "Exact FP64 parity (<1e-12): Fused-FlashIPA-SRAM (1.732e-14 point, 8.438e-15 scalar), LocalFrame-Cayley-BlockSparse-IPA (5.773e-15 point, 1.998e-15 scalar vs masked dense), SE(3) equivariance (2.709e-14), Cayley SO(3) orthogonality over 100 steps (5.893e-15); 9 theorems machine-checked in pure Lean 4.36.0 core (0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Fused-FlashIPA-SRAM (Centroid-Centered Norm-Expanded Online-Softmax IPA in SRAM)",
+      "verdict": "PROMISING",
+      "metric": "Exact FP64 parity (1.732e-14 point, 8.438e-15 scalar) and exact SE(3) equivariance (2.709e-14); eliminates (H,N,N,P,3) HBM tensor to cut HBM traffic 24.4x at N=1024, lifting AI from 2.3 to 53.2 FLOP/B and achieving 24.41x B200 speedup at N=1024 (25.64x at N=2048)",
+      "regime": "N in {32, 1024, 2048} residues, H=12 heads, d=16 scalar, P=4 3D points, NVIDIA B200 BF16 roofline, seed 42"
+    },
+    {
+      "id": "C2",
+      "pathway": "LocalFrame-Cayley-BlockSparse-IPA (k-NN Relative-Frame Sparse IPA + Exact Cayley SO(3) Retraction)",
+      "verdict": "PROMISING",
+      "metric": "Exact FP64 parity (5.773e-15 point) against masked dense IPA, exact SO(3) orthogonality (5.893e-15) and det error (2.887e-15) across 100 reverse-diffusion steps, and 192.58x (N=1024) to 384.58x (N=2048) B200 speedup at k=32 spatial neighbors",
+      "regime": "k=12 parity (N=32), k=32 roofline (N=1024, 2048), 100-step SO(3) diffusion (eta=0.08), seed 42"
+    },
+    {
+      "id": "C3",
+      "pathway": "Unfused-Dense-IPA-HBM (Materializing 5D Pairwise Displacement Tensor in HBM)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Capped at 2.3 FLOP/B arithmetic intensity due to O(H*N^2*P*3) HBM read/write traffic; 24.41x slower than Fused-FlashIPA-SRAM at N=1024 and 25.64x slower at N=2048 on B200",
+      "regime": "N in {1024, 2048}, H=12, P=4, NVIDIA B200 BF16"
+    },
+    {
+      "id": "C4",
+      "pathway": "Naive-Euler-SO3-Update (Unprojected Linear Rotation Update Without Retraction)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Accumulates 6.989 Frobenius orthogonality error and 10.211 determinant error over 100 diffusion steps (eta=0.08), destroying rigid-frame geometry",
+      "regime": "32 backbone frames, 100 reverse-diffusion steps, step size eta=0.08, seed 42"
+    },
+    {
+      "id": "C5",
+      "pathway": "FP16-Unscaled-Coord-IPA (Uncentered IEEE FP16 Norm Expansion Under Global Translation)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Overflows IEEE FP16 max (65504) on 100.0% (128/128) of squared norms at global translation t0=500 A (500^2 = 250000 > 65504), breaking SE(3) translation invariance",
+      "regime": "N=32, H=4, P=4, global translation offset 500 A, IEEE FP16"
+    }
+  ]
+}
