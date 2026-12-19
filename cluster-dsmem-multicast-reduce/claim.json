@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "cluster-dsmem-multicast-reduce",
+  "audit_section": "Wave 63 — Hopper/Blackwell Cluster DSMEM Multicast Split-K Reduction",
+  "verify_command": "python3 cluster-dsmem-multicast-reduce/verify.py",
+  "exactness_contract": "Exact FP64 split-K tree & ring DSMEM reduction parity (<1e-13 max abs error); exact 4.0x HBM split-K traffic cut vs atomicAdd (9.0x vs two-kernel); 0 idle SMs on 132/148-SM GPUs; 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `Cluster-DSMEM-TreeReduce-Multicast`",
+      "verdict": "PROMISING",
+      "metric": "Cuts split-K HBM traffic by exact 4.0x vs atomicAdd (9.0x vs two-kernel workspace) with 0 idle SMs on H100/B200 and <1e-13 FP64 parity.",
+      "regime": "Hopper H100 (132 SMs) & Blackwell B200 (148 SMs) C=4 thread-block clusters"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `Cluster-DSMEM-RingOverlap-SplitK`",
+      "verdict": "PROMISING",
+      "metric": "Cuts exposed DSMEM reduction latency by >50% below tree DSMEM via overlapped ring reduce-scatter while preserving exact 4.0x HBM cut and beating D1 (>=1.15x), D2 (>=1.25x), and D3 (>=1.35x).",
+      "regime": "Split-K=4 decode/skinny-M and long-K GEMM projections"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving 4x HBM cut vs atomic, 9x vs two-kernel, 8x L2 RMW cut, 0 idle SMs for C=4, and 4 idle SMs for C=16.",
+      "regime": "Exact natural arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `D1-Global-HBM-SplitK-AtomicAdd`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Generates 4.0x HBM and 8.0x L2 RMW traffic with atomic cache-line serialization.",
+      "regime": "Global atomicAdd split-K accumulation"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `D2-TwoKernel-Workspace-Reduce`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Generates 9.0x HBM traffic (4 writes + 4 reads + 1 write) plus second-kernel launch overhead.",
+      "regime": "Two-kernel global workspace split-K reduction"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `D3-Oversized-Cluster16-GridWaveQuant`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Leaves 4 SMs permanently idle (132 % 16 = 4, 148 % 16 = 4) and suffers inter-GPC DSMEM hop latency (>=1.35x slower).",
+      "regime": "Oversized C=16 thread-block clusters spanning multiple GPCs"
+    }
+  ]
+}
