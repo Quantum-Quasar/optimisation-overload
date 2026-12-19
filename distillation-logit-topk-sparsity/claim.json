@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0",
+  "lab": "distillation-logit-topk-sparsity",
+  "audit_section": "Wave 40 — Sparse Teacher-Logit Distillation & Tail-Bucket KL Bounds",
+  "verify_command": "python3 distillation-logit-topk-sparsity/verify.py",
+  "exactness_contract": "Exact FP64 probability mass conservation (<1e-13; observed max_err = 2.22e-16) and certified KL upper bounds (0 <= D_KL(p||p_tilde) <= p_tail * log((V-k)*p_k/p_tail) <= p_tail * log(V-k)) verified across all entropy regimes; 10 theorems machine-checked in pure Lean 4.36.0 core (distillation-logit-topk-sparsity/proofs.lean, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: Adaptive-TopK-TailBucket-KL (Entropy-Adaptive k_t + Uniform Tail Bucket)",
+      "verdict": "PROMISING",
+      "metric": "Averages k_avg=57.4 across mixed-entropy tokens at V=128,256, cutting teacher-student HBM/comm bandwidth by 736.26x vs dense BF16 (256,512 -> 348.4 B/tok; 16.81 GB -> 22.83 MB per 64K-token step), with exact mass conservation (2.22e-16) and 5.69x lower high-entropy KL than F3 static k=8 (2.198 -> 0.386)",
+      "regime": "Frontier LLM distillation at V=128,256, 64K tokens/step, mixed Zipfian entropy stream (70% alpha=2.2, 20% alpha=1.55, 10% alpha=1.25)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: Dual-Tail-Packed-INT8-Logits (Near/Far 2-Bucket Tail + 4-Byte Packed 24b-ID/8b-Logit)",
+      "verdict": "PROMISING",
+      "metric": "Cuts communication/HBM bandwidth by 971.64x vs dense BF16 at k=64 (256,512 -> 264.0 B/tok; 16.81 GB -> 17.30 MB/step) while tightening high-entropy tail KL by 2.92x vs single-tail k=64 (0.8330 -> 0.2854)",
+      "regime": "V=128,256 (addressable in 24-bit ID with >130x headroom), k=64, k2=512 near-tail partition"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: Dense Full-Vocabulary BF16/FP16 Logit Transfer",
+      "verdict": "NOT_PROMISING",
+      "metric": "Consumes 256,512 B/token (16.81 GB per 64K-token step at V=128,256), 736.26x to 971.64x more HBM and interconnect traffic than sparse tail-bucket distillation",
+      "regime": "Large-vocabulary LLM distillation (V >= 65,536, batch >= 32K tokens/step)"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: Renormalized Top-k Without Tail Bucket (Zero-Tail Truncation)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Incurs D_KL(p || p_renorm) = +inf whenever p_tail > 0, plus 7.44% TVD and 1.080x systematic top-k probability inflation on medium-entropy tokens",
+      "regime": "Any non-degenerate teacher distribution with p_tail > 0 (breaks_at: p_tail > 0)"
+    },
+    {
+      "id": "F3",
+      "pathway": "Falsified Dead End: Fixed Static Tiny k=8 Truncation on High-Entropy Tokens",
+      "verdict": "NOT_PROMISING",
+      "metric": "High-entropy token tail KL explodes to 2.1980 vs 0.3861 for Adaptive-TopK-TailBucket-KL (5.69x KL penalty)",
+      "regime": "High-entropy open-ended / reasoning branching tokens (Zipf alpha <= 1.3)"
+    }
+  ],
+  "verified_metrics": {
+    "vocab_size": 128256,
+    "max_mass_conservation_err": 2.220446049250313e-16,
+    "algo1_k_avg": 57.400000000000006,
+    "algo1_bandwidth_compression_x": 736.2571756601607,
+    "algo2_bandwidth_compression_x": 971.6363636363636,
+    "dense_gb_per_64k_step": 16.810770432,
+    "algo1_gb_per_64k_step": 0.0228327424,
+    "algo2_gb_per_64k_step": 0.017301504,
+    "algo1_vs_f3_high_ent_kl_reduction_x": 5.693533193628937,
+    "algo2_dual_vs_single_tail_kl_reduction_x": 2.9185341674868424,
+    "f2_top_prob_inflation_x": 1.0804371411582638,
+    "lean4_theorems_proved": 10,
+    "lean4_sorry_count": 0
+  }
+}
