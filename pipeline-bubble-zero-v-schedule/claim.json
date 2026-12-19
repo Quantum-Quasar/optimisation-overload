@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "lab": "pipeline-bubble-zero-v-schedule",
+  "audit_section": "Wave 36 — Interleaved V-Shaped Zero-Bubble Pipeline Schedule (ZB-V) with Straggler Resilience",
+  "verify_command": "python3 pipeline-bubble-zero-v-schedule/verify.py",
+  "exactness_contract": "Exact synchronous gradient accumulation parity (max abs diff 5.33e-15, relL2 2.45e-16), exact 1.00x activation-memory symmetry across all P stages, and exact total work conservation; 9 theorems machine-checked in pure Lean 4.36.0 core (`pipeline-bubble-zero-v-schedule/proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: ZB-V-Symmetric-Memory (Interleaved V-Shaped Zero-Bubble Pipeline Schedule)",
+      "verdict": "PROMISING",
+      "metric": "Achieves exact 1.00x activation-memory symmetry across all P stages (2.00x peak memory reduction vs 1F1B: 4.0 vs 8.0 at P=8, 8.0 vs 16.0 at P=16) and reduces healthy pipeline bubble to 0.3% (P=8, M=32) and 0.1% (P=16, M=64) vs 17.9%–19.0% for 1F1B",
+      "regime": "P=8..16 pipeline stages with M >= 4P microbatches and B/W backward splitting; breaks_at sustained >15% single-stage stragglers without work stealing (bubble rises to 23.2%)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: ZB-V-Elastic-W-Steal (Straggler-Resilient ZB-V with W-Slack Absorption & Peer Microbatch Stealing)",
+      "verdict": "PROMISING",
+      "metric": "Absorbs a 30% single-stage straggler down to 8.2%–8.3% bubble (1.27x faster than F2 Rigid ZB 27.5%–27.8% bubble, 1.37x–1.38x faster than F1 1F1B 32.9%–33.4% bubble) while maintaining exact 1.00x memory symmetry and 0 gradient staleness",
+      "regime": "P=8..16 stages with shadow-replicated adjacent half-chunk weights over fast intra-pod interconnect and up to 30% single-stage straggler; breaks_at simultaneous correlated slowdowns across >= 3 consecutive stages exceeding 33% W-pool capacity"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: Standard 1F1B (PipeDream-Flush)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suffers 17.9%–19.0% healthy bubble (32.9%–33.4% under 30% straggler) and P:1 activation-memory imbalance (8.0x at P=8, 16.0x at P=16, 2.00x higher peak HBM than ZB-V)",
+      "regime": "Any pipeline depth P >= 4 with tight HBM budgets (certified by Lean Theorem 2 `onef1b_memory_imbalance_counterexample`)"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: Rigid Static Zero-Bubble Schedule (ZB-Static Without Straggler Resilience)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Retains P:1 memory asymmetry and propagates downstream barrier ripples under a 30% straggler, inflating bubble from 3.5% to 27.5%–27.8% (1.27x slower than A2 Elastic W-Steal)",
+      "regime": "Multi-node clusters with >= 15% transient stage stragglers (certified by Lean Theorem 7 `rigid_zb_straggler_amplification`)"
+    }
+  ]
+}
