@@ -2,7 +2,7 @@
 
 > Auto-merged by coordinator from `knowledge/ledgers/*.md` and `knowledge/COMPOSITION.md`. Preserves verified breakthroughs, reusable primitives, and structured graveyard dead ends.
 
-## Completed Research Labs (289 Total)
+## Completed Research Labs (293 Total)
 
 | # | Directory | Audit Section | Ledger | `claim.json` | Status |
 | :- | :--- | :--- | :--- | :-: | :--- |
@@ -3099,3 +3099,45 @@
 | `Full-BPTT-Reverse-SDE-GRPO` | `[NOT PROMISING]` | `200.0 GB` VRAM (`2.5x` over 80 GB H100 — OOM) | Exact gradient | Retaining all `T=40` DiT activation graphs blows single-GPU HBM |
 | `Naive-Last-Step-Truncated-GRPO` | `[NOT PROMISING]` | `<30%` of FlowGRPO reward gain | Biased (truncated) | Drops early-step trajectory gradients governing global structure |
 | `Unclipped-High-Variance-REINFORCE-Diffusion` | `[NOT PROMISING]` | `>10x` grad variance, `>3x` KL explosion | Unbiased but unstable | Missing group-relative baseline and PPO/GRPO ratio clipping |
+
+## Wave 56 Completion (4 Remaining Memory-Hierarchy Labs — 293 Total Labs)
+
+### `huffman-rans-weight-entropy-decode/` ([ledger](ledgers/huffman-rans-weight-entropy-decode.md))
+| Pathway | Verdict | Key Quantitative Result | Exact? | Why / Regime Limit |
+| :--- | :--- | :--- | :--- | :--- |
+| **`Warp32-Interleaved-rANS-SMEM`** | `[PROMISING]` | `0` integer mismatches; compresses INT4 weights to `~2.75–3.15 bpw`, yielding `>= 1.25x` effective HBM bandwidth over fixed INT4 (`4.125 bpw`) with `4 KiB` SMEM LUT. | Bit-exact (`0` mismatches) | Requires `H < 3.2 bpw` (standard Gaussian/Laplacian INT4 weights) |
+| **`Block-Adaptive-rANS-ZeroRun`** | `[PROMISING]` | `0` integer mismatches; 2-table tile-adaptive CDF strictly beats Alg 1 on bit-rate and achieves `>= 1.30x` effective HBM bandwidth over fixed INT4. | Bit-exact (`0` mismatches) | Best when weight tiles have heterogeneous channel/block variance |
+| **Pure Lean 4.36.0 Proof Suite (`proofs.lean`)** | `[PROMISING]` | `10` theorems (`Init` only, `0 Mathlib`, `0 sorry`, `0` custom axioms) proving exact rANS invertibility (`rans_state_invertibility`), `4 KiB` SMEM fit, and `> 1.35x` BW gain. | Exact (machine-checked) | Unconditional over exact natural arithmetic |
+| **Dead End D1: `Fixed-INT4-Uncompressed`** | `[NOT PROMISING]` | Fixed `4.125 bpw` wastes `1.1–1.4 bpw` of Shannon entropy on memory-bound decode. | Exact baseline | Leaves `>= 30%` HBM bandwidth unexploited |
+| **Dead End D2: `Serial-SingleStream-rANS`** | `[NOT PROMISING]` | Loop-carried state dependency leaves 31/32 warp lanes idle (`~0.30T weights/s`); runs `< 0.25x` of fixed INT4 speed. | Bit-exact | Completely ALU-stalled without 32-lane stream interleaving |
+| **Dead End D3: `Variable-Length-Huffman-Divergent`** | `[NOT PROMISING]` | Variable 1–9 bit lengths cause warp divergence and unaligned bit shifts (`< 0.90x` of fixed INT4). | Bit-exact | Sub-optimal integer code lengths + warp divergence kill decode rate |
+
+### `cxl-memory-pooling-tiered-moe/` ([ledger](ledgers/cxl-memory-pooling-tiered-moe.md))
+| Pathway | Verdict | Key Quantitative Result | Exact? | Why / Regime Limit |
+| :--- | :--- | :--- | :--- | :--- |
+| **`CXL31-RO-SharedColdPool`** | `[PROMISING]` | Exact `16.0x` (`93.75%`) cold-expert host-DRAM reduction across 16 servers; `>= 3.0x` faster than D2 (all-CXL) and `>= 1.8x` faster than D3 (RW snoop) with `< 1e-13` FP64 parity. | Exact (`< 1e-13` FP64) | Requires Zipfian hot-expert skew (`>= 75%` hits in top 20–25% HBM tier) |
+| **`Router-Speculative-CXL-Prefetch`** | `[PROMISING]` | Cuts exposed CXL stall by `> 70%` below `CXL31-RO-SharedColdPool` via layer `L->L+1` speculative prefetch while maintaining `16.0x` RAM dedup and `< 1e-13` FP64 parity. | Exact (`< 1e-13` FP64) | Best when next-layer router prefetch accuracy `>= 80%` |
+| **Pure Lean 4.36.0 Proof Suite (`proofs.lean`)** | `[PROMISING]` | `10` theorems (`Init` only, `0 Mathlib`, `0 sorry`, `0` custom axioms) proving `16x` RAM dedup, `5x` CXL traffic reduction from HBM hot tier, and `> 6x` speculative stall cut. | Exact (machine-checked) | Unconditional over exact natural arithmetic |
+| **Dead End D1: `Local-HostDRAM-16x-Duplication`** | `[NOT PROMISING]` | Duplicates full cold expert bank on all 16 servers (`16.0x` host RAM footprint, `6.75–14.4 TB` wasted DRAM). | Exact baseline | Unacceptable rack-scale DRAM capex for 671B–1T MoE models |
+| **Dead End D2: `All-Experts-CXL-NoHBM-Tier`** | `[NOT PROMISING]` | Hot experts saturate `64 GB/s` CXL link every step; `>= 3.0x` slower than HBM+CXL tiering. | Exact | `125x` HBM-to-CXL bandwidth gap makes hot-expert CXL streaming untenable |
+| **Dead End D3: `CXL-RW-Coherent-SnoopStorm`** | `[NOT PROMISING]` | Cross-host RW `HDM-DB` back-invalidation snoops halve effective CXL bandwidth (`>= 1.8x` slower than RO mapping). | Exact | Immutable inference weights never need write coherence |
+
+### `gpu-unified-mem-pagefault-avoid/` ([ledger](ledgers/gpu-unified-mem-pagefault-avoid.md))
+| Pathway | Verdict | Key Quantitative Result | Exact? | Why / Regime Limit |
+| :--- | :--- | :--- | :--- | :--- |
+| **`CompilerDAG-Prefetch2M-Pin`** | `[PROMISING]` | `0` demand page faults/step, `512x` fewer TLB entries (`2 MiB` huge pages), `>= 3.0x` faster than D1 (demand UM) and `>= 1.40x` faster than D2 (4 KiB prefetch) with `< 1e-13` FP64 gradient parity. | Exact (`< 1e-13` FP64 grads) | Best when `offload_dma_ms <= layer_compute_ms` |
+| **`BeladyOPT-Activation-Swap2M`** | `[PROMISING]` | Strictly beats `CompilerDAG-Prefetch2M-Pin` under heavy (`>= 2.0x`) oversubscription via selective cheap-op recomputation + 2 MiB swap; `0` faults and `< 1e-13` FP64 parity. | Exact (`< 1e-13` FP64 grads) | Optimal when oversubscribed DMA exceeds compute hiding window |
+| **Pure Lean 4.36.0 Proof Suite (`proofs.lean`)** | `[PROMISING]` | `10` theorems (`Init` only, `0 Mathlib`, `0 sorry`, `0` custom axioms) proving `512x` TLB cut, zero-fault dominance, DMA hiding, and `> 2x` 2 MiB vs 4 KiB DMA efficiency. | Exact (machine-checked) | Unconditional over exact natural arithmetic |
+| **Dead End D1: `DemandPaged-UM-LRU-Thrash`** | `[NOT PROMISING]` | Cyclic LRU thrashing triggers `> 100K–4M` GPU page faults/step; `>= 3.0x–20x` slower. | Exact baseline | Hardware fault interrupts serialize execution across the DAG |
+| **Dead End D2: `Prefetch-4KB-SmallPage-TLBThrash`** | `[NOT PROMISING]` | `512x` more TLB/IOMMU entries cap DMA efficiency at `42%` and add `45%` TLB-walk stall (`>= 1.40x` slower). | Exact | Small-page scatter-gather descriptors choke IOMMU and GPU L2-TLB |
+| **Dead End D3: `Naive-PinAll-HBM-OOM`** | `[NOT PROMISING]` | Immediate OOM whenever `working_set > HBM_cap` (`128–460 GiB` vs `80–192 GiB`). | Exact | Cannot train oversubscribed models without eviction |
+
+### `kv-cache-dedup-content-hash-page/` ([ledger](ledgers/kv-cache-dedup-content-hash-page.md))
+| Pathway | Verdict | Key Quantitative Result | Exact? | Why / Regime Limit |
+| :--- | :--- | :--- | :--- | :--- |
+| **`ChainedHash-CoW-KVPageTable`** | `[PROMISING]` | `>= 1.40x` KV HBM dedup on reordered RAG (`> 4.5x` on shared prefixes), `0` cross-user corruption via CoW, `< 1e-13` FP64 parity, `< 1e-25` 128-bit collision risk at 65K pages. | Exact (`< 1e-13` FP64, `0` corruption) | Prefix-chained hashing misses identical RAG docs placed at different offsets |
+| **`PositionAgnostic-RAGBlock-CoW`** | `[PROMISING]` | `>= 5.0x` total KV HBM dedup (`>= 1.35x` fewer physical pages than Alg 1) on reordered RAG chunks via pre-RoPE content hashing + on-the-fly RoPE rotation; `0` corruption and `< 1e-13` FP64 parity. | Exact (`< 1e-13` FP64, `0` corruption) | Applies cleanly to RoPE-based models with independent RAG document chunks |
+| **Pure Lean 4.36.0 Proof Suite (`proofs.lean`)** | `[PROMISING]` | `10` theorems (`Init` only, `0 Mathlib`, `0 sorry`, `0` custom axioms) proving `(B-1)*S` page savings, CoW refcount conservation, and 32-bit birthday-paradox collision cliff. | Exact (machine-checked) | Unconditional over exact natural arithmetic |
+| **Dead End D1: `NoDedup-PerRequest-PagedKV`** | `[NOT PROMISING]` | `1.00x` dedup (`0%` HBM savings); duplicates identical system prompts and RAG docs `B` times. | Exact baseline | Wastes `> 80%` of KV HBM in multi-user RAG/agentic serving |
+| **Dead End D2: `NoCoW-InPlace-SharedWrite-Corrupt`** | `[NOT PROMISING]` | Silently corrupts `B - 1` (`63–127`) concurrent users on shared partial-page append/fork. | Inexact (CORRUPT) | Cross-tenant data corruption & privacy breach without CoW |
+| **Dead End D3: `Short32Bit-Hash-NoVerify-Collision`** | `[NOT PROMISING]` | `> 39.3%` birthday-paradox collision probability at `65,536` KV pages (`2^16`). | Inexact (aliasing) | Unverified 32-bit digests cannot safely index production KV pools |
