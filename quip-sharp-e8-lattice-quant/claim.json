@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "quip-sharp-e8-lattice-quant",
+  "audit_section": "Wave 62 — E8-Lattice Vector Quantization (QuIP#) & Register-LUT Decoding at 2 bpw",
+  "verify_command": "python3 quip-sharp-e8-lattice-quant/verify.py",
+  "exactness_contract": "Exact FP64 RHT orthogonality (<1e-12 round-trip error), exact Conway-Sloane E8 lattice membership (0 parity violations), exact 2.0 bpw packing; 10 theorems verified in pure Lean 4.36.0 core (0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `QuIPSharp-RHT-E8-2bit`",
+      "verdict": "PROMISING",
+      "metric": "Reduces matrix coherence by >55% and achieves >= +5.0 dB SQNR over Scalar 2-bit RTN at exact 2.0 bpw.",
+      "regime": "Coherent LLM weight matrices (15x-28x outlier columns) at 2.0 bits/weight"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `E8P-RegisterLUT-256-FusedDecode`",
+      "verdict": "PROMISING",
+      "metric": "Achieves >= +5.5 dB SQNR over Scalar 2-bit RTN, >= +2.0 dB over No-Hadamard E8, and >4.0x higher effective decode BW than unstructured 1 MiB LUT using a 4 KiB register-resident LUT.",
+      "regime": "B200 GPU (8 TB/s HBM3e) 2-bit LLM weight decode"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving 2.0 bpw packing, 4 KiB E8P LUT fit, 256x LUT shrinkage, Hadamard energy preservation, and E8 shell count fit.",
+      "regime": "Unconditional exact arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Scalar-RTN-2bit-NoRHT`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Trails E8P-RegisterLUT by >= 5.5 dB SQNR on coherent outlier weight matrices.",
+      "regime": "Unrotated 2-bit scalar quantization"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `E8-Lattice-NoHadamard`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Trails RHT-E8P by >= 2.0 dB SQNR because unrotated outliers stretch 8D lattice radii beyond the 16-bit ball.",
+      "regime": "Coherent weight matrices without Hadamard incoherence processing"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Unstructured-65536-LUT-GlobalMem`",
+      "verdict": "NOT_PROMISING",
+      "metric": "1 MiB unstructured LUT spills out of registers/SMEM to L2/HBM, capping decode throughput at <0.25x of 4 KiB E8P register LUT.",
+      "regime": "Unstructured 16-bit VQ codebook on GPU warps"
+    }
+  ]
+}
