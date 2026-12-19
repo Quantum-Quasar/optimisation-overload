@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "lab": "spot-preemptible-elastic-train",
+  "audit_section": "Wave 21 / Sec 6.3",
+  "verify_command": "python3 spot-preemptible-elastic-train/verify.py",
+  "exactness_contract": "Exact 0 P2P checkpoint state wipes under 100% regional Spot eviction storms with A>=1 On-Demand anchors; exact convergence parity vs 100% On-Demand (|val_loss_delta| < 1e-10, threshold < 0.005) via batch conservation + sqrt LR rescaling; exact 30s grace-period async P2P flush (7.5s <= 30s, 0 rollbacks); 9 pure Lean 4 Init theorems machine-checked in proofs.lean (0 sorry, 0 Mathlib, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "AnchorSpot-Elastic (12.5% On-Demand Anchor Pool + Elastic Spot Pool + Exact Batch/LR Rescaling + 30s Grace Async P2P Flush)",
+      "verdict": "PROMISING",
+      "metric": "Cuts cost per good step by 60.0% vs 100% On-Demand ($2.75 vs $6.87/step, 0.40x OD) while maintaining 91.2% effective goodput, 0 P2P state wipes (min_alive=8 anchors during 100% Spot storm), 74 clean 30s grace-period P2P flushes (0 rollbacks), and exact convergence parity (val_loss=2.0808, delta=-9.7e-12 vs OD)",
+      "regime": "64-node (512x H100) cluster ($32/node-hr OD, 70% Spot discount = $9.60/node-hr), 24h correlated preemption storm trace (lambda=0.055/node-hr, 0.25 storms/hr, 15m replacement, seed=42)"
+    },
+    {
+      "id": "C2",
+      "pathway": "100% On-Demand Baseline (64 On-Demand Nodes)",
+      "verdict": "MIXED",
+      "metric": "Achieves 99.3% goodput, 0 wipes, 0 rollbacks, and reference convergence (val_loss=2.0808), but pays $6.87 per good step ($49,152/day — 2.50x more expensive per good step than AnchorSpot-Elastic)",
+      "regime": "64-node (512x H100) cluster at $32.00/node-hr On-Demand"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Spot Rigid Gang-Scheduling (N=64 All-or-Nothing)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Breaks at per-node preemption hazard lambda* = 0.0525/node-hr (cost_ratio = 1.27x OD, goodput = 23.0%); on the 24h correlated storm trace, collapses goodput to 24.8% with 23 rollbacks and costs $7.61/good-step (1.11x OD — strictly more expensive than 100% On-Demand despite 70% Spot discount)",
+      "regime": "64-node rigid Spot gang with 15-min replacement and 48s S3 checkpointing (breaks_at lambda >= 0.0525/node-hr)"
+    },
+    {
+      "id": "C4",
+      "pathway": "Zero-Anchor Pure Spot P2P Checkpointing under Correlated Regional Storms",
+      "verdict": "NOT_PROMISING",
+      "metric": "With A=0 On-Demand anchors, a 100% regional Spot eviction storm wipes 100% of in-DRAM P2P checkpoint replicas (p2p_state_wipes=1, min_alive=0), forcing 180s cold S3 reload + uncommitted-step rollback; adding even A=1 (or A=8) On-Demand anchors reduces wipes and rollbacks to 0",
+      "regime": "Correlated regional Spot storm evicting 100% of Spot pool simultaneously (breaks_at A = 0)"
+    },
+    {
+      "id": "C5",
+      "pathway": "Naive Elastic Shrinking Without LR/Batch Rescaling (Fixed Peak LR)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Shrinking active workers below rho <= 0.5625 (<= 36/64 nodes) without LR/batch rescaling triggers an Edge-of-Stability loss cliff (delta=+1.008 at rho=0.5625, +2.918 at rho=0.25 vs +0.0000 rescaled); degrades 24h Naive Elastic Pure Spot final val_loss by +0.4950 (2.5758 vs 2.0808 OD)",
+      "regime": "Elastic 64-node LLM training tuned near Edge of Stability (breaks_at N_alive / N_0 <= 0.5625 without LR/batch scaling)"
+    }
+  ]
+}

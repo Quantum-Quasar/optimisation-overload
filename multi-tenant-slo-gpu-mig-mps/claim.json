@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "multi-tenant-slo-gpu-mig-mps",
+  "audit_section": "Wave 21 / Sec 4.6",
+  "verify_command": "python3 multi-tenant-slo-gpu-mig-mps/verify.py",
+  "exactness_contract": "Exact H100-80GB 7-slice MIG capacity conservation (sum <= 7, zero interference on hardware-isolated 3g.40gb Decode slice); deterministic 1000-tick multi-tenant serving trace (seed=42) with exact p50/p99 SLO accounting; 8 pure Lean 4 Init theorems machine-checked in `proofs.lean` (0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "HybMIG-MPS-Gate (3g.40gb MIG Decode + 4g.40gb Bandwidth-Throttled MPS Embed/Prefill)",
+      "verdict": "PROMISING",
+      "metric": "Consolidates all 3 tenants onto 1 H100 GPU (3.0x fewer GPUs and 2.51x higher utilization than Dedicated-Unshared: 60.1% vs 23.9%) with 100.0% Decode SLO (8.89 ms p99 <= 25 ms) and 100.0% Embedding SLO (17.43 ms p99 <= 30 ms), while lifting Prefill throughput +64.8% (8.57 vs 5.20 req/s) and utilization +7.8 pp (60.1% vs 52.3%) over Static-MIG-3g2g2g",
+      "regime": "H100-80GB SXM (7 MIG slices, 2800 GB/s eff HBM3, 640 TFLOPs eff BF16), 1000 ticks, 40% Embed duty cycle, 35% Prefill burst prob (seed=42)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Static-MIG-3g2g2g (Fully Hardware-Isolated Static MIG Partition)",
+      "verdict": "MIXED",
+      "metric": "Guarantees 100.0% Decode SLO (8.89 ms) and 100.0% Embedding SLO (12.43 ms) on 1 GPU, but rigid 2g/2g slicing strands idle Embedding capacity (60% idle ticks), starving Prefill to 5.20 req/s (-39.3% vs HybMIG-MPS-Gate 8.57 req/s) and capping utilization at 52.3%",
+      "regime": "H100-80GB SXM 3g.40gb + 2g.20gb + 2g.20gb static MIG under intermittent Embedding demand"
+    },
+    {
+      "id": "C3",
+      "pathway": "Temporal Time-Slicing Under Bursty Prefill Co-Location",
+      "verdict": "NOT_PROMISING",
+      "metric": "At quantum=20.0 ms + ctx_switch=1.5 ms, burst preemption inflates Decode p99 TPOT to 37.01 ms (65.4% SLO attainment, 4.16x worse than HybMIG-MPS-Gate 8.89 ms)",
+      "regime": "1x H100 temporal time-slicing with 20 ms quantum and 35% Prefill burst probability"
+    },
+    {
+      "id": "C4",
+      "pathway": "Uncapped CUDA MPS (Shared HBM3/L2 Contention Cliff)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Noisy-neighbor Prefill bursts consuming 76%-86% HBM bandwidth + 1.6x L2 thrashing spike Decode p99 TPOT to 46.53 ms (70.3% SLO attainment, 5.23x worse than HybMIG-MPS-Gate 8.89 ms)",
+      "regime": "1x H100 spatial CUDA MPS without hardware HBM/L2 isolation"
+    },
+    {
+      "id": "C5",
+      "pathway": "Static 7x1g.10gb MIG Partition on Large Models (16 GB - 70 GB)",
+      "verdict": "NOT_PROMISING",
+      "metric": "0/7 feasible slices (100% OOM failure) for 70B FP8 (70.0 GB) and 8B BF16 (16.0 GB) despite 70.0 GB aggregate partitioned HBM (breaks at model_footprint > 10.0 GB)",
+      "regime": "H100-80GB static 7x1g.10gb MIG partitioning"
+    },
+    {
+      "id": "C6",
+      "pathway": "Ungated MPS Co-Location Inside 4g Partition (No Admission Gate Ablation)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Protects Decode on 3g (8.89 ms, 100% SLO) but lets Prefill bursts blow Embedding p99 latency to 52.34 ms (66.2% SLO attainment vs 17.43 ms / 100.0% SLO with dynamic bandwidth gate)",
+      "regime": "H100 3g.40gb + 4g.40gb MIG without HBM/L2 admission throttling on 4g domain"
+    }
+  ]
+}

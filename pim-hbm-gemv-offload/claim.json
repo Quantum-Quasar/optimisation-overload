@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "pim-hbm-gemv-offload",
+  "audit_section": "Sec 5.3 / Wave 21 Frontier (HBM-PIM / AiM Bank-Level GEMV Offload vs GPU Tensor Cores)",
+  "verify_command": "python3 pim-hbm-gemv-offload/verify.py",
+  "exactness_contract": "Exact FP64 GEMV parity (<1e-13 rel L2: 0.00e+00 FP16 bank-striped, 5.06e-16 INT4 W4A16 bank-striped vs dense X @ W.T); exact analytical-to-empirical batch crossover match (H100: B*=16 FP16 / 4 INT4; B200: B*=12 FP16 / 3 INT4); 8/8 pure Lean 4.37.1 Init theorems in proofs.lean pass with 0 sorry, 0 import Mathlib, and 0 custom axioms in <20s CPU.",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel `HybPIM-BatchRouter` (Bank-Striped FP16/INT4 PIM for B <= B*_PIM + Zero-Copy GPU Fallback + Thermal Power Gate)",
+      "verdict": "PROMISING",
+      "metric": "Delivers 5.33x (B=1..2), 3.74x (B=4), 1.98x (B=8), and 1.02x (B=16) FP16 decode speedup on H100+HBM3-PIM (42.07 -> 7.89 us at B=1), 4.69x (B=1..2) to 1.04x (B=12) on B200+HBM3e-PIM (18.78 -> 4.00 us), and 3.24x (B=1) to 1.07x (B=4) on H100 INT4 (W4A16), with 1.00x zero-regression GPU fallback for all B > B*_PIM and prefill L >= 128, and automatic thermal-cap fallback when stack headroom is constrained",
+      "regime": "8192x8192 Llama-3-70B linear projections, H100-SXM5 (3.35 TB/s ext / 20.1 TB/s int) & B200-SXM (8.0 TB/s ext / 48.0 TB/s int), 0.00e+00 FP16 / 5.06e-16 INT4 parity"
+    },
+    {
+      "id": "C2",
+      "pathway": "Pure Lean 4.37.1 Init Formalization of PIM Roofline, Crossover B*_PIM, Router Dominance & Thermal Envelope (`proofs.lean`)",
+      "verdict": "PROMISING",
+      "metric": "8/8 pure Lean 4.37.1 Init theorems compiled (exit 0, 0 sorry, 0 import Mathlib, 0 custom axioms): pim_bw_speedup_ceiling, pim_speedup_with_overhead_le_alpha, batch_crossover_exact_inequality, pim_regression_past_crossover, unstriped_reduction_traffic_blowup, hybrid_router_dominance, hybrid_router_strict_regime_split, and thermal_power_envelope_feasibility",
+      "regime": "Pure Lean 4.37.1 Init core (zero external dependencies)"
+    },
+    {
+      "id": "C3",
+      "pathway": "INT4 (W4A16) Bank-Striped PIM Offload vs FP16 PIM Offload (4x Narrower Batch Window)",
+      "verdict": "MIXED",
+      "metric": "Still achieves 3.24x (H100 B=1) and 1.93x (B=2) speedup over INT4 GPU decode, but 4x smaller weight bytes shrink B*_PIM by exactly 4x (H100: 16 -> 4; B200: 12 -> 3), narrowing PIM's viable decode regime to ultra-low batch sizes B <= 3..4",
+      "regime": "W4A16 group-32 quantized projections on H100/B200 HBM-PIM"
+    },
+    {
+      "id": "C4",
+      "pathway": "Naive All-Batch PIM Offload Past Batch Crossover (B > B*_PIM)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Compute-starved on DRAM-process MACs past B*_PIM=16 (H100 FP16) / 12 (B200 FP16) / 4 (H100 INT4): regresses to 0.52x (B=32) and 0.26x (B=64) on H100 FP16, 0.41x (B=32) and 0.21x (B=64) on B200 FP16, and 0.57x at B=8 on H100 INT4",
+      "regime": "Batched decode B > B*_PIM without GPU Tensor Core fallback"
+    },
+    {
+      "id": "C5",
+      "pathway": "Prefill Offload (L >= 128 Tokens) on HBM-PIM",
+      "verdict": "NOT_PROMISING",
+      "metric": "Severe compute-bound collapse vs GPU Tensor Cores: 0.13x (7.46x slower: 322.97 vs 43.32 us) at L=128 and 0.06x (18.02x slower: 1288.29 vs 71.48 us) at L=512 on H100 FP16; 0.11x (9.36x slower) at L=128 and 0.05x (22.10x slower) at L=512 on B200 FP16",
+      "regime": "Compute-bound prefill sequences L >= 128 on H100/B200"
+    },
+    {
+      "id": "C6",
+      "pathway": "Naive Un-Striped (K-Split) PIM Weight Layout (Cross-Bank Reduction Traffic Wall)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Inflates external HBM pin traffic 11.33x (139,264 vs 12,288 bytes at R=16, B=8, M=256, K=512) and slows PIM 1.61x-1.90x across all batches (B=1 drops 5.33x -> 3.07x on H100), inverting below Pure GPU at B=12 (0.72x H100 FP16), B=8 (0.84x B200 FP16), and B=4 (0.59x H100 INT4)",
+      "regime": "Column-partitioned K-split bank layout requiring host-side FP32 partial-sum reduction across R=16 banks"
+    }
+  ]
+}

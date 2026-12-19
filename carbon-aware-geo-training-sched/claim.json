@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "lab": "carbon-aware-geo-training-sched",
+  "audit_section": "Sec 9.4 / Sec 10.2",
+  "verify_command": "python3 carbon-aware-geo-training-sched/verify.py",
+  "exactness_contract": "Exact lifecycle carbon accounting (total = operational + embodied + migration to 0.00e+00); globally optimal finite-horizon Bellman DP over (t, w, r); deterministic fixed-seed CPU verification (<4s); 8 pure Lean 4.37.1 Init theorems (`carbon-aware-geo-training-sched/proofs.lean`, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm: EmbodiedOpt-CarbonSched (Joint Operational + Embodied + Migration DP with Hysteresis Delta_CI* & Async Pre-Staging)",
+      "verdict": "PROMISING",
+      "metric": "Cuts total lifecycle CO2 by -35.22% vs Static US-West 24/7 (19,083.9 -> 12,363.0 kg, saving 6,720.9 kg on 512x H100 over 120h work / 168h deadline), beats Naive Greedy Chasing by 924.3 kg (5.25x lower migration CO2: 180.0 vs 945.0 kg, 15 vs 21 migs), and beats Temporal Pause-Resume by 7,087.3 kg (-36.44%) with 0 pauses and 100% deadline SLO compliance even at 0h slack",
+      "regime": "512x H100-SXM5 (500 kW active, 40 kg/h embodied) across 4 time-zone-shifted geo-regions (US-West, EU-North, APAC-East, US-Central)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Naive Greedy Lowest-Carbon Hourly Region Chasing (Blocking Sync WAN Migrations)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Breaks whenever hourly grid delta falls below sync break-even Delta_CI* = 90.0 gCO2eq/kWh (45 kg / 0.5 MWh): thrashes 21 blocking 1 TB WAN migrations burning 945.0 kg CO2 (5.25x higher than EmbodiedOpt 180.0 kg) plus 2.1h lost compute (+120 kg extra embodied CO2), wasting 924.3 kg total vs EmbodiedOpt",
+      "regime": "Multi-region training with 1 TB 70B checkpoints and synchronous WAN migration without hysteresis"
+    },
+    {
+      "id": "C3",
+      "pathway": "Temporal-Only Pause-and-Resume Under Hardware Embodied Carbon Amortization",
+      "verdict": "NOT_PROMISING",
+      "metric": "Breaks strictly above embodied carbon rate E_emb > 32.37 kgCO2eq/h (1,553.6 kg op savings / 48 paused hours): inflates total lifecycle CO2 vs Static 24/7 by +1.92% at 40 kg/h (19,450.3 vs 19,083.9 kg), +6.17% at 60 kg/h, +9.57% at 80 kg/h, and +12.35% at 100 kg/h, whereas EmbodiedOpt saves -25.57% to -44.81% across all embodied rates",
+      "regime": "Single-region pause-and-resume on capital-intensive GPU clusters (512x H100, E_emb >= 40 kg/h)"
+    },
+    {
+      "id": "C4",
+      "pathway": "Threshold-Based Temporal Pausing Under Tight / Zero Deadline Slack",
+      "verdict": "NOT_PROMISING",
+      "metric": "Breaks immediately whenever available low-CI hours (< 200 g/kWh) fall below required work W=120h: fails deadline SLO at every tested slack (48h -> 70h done / 50h shortfall; 24h -> 60h done; 12h -> 51h done; 0h slack -> 49h done / 71h shortfall, 0% SLO compliance), whereas EmbodiedOpt maintains 100% SLO compliance even at 0h slack",
+      "regime": "Deadline-constrained LLM training (slack <= 48h, including 0h zero-slack SLOs)"
+    }
+  ]
+}

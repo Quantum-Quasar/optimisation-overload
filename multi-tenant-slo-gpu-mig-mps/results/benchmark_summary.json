@@ -1,0 +1,128 @@
+{
+  "hardware": {
+    "gpu": "H100-80GB SXM",
+    "total_mig_slices": 7,
+    "total_hbm_gb": 80.0,
+    "total_hbm_bw_gbps": 2800.0,
+    "total_compute_tflops": 640.0,
+    "decode_slo_ms": 25.0,
+    "embed_slo_ms": 30.0
+  },
+  "five_way_comparison": [
+    {
+      "policy_name": "Dedicated-Unshared",
+      "gpus_used": 3,
+      "decode_p50_ms": 3.7796714310792745,
+      "decode_p99_ms": 4.039800792081561,
+      "decode_slo_attainment": 1.0,
+      "embed_p50_ms": 3.3966702746880535,
+      "embed_p99_ms": 3.909530449461986,
+      "embed_slo_attainment": 1.0,
+      "prefill_mean_ms": 55.52519464172387,
+      "prefill_throughput_req_per_s": 18.00984231487159,
+      "effective_gpu_utilization": 0.23921666666666663,
+      "all_slos_met": true
+    },
+    {
+      "policy_name": "Temporal-TimeSlice",
+      "gpus_used": 1,
+      "decode_p50_ms": 15.205731473052152,
+      "decode_p99_ms": 37.008601355363346,
+      "decode_slo_attainment": 0.6536016949152542,
+      "embed_p50_ms": 5.080143298208092,
+      "embed_p99_ms": 25.386919060910788,
+      "embed_slo_attainment": 1.0,
+      "prefill_mean_ms": 57.603455511289084,
+      "prefill_throughput_req_per_s": 17.36006965422449,
+      "effective_gpu_utilization": 0.49485,
+      "all_slos_met": false
+    },
+    {
+      "policy_name": "Uncapped-CUDA-MPS",
+      "gpus_used": 1,
+      "decode_p50_ms": 3.9248544245444075,
+      "decode_p99_ms": 46.53357186647165,
+      "decode_slo_attainment": 0.7033898305084746,
+      "embed_p50_ms": 7.432300149011403,
+      "embed_p99_ms": 16.101717045429723,
+      "embed_slo_attainment": 1.0,
+      "prefill_mean_ms": 65.18258193143984,
+      "prefill_throughput_req_per_s": 15.341521774203684,
+      "effective_gpu_utilization": 0.5308999999999999,
+      "all_slos_met": false
+    },
+    {
+      "policy_name": "Static-MIG-3g2g2g",
+      "gpus_used": 1,
+      "decode_p50_ms": 8.28590000585164,
+      "decode_p99_ms": 8.892868514856975,
+      "decode_slo_attainment": 1.0,
+      "embed_p50_ms": 10.638345961408188,
+      "embed_p99_ms": 12.433356573116955,
+      "embed_slo_attainment": 1.0,
+      "prefill_mean_ms": 192.3381812460336,
+      "prefill_throughput_req_per_s": 5.199175709792264,
+      "effective_gpu_utilization": 0.5234714285714286,
+      "all_slos_met": true
+    },
+    {
+      "policy_name": "HybMIG-MPS-Gate",
+      "gpus_used": 1,
+      "decode_p50_ms": 8.28590000585164,
+      "decode_p99_ms": 8.892868514856975,
+      "decode_slo_attainment": 1.0,
+      "embed_p50_ms": 5.959186367346481,
+      "embed_p99_ms": 17.434595304553934,
+      "embed_slo_attainment": 1.0,
+      "prefill_mean_ms": 116.63037646846387,
+      "prefill_throughput_req_per_s": 8.574095619680984,
+      "effective_gpu_utilization": 0.6005999999999999,
+      "all_slos_met": true
+    }
+  ],
+  "graveyard_probes": {
+    "G1_temporal_timeslice_p99_collapse": {
+      "quantum_ms": 20.0,
+      "ctx_switch_ms": 1.5,
+      "decode_p99_ms": 37.008601355363346,
+      "decode_slo_attainment": 0.6536016949152542,
+      "hybmig_decode_p99_ms": 8.892868514856975,
+      "hybmig_decode_slo_attainment": 1.0,
+      "p99_inflation_vs_hybmig": 4.1616044691917455
+    },
+    "G2_uncapped_mps_hbm_l2_cliff": {
+      "mps_decode_p99_ms": 46.53357186647165,
+      "mps_decode_slo_attainment": 0.7033898305084746,
+      "hybmig_decode_p99_ms": 8.892868514856975,
+      "hybmig_decode_slo_attainment": 1.0,
+      "p99_inflation_vs_hybmig": 5.232684120846923
+    },
+    "G3_static_7x1g_mig_fragmentation": {
+      "model_70b_fp8": {
+        "model_footprint_gb": 70.0,
+        "partition_slices_used": 7,
+        "partition_total_gb": 70.0,
+        "max_single_slice_gb": 10.0,
+        "feasible_instances": 0,
+        "fits_in_partition": false,
+        "fits_unpartitioned_gpu": true
+      },
+      "model_8b_bf16": {
+        "model_footprint_gb": 16.0,
+        "partition_slices_used": 7,
+        "partition_total_gb": 70.0,
+        "max_single_slice_gb": 10.0,
+        "feasible_instances": 0,
+        "fits_in_partition": false,
+        "fits_unpartitioned_gpu": true
+      }
+    },
+    "G4_ungated_4g_mps_embed_slo_breach": {
+      "ungated_decode_p99_ms": 8.892868514856975,
+      "ungated_embed_p99_ms": 52.33640029402103,
+      "ungated_embed_slo_attainment": 0.6622340425531915,
+      "gated_embed_p99_ms": 17.434595304553934,
+      "gated_embed_slo_attainment": 1.0
+    }
+  }
+}
