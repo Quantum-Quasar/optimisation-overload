@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "outlier-channel-fp16-split-gemm",
+  "audit_section": "Wave 62 — Mixed-Precision Outlier-Channel Split GEMM (99% INT4/FP4 + 1% FP16) with Fused Epilogue",
+  "verify_command": "python3 outlier-channel-fp16-split-gemm/verify.py",
+  "exactness_contract": "Exact FP64 algebraic column-split identity (<1e-11 max abs error before quantization); >= +14.0 dB SQNR over Uniform INT4 and >= 2.1x B200 HBM speedup vs FP16; 10 theorems verified in pure Lean 4.36.0 core (0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `Split99-INT4-1-FP16-FusedEpilogue`",
+      "verdict": "PROMISING",
+      "metric": "Exact 4.12 bpw (>3.88x weight compression vs FP16) and >= 2.1x B200 GEMM speedup vs FP16 with <1e-11 split invariance.",
+      "regime": "LLM linear projections with <=1% extreme outlier channels"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `Dynamic-Knee-FP4-FP16-FusedMerge`",
+      "verdict": "PROMISING",
+      "metric": ">= +14.0 dB SQNR over Uniform INT4 across 1%-2% outlier layers at <= 4.35 bpw, beating unfused two-kernel merge by >1.35x and unaligned scatter/gather by >1.25x.",
+      "regime": "B200 GPU (8 TB/s HBM3e) mixed-precision FP4+FP16 projections with variable 1%-2% outlier fractions"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving 4.12 bpw exactness, >3.88x compression, 3x output HBM reduction via fused epilogue, and 16x scatter sector amplification.",
+      "regime": "Unconditional exact arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Uniform-INT4-NoSplit`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Collapses under 55x-75x outlier channels with >20x higher MSE (>= 14 dB lower SQNR) than Alg 2.",
+      "regime": "100% INT4 linear projection without outlier decomposition"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Unfused-TwoKernel-HBM-Merge`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Pays 3x output HBM traffic + extra kernel launch, running >1.35x slower than fused epilogue merge.",
+      "regime": "Two-kernel unfused INT4 + sparse FP16 GEMM"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Unaligned-ScatterGather-Outliers`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Uncoalesced 32-byte HBM sector fetches amplify outlier traffic 16x, running >1.25x slower than contiguous permuted columns.",
+      "regime": "Runtime scatter/gather of non-permuted outlier columns"
+    }
+  ]
+}
