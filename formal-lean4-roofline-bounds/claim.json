@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "formal-lean4-roofline-bounds",
+  "audit_section": "Wave 80 — Lean 4 Formal Verification of Roofline Arithmetic-Intensity & Communication-Bound Laws",
+  "verify_command": "python3 formal-lean4-roofline-bounds/verify.py",
+  "exactness_contract": "Exact arbitrary-precision rational / division-free integer roofline classification (0 boundary misclassifications), exact 3.0x overlap ceiling verification, and 12 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `Exact-Integer-Roofline-Certifier`",
+      "verdict": "PROMISING",
+      "metric": "Classifies Compute/HBM/Comm bottlenecks with 0 rounding misclassifications (catches adversarial near-ridge kernel within 1e-11 where float32 D3 fails) and certifies exact H100 FP16 ridge batch crossover B*=299.",
+      "regime": "Arbitrary hardware specs (H100 SXM 1000 TFLOP/s, 3.35 TB/s HBM3, 450 GB/s NVLink4) and exact integer kernel profiles"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `3D-Hierarchical-Roofline-Overlap-Solver`",
+      "verdict": "PROMISING",
+      "metric": "Certifies exact 3-roof lower bound max(T_c, T_m, T_n) and tight overlap speedup ceiling [1.0x, 3.0x] (exact 3.00x on balanced 3-roof kernel vs serial D2).",
+      "regime": "Compute + HBM + Interconnect overlapped GPU/cluster execution schedules"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 12 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "12 theorems verified cleanly by /usr/bin/lean proving 2-roof and 3-roof lower bounds, division-free ridge criteria, exact 2x and 3x overlap speedup ceilings, and communication-hiding sufficiency.",
+      "regime": "Exact natural arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Naive-Compute-Only-Estimator`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Underestimates physical lower bound by 298.51x on 70B batch-1 decode GEMV and 4.00x on TP8 communication-bound small-batch layers.",
+      "regime": "Memory-bound or communication-bound kernels"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Additive-NoOverlap-Estimator`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Overestimates overlapped execution lower bound by up to 3.00x on balanced compute/HBM/NVLink kernels.",
+      "regime": "Double-buffered / async-overlapped GPU schedules"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Float32-RidgePoint-Classifier`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Misclassifies near-ridge boundary kernels (W*B vs Q*P differing by 1 part in 1e11) due to IEEE-754 float32 mantissa truncation.",
+      "regime": "Kernels near the hardware ridge point I ~= P_peak / B_hbm"
+    }
+  ]
+}
