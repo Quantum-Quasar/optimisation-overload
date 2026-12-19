@@ -1,0 +1,67 @@
+{
+  "schema_version": "1.0",
+  "lab": "fhe-ckks-bootstrapping-poly-opt",
+  "audit_section": "Wave 49 — CKKS FHE Minimax Polynomial Approximation & Bootstrapping Minimization",
+  "verify_command": "python3 fhe-ckks-bootstrapping-poly-opt/verify.py",
+  "exactness_contract": "Bounded polynomial approximation tolerance verified against FP64 exact ReLU/GELU/Softmax (ReLU L_inf=0.01682 on [-1,1], GELU L_inf=0.00350 on [-4,4], Softmax L_inf=0.00011 on [-8,0]); exact DP minimum bootstrap count; 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: CompositeMinimaxBSGSEvaluator (Composite Sign ReLU + Chebyshev BSGS GELU + Range-Reduced Goldschmidt Softmax)",
+      "verdict": "PROMISING",
+      "metric": "ReLU L_inf=0.01682 at depth 7 (eff deg 28); GELU L_inf=0.00350 (relL2=0.00128) at depth 4 vs 11 for Horner; Softmax L_inf=0.00011 (relL2=0.00020) at depth 14",
+      "regime": "CKKS FHE (L_max=28, L_boot=14, L_avail=14), ReLU on [-1,1], GELU on [-4,4], Softmax logits on [-8,0] (N=16)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: DPBootstrapLevelScheduler (Exact DP Level-Packing Bootstrap Placement)",
+      "verdict": "PROMISING",
+      "metric": "Reduces 12-layer Transformer bootstraps from 12 to 5 (2.40x reduction) and total FHE cost from 2256.0 to 996.0 (2.27x speedup vs F2, 2.14x vs F1)",
+      "regime": "12-layer encrypted Transformer (per-layer depth 6), CKKS L_avail=14, bootstrap cost 180 mult-units"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: MonomialTaylorHornerEval (Taylor Expansion + Horner Evaluation)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Catastrophic GELU L_inf=71.44 on [-4,4] and linear Horner depth 11 forcing 2.14x higher FHE schedule cost (2136.0 vs 996.0)",
+      "regime": "Encrypted GELU approximation on [-4,4] at degree 11"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: GreedyPerLayerBootstrap (Per-Activation Bootstrapping)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Incurs 12 bootstraps vs 5 optimal (2.40x excess bootstraps) and 2.27x higher total FHE cost (2256.0 vs 996.0)",
+      "regime": "12-layer encrypted Transformer whenever L_avail >= 2 * layer_depth"
+    },
+    {
+      "id": "F3",
+      "pathway": "Falsified Dead End: UnscaledSoftmaxHighDegreePoly (Direct Monomial Exp Without Range Reduction)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Softmax L_inf=0.6890 and relL2=1.4269 (142.7% error) due to alternating-sign tail overshoot on [-8,0]",
+      "regime": "Encrypted Softmax over logits spanning [-8,0] without 2^r range reduction"
+    }
+  ],
+  "verified_metrics": {
+    "relu_linf_error": 0.01682,
+    "relu_rel_l2_error": 0.02644,
+    "relu_depth": 7,
+    "gelu_linf_error": 0.00350,
+    "gelu_rel_l2_error": 0.00128,
+    "gelu_depth": 4,
+    "softmax_linf_error": 0.00011,
+    "softmax_rel_l2_error": 0.00020,
+    "softmax_depth": 14,
+    "dp_bootstraps": 5,
+    "f2_bootstraps": 12,
+    "dp_fhe_cost": 996.0,
+    "f2_fhe_cost": 2256.0,
+    "f1_fhe_cost": 2136.0,
+    "dp_vs_f2_boot_reduction_x": 2.40,
+    "dp_vs_f2_cost_speedup_x": 2.27,
+    "dp_vs_f1_cost_speedup_x": 2.14,
+    "f1_gelu_linf_error": 71.44,
+    "f3_softmax_linf_error": 0.6890,
+    "lean4_theorems_proved": 10,
+    "lean4_sorry_count": 0
+  }
+}
