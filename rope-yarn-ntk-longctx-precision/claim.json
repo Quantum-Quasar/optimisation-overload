@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "lab": "rope-yarn-ntk-longctx-precision",
+  "audit_section": "Sec 4.4 / Sec 3.5 (Wave 33 — YaRN/NTK Long-Context RoPE Numerical Stability & Phase-Aliasing at 1M–10M)",
+  "verify_command": "python3 rope-yarn-ntk-longctx-precision/verify.py",
+  "exactness_contract": "Exact FP64 parity (0.000e+00 max rotation error at 1M and 10M; 4.118e-08 in FP32 output; 0.0027 BF16 rounding floor with 128/128 unique angles; 2.609e-11 relative dot-product error at 10M); 9 core theorems + 1 witness machine-checked in pure Lean 4.36.0 core (proofs.lean, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Mod2Pi-Compensated-RoPE",
+      "verdict": "PROMISING",
+      "metric": "At 10M tokens, reduces max rotation error from 2.0019 (Naive-BF16) and 0.4269 (Naive-FP32) to 0.000e+00 (FP64), 4.118e-08 (FP32 output), and 0.0027 (BF16 output) while restoring 128/128 unique BF16 angles (vs 1/128) and 2.609e-11 relative dot-product error at zero KV memory overhead",
+      "regime": "Positions 1M and 10M (128-token windows), d_h=128, base=500,000, YaRN scale=128, seed 42"
+    },
+    {
+      "id": "C2",
+      "pathway": "YaRN-Ramp-MixedPrec-RoPE",
+      "verdict": "PROMISING",
+      "metric": "Preserves 128.0x higher high-frequency local angular separation than Uniform-PI (1.0000 vs 0.007812 rad/token at s=128) with exact entropy temperature factor mscale=1.4852 and zero phase aliasing up to 10M tokens",
+      "regime": "d_h=128, orig_max_pos=8192, scale=128, beta_fast=32, beta_slow=1"
+    },
+    {
+      "id": "C3",
+      "pathway": "Naive-BF16-FP16-RoPE",
+      "verdict": "NOT_PROMISING",
+      "metric": "FP16 produces 100.0% NaN/Inf at >=65,536 tokens; BF16 collapses all 128 adjacent tokens at 1M and 10M to 1 identical angle (ULP=4096 at 1M, 65536 at 10M), yielding 2.0019 max rotation error",
+      "regime": "Positions 1M and 10M, IEEE-754 FP16 and BF16"
+    },
+    {
+      "id": "C4",
+      "pathway": "Naive-FP32-Unreduced-RoPE",
+      "verdict": "NOT_PROMISING",
+      "metric": "Without modular 2*pi range reduction, FP32 ULP reaches 1.0 rad at 10M, causing 0.4269 max rotation error (1.04e7x worse than CW-FP32) and 0.0261 relative dot-product error",
+      "regime": "Positions 10M, d_h=128, direct float32(m) * float32(omega_i)"
+    },
+    {
+      "id": "C5",
+      "pathway": "Uniform-PI-NoRamp-RoPE",
+      "verdict": "NOT_PROMISING",
+      "metric": "Uniformly dividing all frequencies by s=128 shrinks high-frequency local angular separation by 128.0x (1.0000 -> 0.007812 rad/token), distorting short-range local attention",
+      "regime": "Scale s=128, d_h=128, base=500,000"
+    }
+  ]
+}
