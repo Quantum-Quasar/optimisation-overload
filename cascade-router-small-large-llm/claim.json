@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "lab": "cascade-router-small-large-llm",
+  "audit_section": "Sec 6.4 (Wave 59 — Confidence-Calibrated Multi-Tier LLM Cascade Routing)",
+  "verify_command": "python3 cascade-router-small-large-llm/verify.py",
+  "exactness_contract": "Exact query conservation (sum tier shares = 100.0%, <1e-9), PAVA monotone calibration (ECE 0.0132 vs 0.1083 raw), <0.5% quality loss vs Always-405B, and 9 theorems machine-checked in pure Lean 4.36.0 core (proofs.lean, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Calibrated-DP-Cascade-Router",
+      "verdict": "PROMISING",
+      "metric": "Cuts serving cost by 6.10x ($0.82/M vs $5.00/M Always-405B) at 0.00% quality loss (97.37% vs 97.32% acc), 54.4 ms avg latency, and 8.2x lower ECE (0.0132 vs 0.1083)",
+      "regime": "3-tier 8B/70B/405B cascade, N_train=4,000, N_test=6,000 mixed difficulty (56% easy / 29% med / 15% hard), seed 42"
+    },
+    {
+      "id": "C2",
+      "pathway": "Risk-Controlled-Conformal-Cascade",
+      "verdict": "PROMISING",
+      "metric": "Cuts serving cost by 4.03x ($1.24/M vs $5.00/M) at 0.00% quality loss (97.97% acc) with finite-sample additive error budget control",
+      "regime": "3-tier 8B/70B/405B cascade with per-tier excess error cap eps_0=eps_1=0.0018, seed 42"
+    },
+    {
+      "id": "C3",
+      "pathway": "Uncalibrated-Raw-Threshold-Cascade",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suffers 5.60% quality loss (91.72% vs 97.32% acc, 11x over 0.5% SLA) due to systematic 8B overconfidence (ECE=0.1083)",
+      "regime": "Raw uncalibrated softmax thresholds tau_0=0.72, tau_1=0.75 without PAVA calibration"
+    },
+    {
+      "id": "C4",
+      "pathway": "Static-2Tier-Length-Heuristic",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suffers 15.07% quality loss (82.25% acc) and weak 1.66x cost savings ($3.01/M) by sending short hard reasoning queries to 8B and long easy queries to 405B",
+      "regime": "Prompt-length split at 950 tokens skipping 70B tier"
+    },
+    {
+      "id": "C5",
+      "pathway": "Always-70B-Uniform",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suffers 5.93% quality loss (91.38% vs 97.32% acc) on hard reasoning queries despite 6.25x cost reduction",
+      "regime": "100% uniform routing to 70B tier"
+    }
+  ]
+}
