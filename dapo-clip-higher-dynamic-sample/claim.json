@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "lab": "dapo-clip-higher-dynamic-sample",
+  "audit_section": "Wave 47 — DAPO Decoupled Clip, Dynamic Sampling & Token-Level Long-CoT RLVR Stability",
+  "verify_command": "python3 dapo-clip-higher-dynamic-sample/verify.py",
+  "exactness_contract": "Exact FP64 zero-sum advantage conservation (max_abs_err = 0.0 < 1e-13), exact 0.0 downside clip parity diff, exact 1.0x token-level weight parity vs 8.0x sample-level skew, and 9 theorems machine-checked in pure Lean 4.36.0 core (dapo-clip-higher-dynamic-sample/proofs.lean, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: DAPO-ClipHigher-DynamicSample (Decoupled [0.80, 1.28] Clip + Zero-Gradient-Group Filtering)",
+      "verdict": "PROMISING",
+      "metric": "Preserves 2.32x more positive exploration tokens (83.75% vs 36.13%) with 6.56x higher 60-step entropy retention (0.7425 vs 0.1132) and 0.0 downside clip drift vs F1; maintains 100% active groups vs 52.72% in F2 and boosts gradient SNR by 9.75x (578.94 vs 59.38) at 1.87x rollout oversampling",
+      "regime": "Long-CoT RLVR with G=8, eps_low=0.20, eps_high=0.28, mature prompt mix (45% p=0.95, 30% p=0.50, 25% p=0.05)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: TokenLevel-SoftOverlong-PG (1/sum(L_i) Token Weighting + Linear Soft-Overlong Shaping)",
+      "verdict": "PROMISING",
+      "metric": "Eliminates 8.0x per-token length-bias skew (1.0x vs 8.0x for L=128 vs L=1024), drives mean length weight asymmetry from 6.663 to 0.0, preserves exact 0.0 zero-sum advantage error, and cuts boundary reward cliff jump by 256.0x (1.0 -> 0.00390625)",
+      "regime": "Variable-length reasoning rollouts L in [96, 1024], L_max=1024, L_cache=256"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: Symmetric Tight Clipping (eps_low = eps_high = 0.20)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Clips 63.88% of positive exploration tokens (unclipped fraction 36.13% vs 83.75%), collapsing 60-step policy entropy by 6.56x (0.1132 vs 0.7425)",
+      "regime": "Low-probability CoT exploration tokens with policy ratio r in (1.20, 1.28]"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: Static Unfiltered Batching (No Dynamic Sampling)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Wastes 47.28% of policy-update compute on zero-gradient groups (k=0 or k=G) and degrades gradient SNR by 9.75x (59.38 vs 578.94)",
+      "regime": "Mature RLVR training where >= 70% of prompts sit at p <= 0.05 or p >= 0.95 with G=8"
+    },
+    {
+      "id": "F3",
+      "pathway": "Falsified Dead End: Sample-Level 1/L_i Normalization + Hard Truncation Cliff",
+      "verdict": "NOT_PROMISING",
+      "metric": "Induces exact 8.0x per-token weight skew (L=128 vs L=1024), 6.663 mean length weight asymmetry, and 1.0 unit discontinuous reward cliff at L=L_max (256x harsher than soft-overlong)",
+      "regime": "Long-CoT rollouts with reward-correlated lengths and near-horizon truncation at L_max=1024"
+    }
+  ],
+  "verified_metrics": {
+    "explore_preservation_gain_x": 2.3183391003460208,
+    "entropy_retention_ratio_x": 6.561731735343661,
+    "downside_clip_parity_diff": 0.0,
+    "dapo_active_group_frac": 1.0,
+    "f2_wasted_update_frac": 0.47281249999999997,
+    "grad_snr_gain_x": 9.749321806955404,
+    "f3_sample_level_weight_skew_x": 8.0,
+    "algo2_token_level_weight_skew_x": 1.0,
+    "boundary_jump_reduction_x": 256.0,
+    "zero_sum_advantage_max_err": 0.0,
+    "lean4_theorems_proved": 9,
+    "lean4_sorry_count": 0
+  }
+}
