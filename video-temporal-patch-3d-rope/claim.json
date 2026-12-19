@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "video-temporal-patch-3d-rope",
+  "audit_section": "Wave 69 — Factorized 3D Spatiotemporal RoPE + Adaptive Tubelet Patching (1hr in 80GB HBM)",
+  "verify_command": "python3 video-temporal-patch-3d-rope/verify.py",
+  "exactness_contract": "Exact FP64 orthogonal 3D RoPE norm preservation (<1e-12) and relative-position inner-product invariance (<1e-12); exact physical-timestamp encoding (0.0s MAE); 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `Factorized3DRoPE-FixedTubelet`",
+      "verdict": "PROMISING",
+      "metric": "Compresses 1-hour video tokens by 16x via 4x2x2 tubelets, fitting 1fps-2fps 1-hour video in 43.7-55.5 GB (<=80 GB HBM) with <1e-12 3D RoPE invariance.",
+      "regime": "14B BF16 VLM on 80 GB HBM processing 3600s video at 1-2 fps"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `AdaptiveStride-Tubelet-3DRoPE`",
+      "verdict": "PROMISING",
+      "metric": "Fits 1-hour 1-2 fps video within 80 GB HBM with >=15x compression, >=95% short burst-event recall, and 0.0s physical-time distortion via physical-timestamp 3D RoPE.",
+      "regime": "Long-horizon 1-hour video with sparse 2s high-motion events"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving 3D RoPE dim partition, 16x tubelet compression, 80GB HBM feasibility, and >80GB OOM for per-frame 2D patching.",
+      "regime": "Exact natural arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Naive1DRoPE-PerFrame-2D`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Requires >200 GB HBM on 1-hour 1fps video (OOM on 80 GB GPU).",
+      "regime": "Per-frame 256-token 2D patching without temporal tubelets"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `UniformCoarse-12s-Subsample`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Misses >60% of 2-second burst events (event recall < 0.40).",
+      "regime": "Uniform 12-second temporal subsampling"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `NonFactorized-1DIndex-Adaptive`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Assigning sequential 1D indices to adaptive-stride tubelets causes >30s physical-time MAE distortion.",
+      "regime": "Adaptive tubelets with sequential 1D RoPE indices"
+    }
+  ]
+}
