@@ -1,0 +1,416 @@
+{
+  "cluster": {
+    "total_gpus": 102400,
+    "gpus_per_pod": 64,
+    "num_pods": 1600,
+    "nvlink_bw_gbps": 900.0,
+    "clos_eff_bw_gbps": 20.0,
+    "ocs_eff_bw_gbps": 48.0,
+    "ocs_radix": 320,
+    "hop_inversion_threshold": 3
+  },
+  "exact_ring_parity": {
+    "num_ranks": 16,
+    "tensor_bytes": 8192,
+    "expected_per_rank_bytes": 15360,
+    "actual_per_rank_bytes": 15360,
+    "expected_total_bytes": 245760,
+    "actual_total_bytes": 245760,
+    "byte_mismatches": 0,
+    "max_abs_err": 3.552713678800501e-15,
+    "exact_parity": true
+  },
+  "breakeven_thresholds_mb": {
+    "50us": {
+      "M_star_E1_mb": 3.9453,
+      "M_star_E20_mb": 3.1305,
+      "M_star_E40_mb": 3.1091
+    },
+    "500us": {
+      "M_star_E1_mb": 11.6644,
+      "M_star_E20_mb": 3.5165,
+      "M_star_E40_mb": 3.3021
+    },
+    "2000us": {
+      "M_star_E1_mb": 37.3948,
+      "M_star_E20_mb": 4.803,
+      "M_star_E40_mb": 3.9453
+    },
+    "10000us": {
+      "M_star_E1_mb": 174.6234,
+      "M_star_E20_mb": 11.6644,
+      "M_star_E40_mb": 7.376
+    }
+  },
+  "mixed_stream_100k": {
+    "50us": [
+      {
+        "scheduler_name": "Static-Clos-Ring",
+        "total_time_ms": 33227.53203125,
+        "mean_step_us": 27689.610026041668,
+        "p99_step_us": 58467.0,
+        "reconfig_time_ms": 0.0,
+        "reconfig_count": 0,
+        "ocs_routed_ops": 0,
+        "clos_fallback_ops": 1200,
+        "total_volume_gb_per_gpu": 198.18855468749953
+      },
+      {
+        "scheduler_name": "Naive-PerStep-OCS",
+        "total_time_ms": 4855.83251953125,
+        "mean_step_us": 4046.527099609375,
+        "p99_step_us": 17255.0,
+        "reconfig_time_ms": 60.0,
+        "reconfig_count": 1200,
+        "ocs_routed_ops": 1200,
+        "clos_fallback_ops": 0,
+        "total_volume_gb_per_gpu": 198.18855468749953
+      },
+      {
+        "scheduler_name": "Hierarchical-2D-Clos",
+        "total_time_ms": 10360.33203125,
+        "mean_step_us": 8633.610026041666,
+        "p99_step_us": 39411.0,
+        "reconfig_time_ms": 0.0,
+        "reconfig_count": 0,
+        "ocs_routed_ops": 0,
+        "clos_fallback_ops": 1200,
+        "total_volume_gb_per_gpu": 198.18855468749953
+      },
+      {
+        "scheduler_name": "OCS-EpochSched",
+        "total_time_ms": 4721.92609375,
+        "mean_step_us": 3934.938411458333,
+        "p99_step_us": 17205.0,
+        "reconfig_time_ms": 0.5,
+        "reconfig_count": 10,
+        "ocs_routed_ops": 600,
+        "clos_fallback_ops": 600,
+        "total_volume_gb_per_gpu": 198.18855468749953
+      }
+    ],
+    "500us": [
+      {
+        "scheduler_name": "Static-Clos-Ring",
+        "total_time_ms": 33227.53203125,
+        "mean_step_us": 27689.610026041668,
+        "p99_step_us": 58467.0,
+        "reconfig_time_ms": 0.0,
+        "reconfig_count": 0,
+        "ocs_routed_ops": 0,
+        "clos_fallback_ops": 1200,
+        "total_volume_gb_per_gpu": 198.18855468749953
+      },
+      {
+        "scheduler_name": "Naive-PerStep-OCS",
+        "total_time_ms": 5395.83251953125,
+        "mean_step_us": 4496.527099609375,
+        "p99_step_us": 17705.0,
+        "reconfig_time_ms": 600.0,
+        "reconfig_count": 1200,
+        "ocs_routed_ops": 1200,
+        "clos_fallback_ops": 0,
+        "total_volume_gb_per_gpu": 198.18855468749953
+      },
+      {
+        "scheduler_name": "Hierarchical-2D-Clos",
+        "total_time_ms": 10360.33203125,
+        "mean_step_us": 8633.610026041666,
+        "p99_step_us": 39411.0,
+        "reconfig_time_ms": 0.0,
+        "reconfig_count": 0,
+        "ocs_routed_ops": 0,
+        "clos_fallback_ops": 1200,
+        "total_volume_gb_per_gpu": 198.18855468749953
+      },
+      {
+        "scheduler_name": "OCS-EpochSched",
+        "total_time_ms": 4726.42609375,
+        "mean_step_us": 3938.688411458333,
+        "p99_step_us": 17205.0,
+        "reconfig_time_ms": 5.0,
+        "reconfig_count": 10,
+        "ocs_routed_ops": 600,
+        "clos_fallback_ops": 600,
+        "total_volume_gb_per_gpu": 198.18855468749953
+      }
+    ],
+    "2000us": [
+      {
+        "scheduler_name": "Static-Clos-Ring",
+        "total_time_ms": 33227.53203125,
+        "mean_step_us": 27689.610026041668,
+        "p99_step_us": 58467.0,
+        "reconfig_time_ms": 0.0,
+        "reconfig_count": 0,
+        "ocs_routed_ops": 0,
+        "clos_fallback_ops": 1200,
+        "total_volume_gb_per_gpu": 198.18855468749953
+      },
+      {
+        "scheduler_name": "Naive-PerStep-OCS",
+        "total_time_ms": 7195.83251953125,
+        "mean_step_us": 5996.527099609375,
+        "p99_step_us": 19205.0,
+        "reconfig_time_ms": 2400.0,
+        "reconfig_count": 1200,
+        "ocs_routed_ops": 1200,
+        "clos_fallback_ops": 0,
+        "total_volume_gb_per_gpu": 198.18855468749953
+      },
+      {
+        "scheduler_name": "Hierarchical-2D-Clos",
+        "total_time_ms": 10360.33203125,
+        "mean_step_us": 8633.610026041666,
+        "p99_step_us": 39411.0,
+        "reconfig_time_ms": 0.0,
+        "reconfig_count": 0,
+        "ocs_routed_ops": 0,
+        "clos_fallback_ops": 1200,
+        "total_volume_gb_per_gpu": 198.18855468749953
+      },
+      {
+        "scheduler_name": "OCS-EpochSched",
+        "total_time_ms": 4741.42609375,
+        "mean_step_us": 3951.188411458333,
+        "p99_step_us": 17205.0,
+        "reconfig_time_ms": 20.0,
+        "reconfig_count": 10,
+        "ocs_routed_ops": 600,
+        "clos_fallback_ops": 600,
+        "total_volume_gb_per_gpu": 198.18855468749953
+      }
+    ],
+    "10000us": [
+      {
+        "scheduler_name": "Static-Clos-Ring",
+        "total_time_ms": 33227.53203125,
+        "mean_step_us": 27689.610026041668,
+        "p99_step_us": 58467.0,
+        "reconfig_time_ms": 0.0,
+        "reconfig_count": 0,
+        "ocs_routed_ops": 0,
+        "clos_fallback_ops": 1200,
+        "total_volume_gb_per_gpu": 198.18855468749953
+      },
+      {
+        "scheduler_name": "Naive-PerStep-OCS",
+        "total_time_ms": 16795.83251953125,
+        "mean_step_us": 13996.527099609375,
+        "p99_step_us": 27205.0,
+        "reconfig_time_ms": 12000.0,
+        "reconfig_count": 1200,
+        "ocs_routed_ops": 1200,
+        "clos_fallback_ops": 0,
+        "total_volume_gb_per_gpu": 198.18855468749953
+      },
+      {
+        "scheduler_name": "Hierarchical-2D-Clos",
+        "total_time_ms": 10360.33203125,
+        "mean_step_us": 8633.610026041666,
+        "p99_step_us": 39411.0,
+        "reconfig_time_ms": 0.0,
+        "reconfig_count": 0,
+        "ocs_routed_ops": 0,
+        "clos_fallback_ops": 1200,
+        "total_volume_gb_per_gpu": 198.18855468749953
+      },
+      {
+        "scheduler_name": "OCS-EpochSched",
+        "total_time_ms": 4844.90884375,
+        "mean_step_us": 4037.4240364583334,
+        "p99_step_us": 17205.0,
+        "reconfig_time_ms": 100.0,
+        "reconfig_count": 10,
+        "ocs_routed_ops": 518,
+        "clos_fallback_ops": 682,
+        "total_volume_gb_per_gpu": 198.18855468749953
+      }
+    ]
+  },
+  "sparse_moe_alltoall": {
+    "skew_0.0": [
+      {
+        "scheduler_name": "Static-Clos-Ring",
+        "total_time_ms": 3249.9947059302885,
+        "mean_step_us": 27083.289216085737,
+        "p99_step_us": 27147.26015355248,
+        "reconfig_time_ms": 0.0,
+        "mean_transit_amplification": 8.403527880026793
+      },
+      {
+        "scheduler_name": "Naive-PerStep-OCS",
+        "total_time_ms": 402.8622448784981,
+        "mean_step_us": 3357.185373987484,
+        "p99_step_us": 3361.8196856674986,
+        "reconfig_time_ms": 240.0,
+        "mean_transit_amplification": 1.0
+      },
+      {
+        "scheduler_name": "Hierarchical-2D-Clos",
+        "total_time_ms": 391.0133877083954,
+        "mean_step_us": 3258.4448975699615,
+        "p99_step_us": 3269.567245601997,
+        "reconfig_time_ms": 0.0,
+        "mean_transit_amplification": 1.0
+      },
+      {
+        "scheduler_name": "OCS-EpochSched",
+        "total_time_ms": 174.86224487849807,
+        "mean_step_us": 1457.185373987484,
+        "p99_step_us": 3358.5747446079217,
+        "reconfig_time_ms": 12.0,
+        "mean_ocs_offload_fraction": 1.0,
+        "mean_transit_amplification": 1.0
+      }
+    ],
+    "skew_0.8": [
+      {
+        "scheduler_name": "Static-Clos-Ring",
+        "total_time_ms": 4820.929025966568,
+        "mean_step_us": 40174.4085497214,
+        "p99_step_us": 49564.580771351626,
+        "reconfig_time_ms": 0.0,
+        "mean_transit_amplification": 12.49450267178794
+      },
+      {
+        "scheduler_name": "Naive-PerStep-OCS",
+        "total_time_ms": 1671.5310641090175,
+        "mean_step_us": 13929.425534241813,
+        "p99_step_us": 13963.350634162098,
+        "reconfig_time_ms": 240.0,
+        "mean_transit_amplification": 1.0
+      },
+      {
+        "scheduler_name": "Hierarchical-2D-Clos",
+        "total_time_ms": 3435.818553861642,
+        "mean_step_us": 28631.821282180354,
+        "p99_step_us": 28713.241521989035,
+        "reconfig_time_ms": 0.0,
+        "mean_transit_amplification": 1.0
+      },
+      {
+        "scheduler_name": "OCS-EpochSched",
+        "total_time_ms": 1443.5310641090175,
+        "mean_step_us": 12029.425534241813,
+        "p99_step_us": 13945.775746147485,
+        "reconfig_time_ms": 12.0,
+        "mean_ocs_offload_fraction": 1.0,
+        "mean_transit_amplification": 1.0
+      }
+    ],
+    "skew_1.3": [
+      {
+        "scheduler_name": "Static-Clos-Ring",
+        "total_time_ms": 6757.247810472459,
+        "mean_step_us": 56310.39842060382,
+        "p99_step_us": 69589.9201582615,
+        "reconfig_time_ms": 0.0,
+        "mean_transit_amplification": 17.536999506438697
+      },
+      {
+        "scheduler_name": "Naive-PerStep-OCS",
+        "total_time_ms": 3627.037483894855,
+        "mean_step_us": 30225.31236579046,
+        "p99_step_us": 30293.731927081662,
+        "reconfig_time_ms": 240.0,
+        "mean_transit_amplification": 1.0
+      },
+      {
+        "scheduler_name": "Hierarchical-2D-Clos",
+        "total_time_ms": 8129.033961347651,
+        "mean_step_us": 67741.9496778971,
+        "p99_step_us": 67906.15662499599,
+        "reconfig_time_ms": 0.0,
+        "mean_transit_amplification": 1.0
+      },
+      {
+        "scheduler_name": "OCS-EpochSched",
+        "total_time_ms": 3399.037483894855,
+        "mean_step_us": 28325.31236579046,
+        "p99_step_us": 30237.39147024447,
+        "reconfig_time_ms": 12.0,
+        "mean_ocs_offload_fraction": 1.0,
+        "mean_transit_amplification": 1.0
+      }
+    ],
+    "skew_1.6": [
+      {
+        "scheduler_name": "Static-Clos-Ring",
+        "total_time_ms": 7940.074263037261,
+        "mean_step_us": 66167.28552531051,
+        "p99_step_us": 78477.65566809787,
+        "reconfig_time_ms": 0.0,
+        "mean_transit_amplification": 20.61727672665953
+      },
+      {
+        "scheduler_name": "Naive-PerStep-OCS",
+        "total_time_ms": 4928.601717542978,
+        "mean_step_us": 41071.68097952482,
+        "p99_step_us": 41148.956011016526,
+        "reconfig_time_ms": 240.0,
+        "mean_transit_amplification": 1.0
+      },
+      {
+        "scheduler_name": "Hierarchical-2D-Clos",
+        "total_time_ms": 11252.78812210315,
+        "mean_step_us": 93773.23435085958,
+        "p99_step_us": 93958.69442643967,
+        "reconfig_time_ms": 0.0,
+        "mean_transit_amplification": 1.0
+      },
+      {
+        "scheduler_name": "OCS-EpochSched",
+        "total_time_ms": 4700.601717542978,
+        "mean_step_us": 39171.68097952482,
+        "p99_step_us": 41095.79626675242,
+        "reconfig_time_ms": 12.0,
+        "mean_ocs_offload_fraction": 1.0,
+        "mean_transit_amplification": 1.0
+      }
+    ]
+  },
+  "graveyard_probes": {
+    "G1_naive_ocs_below_M_star": {
+      "message_mb": 4.0,
+      "M_star_E1_2ms_mb": 37.39480032162959,
+      "M_star_E1_10ms_mb": 174.62342535513264,
+      "hier_clos_us": 603.5,
+      "naive_ocs_us": 2550.3125,
+      "ocs_epoch_us": 603.5,
+      "ocs_epoch_choice": "clos",
+      "naive_slowdown_vs_clos": 4.225869925434963
+    },
+    "G2_sparse_moe_static_ring": {
+      "skew_alpha": 1.3,
+      "static_ring_mean_us": 56310.39842060382,
+      "static_ring_transit_amp": 17.536999506438697,
+      "hier_clos_mean_us": 67741.9496778971,
+      "ocs_epoch_mean_us": 28325.31236579046,
+      "ocs_offload_fraction": 1.0,
+      "static_ring_slowdown_vs_ocs_epoch": 1.987988612214282
+    },
+    "G3_optical_hop_inflation": {
+      "message_mb": 256.0,
+      "hop_inversion_threshold": 3,
+      "ocs_bw_h1_gbps": 48.0,
+      "ocs_bw_h3_gbps": 16.0,
+      "clos_bw_gbps": 20.0,
+      "hier_clos_us": 26339.0,
+      "ocs_h1_us": 13595.0,
+      "ocs_h3_us": 36007.0,
+      "ocs_epoch_us": 11695.0,
+      "ocs_epoch_choice": "ocs",
+      "h3_slowdown_vs_clos": 1.3670602528569802
+    },
+    "G4_flat_100k_ring_wall": {
+      "message_mb": 128.0,
+      "flat_100k_steps": 204798,
+      "hier_2d_steps": 282,
+      "flat_100k_us": 1241587.875,
+      "hier_clos_us": 13267.0,
+      "ocs_epoch_us": 6085.0,
+      "flat_slowdown_vs_ocs_epoch": 204.0407354149548
+    }
+  }
+}

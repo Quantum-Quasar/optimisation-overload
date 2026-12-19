@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "speculative-kv-cache-eviction",
+  "audit_section": "Wave 17 / Sec 4.2 + Sec 4.5",
+  "verify_command": "python3 speculative-kv-cache-eviction/verify.py",
+  "exactness_contract": "Exact speculative rejection-sampling preservation TVD(p_spec, p_target) < 1e-13 (observed max 2.3e-16 FP64 across all policies and 16K..256K contexts); exact draft-target KV subset parity J(S_d, S_t) = 1.000 and 100.0% sink/needle recall for SharedEvict-SpecKV; 9 pure Lean 4 Init theorems machine-checked in proofs.lean (0 sorry, 0 Mathlib, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "SharedEvict-SpecKV (Target-Authoritative Eviction Log + Shadow Heavy-Hitter Pin + KIVI INT2/FP16 Parity Guard)",
+      "verdict": "PROMISING",
+      "metric": "Matches Full-FP16+EAGLE-3 acceptance ceiling (alpha=0.833 vs 0.829 at 64K; 0.858 vs 0.847 at 256K) with J=1.000, 100.0% needle recall, and 0 score-pollution displacements while cutting KV HBM 30.9x at 64K (0.65 vs 20.00 GB) and 117.9x at 256K (0.68 vs 80.00 GB, fitting single 80GB H100 where Full-FP16 OOMs) and boosting throughput 1.37x at 64K (228.1 vs 166.3 tok/s) and 2.53x at 256K (236.8 vs 93.5 tok/s, 8.27x vs Full-FP16 AR)",
+      "regime": "H100-SXM5 (3.35 TB/s, 80 GB), 70B GQA target + EAGLE-3/Sequoia tree (depth=6, K=64), 16K..256K context, 4096-token KV budget (seed=42)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Full-FP16 KV + EAGLE-3 Tree Drafting (Exact Oracle Ceiling)",
+      "verdict": "MIXED",
+      "metric": "Achieves 0.000 oracle target TVD, 100.0% needle recall, and high acceptance (alpha=0.829..0.849), delivering 2.71x..3.27x over Full-FP16 AR, but consumes 20..80 GB KV HBM (OOMs single 80GB H100 at 256K with 35GB weights) and drops from 216.2 tok/s (16K) to 93.5 tok/s (256K) due to HBM bandwidth saturation",
+      "regime": "H100-SXM5 80GB, 70B GQA + EAGLE-3/Sequoia (K=64), 16K..256K context (fits <=128K, OOMs at 256K)"
+    },
+    {
+      "id": "C3",
+      "pathway": "Independent Draft/Target KV Eviction + SpecDec",
+      "verdict": "NOT_PROMISING",
+      "metric": "Draft/target head-pattern divergence drops Jaccard overlap to J<=0.293 (breaks_at threshold at 64K where alpha=0.3690 < alpha*=0.3693, speedup=0.999x); at 256K J=0.243 collapses alpha to 0.325 (-52.2 pp vs Full-FP16), causing speedup inversion (0.91x vs same-KV AR, 79.2 tok/s)",
+      "regime": "16K..256K long context, independent draft/target H2O eviction at 4096-token budget (breaks_at J <= 0.293)"
+    },
+    {
+      "id": "C4",
+      "pathway": "Over-Eviction Below Critical Sink + Needle + Recent Budget (B < S + R + N)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Exact pigeonhole cliff at B = 25 pages (1600 tokens) < B_crit = S + R + N = 26 pages (1664 tokens): needle recall drops immediately from 100.0% to 87.5% and oracle target TVD spikes to 0.274 even with shared eviction and sink pinning",
+      "regime": "64K context with 2 sink pages (128 tok), 16 recent pages (1024 tok), and 8 planted needle pages (512 tok)"
+    },
+    {
+      "id": "C5",
+      "pathway": "Unguarded KIVI INT2 Quantization (Acceptance-Rate Speedup Inversion)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Quantizing sinks and high-kurtosis outlier pages to INT2 without an FP16 parity guard spikes oracle TVD to 0.656 (64K) and collapses alpha to 0.311 (64K) and 0.283 (256K) — strictly below the speedup crossover alpha*=0.374 — inverting speculative speedup to 0.87x (64K) and 0.82x (256K, 73.3 tok/s)",
+      "regime": "64K..256K context, K=64 Sequoia/EAGLE-3 tree on 4096-token INT2 KV without parity guard (breaks_at alpha < 0.374)"
+    },
+    {
+      "id": "C6",
+      "pathway": "Naive H2O Eviction + SpecDec (Unpinned Rejected-Branch Score Pollution)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Unpinned rejected tree branches (~72% of K=64 nodes/step) pollute cumulative H2O scores, breaking needle retention at >=16 decode steps; by step 64 at 64K context, 46 heavy hitters are displaced, needle recall collapses to 0.0%, oracle TVD hits 0.666, and alpha drops to 0.316 (0.89x speedup inversion)",
+      "regime": "16K..256K context, multi-step speculative decode (64 steps, K=64 tree) with naive cumulative H2O updates"
+    }
+  ]
+}

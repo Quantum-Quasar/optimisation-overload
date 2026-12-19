@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "lab": "moe-dynamic-capacity-elastic-ep",
+  "audit_section": "Sec 4.3 / Sec 4.6",
+  "verify_command": "python3 moe-dynamic-capacity-elastic-ep/verify.py",
+  "exactness_contract": "Deterministic PRNG seed=42; exact zero-drop conservation (conservation_error == 0, drop_rate == 0.00% across 64-256 GPUs); bounded HBM <= 78.4 GB <= 80.0 GB; 9 machine-checked pure Lean 4 Init theorems (0 sorry, 0 Mathlib, 0 custom axioms)",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "ElasticEP-ShadowMig under Code->Math->Multilingual domain shifts (64-256 GPUs)",
+      "verdict": "PROMISING",
+      "metric": "13.87x speedup vs Static EPLB at 64 GPUs (804.10 ms vs 11155.85 ms, 33.7% vs 2.4% MFU), 20.35x at 128 GPUs (1033.89 ms vs 21039.17 ms), 26.52x at 256 GPUs (1354.33 ms vs 35920.94 ms); 0.00% token drops, 1.31x mean imbalance, peak HBM <= 78.4 GB (0 OOM)",
+      "regime": "64-256 H100 SXM5 GPUs (80 GB HBM3), E=256 experts, top-k=8, Uniform->Code(s=1.35)->Math(s=1.50)->Multilingual(s=1.60)"
+    },
+    {
+      "id": "C2",
+      "pathway": "ElasticEP-ShadowMig under sudden Zipfian burst (s=0.0 -> 1.6)",
+      "verdict": "PROMISING",
+      "metric": "700.52 ms/step (38.7% MFU, 0.00% drop, q_pen=0.0153, 75.6 GB HBM) vs Static EPLB 5763.63 ms (8.23x speedup) and Overprov C=2.0 1002.22 ms (1.43x faster, 37.7x lower quality penalty); near-zero uniform overhead at s=0.0 (511.39 ms vs 502.16 ms)",
+      "regime": "64 H100 GPUs, E=256, top-k=8, sudden Zipfian burst s=0.0 -> 1.6"
+    },
+    {
+      "id": "C3",
+      "pathway": "Hysteresis-gated live migration stability under noisy micro-bursts",
+      "verdict": "PROMISING",
+      "metric": "0 migrations and 0 thrashing events (768.50 ms/step, 35.3% MFU) vs zero-hysteresis ablation (768 migrations, 728 thrashing events, 1583.70 ms/step, 2.06x slower)",
+      "regime": "64 H100 GPUs, alternating 1-step micro-bursts (s=0.65, dwell R=1 < R_breakeven)"
+    },
+    {
+      "id": "C4",
+      "pathway": "Pure Lean 4 Init formal verification of ElasticEP invariants",
+      "verdict": "PROMISING",
+      "metric": "9 machine-checked pure Lean 4 Init theorems (0 sorry, 0 Mathlib, 0 custom axioms) proving replica ceiling load bounds, monotonicity, HBM budget feasibility, unbounded OOM witness, migration break-even amortization, thrashing net loss, and exact zero-drop conservation",
+      "regime": "Lean 4.37.1 pure core Init"
+    },
+    {
+      "id": "C5",
+      "pathway": "Static C=1.0 hard capacity token dropping",
+      "verdict": "NOT_PROMISING",
+      "metric": "Token drop rate spikes from 0.63% (s=0.0) to 41.25% (s=0.8), 66.11% (s=1.2), and 82.66% (s=1.6; 68.50% on domain shifts), collapsing effective MFU to 15.8%-17.0%",
+      "regime": "64-256 H100 GPUs, Zipfian skew s >= 0.8 and Code->Math->Multilingual shifts"
+    },
+    {
+      "id": "C6",
+      "pathway": "Zero-hysteresis synchronous live migration",
+      "verdict": "NOT_PROMISING",
+      "metric": "768 migrations and 728 thrashing events on 48-step noisy oscillation, inflating step latency to 1583.70 ms vs 768.50 ms for ElasticEP-ShadowMig (0.49x net speedup, 17.1% MFU)",
+      "regime": "64 H100 GPUs, dwell_steps=1, cooldown=0, alternating micro-bursts (R=1 < R_breakeven)"
+    },
+    {
+      "id": "C7",
+      "pathway": "Unbounded hot-expert replica migration (no HBM slot cap)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Allocates >=4 shadow slots per GPU under s=1.6 bursts, pushing peak HBM to 81.2 GB > 80.0 GB H100 capacity (OOM)",
+      "regime": "64 H100 GPUs (80 GB HBM3, 10.0 GB headroom, 2.8 GB/expert), Zipfian burst s=1.6"
+    },
+    {
+      "id": "C8",
+      "pathway": "Over-provisioned C=2.0 statically padded dispatch",
+      "verdict": "NOT_PROMISING",
+      "metric": "Pays permanent 1.96x latency tax at uniform s=0.0 (1002.22 ms vs 511.39 ms, halving MFU from 53.0% to 27.1%) yet still drops 62.62% on domain shifts and 76.86% at s=1.6",
+      "regime": "64-256 H100 GPUs, Zipf s in [0.0, 1.6] and domain shifts"
+    }
+  ]
+}

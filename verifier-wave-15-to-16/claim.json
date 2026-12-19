@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "verifier-wave-15-to-16",
+  "audit_section": "Cross-Cutting Independent Verification (Waves 15-16: 10 Labs + 10 Lean 4.37.1 Proof Suites, Wave 17)",
+  "verify_command": "python3 verifier-wave-15-to-16/verify.py",
+  "exactness_contract": "10/10 Wave 15-16 labs pass strict canonical v1 claim.json validation, required-file and SCHEMA.md ledger checks, 0 stray ELF binaries, and Lean 4.37.1 compilation (101 declared theorems, 0 sorry, 0 import Mathlib, 0 custom axioms, comment-stripped); 69 claims (23 PROMISING, 6 MIXED, 40 NOT_PROMISING) and 41 structured graveyard entries tallied deterministically in wave_15_16_audit.json; 9/9 pure Lean 4.37.1 Init meta-theorems in verifier-wave-15-to-16/proofs.lean pass with 0 sorry / 0 Mathlib / 0 custom axioms in <20s total CPU runtime.",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Independent Verification Sweep (Waves 15-16: 10 Labs + 10 Lean 4.37.1 Proof Suites)",
+      "verdict": "PROMISING",
+      "metric": "10/10 PASS (100.0%) in <10s via parallel Lean 4.37.1 compilation: 10/10 strict canonical v1 claim.json, 10/10 required files (README.md, verify.py, proofs.lean, tests/, knowledge/ledgers/<lab>.md), 10/10 valid SCHEMA.md ledgers (41 graveyard entries: 20 Wave 15 + 21 Wave 16), 0 stray ELF binaries, and 10/10 Lean 4.37.1 PASS (101 theorems: 46 Wave 15 + 55 Wave 16; 0 sorry, 0 import Mathlib, 0 custom axioms)",
+      "regime": "Waves 15-16 (10 frontier labs), Python 3.11, Lean 4.37.1 ($HOME/.elan/bin/lean), <20s CPU budget"
+    },
+    {
+      "id": "C2",
+      "pathway": "Deterministic Machine-Readable Claim & Graveyard Tally (wave_15_16_audit.json)",
+      "verdict": "PROMISING",
+      "metric": "69 total verified claims across 10 labs (Wave 15: 34 claims = 11 PROMISING, 2 MIXED, 21 NOT_PROMISING; Wave 16: 35 claims = 12 PROMISING, 4 MIXED, 19 NOT_PROMISING; Grand Total: 23 PROMISING, 6 MIXED, 40 NOT_PROMISING) paired with 41 structured graveyard entries (58.0% falsification/negative-result claim share)",
+      "regime": "Canonical v1 claim.json and knowledge/SCHEMA.md ledgers across all 10 Wave 15-16 labs"
+    },
+    {
+      "id": "C3",
+      "pathway": "Machine-Checked Lean 4.37.1 Meta-Verification Proofs (verifier-wave-15-to-16/proofs.lean)",
+      "verdict": "PROMISING",
+      "metric": "9/9 pure Lean 4.37.1 Init theorems compiled with exit 0 (0 sorry, 0 import Mathlib, 0 custom axioms): audit_completeness_append, audit_completeness_le_length, audit_soundness_monotonicity, zero_sorry_compositional_soundness, claim_partition_conservation, collision_guardrail_necessity, collision_free_stack_depth_bound, byzantine_disconnect_quorum_violation, and wave_15_16_audit_tally",
+      "regime": "Pure Lean 4.37.1 Init core (zero external dependencies)"
+    },
+    {
+      "id": "C4",
+      "pathway": "Cross-Lab Composition Synergies & Guardrails C19, C20, C22 (Training, Blackwell Kernels, Agentic RLVR)",
+      "verdict": "PROMISING",
+      "metric": "Documented 3 guarded multiplicative synergies grounded in live Wave 15-16 contracts: C19 (HybMicro-FP4 65.4x backward UF cut x SupportLock-SOAP-T24 18.54x Kronecker memory cut), C20 (TMEM-Fuse-Mega 0-spill 224 KB TMEM x TC-RoPE-BlockFMM L*=889 B200 crossover), and C22 (ClipIS-AsyncRLVR tau=4..8 stability x Online-ACD-CRC 6.3x-7.8x lower peak drift risk)",
+      "regime": "Guarded composition respecting FP4 SR + eps>=1e-6 (C19), <=2 TMEM stages + 64x64/128x64 WGMMA tiles (C20), and sync cadence k<=2 + feedback delay <50 (C22)"
+    },
+    {
+      "id": "C5",
+      "pathway": "Collision Guardrail C21: Ungated ByzGuard-DelayDiLoCo Under Random Worker Disconnects (disconnect_prob >= 0.20)",
+      "verdict": "NOT_PROMISING",
+      "metric": "At nominal f/n=0.25 with disconnect_prob=0.20, intermittent honest dropouts shrink active quorum m_act so effective f_act/m_act spikes >= 0.50, flipping the round-3 anchor (byz_rep=1.000 vs 0.000 at disconnect_prob=0.0); formalized in Lean 4 theorem byzantine_disconnect_quorum_violation",
+      "regime": "Geo-distributed WAN DiLoCo with nominal f/n=0.25 and unguarded reputation EMA updates under disconnect_prob=0.20"
+    },
+    {
+      "id": "C6",
+      "pathway": "Unguarded Naive Cross-Lab Stacking Across C19/C20/C22 Boundaries",
+      "verdict": "NOT_PROMISING",
+      "metric": "Fails sharply when guardrails are omitted: (C19) RTNE FP4 incurs 100% bias below 0.25*scale and unregularized eps=0 T24 Kronecker blocks hit lam_min=0 / cond=inf; (C20) 3-stage TMEM hits 336 KB > 256 KB (28-reg spill) and 16x16 micro-blocks waste 93.75% of WGMMA tiles; (C22) feedback delay >= 50 spikes Online-ACD-CRC bursty PeakR 2.8x-5.9x (0.090 -> 0.250..0.535)",
+      "regime": "Naive co-scheduling of Wave 15-16 primitives without explicit hardware/statistical guardrails"
+    }
+  ]
+}

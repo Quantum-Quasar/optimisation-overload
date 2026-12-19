@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "lab": "ring-allreduce-optical-reconfig",
+  "audit_section": "Wave 17 / Sec 4.4",
+  "verify_command": "python3 ring-allreduce-optical-reconfig/verify.py",
+  "exactness_contract": "Bitwise-exact Ring-AllReduce volume conservation 2*(P-1)/P (0 byte mismatches across P=16 ranks) and FP64 sum parity (max_abs_err = 3.55e-15 < 1e-13); exact closed-form M*(E, T_reconfig) break-even threshold and hop-inversion bound h* = ceil(B_ocs / B_clos) = 3; 8 pure Lean 4 Init theorems machine-checked in `proofs.lean` (0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "OCS-EpochSched (Demand-Aware Epoch-Batched OCS + Hybrid Clos Fallback)",
+      "verdict": "PROMISING",
+      "metric": "On 100K-GPU mixed LLM training stream (1,200 collectives, 2 ms MEMS), cuts total comm time to 4741.43 ms: 7.01x faster than Static-Clos-Ring (33227.53 ms), 2.19x faster than Hierarchical-2D-Clos (10360.33 ms), and 1.52x faster than Naive-PerStep-OCS (7195.83 ms), while slashing MEMS reconfigs 1200 -> 10 (-99.2%) and routing 600 small ops to Hybrid Clos fallback",
+      "regime": "102,400 GPUs (1,600 x 64-GPU NVLink pods, 40x40 grid), 900 GB/s NVLink, 20 GB/s Clos, 48 GB/s OCS, T_reconfig = 2 ms, E = 20 (seed=42)"
+    },
+    {
+      "id": "C2",
+      "pathway": "OCS-EpochSched Robustness at High MEMS Latency (10 ms)",
+      "verdict": "PROMISING",
+      "metric": "At T_reconfig = 10 ms, Naive-PerStep-OCS collapses to 16795.83 ms (1.62x slower than Hierarchical-2D-Clos 10360.33 ms), whereas OCS-EpochSched dynamically raises M*(E=20) to 11.66 MB, shifts 682 small/medium ops to Hybrid Clos, and holds total comm time to 4844.91 ms (3.47x faster than Naive OCS, 2.14x faster than Hierarchical-2D-Clos)",
+      "regime": "102,400 GPUs, T_reconfig = 10 ms MEMS OCS, E = 20 collectives/epoch (seed=42)"
+    },
+    {
+      "id": "C3",
+      "pathway": "OCS-EpochSched for Sparse MoE Expert-Parallel AllToAll",
+      "verdict": "PROMISING",
+      "metric": "At Zipfian skew alpha=1.3 (64 EP pods, 64 MB/GPU, 2 ms MEMS), cuts total AllToAll time to 3399.04 ms (28325.31 us/step): 2.39x faster than Hierarchical-2D-Clos (8129.03 ms), 1.99x faster than Static-Clos-Ring (6757.25 ms), and cuts MEMS overhead 240.00 -> 12.00 ms (-95.0%) vs Naive-PerStep-OCS (3627.04 ms)",
+      "regime": "64 EP pods (64 optical uplinks/pod <= R=320), Zipfian skew alpha=1.3, 6 epochs x 20 steps (seed=101)"
+    },
+    {
+      "id": "C4",
+      "pathway": "Naive Per-Collective OCS Switching Below M*",
+      "verdict": "NOT_PROMISING",
+      "metric": "Breaks at M < 37.39 MB (E=1, 2 ms MEMS) and M < 174.62 MB (E=1, 10 ms MEMS); on a 4 MB collective at 2 ms MEMS, Naive-PerStep-OCS takes 2550.31 us vs Hierarchical-2D-Clos 603.50 us (4.23x slower), while OCS-EpochSched falls back to Clos (603.50 us)",
+      "regime": "Single-collective MEMS reconfiguration (E=1) on latency-bound collectives M < M*"
+    },
+    {
+      "id": "C5",
+      "pathway": "Unbalanced Sparse MoE AllToAll on Static Ring",
+      "verdict": "NOT_PROMISING",
+      "metric": "At Zipfian skew alpha=1.3 (and 1.6), static 1D ring routing amplifies peak directed link transit load by 17.54x (20.62x at alpha=1.6), taking 56310.40 us/step vs OCS-EpochSched 28325.31 us/step (1.99x slower)",
+      "regime": "64 EP pods, Zipfian expert skew alpha >= 1.3, 64 MB/GPU"
+    },
+    {
+      "id": "C6",
+      "pathway": "Optical Hop Inflation Past OCS Switch-Radix Limits (h >= 3)",
+      "verdict": "NOT_PROMISING",
+      "metric": "When active optical peers exceed switch radix R forcing h >= ceil(B_ocs / B_clos) = 3 O-E-O hops, effective OCS bandwidth drops 48.0 -> 16.0 GB/s (< 20.0 GB/s Clos); on a 256 MB AllReduce, 3-hop OCS takes 36007.00 us vs Hierarchical-2D-Clos 26339.00 us (1.37x slower) and OCS-EpochSched 11695.00 us (3.08x slower)",
+      "regime": "Radix-overflowed multi-hop O-E-O optical fabric (h >= 3) vs 20 GB/s Clos"
+    },
+    {
+      "id": "C7",
+      "pathway": "Flat 100K-GPU Static Clos 1D Ring-AllReduce",
+      "verdict": "NOT_PROMISING",
+      "metric": "Incurs 2*(102400-1) = 204,798 startup steps (1228.79 ms pure latency floor); on a 128 MB AllReduce, takes 1241.59 ms vs Hierarchical-2D-Clos 13.27 ms (93.6x slower) and OCS-EpochSched 6.09 ms (204.0x slower)",
+      "regime": "102,400-GPU flat 1D ring over 6.0 us electrical Clos"
+    }
+  ]
+}

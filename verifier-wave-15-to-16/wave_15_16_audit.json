@@ -1,0 +1,814 @@
+{
+  "schema_version": "1.0",
+  "verifier_lab": "verifier-wave-15-to-16",
+  "wave": 17,
+  "audited_waves": [
+    15,
+    16
+  ],
+  "lean_version": "Lean (version 4.37.1, x86_64-unknown-linux-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+  "elapsed_s": 2.47,
+  "all_passed": true,
+  "summary": {
+    "labs_total": 10,
+    "labs_passed": 10,
+    "claim_json_valid": 10,
+    "required_files_passed": 10,
+    "ledgers_valid": 10,
+    "lean_passed": 10,
+    "total_stray_elf_binaries": 0,
+    "total_lean_theorems": 101,
+    "total_lean_sorries": 0,
+    "total_lean_mathlib_imports": 0,
+    "total_lean_custom_axioms": 0,
+    "total_claims": 69,
+    "claims_by_verdict": {
+      "PROMISING": 23,
+      "MIXED": 6,
+      "NOT_PROMISING": 40
+    },
+    "total_graveyard_entries": 41
+  },
+  "wave_breakdown": {
+    "wave_15": {
+      "labs_total": 5,
+      "labs_passed": 5,
+      "claim_json_valid": 5,
+      "required_files_passed": 5,
+      "ledgers_valid": 5,
+      "lean_passed": 5,
+      "total_stray_elf_binaries": 0,
+      "total_lean_theorems": 46,
+      "total_lean_sorries": 0,
+      "total_lean_mathlib_imports": 0,
+      "total_lean_custom_axioms": 0,
+      "total_claims": 34,
+      "claims_by_verdict": {
+        "PROMISING": 11,
+        "MIXED": 2,
+        "NOT_PROMISING": 21
+      },
+      "total_graveyard_entries": 20
+    },
+    "wave_16": {
+      "labs_total": 5,
+      "labs_passed": 5,
+      "claim_json_valid": 5,
+      "required_files_passed": 5,
+      "ledgers_valid": 5,
+      "lean_passed": 5,
+      "total_stray_elf_binaries": 0,
+      "total_lean_theorems": 55,
+      "total_lean_sorries": 0,
+      "total_lean_mathlib_imports": 0,
+      "total_lean_custom_axioms": 0,
+      "total_claims": 35,
+      "claims_by_verdict": {
+        "PROMISING": 12,
+        "MIXED": 4,
+        "NOT_PROMISING": 19
+      },
+      "total_graveyard_entries": 21
+    }
+  },
+  "composition_guardrails": [
+    {
+      "id": "C19",
+      "pair": "HybMicro-FP4 x SupportLock-SOAP-T24",
+      "status": "SYNERGY_WITH_GUARDRAIL",
+      "mechanism": "HybMicro-FP4 cuts backward gradient underflow 65.4x (30.40% -> 0.47%) using FP8-E5M2 B=16 + online 2D-WHT + unbiased SR, while SupportLock-SOAP-T24 uses Block-1024 Kronecker preconditioning + DD-T24 support locking. Guardrail: never feed deterministic RTNE FP4 gradients (100% bias below 0.25*scale) or unregularized eps=0 Kronecker blocks into SOAP eigen-refreshes, and keep Kronecker factors in FP32/BF16 with eps>=1e-6 while gating T24 flip rate <= 2.60%/step."
+    },
+    {
+      "id": "C20",
+      "pair": "TMEM-Fuse-Mega x TC-RoPE-BlockFMM",
+      "status": "SYNERGY_WITH_GUARDRAIL",
+      "mechanism": "TMEM-Fuse-Mega eliminates Hopper Collision C1 on Blackwell via 2-stage TMEM offload (224 KB <= 256 KB) + asymmetric setmaxnreg (312 equiv regs/thread) + AdaSplit-KV, while TC-RoPE-BlockFMM achieves L*=889 B200 crossover using 64x64/128x64 WGMMA tiles. Guardrail: never fuse a 3rd TMEM accumulator stage (336 KB > 256 KB causes 28-reg RF spill) or unaligned 16x16 micro-blocks (93.75% WGMMA padding waste), and disable sparse pruning on flat-spectrum attention (H/ln(L) >= 0.99) or L <= 256."
+    },
+    {
+      "id": "C21",
+      "pair": "ByzGuard-DelayDiLoCo x disconnect_prob",
+      "status": "DESTRUCTIVE_COLLISION_WITHOUT_QUORUM_GATE",
+      "mechanism": "ByzGuard-DelayDiLoCo tolerates nominal f/n=0.25 Byzantine workers with tau=4 staleness (loss 0.0451, byz_rep=0.000, 89.1% WAN hiding). However, under disconnect_prob=0.20 random worker drops, intermittent honest dropouts shrink active quorum m_act so effective f_act/m_act spikes >= 0.50, flipping the round-3 anchor (byz_rep=1.000). Guardrail: enforce active quorum gate m_act > 2*f_max + margin before updating reputation EMAs."
+    },
+    {
+      "id": "C22",
+      "pair": "ClipIS-AsyncRLVR x Online-ACD-CRC",
+      "status": "SYNERGY_WITH_GUARDRAIL",
+      "mechanism": "ClipIS-AsyncRLVR stabilizes tau=4..8 async rollouts (0.898-0.930 Pass@1) via dual-clipped IS (eps_hi in [0.12, 0.25]) + ESS staleness gating, while Online-ACD-CRC bounds agentic drift risk (E[R]<=0.0522, 6.3x-7.8x lower peak risk vs Periodic-500). Guardrail: high async RLVR policy lag or delayed verifier feedback (delay >= 50 steps) breaks Online-ACD-CRC bursty peak risk (0.090 -> 0.250..0.535); bind draft/verifier sync cadence k <= 2 and feedback delay < 50."
+    }
+  ],
+  "labs": [
+    {
+      "lab": "hybrid-microscale-fp4-e5m2",
+      "wave": 15,
+      "pass": true,
+      "required_files": {
+        "checks": {
+          "README.md": true,
+          "verify.py": true,
+          "proofs.lean": true,
+          "claim.json": true,
+          "tests_dir": true,
+          "ledger": true
+        },
+        "test_files": [
+          "test_hybrid_microscale.py"
+        ],
+        "missing": [],
+        "pass": true
+      },
+      "claim_json": {
+        "exists": true,
+        "valid": true,
+        "errors": [],
+        "audit_section": "Sec 4.5 / Sec 5.2.1",
+        "total_claims": 7,
+        "verdict_counts": {
+          "PROMISING": 2,
+          "MIXED": 1,
+          "NOT_PROMISING": 4
+        }
+      },
+      "ledger": {
+        "exists": true,
+        "valid": true,
+        "errors": [],
+        "graveyard_count": 4,
+        "graveyard_kinds": [
+          "regime_inversion",
+          "overhead_exceeds_gain",
+          "counterexample",
+          "counterexample"
+        ]
+      },
+      "stray_elf_binaries": [],
+      "lean4": {
+        "exists": true,
+        "compile_pass": true,
+        "returncode": 0,
+        "elapsed_s": 0.7072,
+        "theorem_count": 9,
+        "theorem_names": [
+          "eff_bits_b16_vs_b32",
+          "hybmicro_bit_parity_with_nvfp4",
+          "subnormal_guard_metadata_overhead_bound",
+          "e5m2_dynamic_range_dominates_e4m3",
+          "e5m2_normal_range_dominates_e4m3_total",
+          "underflow_boundary_separation",
+          "subnormal_guard_restores_normal_range",
+          "stochastic_rounding_unbiased_discrete",
+          "rtne_zero_bias_cliff"
+        ],
+        "sorry_count": 0,
+        "mathlib_import_count": 0,
+        "custom_axiom_count": 0,
+        "custom_axioms": [],
+        "hygiene_pass": true,
+        "pass": true,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "blackwell-tmem-megakernel-parity",
+      "wave": 15,
+      "pass": true,
+      "required_files": {
+        "checks": {
+          "README.md": true,
+          "verify.py": true,
+          "proofs.lean": true,
+          "claim.json": true,
+          "tests_dir": true,
+          "ledger": true
+        },
+        "test_files": [
+          "test_blackwell_tmem.py"
+        ],
+        "missing": [],
+        "pass": true
+      },
+      "claim_json": {
+        "exists": true,
+        "valid": true,
+        "errors": [],
+        "audit_section": "Sec 5.2 / Audit v2 Frontier #2",
+        "total_claims": 5,
+        "verdict_counts": {
+          "PROMISING": 1,
+          "MIXED": 0,
+          "NOT_PROMISING": 4
+        }
+      },
+      "ledger": {
+        "exists": true,
+        "valid": true,
+        "errors": [],
+        "graveyard_count": 4,
+        "graveyard_kinds": [
+          "hardware_wall",
+          "hardware_wall",
+          "regime_inversion",
+          "hardware_wall"
+        ]
+      },
+      "stray_elf_binaries": [],
+      "lean4": {
+        "exists": true,
+        "compile_pass": true,
+        "returncode": 0,
+        "elapsed_s": 1.1177,
+        "theorem_count": 7,
+        "theorem_names": [
+          "hopper_c1_spill_cliff",
+          "blackwell_tmem_effective_budget_expansion",
+          "blackwell_zero_spill_feasibility",
+          "setmaxnreg_warp_group_conservation",
+          "launch_overhead_elimination_dominance",
+          "tmem_overflow_cliff_three_stage",
+          "tiny_grid_underutilization_and_splitkv_recovery"
+        ],
+        "sorry_count": 0,
+        "mathlib_import_count": 0,
+        "custom_axiom_count": 0,
+        "custom_axioms": [],
+        "hygiene_pass": true,
+        "pass": true,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "subquad-blocksparse-crossover",
+      "wave": 15,
+      "pass": true,
+      "required_files": {
+        "checks": {
+          "README.md": true,
+          "verify.py": true,
+          "proofs.lean": true,
+          "claim.json": true,
+          "tests_dir": true,
+          "ledger": true
+        },
+        "test_files": [
+          "test_subquad_blocksparse.py"
+        ],
+        "missing": [],
+        "pass": true
+      },
+      "claim_json": {
+        "exists": true,
+        "valid": true,
+        "errors": [],
+        "audit_section": "Audit v2 Frontier #3 (Sec 3, 4.1, 5.4)",
+        "total_claims": 7,
+        "verdict_counts": {
+          "PROMISING": 2,
+          "MIXED": 0,
+          "NOT_PROMISING": 5
+        }
+      },
+      "ledger": {
+        "exists": true,
+        "valid": true,
+        "errors": [],
+        "graveyard_count": 4,
+        "graveyard_kinds": [
+          "regime_inversion",
+          "hardware_wall",
+          "counterexample",
+          "overhead_exceeds_gain"
+        ]
+      },
+      "stray_elf_binaries": [],
+      "lean4": {
+        "exists": true,
+        "compile_pass": true,
+        "returncode": 0,
+        "elapsed_s": 0.9861,
+        "theorem_count": 9,
+        "theorem_names": [
+          "wgmma_aligned_flop_crossover",
+          "rope_envelope_pruning_soundness",
+          "hierarchical_two_level_pruning_soundness",
+          "sum_band_scores_le_bounds",
+          "phase_invariant_envelope_upper_bound",
+          "unaligned_microblock_padding_waste",
+          "microblock_16x16_wgmma_waste_exact",
+          "subquadratic_dominance_past_crossover",
+          "online_softmax_block_partition_exact"
+        ],
+        "sorry_count": 0,
+        "mathlib_import_count": 0,
+        "custom_axiom_count": 0,
+        "custom_axioms": [],
+        "hygiene_pass": true,
+        "pass": true,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "soap-t24-scale-invariance",
+      "wave": 15,
+      "pass": true,
+      "required_files": {
+        "checks": {
+          "README.md": true,
+          "verify.py": true,
+          "proofs.lean": true,
+          "claim.json": true,
+          "tests_dir": true,
+          "ledger": true
+        },
+        "test_files": [
+          "test_soap_t24.py"
+        ],
+        "missing": [],
+        "pass": true
+      },
+      "claim_json": {
+        "exists": true,
+        "valid": true,
+        "errors": [],
+        "audit_section": "Audit v2 Frontier #4 (Sec 3, 4.5, 5.2, 5.4)",
+        "total_claims": 7,
+        "verdict_counts": {
+          "PROMISING": 2,
+          "MIXED": 1,
+          "NOT_PROMISING": 4
+        }
+      },
+      "ledger": {
+        "exists": true,
+        "valid": true,
+        "errors": [],
+        "graveyard_count": 4,
+        "graveyard_kinds": [
+          "false_step",
+          "known_barrier",
+          "hardware_wall",
+          "regime_inversion"
+        ]
+      },
+      "stray_elf_binaries": [],
+      "lean4": {
+        "exists": true,
+        "compile_pass": true,
+        "returncode": 0,
+        "elapsed_s": 1.0095,
+        "theorem_count": 10,
+        "theorem_names": [
+          "joint_composition_beats_dense",
+          "joint_composition_beats_both_components",
+          "dd_t24_curriculum_beats_dense",
+          "blocked_kronecker_memory_scaling",
+          "blocked_kronecker_eigh_flop_scaling",
+          "tikhonov_floor_positivity_on_masked_coord",
+          "tikhonov_condition_number_cap",
+          "tikhonov_condition_number_strict_improvement",
+          "amortized_eigen_refresh_overhead_ceiling",
+          "synchronized_cooldown_refresh_cap"
+        ],
+        "sorry_count": 0,
+        "mathlib_import_count": 0,
+        "custom_axiom_count": 0,
+        "custom_axioms": [],
+        "hygiene_pass": true,
+        "pass": true,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "byzantine-geo-wan-diloco",
+      "wave": 15,
+      "pass": true,
+      "required_files": {
+        "checks": {
+          "README.md": true,
+          "verify.py": true,
+          "proofs.lean": true,
+          "claim.json": true,
+          "tests_dir": true,
+          "ledger": true
+        },
+        "test_files": [
+          "test_byzantine_diloco.py"
+        ],
+        "missing": [],
+        "pass": true
+      },
+      "claim_json": {
+        "exists": true,
+        "valid": true,
+        "errors": [],
+        "audit_section": "Sec 4.6.3 / Audit v2 Frontier #5",
+        "total_claims": 8,
+        "verdict_counts": {
+          "PROMISING": 4,
+          "MIXED": 0,
+          "NOT_PROMISING": 4
+        }
+      },
+      "ledger": {
+        "exists": true,
+        "valid": true,
+        "errors": [],
+        "graveyard_count": 4,
+        "graveyard_kinds": [
+          "known_barrier",
+          "counterexample",
+          "known_barrier",
+          "false_step"
+        ]
+      },
+      "stray_elf_binaries": [],
+      "lean4": {
+        "exists": true,
+        "compile_pass": true,
+        "returncode": 0,
+        "elapsed_s": 0.7137,
+        "theorem_count": 11,
+        "theorem_names": [
+          "byzantine_quorum_honest_majority",
+          "byzantine_impossibility_cliff",
+          "byzantine_quorum_overlap",
+          "trimmed_mean_breakdown_bound",
+          "trimmed_mean_interior_enclosure",
+          "staleness_damping_monotone",
+          "staleness_damping_strict_monotone",
+          "staleness_damping_stability_bound",
+          "scaffold_drift_exact_cancellation",
+          "wan_bandwidth_hiding_multi_round",
+          "wan_hiding_capacity_monotone_in_tau"
+        ],
+        "sorry_count": 0,
+        "mathlib_import_count": 0,
+        "custom_axiom_count": 0,
+        "custom_axioms": [],
+        "hygiene_pass": true,
+        "pass": true,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "cxl-kv-survival-prefetch",
+      "wave": 16,
+      "pass": true,
+      "required_files": {
+        "checks": {
+          "README.md": true,
+          "verify.py": true,
+          "proofs.lean": true,
+          "claim.json": true,
+          "tests_dir": true,
+          "ledger": true
+        },
+        "test_files": [
+          "test_cxl_survival.py"
+        ],
+        "missing": [],
+        "pass": true
+      },
+      "claim_json": {
+        "exists": true,
+        "valid": true,
+        "errors": [],
+        "audit_section": "Audit v2 Frontier #6 / Sec 4.2",
+        "total_claims": 6,
+        "verdict_counts": {
+          "PROMISING": 1,
+          "MIXED": 1,
+          "NOT_PROMISING": 4
+        }
+      },
+      "ledger": {
+        "exists": true,
+        "valid": true,
+        "errors": [],
+        "graveyard_count": 4,
+        "graveyard_kinds": [
+          "regime_inversion",
+          "overhead_exceeds_gain",
+          "hardware_wall",
+          "false_step"
+        ]
+      },
+      "stray_elf_binaries": [],
+      "lean4": {
+        "exists": true,
+        "compile_pass": true,
+        "returncode": 0,
+        "elapsed_s": 0.5726,
+        "theorem_count": 8,
+        "theorem_names": [
+          "prefetch_breakeven_nonneg",
+          "prefetch_below_breakeven_regresses",
+          "write_amp_savings_bound",
+          "zero_reuse_optimal_admission",
+          "c2c_lt_cxl_latency_dominance",
+          "cxl_lt_nvme_latency_dominance",
+          "survival_gated_tail_slo_feasible",
+          "slack_overflow_violates_slo"
+        ],
+        "sorry_count": 0,
+        "mathlib_import_count": 0,
+        "custom_axiom_count": 0,
+        "custom_axioms": [],
+        "hygiene_pass": true,
+        "pass": true,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "lean4-ieee754-fp-bounds-dyadic",
+      "wave": 16,
+      "pass": true,
+      "required_files": {
+        "checks": {
+          "README.md": true,
+          "verify.py": true,
+          "proofs.lean": true,
+          "claim.json": true,
+          "tests_dir": true,
+          "ledger": true
+        },
+        "test_files": [
+          "test_ieee754_bounds.py"
+        ],
+        "missing": [],
+        "pass": true
+      },
+      "claim_json": {
+        "exists": true,
+        "valid": true,
+        "errors": [],
+        "audit_section": "Audit v2 Frontier #7",
+        "total_claims": 7,
+        "verdict_counts": {
+          "PROMISING": 3,
+          "MIXED": 0,
+          "NOT_PROMISING": 4
+        }
+      },
+      "ledger": {
+        "exists": true,
+        "valid": true,
+        "errors": [],
+        "graveyard_count": 4,
+        "graveyard_kinds": [
+          "known_barrier",
+          "counterexample",
+          "regime_inversion",
+          "counterexample"
+        ]
+      },
+      "stray_elf_binaries": [],
+      "lean4": {
+        "exists": true,
+        "compile_pass": true,
+        "returncode": 0,
+        "elapsed_s": 0.8236,
+        "theorem_count": 14,
+        "theorem_names": [
+          "unitRoundoff_strict_mono",
+          "fp_format_roundoff_chain",
+          "half_ulp_rel_bound_normal",
+          "exact_ulp_step_doubles",
+          "subnormal_rel_error_exceeds_u",
+          "higham_gamma_mono_n",
+          "higham_gamma_triangle_step",
+          "higham_gamma_pole_thresholds",
+          "bf16_constant_one_stagnation",
+          "pairwise_depth_lt_sequential_sweep",
+          "pairwise_gamma_lt_sequential_gamma",
+          "robbins_monro_noise_floor_mono",
+          "sgd_update_stagnation_persistent",
+          "kahan_beats_naive_first_order"
+        ],
+        "sorry_count": 0,
+        "mathlib_import_count": 0,
+        "custom_axiom_count": 0,
+        "custom_axioms": [],
+        "hygiene_pass": true,
+        "pass": true,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "online-crc-agent-drift",
+      "wave": 16,
+      "pass": true,
+      "required_files": {
+        "checks": {
+          "README.md": true,
+          "verify.py": true,
+          "proofs.lean": true,
+          "claim.json": true,
+          "tests_dir": true,
+          "ledger": true
+        },
+        "test_files": [
+          "test_online_crc.py"
+        ],
+        "missing": [],
+        "pass": true
+      },
+      "claim_json": {
+        "exists": true,
+        "valid": true,
+        "errors": [],
+        "audit_section": "Audit v2 Frontier #8 (extends Sec 4.13 / Wave 13 RiskBudget-AgentRAG)",
+        "total_claims": 9,
+        "verdict_counts": {
+          "PROMISING": 4,
+          "MIXED": 1,
+          "NOT_PROMISING": 4
+        }
+      },
+      "ledger": {
+        "exists": true,
+        "valid": true,
+        "errors": [],
+        "graveyard_count": 4,
+        "graveyard_kinds": [
+          "regime_inversion",
+          "overhead_exceeds_gain",
+          "regime_inversion",
+          "known_barrier"
+        ]
+      },
+      "stray_elf_binaries": [],
+      "lean4": {
+        "exists": true,
+        "compile_pass": true,
+        "returncode": 0,
+        "elapsed_s": 1.1861,
+        "theorem_count": 16,
+        "theorem_names": [
+          "evolveTau_shift",
+          "online_risk_telescoping_bound",
+          "online_long_run_risk_regret_bound",
+          "online_long_run_under_risk_bound",
+          "threshold_monotonicity_on_risk_violation",
+          "threshold_relaxation_on_safe_query",
+          "threshold_clip_invariant",
+          "kkt_dag_error_budget_feasibility",
+          "int_sq_nonneg",
+          "kkt_equal_split_suboptimality",
+          "kkt_strictly_beats_equal_split_rag_dag",
+          "shift_reset_recovery_bound",
+          "shift_reset_8x_concrete",
+          "delayed_feedback_overshoot_bound",
+          "adaptive_cascade_cost_dominance",
+          "adaptive_cascade_cost_dominance_50pct_ood"
+        ],
+        "sorry_count": 0,
+        "mathlib_import_count": 0,
+        "custom_axiom_count": 0,
+        "custom_axioms": [],
+        "hygiene_pass": true,
+        "pass": true,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "async-rlvr-importance-clip",
+      "wave": 16,
+      "pass": true,
+      "required_files": {
+        "checks": {
+          "README.md": true,
+          "verify.py": true,
+          "proofs.lean": true,
+          "claim.json": true,
+          "tests_dir": true,
+          "ledger": true
+        },
+        "test_files": [
+          "test_async_rlvr.py"
+        ],
+        "missing": [],
+        "pass": true
+      },
+      "claim_json": {
+        "exists": true,
+        "valid": true,
+        "errors": [],
+        "audit_section": "Audit v2 Frontier #9 (Sec 4.11 Extension)",
+        "total_claims": 7,
+        "verdict_counts": {
+          "PROMISING": 2,
+          "MIXED": 1,
+          "NOT_PROMISING": 4
+        }
+      },
+      "ledger": {
+        "exists": true,
+        "valid": true,
+        "errors": [],
+        "graveyard_count": 4,
+        "graveyard_kinds": [
+          "known_barrier",
+          "known_barrier",
+          "overhead_exceeds_gain",
+          "regime_inversion"
+        ]
+      },
+      "stray_elf_binaries": [],
+      "lean4": {
+        "exists": true,
+        "compile_pass": true,
+        "returncode": 0,
+        "elapsed_s": 1.0304,
+        "theorem_count": 9,
+        "theorem_names": [
+          "clipped_is_range_bound",
+          "clipped_is_variance_upper_bound",
+          "clipped_is_strictly_reduces_tail_bound",
+          "sq_diff_nonneg",
+          "ess_upper_bound_two",
+          "ess_lower_bound_two",
+          "ess_strictly_drops_on_skew",
+          "trust_region_step_bound",
+          "async_throughput_staleness_tradeoff"
+        ],
+        "sorry_count": 0,
+        "mathlib_import_count": 0,
+        "custom_axiom_count": 0,
+        "custom_axioms": [],
+        "hygiene_pass": true,
+        "pass": true,
+        "stderr": ""
+      }
+    },
+    {
+      "lab": "unified-multimodal-blt-mimi",
+      "wave": 16,
+      "pass": true,
+      "required_files": {
+        "checks": {
+          "README.md": true,
+          "verify.py": true,
+          "proofs.lean": true,
+          "claim.json": true,
+          "tests_dir": true,
+          "ledger": true
+        },
+        "test_files": [
+          "test_unified_multimodal.py"
+        ],
+        "missing": [],
+        "pass": true
+      },
+      "claim_json": {
+        "exists": true,
+        "valid": true,
+        "errors": [],
+        "audit_section": "Audit v2 Frontier #10 (BLT x Mimi x ST-Submod-VLM)",
+        "total_claims": 6,
+        "verdict_counts": {
+          "PROMISING": 2,
+          "MIXED": 1,
+          "NOT_PROMISING": 3
+        }
+      },
+      "ledger": {
+        "exists": true,
+        "valid": true,
+        "errors": [],
+        "graveyard_count": 5,
+        "graveyard_kinds": [
+          "regime_inversion",
+          "hardware_wall",
+          "gap",
+          "counterexample",
+          "counterexample"
+        ]
+      },
+      "stray_elf_binaries": [],
+      "lean4": {
+        "exists": true,
+        "compile_pass": true,
+        "returncode": 0,
+        "elapsed_s": 0.767,
+        "theorem_count": 8,
+        "theorem_names": [
+          "multimodal_budget_conservation",
+          "kv_ratio_audio_mimi_vs_flat75_54x",
+          "kv_ratio_pre_llm_vit_offload_64x",
+          "kv_dominance_over_baseline",
+          "blt_guarded_patch_floor_bound",
+          "blt_guarded_patch_cap_bound",
+          "fidelity_floors_feasible_iff",
+          "all_regime_floors_feasible"
+        ],
+        "sorry_count": 0,
+        "mathlib_import_count": 0,
+        "custom_axiom_count": 0,
+        "custom_axioms": [],
+        "hygiene_pass": true,
+        "pass": true,
+        "stderr": ""
+      }
+    }
+  ]
+}
