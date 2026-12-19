@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0",
+  "slug": "xla-spmd-sharding-propagation-ilp",
+  "title": "XLA GSPMD Sharding Propagation & Resharding Cost Minimization",
+  "verdict": "VERIFIED",
+  "summary": "Exact chain ILP/DP sharding eliminates redundant inter-op AllGather resharding vs greedy per-op heuristics and achieves >5x speedup over replicated execution while respecting HBM caps.",
+  "lean_theorems": 10
+}
