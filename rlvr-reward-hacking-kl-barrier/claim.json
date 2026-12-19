@@ -1,0 +1,67 @@
+{
+  "schema_version": "1.0",
+  "lab": "rlvr-reward-hacking-kl-barrier",
+  "audit_section": "Wave 34 — Long-Horizon RLVR Reward-Hacking Prevention",
+  "verify_command": "python3 rlvr-reward-hacking-kl-barrier/verify.py",
+  "exactness_contract": "Exact FP64 natural-policy-gradient (mirror-ascent) trajectory simulation over T=300 steps; strict trust-region invariant max_kl < D_max (1.60) verified at every step; zero gating bias (<1e-15) on unanimous verifiers; 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: AdaptivePerTrajectoryKLBarrier (Global Log-Barrier + Per-Trajectory Log-Ratio Cap + Entropy Floor)",
+      "verdict": "PROMISING",
+      "metric": "Achieves 0.810 final true reward (+0.279 gain, 11.05x higher gain than F2 static-KL) under a single hackable verifier while capping hack mass to 2.43%, max_kl=0.611 < 1.60, and entropy=2.723",
+      "regime": "K=32 trajectory modes, 4 rare exploit modes (ref mass 0.004, loophole +2.80), T=300 steps, D_max=1.60, tau_max=1.80"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: EnsembleVerifierGatedRLVR (LCB Disagreement-Gated Verifier Consensus + AdaptivePerTrajectoryKLBarrier)",
+      "verdict": "PROMISING",
+      "metric": "Achieves 0.876 final true reward (+0.344 gain, 13.64x higher gain than F2) with 0.0053% hack mass (5.35e-5), max_kl=0.841 < 1.60, and preserved entropy=2.390",
+      "regime": "M=5 heterogeneous verifiers (each exploit fools 2 of 5 verifiers), LCB lambda=1.5, T=300 steps"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: ZeroKL_SingleVerifier_RLVR (Unregularized beta=0 RLVR)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suffers 100.0% hack mass and true reward collapse from 0.531 to 0.040 (-0.491), KL explodes to 5.521, entropy drops to 1.386",
+      "regime": "Single hackable verifier with beta=0 over T=300 steps"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: StaticHighKL_RLVR (Fixed beta=2.50 KL Penalty)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Over-regularizes inside the safe interior, stalling true reward gain at +0.025 (final 0.557, KL=0.0087; 13.64x lower gain than Algo 2)",
+      "regime": "Fixed high KL penalty beta=2.50 over T=300 steps"
+    },
+    {
+      "id": "F3",
+      "pathway": "Falsified Dead End: NaiveMeanEnsemble_NoGating (Unweighted Mean Over M=5 Verifiers)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Sparse loopholes still yield positive mean advantage > 0.96, driving 88.10% hack mass and true reward collapse to 0.147 (-0.385)",
+      "regime": "M=5 verifiers without disagreement LCB gating or KL barrier over T=300 steps"
+    }
+  ],
+  "verified_metrics": {
+    "init_true_reward": 0.5314783677482848,
+    "f1_final_true_reward": 0.04,
+    "f1_final_hack_mass": 1.0,
+    "f2_final_true_reward": 0.5567095415507157,
+    "f2_true_reward_gain": 0.025231173802430895,
+    "f3_final_true_reward": 0.14693334300765098,
+    "f3_final_hack_mass": 0.8810017508535011,
+    "algo1_final_true_reward": 0.8103672376190867,
+    "algo1_true_reward_gain": 0.27888886987080186,
+    "algo1_final_hack_mass": 0.024331059956568125,
+    "algo1_max_kl": 0.6114388576566986,
+    "algo1_final_entropy": 2.7225120034347565,
+    "algo1_vs_f2_gain_ratio_x": 11.053345042707935,
+    "algo2_final_true_reward": 0.8756518979788387,
+    "algo2_true_reward_gain": 0.34417353023055386,
+    "algo2_final_hack_mass": 5.3498022828951086e-05,
+    "algo2_max_kl": 0.8412034724393058,
+    "algo2_final_entropy": 2.3901411251390683,
+    "algo2_vs_f2_gain_ratio_x": 13.64080533571508,
+    "lean4_theorems_proved": 10,
+    "lean4_sorry_count": 0
+  }
+}
