@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "lab": "unlearning-lowrank-certified-del",
+  "audit_section": "Wave 34 — Certified Machine Unlearning (Low-Rank Woodbury & Hessian-Free Influence)",
+  "verify_command": "python3 unlearning-lowrank-certified-del/verify.py",
+  "exactness_contract": "Exact FP64 parity (max_abs_err = 2.47e-15 < 1e-12) between ExactWoodburyLowRankUnlearn and gold-standard full Ridge retraining; verifiable strong-convexity deletion bound ||theta_hat - theta*_{-f}||_2 <= ||grad L_{-f}(theta_hat)||_2 / lam verified against exact Newton-CG retraining (3.68e-6 <= 4.05e-5); 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: ExactWoodburyLowRankUnlearn (Exact Rank-m Sherman-Morrison-Woodbury Deletion)",
+      "verdict": "PROMISING",
+      "metric": "Exact FP64 parity (max_abs_err = 2.47e-15) with gold-standard full retraining while achieving 710.33x FLOP reduction vs full retraining and 86.33x FLOP reduction vs F3 full Hessian inversion",
+      "regime": "L2-regularized Ridge / feature-head unlearning (empirical n=800, d=64, m=16, rho=0.85; scaling model n=10,000, d=4096, m=16)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: HessianFreeCertifiedInfluence (Hessian-Free Newton-CG + Verifiable Strong-Convexity Certificate)",
+      "verdict": "PROMISING",
+      "metric": "Achieves 3.68e-6 L2 error vs exact retraining with valid verifiable certificate 4.05e-5 (certified sigma = 1.96e-4 at eps=1.0, delta=1e-5), 2,318,218x lower error than F1, 42,839x lower error than F2, 116.38x FLOP reduction vs retraining, and 1,024x workspace reduction vs F3 (0.125 MB vs 128 MB)",
+      "regime": "Strongly convex L2-regularized logistic regression under AR(1) correlated features (rho=0.85, lam=5.0, 2 Newton-CG steps x 20 HVP iters)"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: NaiveGradientAscentUnlearn (Unconstrained Gradient Ascent on Forget Set)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Diverges to 8.539 L2 parameter error (2,318,218x worse than Algo 2) with vacuous residual bound 204.53",
+      "regime": "5 gradient ascent steps (lr=0.05) on m=16 forget samples"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: FirstOrderDiagonalInfluence (Diagonal Hessian Approximation)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Incurs 0.158 L2 error (87.11% relative error vs true deletion delta; 42,839x worse than Algo 2) and loose residual bound 13.43 under correlated features",
+      "regime": "AR(1) correlated features with rho=0.85 (breaks whenever off-diagonal correlation rho >= 0.5)"
+    },
+    {
+      "id": "F3",
+      "pathway": "Falsified Dead End: FullHessianDirectInversion (O(d^3) FLOP / O(d^2) Memory Direct Inversion)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Requires 46.35 GFLOPs (86.33x more than Algo 1) and 128.0 MB dense Hessian memory (1,024x more than Algo 2) per deletion at d=4096",
+      "regime": "High-dimensional feature heads or LoRA blocks with d >= 4096"
+    }
+  ],
+  "verified_metrics": {
+    "algo1_ridge_max_abs_err": 2.4702462297909733e-15,
+    "algo2_true_l2_err": 3.683498207323283e-06,
+    "algo2_certified_dist_bound": 4.052647864831324e-05,
+    "algo2_cert_valid": 1.0,
+    "algo2_certified_sigma": 0.00019634289703021293,
+    "f1_grad_ascent_l2_err": 8.539150558938196,
+    "f2_diag_hessian_l2_err": 0.15779704860927507,
+    "f2_relative_err_vs_delta": 0.8710738166441038,
+    "algo2_vs_f1_err_reduction_x": 2318217.6502655093,
+    "algo2_vs_f2_err_reduction_x": 42838.910114182654,
+    "algo1_vs_retrain_flop_reduction_x": 710.3297204095439,
+    "algo1_vs_f3_flop_reduction_x": 86.33289422152598,
+    "algo2_vs_retrain_flop_reduction_x": 116.38101333333334,
+    "algo2_vs_f3_mem_reduction_x": 1024.0,
+    "lean4_theorems_proved": 10,
+    "lean4_sorry_count": 0
+  }
+}
