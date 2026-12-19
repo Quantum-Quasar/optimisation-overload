@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "flash-decoding-split-k-reduction",
+  "audit_section": "Wave 74 — FlashDecoding Split-K Partition Count & Log-Sum-Exp Reduction Overhead Optimization",
+  "verify_command": "python3 flash-decoding-split-k-reduction/verify.py",
+  "exactness_contract": "Exact FP64 Split-K Tree LSE parity (<1e-13 max abs error; observed 0.00e+00) with 0 FP32 NaNs on +120 shifted logits (vs 64/64 NaNs in D3); 10 theorems verified in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `Wave-Quantized-SplitK-Selector`",
+      "verdict": "PROMISING",
+      "metric": "Eliminates tail-wave bubbles across 132-SM H100 and 148-SM B200, reaching 97%-100% SM utilization (50.7 us at 32K, 172.2 us at 128K B=1) with 31x-228x smaller scratchpad than max-oversplit D2.",
+      "regime": "Long-context GQA decode (B in {1, 2, 4}, L in {32K, 64K, 128K})"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `Tree-LSE-Fused-Epilogue-Reduction`",
+      "verdict": "PROMISING",
+      "metric": "Delivers 14.1x-15.6x speedup over D1 (B=1) and 1.71x-3.16x speedup over D2 across H100/B200 with 0.00e+00 FP64 parity and 0 FP32 NaNs on extreme logits.",
+      "regime": "Two-stage FlashDecoding LSE reduction across P splits"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving exact wave quantization, tail-wave penalty, 128x oversplit scratchpad inflation, and O(log2 P) tree depth bound.",
+      "regime": "Exact natural arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `No-SplitK-FlashAttn-Decode`",
+      "verdict": "NOT_PROMISING",
+      "metric": "6.1% H100 SM utilization at B=1, H_kv=8 (664.7 us at 32K, 2647.9 us at 128K) -> 14.1x-15.6x slower than Alg2.",
+      "regime": "Small-batch long-context decode without Split-K"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Max-Granularity-OverSplit`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Splitting to 1 KV tile/CTA (P=512..2048) inflates scratchpad by 31x-228x and slows decode by 1.71x-3.16x vs Alg2 due to Stage-2 LSE I/O & reduction overhead.",
+      "regime": "Unbounded Split-K without Stage-2 cost model"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Naive-Unstabilized-Exp-Reduction`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Overflows exp(m_p) to inf/inf = NaN on 64/64 output dimensions in FP32 when logits reach ~+120 (> 88.7 FP32 exp limit).",
+      "regime": "FP32/BF16 Stage-2 reduction without global max subtraction"
+    }
+  ]
+}
