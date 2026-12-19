@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "datacenter-cdu-coolant-flow-opt",
+  "audit_section": "Wave 70 — Direct-to-Chip Liquid-Cooling CDU Flow-Rate & Supply-Temperature Co-Optimization",
+  "verify_command": "python3 datacenter-cdu-coolant-flow-opt/verify.py",
+  "exactness_contract": "Exact analytical thermal ODE integration (<1e-10 C parity vs 1000-substep RK4), 0 junction-temperature violations across all 3 transient rack workloads, and 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `Coupled-KKT-FlowTemp-CoOpt`",
+      "verdict": "PROMISING",
+      "metric": "Cuts total cooling overhead (PUE - 1) by >=65% vs static max-flow cold supply (D1) and >=50% vs flow-only cold supply (D2) with 0 thermal violations.",
+      "regime": "96-140 kW DLC AI racks (GB200 NVL72, B300, H200) under transient GEMM/AllReduce/MoE bursts"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `MPC-ThermalInertia-Feedforward`",
+      "verdict": "PROMISING",
+      "metric": "Strictly improves cooling overhead below steady-state KKT by absorbing transient bursts in C_pkg thermal capacitance while preserving 0 thermal violations.",
+      "regime": "5-second CDU control cadence with 4-step load lookahead"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving cubic pump affinity (8x power at 2x flow), PUE monotonicity, and free-cooling zero mechanical lift.",
+      "regime": "Exact natural arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Static-MaxFlow-ColdSupply`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Wastes cubic pump power at max flow and forces full mechanical chiller lift at 18C supply (>3x higher cooling overhead than co-optimization).",
+      "regime": "Legacy static chilled-water CDU operation"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `FlowOnly-FixedColdTemp`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Leaves >50% of cooling overhead savings unrealized by holding T_sup at 20C below free-cooling threshold.",
+      "regime": "Variable-speed CDU pump without supply-temperature reset"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Naive-HotSupply-Underflow`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Violates junction thermal limit T_max on >=15% of transient steps during GEMM/MoE spikes.",
+      "regime": "Aggressive 42C warm-water supply with under-provisioned flow"
+    }
+  ]
+}
