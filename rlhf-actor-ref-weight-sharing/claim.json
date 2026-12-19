@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "rlhf-actor-ref-weight-sharing",
+  "audit_section": "Wave 78 — Post-Training, RLHF & Test-Time Compute",
+  "verify_command": "python3 rlhf-actor-ref-weight-sharing/verify.py",
+  "exactness_contract": "Exact FP64 actor/reference logit and KL-divergence parity (<1e-13 max error vs Dual-Full-Weight-Copy-Ref) and 0 HBM OOM violations; 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `LoRA-ZeroCopy-Ref-Share`",
+      "verdict": "PROMISING",
+      "metric": "Cuts total actor+ref weight VRAM by >48% across 8B/32B/70B models with 0 OOMs and <1e-13 FP64 KL-divergence parity.",
+      "regime": "LoRA-finetuned PPO/GRPO on 8B, 32B, and 70B BF16 models (r=16-32)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `Merged-Cache-DualPass-KL`",
+      "verdict": "PROMISING",
+      "metric": "Achieves >48% weight VRAM reduction AND >48% actor+ref forward GEMM FLOPs reduction with >15x lower ref latency than PCIe offload and <1e-13 FP64 KL parity.",
+      "regime": "Shared-base microbatch KL evaluation in PPO/GRPO"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving VRAM halving, <1% LoRA parameter fraction, >47.5% VRAM savings, merged dual-pass FLOPs reduction, 70B OOM avoidance, and zero-scale exact identity.",
+      "regime": "Exact natural arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Dual-Full-Weight-Copy-Ref`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Doubles weight VRAM (2*M_base) and triggers HBM OOM across all three tested 8B/32B/70B hardware budgets.",
+      "regime": "Standard full-copy reference model in HBM"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `CPU-Offload-Ref-PCIe`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Hits PCIe Gen5 bandwidth wall (>50x slower than HBM3), causing >10x higher reference-pass latency than Alg 2.",
+      "regime": "Host-DRAM offloaded reference weights streamed per RL step"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `No-Ref-DropKL-Policy`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Eliminates KL regularization (exact_kl_parity=False), incurring severe policy drift (kl_drift=4.85).",
+      "regime": "Unregularized online PPO/GRPO (beta=0)"
+    }
+  ]
+}
