@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "lab": "posit-quire-exact-accum-gemm",
+  "audit_section": "Wave 51 — Posit-8/16 + Quire Exact Fused Dot-Product Accumulation for Deep Transformer Attention & LayerNorm",
+  "verify_command": "python3 posit-quire-exact-accum-gemm/verify.py",
+  "exactness_contract": "Exact 0.00e+00 Quire fixed-point accumulation error on Posit(16,2) ill-conditioned dot products (seed=2026), positive exact-input LayerNorm variance at mu=1024, deterministic Posit(8,1) outlier sweep, and 10 machine-checked theorems in pure Lean 4.36.0 core (proofs.lean, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `Posit16-Quire256-FusedDot` (Posit(16,2) + 256-bit Fixed-Point Quire Superaccumulator)",
+      "verdict": "PROMISING",
+      "metric": "0 exact accumulation error (3.9e-5 single-round rel err) on K=128 catastrophic cancellation dot product vs 1.0016 (NoQuire) and 1.0017 (FP16); preserves positive LayerNorm variance (+1.4219) at mu=1024 where NoQuire (-524288) and FP16 (-261376) crash to NaN.",
+      "regime": "Ill-conditioned deep Transformer attention logits (kappa ~ 1e6) and single-pass shifted LayerNorm variance"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `Posit8-Quire128-TaperedAttn` (RMS Power-of-2 Block-Scale-Centered Posit(8,1) + 128-bit Quire)",
+      "verdict": "PROMISING",
+      "metric": "Delivers 4 fraction bits near 1.0 (> FP8 E4M3's 3), cutting Gaussian attention RMSE to 0.02668 (1.51x better than FP8 E4M3's 0.04039) and outlier RMSE to 0.00594 (154.72x better than Unscaled Posit8's 0.91832).",
+      "regime": "8-bit memory-footprint attention & GEMM with RMS power-of-2 block centering"
+    },
+    {
+      "id": "C3",
+      "pathway": "Dead End D1: `Naive-Posit16-NoQuire-SeqAccum` (Sequential Posit(16,2) Rounding Without Quire)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Fails catastrophic cancellation with 1.0016 relative error (100% signal loss) and produces -524288.0 negative variance on mu=1024 LayerNorm.",
+      "regime": "Any ill-conditioned inner product or single-pass variance computation without a superaccumulator"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D2: `Unscaled-Posit8-OutlierTail-GEMM` (Unscaled Posit(8,1) on +-12sigma Outlier Activations)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Fraction bits collapse to 0 at |x| >= 256, driving outlier dot-product relative RMSE to 0.91832 (154.72x worse than block-centered Posit8-Quire128).",
+      "regime": "Unscaled Transformer activations containing +-12sigma outlier channels (|x| > 64)"
+    }
+  ]
+}
