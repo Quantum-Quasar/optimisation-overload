@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "lean4-verified-quant-error-cert",
+  "audit_section": "Wave 70 — Machine-Checked Lean 4 Affine-Quantization Error-Propagation Certificates",
+  "verify_command": "python3 lean4-verified-quant-error-cert/verify.py",
+  "exactness_contract": "100% sound L-infinity error certificates verified against exact FP64 execution across 4-, 6-, and 8-layer residual MLPs (0 soundness violations for Alg1 and Alg2), plus 12 inductive theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `Exact-Affine-Interval-Certifier`",
+      "verdict": "PROMISING",
+      "metric": "Produces 100% sound end-to-end L-inf error certificates across 4-8 layer residual MLPs while being >=2.5x tighter than global max-norm product bounds (D3).",
+      "regime": "INT8 affine-quantized residual MLP blocks (ReLU 1-Lipschitz, d=16, d_hid=32)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `Sensitivity-Guided-MixedPrec-CertAlloc`",
+      "verdict": "PROMISING",
+      "metric": "Cuts average bit-width by >=15% below uniform INT8 by downgrading low-sensitivity layers to INT4 while maintaining 100% sound end-to-end error certificates under budget tau.",
+      "regime": "Mixed INT4/INT8 residual MLP deployment under hard output error budgets"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 12 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "12 theorems verified cleanly by /usr/bin/lean including inductive List multi-layer error propagation monotonicity, block append composition, and D1 unsoundness counterexample.",
+      "regime": "Exact natural arithmetic + structural induction over layer lists"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Naive-Additive-Error-NoLipschitz`",
+      "verdict": "NOT_PROMISING",
+      "metric": "UNSOUND on all 3 workloads: actual L-inf quantization error exceeds the naive additive bound.",
+      "regime": "Sum-of-local-rounding-errors heuristics ignoring matrix-norm amplification"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Uniform-INT4-Uncertified`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Violates the certified output error budget tau by >=2.0x across 4-8 layer residual MLPs.",
+      "regime": "Uniform INT4 quantization without sensitivity-guided allocation"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Loose-Submult-GlobalMaxNorm`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Over-approximates end-to-end error by >=2.5x relative to Exact-Affine-Interval-Certifier, causing vacuous rejections.",
+      "regime": "Coarse global max-norm product bounds without layer-wise interval tightening"
+    }
+  ]
+}
