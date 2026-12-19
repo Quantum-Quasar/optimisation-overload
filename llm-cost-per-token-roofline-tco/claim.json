@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "llm-cost-per-token-roofline-tco",
+  "audit_section": "Wave 70 — End-to-End Hardware-to-API $/1M-Token Roofline TCO Model",
+  "verify_command": "python3 llm-cost-per-token-roofline-tco/verify.py",
+  "exactness_contract": "Exact FP64 TCO accounting identities (<1e-13 max abs error on hourly CapEx+Power+Colo sum and blended input/output $/1M-token conservation) and 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `Coupled-Roofline-TCO-Optimizer`",
+      "verdict": "PROMISING",
+      "metric": "Cuts blended $/1M-token TCO by >=3.0x vs unquantized BF16 fixed-batch serving (D2) across 70B dense, 405B dense, and 671B MoE workloads under strict TPOT SLOs.",
+      "regime": "8x B200 HGX DLC node (PUE 1.10, 3-year depreciation, 65% effective utilization)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `Disaggregated-PD-Quant-TCO-Planner`",
+      "verdict": "PROMISING",
+      "metric": "Cuts blended $/1M-token TCO by an additional >=1.25x below colocated Coupled-Roofline-TCO-Optimizer via exact P:D pool ratio sizing and zero prefill-decode interference.",
+      "regime": "8K-32K context serving with 4:1 to 2:1 input:output token ratios"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving 26,280-hour 3-year depreciation, roofline min bounds, FP8 KV 2x concurrency expansion, and PUE cost monotonicity.",
+      "regime": "Exact natural arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `PeakFLOPS-Naive-Pricing`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Underestimates true $/1M-token TCO by >=3.0x by assuming 100% MFU and ignoring HBM decode bandwidth, KV capacity, and OpEx.",
+      "regime": "Datasheet peak-FLOPS back-of-the-envelope API pricing"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Unquantized-BF16-Colocated-FixedBatch`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Inflates $/1M-token TCO by >=3.0x due to low decode concurrency and 4x higher HBM weight traffic.",
+      "regime": "BF16 weights + BF16 KV cache at fixed B=16"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `ZeroOpEx-CapExOnly-Model`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Omits PUE-amplified power and colocation OpEx, systematically understating true hourly TCO by >=12%.",
+      "regime": "Hardware-purchase-only depreciation models"
+    }
+  ]
+}
