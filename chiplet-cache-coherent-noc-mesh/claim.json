@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "chiplet-cache-coherent-noc-mesh",
+  "audit_section": "Wave 61 — Coherent 2D Torus/Mesh NoC Snoop Filtering & Deadlock-Free VC Allocation",
+  "verify_command": "python3 chiplet-cache-coherent-noc-mesh/verify.py",
+  "exactness_contract": "Exact coherence safety (0 Bloom false negatives, <1e-13 FP64 coherent tensor reduction parity); 0 CDG deadlocks verified by explicit DFS cycle checker; 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `Bloom-CoarseDir-SnoopFilter`",
+      "verdict": "PROMISING",
+      "metric": "Cuts 64-chiplet snoop traffic by >=5.0x with 0 false negatives, <1e-13 FP64 parity, and 0 deadlocks.",
+      "regime": "16-64 die coherent chiplet accelerators with 2-4 active sharers/line"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `Dally-Dateline-ProtocolVC-Alloc`",
+      "verdict": "PROMISING",
+      "metric": "Certifiably deadlock-free (6 VCs: 2 dateline x 3 protocol) 2D torus beating Alg 1 by >=1.20x in miss latency, cutting flits >=3.0x vs D1, and beating D3 by >=1.5x.",
+      "regime": "4x4 to 8x8 2D torus coherent chiplet fabrics"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving strict lexicographic VC-rank acyclicity (deadlock freedom), Bloom-bit monotonicity, and 2D torus hop dominance for all K>=4.",
+      "regime": "Exact natural & bitwise arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Broadcast-AllChiplet-Snoop`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Broadcasts snoops to all N-1 chiplets, amplifying NoC flit traffic by >=3.0x-7.0x vs Alg 2.",
+      "regime": "Unfiltered snoop-based coherence on 16-64 chiplet fabrics"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `SingleVC-SharedProtocol-Torus`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Fails formal CDG acyclicity check (deadlock_free=False) due to wrap-around + REQ/FWD/RESP VC cycles.",
+      "regime": "Single-VC coherent 2D torus NoC"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `NonTorus-Mesh-XY-NoFilter`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Combines longer 2D mesh diameter with O(N) broadcast snoops (>=1.5x slower miss latency and >7x more flits on 8x8).",
+      "regime": "Plain 2D mesh XY without torus wrap-around or directory filtering"
+    }
+  ]
+}
