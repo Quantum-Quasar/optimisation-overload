@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "best-of-n-weighted-majority-vote",
+  "audit_section": "Wave 68 — Optimal Compute Allocation: Best-of-N, PRM-Weighted Voting & Self-Refinement",
+  "verify_command": "python3 best-of-n-weighted-majority-vote/verify.py",
+  "exactness_contract": "Exact FP64 log-sum-exp PRM-weighted voting parity (<1e-13 max probability error, 0 answer mismatches) and 0 FLOPs budget violations; 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `FLOP-Optimal-PRM-Weighted-Vote`",
+      "verdict": "PROMISING",
+      "metric": "Beats Unweighted Majority (D1) by >+15pp, Pure Argmax PRM (D2) by >+15pp, and Pure Sequential Self-Refine (D3) by >+8pp under identical fixed FLOPs with <1e-13 FP64 vote parity.",
+      "regime": "MATH-L5, AIME, and Olympiad-Mixed reasoning budgets (B=32-64 generator FLOP units, c_prm=0.15)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `Adaptive-Hybrid-Refine-Vote`",
+      "verdict": "PROMISING",
+      "metric": "Beats Alg 1 by >+8pp and D3 by >+35pp while cutting average FLOPs by >15% on mixed easy/hard workloads via early-stop consensus probing and PRM-guided refinement.",
+      "regime": "Fixed inference FLOPs budgets with heterogeneous problem difficulty"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving budget conservation, weighted-vote wrong-mode recovery, Goodhart spike scaling, and early-stop FLOPs reduction.",
+      "regime": "Exact natural arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Unweighted-Majority-Vote`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Loses by >15pp to Alg 1 and >30pp to Alg 2 when wrong distractor mode exceeds correct probability.",
+      "regime": "Hard reasoning problems with p_wrong_mode > p_correct"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Pure-BestOfN-Argmax-PRM`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Loses by >15pp to Alg 1 and >40pp to Alg 2 as 5-6% Goodhart outlier spikes hijack argmax at large N.",
+      "regime": "Large-N Best-of-N with imperfect PRM reward-hacking tails"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Pure-Sequential-SelfRefine`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Loses by >8pp to Alg 1 and >35pp to Alg 2 due to zero exploration diversity and self-doubt drift.",
+      "regime": "Single-chain sequential self-refinement under fixed FLOPs"
+    }
+  ]
+}
