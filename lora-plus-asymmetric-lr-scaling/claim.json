@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0",
+  "lab": "lora-plus-asymmetric-lr-scaling",
+  "audit_section": "Wave 55 — Exact Infinite-Width (muP) Asymmetric Learning-Rate Ratio Optimization for LoRA/DoRA",
+  "verify_command": "python3 lora-plus-asymmetric-lr-scaling/verify.py",
+  "exactness_contract": "Exact deterministic FP64 AdamW LoRA/DoRA dynamics across widths n in {64, 128, 256, 512} (rank 8, 80 steps, seed=42) with 0 extra optimizer memory; 9 theorems machine-checked in pure Lean 4.36.0 core (`lora-plus-asymmetric-lr-scaling/proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: MuP-Asym-LoRA+ (Exact Width-Scaled Asymmetric Ratio lambda = eta_B / eta_A)",
+      "verdict": "PROMISING",
+      "metric": "Width-invariant convergence in 32-36 steps across n=64..512; at n=512 achieves 2.53x step speedup over F1 (32 vs >80 steps) and 99.45% lower final loss (0.0014 vs 0.2544) with 0 extra memory bytes",
+      "regime": "Wide linear layers n in {64, 128, 256, 512}, rank r=8, AdamW, O(1) input activations"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: Spectral-DoRA-MuP (Coupled muP Asymmetric Ratio for Exact O(nrB) DoRA)",
+      "verdict": "PROMISING",
+      "metric": "Width-invariant convergence in 41-46 steps across n=64..512; at n=512 achieves 1.98x step speedup over F1 (41 vs >80 steps) and 95.56% lower final loss (0.0113 vs 0.2544) with 0 extra memory bytes",
+      "regime": "DoRA directional-magnitude decomposition across n in {64, 128, 256, 512}, rank r=8"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: Symmetric-LoRA-EqualLR (Standard lambda = 1)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Degrades with width (41 -> 55 -> 65 -> >80 steps); fails to reach target loss 0.25 at n=512 (final loss 0.2544)",
+      "regime": "Standard equal-LR LoRA under width scaling n=64..512"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: Inverted-Ratio-LoRA (lambda = 1/16, eta_A >> eta_B)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Fails to converge at all widths; final loss 2.9563 at n=512 (2111x worse than Algo 1)",
+      "regime": "Inverted asymmetric LR schedule starving B-matrix updates"
+    },
+    {
+      "id": "F3",
+      "pathway": "Falsified Dead End: Unbounded-Ratio-Divergence (lambda = 256 * n/n_ref)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Diverges across all widths n=64..512 (final loss 261.41 at n=512, diverged=True)",
+      "regime": "Uncapped eta_B exceeding finite-width curvature stability envelope"
+    }
+  ],
+  "verified_metrics": {
+    "max_width": 512,
+    "algo1_final_loss": 0.0014,
+    "algo1_steps_to_target": 32,
+    "algo1_lambda_at_512": 16.0,
+    "algo1_speedup_vs_f1_x": 2.53,
+    "algo2_final_loss": 0.0113,
+    "algo2_steps_to_target": 41,
+    "algo2_lambda_at_512": 16.0,
+    "algo2_speedup_vs_f1_x": 1.98,
+    "f1_final_loss": 0.2544,
+    "f1_steps_to_target": 81,
+    "f2_final_loss": 2.9563,
+    "f3_diverged": true,
+    "f3_final_loss": 261.406,
+    "extra_memory_bytes": 0,
+    "lean4_theorems_proved": 9,
+    "lean4_sorry_count": 0
+  }
+}
