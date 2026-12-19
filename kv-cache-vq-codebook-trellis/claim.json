@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "lab": "kv-cache-vq-codebook-trellis",
+  "audit_section": "Wave 35 — Vector-Quantized & Trellis-Coded Sub-2-Bit KV Cache with Fused Codebook-Lookup FlashAttention",
+  "verify_command": "python3 kv-cache-vq-codebook-trellis/verify.py",
+  "exactness_contract": "Exact FP64 algebraic parity (max abs err = 4.22e-15 < 1e-12) between Fused-PQ-LUT-FlashDecode and explicit dequantized attention, deterministic seed=2026 16-query KV outlier benchmark, exact L=32K/d=128 SRAM/QK-mul roofline, and 10 machine-checked theorems in pure Lean 4.36.0 core (proofs.lean, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `Fused-PQ-LUT-FlashDecode` (1.50-Bit PQ g=4 Kc=64 + Precomputed Query-Codebook SRAM LUT + Value Histogram Aggregation)",
+      "verdict": "PROMISING",
+      "metric": "1.50 bits/elem (10.67x HBM compression vs FP16), 4.22e-15 exact FP64 parity with explicit dequantized attention, 16.0 KB codebook (fits 228 KB SMEM), 512x fewer QK multiplications at L=32K, and 4.96x lower Key MSE (0.1204 vs 0.5973) & 2.33x lower Attention RelErr (0.4834 vs 1.1250) than 2.00-bit Scalar INT2.",
+      "regime": "Long-context (L >= 4K) HBM-bound LLM decoding with correlated KV heads"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `Trellis-TCQ-Residual-KV` (4-State Ungerboeck Viterbi Trellis-Coded Quantization at 1.50 bits/elem)",
+      "verdict": "PROMISING",
+      "metric": "1.50 bits/elem (0.02 KB register alphabet, zero codebook calibration required); achieves 2.26x lower Key MSE (0.2643 vs 0.5973), 1.75x lower Attention RelErr (0.6443 vs 1.1250), and higher Needle Top-1 recovery (75.0% vs 62.5%) than 2.00-bit Scalar INT2 while using 25% less HBM.",
+      "regime": "Zero-calibration online sub-2-bit KV cache compression for streaming decode"
+    },
+    {
+      "id": "C3",
+      "pathway": "Dead End D1: `Scalar-INT2-NoVQ-KV` (Memoryless Per-Token Uniform 2.00-Bit Scalar Quantization)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Uses 33% more bits (2.00 vs 1.50 bits/elem) yet incurs 4.96x worse Key MSE than PQ (0.5973 vs 0.1204), 2.33x worse Attention RelErr (1.1250 vs 0.4834), and lower Needle Top-1 recovery (62.5%) under persistent KV channel outliers.",
+      "regime": "Transformer KV caches with cross-channel correlation and persistent outlier channels"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D2: `Unfused-LargeCodebook-VQ` (Full-Head Kc=4096 Codebook with Explicit HBM Dequantization)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Codebook requires 1024.0 KB per head (4.49x larger than 228 KB GPU SMEM), forcing HBM codebook spills and preserving all 4,194,304 QK multiplications at L=32K (512x more than Fused-PQ-LUT).",
+      "regime": "GPU FlashAttention decode kernels constrained by 228 KB per-SM shared memory"
+    }
+  ]
+}
