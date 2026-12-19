@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "lab": "batch-inference-offline-binpack",
+  "audit_section": "Sec 6.6 (Wave 59 — Offline 24-Hour Batch-API Sequence Packing & Spot Scheduling)",
+  "verify_command": "python3 batch-inference-offline-binpack/verify.py",
+  "exactness_contract": "Exact useful-token conservation across all 5 policies (0 dropped jobs), exact padding efficiency accounting, and 9 theorems machine-checked in pure Lean 4.36.0 core (proofs.lean, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "LengthSorted-FFD-Spot-Checkpoint",
+      "verdict": "PROMISING",
+      "metric": "Achieves 93.7M tok/$ (8.83x over FIFO-OnDemand, 3.27x over LengthSorted-OnDemand), 99.5% packing efficiency, 0.7% preemption waste, and 9.0h wall time (24h SLA PASS)",
+      "regime": "4,800 heavy-tailed offline job templates (x360 daily slice), B=16, Spot $0.90/hr (MTBF=3h) vs OD $3.00/hr, 120s checkpoint interval, seed 42"
+    },
+    {
+      "id": "C2",
+      "pathway": "WindowBucket-Spot-Hybrid",
+      "verdict": "PROMISING",
+      "metric": "Streaming 128-job window bucketing + checkpointed Spot achieves 78.2M tok/$ (7.37x over FIFO-OnDemand), 83.0% packing efficiency, 0.6% preemption waste, and 10.8h wall time (24h SLA PASS)",
+      "regime": "Streaming window=128 jobs with micro-batch checkpointing on Spot GPUs, seed 42"
+    },
+    {
+      "id": "C3",
+      "pathway": "FIFO-Padded-OnDemand",
+      "verdict": "NOT_PROMISING",
+      "metric": "Stuck at 10.6M tok/$ (1.00x, $286.81 total) due to 36.8% packing efficiency (63.2% padding waste) and 3.33x On-Demand price premium",
+      "regime": "Unsorted FIFO batching on $3.00/hr On-Demand GPUs"
+    },
+    {
+      "id": "C4",
+      "pathway": "Naive-Spot-NoCheckpoint-MacroBatch",
+      "verdict": "NOT_PROMISING",
+      "metric": "Loses 46.9% of billed GPU-hours to preemption restarts, blows past the 24h SLA (45.0h wall time, FAIL), and achieves only 1.77x TPD gain",
+      "regime": "Uncheckpointed 3.5h macro-batches on Spot GPUs with MTBF=3.0h"
+    },
+    {
+      "id": "C5",
+      "pathway": "LengthSorted-OnDemand-Only",
+      "verdict": "NOT_PROMISING",
+      "metric": "Reaches only 28.6M tok/$ (2.70x, missing the 3.5x target) because On-Demand pricing forfeits 3.33x Spot GPU arbitrage",
+      "regime": "Global length sorting on $3.00/hr On-Demand GPUs"
+    }
+  ]
+}
