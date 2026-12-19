@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "lab": "multi-token-prediction-mtp-heads",
+  "audit_section": "Sec 4.3 / Sec 5.2 (Wave 46 — Native Multi-Token Prediction Auxiliary Head Self-Speculation Co-Design)",
+  "verify_command": "python3 multi-token-prediction-mtp-heads/verify.py",
+  "exactness_contract": "Exact rejection-sampling token conservation (0 mismatches, TVD = 0 vs target backbone distribution), exact analytical E[tau(D)] parity (<1e-12), and 9 core theorems + 1 witness machine-checked in pure Lean 4.36.0 core (proofs.lean, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Adaptive-Confidence-MTP-Gate",
+      "verdict": "PROMISING",
+      "metric": "Achieves highest net decode speedup (1.72x) and highest lifetime TCO reduction (29.58%) at 7.2% training FLOPs overhead (D=2), cutting wasted verification tokens to 34.6% (vs 40.9% static D=2 and 52.5% static D=3)",
+      "regime": "8,000 mixed-entropy tokens (40% code, 35% chat, 25% high-entropy), t_base=12.0 ms, 1.70 ms/head draft+verify, 3.6%/head train overhead, 25%/75% train/serve TCO split, seed 42"
+    },
+    {
+      "id": "C2",
+      "pathway": "MTP-CoDesign-Pareto-D2",
+      "verdict": "PROMISING",
+      "metric": "Global static Pareto optimum across D in {0..4}: 1.70x net decode speedup (E[tau]=2.18) and 29.07% lifetime TCO reduction at 7.2% training FLOPs overhead, strictly dominating D=3 (28.24% TCO) and D=4 (23.86% TCO, 1.58x speedup)",
+      "regime": "Static MTP depth sweep D in {0..4}, 8,000 mixed-entropy tokens, seed 42"
+    },
+    {
+      "id": "C3",
+      "pathway": "NoMTP-Standard-AR-D0",
+      "verdict": "NOT_PROMISING",
+      "metric": "1.00x decode speed and 0.00% TCO reduction; remains strictly HBM-bandwidth bound at 12.00 ms/token",
+      "regime": "Standard autoregressive decoding (D=0)"
+    },
+    {
+      "id": "C4",
+      "pathway": "DeepMTP-Static-D4",
+      "verdict": "NOT_PROMISING",
+      "metric": "Incurs 14.4% training FLOPs overhead (2x D=2) and 63.2% wasted verification tokens, degrading net decode speedup to 1.58x and lifetime TCO savings to 23.86% (worse than even D=1 at 24.66%)",
+      "regime": "Static D=4 MTP auxiliary heads across mixed-entropy serving"
+    },
+    {
+      "id": "C5",
+      "pathway": "Ungated-Static-D3-Mixed",
+      "verdict": "NOT_PROMISING",
+      "metric": "Incurs 10.8% training FLOPs overhead (+3.6 pp over D=2) and 52.5% wasted verification tokens for lower lifetime TCO savings (28.24% vs 29.58% gated D=2)",
+      "regime": "Ungated static D=3 verification on mixed-entropy workloads"
+    }
+  ]
+}
