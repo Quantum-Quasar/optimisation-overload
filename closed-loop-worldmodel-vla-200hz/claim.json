@@ -1,0 +1,83 @@
+{
+  "schema_version": "1.0",
+  "lab": "closed-loop-worldmodel-vla-200hz",
+  "audit_section": "Sec 4.10.6 + Sec 6.3 (Wave 26 — 15-Loop Extension 2/15, 2028+ Frontier #8)",
+  "verify_command": "python3 closed-loop-worldmodel-vla-200hz/verify.py",
+  "exactness_contract": "Bit-exact FP64 ZeroCopy-KVRing multi-sensory rollback parity (50 trials, max_abs_err = 0.0, 0 mismatches); exact DT-CBF forward invariance (0 safety barrier violations, h_min = +0.0085 at 200 Hz / +0.0084 at 250 Hz); exact 0.0% deadline misses, 0 buffer starvation ticks, 0 jerk violations, and 100.0% AnchorLoop-WorldKV loop-closure recall under O(1) <= 2.00 GiB HBM cap; 15 theorems (10 core + 5 helpers/instantiations) machine-checked in pure Lean 4.36.0 core (proofs.lean, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithms 1 + 2: `DualRate-WorldVLA-CBF200 + InterruptPreempt-MultiSensory-Pipe` (Unified 200+ Hz AsyncRTC-FlowVLA + AnchorLoop-WorldKV + SpatioTemp-Tile4DGS + Exact DT-CBF QP + Dual-Stream Tactile/Audio Barge-In)",
+      "verdict": "PROMISING",
+      "metric": "At 200 Hz (5.0 ms SLA): 0.0% deadline misses (p95 = 1.29 ms), 0 starvation ticks, 0 CBF safety violations (h_min = +0.0085), 0 jerk violations, RMSE = 0.0500 rad (3.55x lower than Lockstep Sync 0.1775 rad, 1.58x lower than Open-Loop 0.0789 rad), 100.0% WorldKV loop-closure recall (1.50 GiB active <= 2.00 GiB O(1) cap), 4.50 ms tactile p95 preemption (100.0% recall, <= 1 tick), 106.8 ms audio barge-in p95 (< 120 ms) with 0.5% combined FPR (< 2.0%), 0 Soft-Duck KV mutations, and 0.0 FP64 KV rollback parity error. At 250 Hz (4.0 ms SLA): 0.0% misses (p95 = 1.29 ms), 0 starvation, 0 CBF violations (h_min = +0.0084), 0 jerk violations, 3.60 ms tactile p95.",
+      "regime": "6-DoF closed-loop manipulation (6.0 s episode, 8 workspace zones with occluded-obstacle revisits, 4 dynamic tactile intrusions, 400 multi-sensory barge-in events) on B200-class decoupled slow/fast stack at 200 Hz and 250 Hz"
+    },
+    {
+      "id": "C2",
+      "pathway": "Ablation: `DualRate-WorldVLA-CBF200` Without Reversible Audio Soft-Duck / Semantic LLR (`dualrate_cbf200_no_softduck`)",
+      "verdict": "MIXED",
+      "metric": "Preserves 0.0% deadline misses (p95 = 1.29 ms), 0 starvation, 0 CBF violations (h_min = +0.0086), 0 jerk violations, and 4.35 ms tactile p95, but acoustic-only audio VAD without Soft-Duck / semantic LLR explodes combined audio FPR to 50.0% (100.0% backchannel FPR, 100 spurious KV mutations).",
+      "regime": "Same 200 Hz / 250 Hz 6-DoF stack with Hybrid AEC but acoustic-only barge-in trigger (no 40 ms reversible Soft-Duck or Neyman-Pearson semantic LLR)"
+    },
+    {
+      "id": "C3",
+      "pathway": "Falsified Dead End 1: `Lockstep-Sync-WorldVLA-4DGS` (Synchronous Lockstep WorldKV + 4DGS + 7B VLA Inside 200 Hz Loop)",
+      "verdict": "NOT_PROMISING",
+      "metric": "100.0% deadline misses at 200 Hz (p95 = 111.94 ms, 22.4x over 5.0 ms SLA) and 250 Hz (p95 = 112.44 ms, 28.1x over 4.0 ms SLA); 672 CBF safety violations (h_min = -0.1875; 839 at 250 Hz); 3.55x worse tracking RMSE (0.1775 rad); 119.03 ms tactile preemption p95 (26.5x slower than 4.50 ms).",
+      "regime": "Synchronous execution of 27.1 ms WorldKV + 6.5 ms 4DGS + 68 ms 7B VLA inside a 200-250 Hz robot control loop"
+    },
+    {
+      "id": "C4",
+      "pathway": "Falsified Dead End 2: `Uncertified-OpenLoop-Chunk-BargeIn` (Open-Loop K=64 Action Chunking Without DT-CBF or Mid-Chunk Preemption)",
+      "verdict": "NOT_PROMISING",
+      "metric": "374 CBF safety violations at 200 Hz (h_min = -0.1136; 453 at 250 Hz, h_min = -0.1072), 0.0% mid-chunk tactile and audio preemption recall (320.0 ms blind window at 200 Hz / 256.0 ms at 250 Hz), 1.5% boundary deadline misses, and 1.58x worse tracking RMSE (0.0789 rad).",
+      "regime": "Open-loop K=64 action chunks under dynamic tactile obstacle intrusions and mid-chunk spoken stop commands"
+    },
+    {
+      "id": "C5",
+      "pathway": "Falsified Dead End 3: `SlidingWindowKV-NoCBF-Async` (Async VLA + Pure Sliding-Window WorldKV W=32 Without Topological Anchors or DT-CBF)",
+      "verdict": "NOT_PROMISING",
+      "metric": "0.0% WorldKV loop-closure recall on workspace revisits past >32 frames (despite 2.00 GiB HBM vs 1.50 GiB active for AnchorLoop-WorldKV), 477 CBF safety violations at 200 Hz (h_min = -0.1447; 596 at 250 Hz, h_min = -0.1450), and 2-8 jerk violations.",
+      "regime": "Multi-zone manipulation with occluded obstacle revisits separated by >1.07 s (32 frames at 30 Hz)"
+    },
+    {
+      "id": "C6",
+      "pathway": "Falsified Dead End 4: `FullPrefill-Rollback-NoSoftDuck` (Full Multi-Sensory KV Recomputation on Barge-In + Energy VAD Without AEC)",
+      "verdict": "NOT_PROMISING",
+      "metric": "816.2 ms audio barge-in p95 latency (7.64x slower than 106.8 ms ZeroCopy-KVRing), 91.5% combined audio FPR from room self-echo without AEC, 680 action-buffer starvation ticks at 200 Hz (850 at 250 Hz) during full prefill stalls, and 1.44x worse tracking RMSE (0.0721 rad).",
+      "regime": "Open-speaker manipulation with 5K-7.6K token multi-sensory history re-prefilled from scratch on barge-in"
+    }
+  ],
+  "verified_metrics": {
+    "lean_theorem_count": 15,
+    "lean_sorry_count": 0,
+    "kv_rollback_trials": 50,
+    "kv_rollback_max_abs_err": 0.0,
+    "kv_rollback_mismatches": 0,
+    "hz200_full_p95_ms": 1.29,
+    "hz200_full_deadline_miss_rate": 0.0,
+    "hz200_full_starvation_ticks": 0,
+    "hz200_full_cbf_violations": 0,
+    "hz200_full_h_min": 0.0085,
+    "hz200_full_jerk_violations": 0,
+    "hz200_full_rmse": 0.0500,
+    "hz200_full_worldkv_hbm_gib": 1.50,
+    "hz200_full_worldkv_loop_recall": 1.0,
+    "hz200_full_tactile_p95_ms": 4.50,
+    "hz200_full_tactile_recall": 1.0,
+    "hz200_full_audio_p95_ms": 106.8,
+    "hz200_full_audio_fpr": 0.005,
+    "hz250_full_p95_ms": 1.29,
+    "hz250_full_cbf_violations": 0,
+    "hz250_full_h_min": 0.0084,
+    "hz250_full_tactile_p95_ms": 3.60,
+    "hz200_lockstep_p95_ms": 111.94,
+    "hz200_lockstep_cbf_violations": 672,
+    "hz200_openloop_cbf_violations": 374,
+    "hz200_sliding_loop_recall": 0.0,
+    "hz200_sliding_cbf_violations": 477,
+    "hz200_fullprefill_audio_p95_ms": 816.2,
+    "hz200_fullprefill_audio_fpr": 0.915,
+    "hz200_fullprefill_starvation_ticks": 680
+  }
+}
