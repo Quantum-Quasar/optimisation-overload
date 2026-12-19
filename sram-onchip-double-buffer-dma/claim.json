@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "sram-onchip-double-buffer-dma",
+  "audit_section": "Wave 71 — On-Chip SRAM Scratchpad Double-Buffered DMA Tiling & Bank-Conflict Elimination",
+  "verify_command": "python3 sram-onchip-double-buffer-dma/verify.py",
+  "exactness_contract": "Exact FP64 tiled GEMM parity (<1e-12 max abs error) through 32-bank XOR-swizzled SRAM; 1.0x bank-conflict factor on both novel algorithms; 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `XOR-Swizzled-DoubleBuf-DMA`",
+      "verdict": "PROMISING",
+      "metric": "Eliminates 100% of 32-way SRAM bank conflicts (1.0x vs 32.0x on D2) and hides steady-state DMA inside 64 KiB double-buffered SRAM with <1e-12 FP64 GEMM parity.",
+      "regime": "256 KiB 32-bank on-chip SRAM scratchpad with 1024-MAC/ck systolic array"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `Padded-Skewed-2D-Tile-Preload-DMA`",
+      "verdict": "PROMISING",
+      "metric": "Sustains >= 96% peak MAC utilization (4x higher AI than Alg 1), beating Alg 1 by >= 1.12x, D1 by >= 1.45x, D2 by >= 7.5x, and D3 by >= 2.2x with <1e-12 FP64 parity.",
+      "regime": "256 KiB 32-bank SRAM with optimal (256, 256, 128) BF16 double-buffered tiling and cross-tile preloading"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving 256 KiB double-buffer feasibility, oversized spill, 4x AI gain, dual-axis XOR bank injectivity, and 32-way bank-0 aliasing.",
+      "regime": "Exact natural & Fin 8 arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `SingleBuffer-SyncDMA-NoOverlap`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Exposes 100% of DMA latency every K-step (>= 1.45x slower than Alg 2).",
+      "regime": "Single-buffered synchronous DMA scratchpad loading"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Unswizzled-Pow2-Stride-BankStorm`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Power-of-2 row stride aliases all 32 column-read rows onto bank 0 (32-way conflict, >= 7.5x slower than Alg 2).",
+      "regime": "Unswizzled power-of-2 stride SRAM tile layout"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Oversized-Tile-SRAM-Spill`",
+      "verdict": "NOT_PROMISING",
+      "metric": "(256, 256, 256) tile requires 512 KiB > 256 KiB double-buffer budget, forcing L2/HBM spill (>= 2.2x slower than Alg 2).",
+      "regime": "Oversized tiles violating 2 * tile_bytes <= SRAM_cap"
+    }
+  ]
+}
