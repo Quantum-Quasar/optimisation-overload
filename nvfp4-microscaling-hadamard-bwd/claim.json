@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "lab": "nvfp4-microscaling-hadamard-bwd",
+  "audit_section": "Wave 35 — NVFP4 E2M1 Microscaling (Block=16, FP8 E4M3) & Randomized Hadamard Backward Pass",
+  "verify_command": "python3 nvfp4-microscaling-hadamard-bwd/verify.py",
+  "exactness_contract": "Exact H16 orthogonality (<1e-15), exact RHT16 inner-product invariance (<1e-12), exact 4.5 bits/elem NVFP4 accounting, deterministic seed=2026 Monte Carlo bias/variance verification, and 10 machine-checked theorems in pure Lean 4.36.0 core (proofs.lean, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `NVFP4-RHT16-SR-Bwd` (Block-16 RHT + FP8 E4M3 Microscaling + Unbiased E2M1 Stochastic Rounding)",
+      "verdict": "PROMISING",
+      "metric": "4.50 bits/elem (3.56x vs BF16); under 13-sigma activation outliers across 64 micro-batches, achieves 23.09x lower accumulated gradient MSE (1.1168 vs 25.7892) and 4.81x lower bias (0.0286 vs 0.1376) than Naive-NVFP4-RTN, plus 1.83x lower single-step MSE (71.41 vs 130.96) than UE8M0-NoHadamard-SR.",
+      "regime": "FP4 training backward pass with heavy-tailed activation outliers and multi-microbatch gradient accumulation"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `DualScale-RHT-Adaptive-SR` (FP32 Global Tensor Scale + Local Block-16 FP8 E4M3 + RHT-16 + Unbiased SR)",
+      "verdict": "PROMISING",
+      "metric": "Matches NVFP4-RHT16-SR at unit scale (accum64 MSE 1.0111) while eliminating FP8 E4M3 subnormal underflow at grad_scale=1e-4: reduces relative gradient bias by 10.20x (0.0532 vs 0.5426).",
+      "regime": "Wide dynamic-range backward passes (1e-5 to 1e+2 gradient magnitudes) without manual loss scaling"
+    },
+    {
+      "id": "C3",
+      "pathway": "Dead End D1: `Naive-NVFP4-RTN-Bwd` (Deterministic Round-to-Nearest NVFP4 Without Hadamard or SR)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suffers non-vanishing systematic bias (0.1376) and zero-absorption of small coordinates, yielding 23.09x higher accumulated-64 gradient MSE (25.7892 vs 1.1168).",
+      "regime": "Backward pass gradient accumulation under >=10-sigma channel outliers"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D2: `UE8M0-NoHadamard-SR-Bwd` (MXFP4 Block=32 Power-of-2 UE8M0 Scales Without Hadamard Rotation)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Power-of-2 scale rounding wastes up to 2x dynamic range (4x variance ceiling) and block=32 exposes 31 normal lanes to each outlier, inflating single-step MSE by 1.83x (130.96 vs 71.41).",
+      "regime": "Heavy-tailed activations with outlier amplitudes just above 6 * 2^k thresholds"
+    }
+  ]
+}
