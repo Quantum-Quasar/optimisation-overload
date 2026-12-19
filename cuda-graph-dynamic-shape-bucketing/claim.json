@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "cuda-graph-dynamic-shape-bucketing",
+  "audit_section": "Wave 36-37 — Serving Runtime & CUDA Graph Dynamic-Shape Bucketing (Sec 5.4)",
+  "verify_command": "python3 cuda-graph-dynamic-shape-bucketing/verify.py",
+  "exactness_contract": "Exact Quadrangle Inequality verified across all 4 empirical distributions; exact 0.00% optimality gap (<1e-9 relative error) between O(K*N^2) ExactDP-GraphBucket and O(K*N log N) MonotoneDC-GraphBucket under strict 512 MB VRAM budget (K<=9); 10 theorems machine-checked in pure Lean 4.36.0 core (cuda-graph-dynamic-shape-bucketing/proofs.lean, Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `ExactDP-GraphBucket` (Exact O(K*N^2) Dynamic Programming Bucket-Set Selector with VRAM Cap & Hybrid Eager Fallback)",
+      "verdict": "PROMISING",
+      "metric": "Cuts padding waste by 26.1%-96.7% vs PowerOfTwo (D1, up to 1.71x end-to-end step speedup on PostPow2-Cliff-129to164) and 58.8%-77.2% vs UniformLinear (D2, 1.63x step speedup on SmallBatch-Zipf-Decode), while delivering 1.69x-4.76x speedup over EagerNoGraph (D3).",
+      "regime": "Dynamic LLM serving batch-size distributions (N=256 shapes, K=9 captured graphs, 512 MB VRAM budget)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `MonotoneDC-GraphBucket` (O(K*N log N) Quadrangle-Inequality Divide-and-Conquer DP)",
+      "verdict": "PROMISING",
+      "metric": "Matches ExactDP-GraphBucket with exact 0.00% optimality gap (<1e-9) across all 4 serving distributions while cutting inner DP transitions by 15.8x-16.7x.",
+      "regime": "Online / periodic re-bucketing for large shape domains (N=256..4096) where O(K*N^2) is too slow"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems on Quadrangle Inequality, Power-of-Two Cliff, Uniform Blowup, & VRAM Cap)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean (Lean 4.36.0 core Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+      "regime": "Exact natural-number DP optimality, padding waste, and memory-cap bounds"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Pure-PowerOfTwo-Buckets` ({1, 2, 4, ..., 256})",
+      "verdict": "NOT_PROMISING",
+      "metric": "Wastes 37.5%-49.6% compute above power-of-two cliffs (877.5us vs 512.7us on PostPow2-Cliff-129to164; 84.2%-96.7% excess padding waste on non-Zipfian serving modes).",
+      "regime": "Any serving distribution with traffic modes immediately above 2^k (e.g., [129, 164] or [65, 88])"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Uniform-Linear-Grid` (Equally Spaced Bucket Step)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Pads b=1..12 decode batches up to b=28, inflating SmallBatch-Zipf-Decode latency from 93.3us to 152.5us (+63.5% slower, 77.2% avoidable padding waste).",
+      "regime": "Interactive LLM decode traffic with heavy small-batch mode"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Eager-NoGraph` (Zero CUDA Graph Capture)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Pays 380us CPU host launch overhead per step, running 1.69x-4.76x slower than ExactDP-GraphBucket across all 4 workloads.",
+      "regime": "Low-latency LLM decode where GPU step time is comparable to or smaller than host launch overhead"
+    }
+  ]
+}
