@@ -1,0 +1,67 @@
+{
+  "schema_version": "1.0",
+  "lab": "npu-mobile-int4-kv-offload",
+  "audit_section": "Wave 40 — Smartphone/Edge NPU + LPDDR5X Heterogeneous Prefill/Decode Splitting & Thermal-Envelope DVFS Control",
+  "verify_command": "python3 npu-mobile-int4-kv-offload/verify.py",
+  "exactness_contract": "Exact integer byte/SRAM/RAM accounting (36864 vs 131072 B/tok = 3.56x KV compression; 12.0 MB <= 16.0 MB NPU SRAM); group-64 INT4 KV attention output cosine similarity 0.99635 and attention L1 error 0.01673; 9 theorems machine-checked in pure Lean 4.36.0 core (`npu-mobile-int4-kv-offload/proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: HeteroSplit-NPU-LPDDR5X (80 TOPS NPU Prefill + Double-Buffered Group-64 INT4 KV DMA Offload)",
+      "verdict": "PROMISING",
+      "metric": "Cuts prefill TTFT 51.43x vs F1 CPU (497.78 ms vs 25600.00 ms), reduces KV bytes/token 3.56x (36864 vs 131072 B/tok) with 0.99635 attention output cosine similarity, and boosts sustained decode 2.22x vs F1 (16.42 vs 7.38 tok/s) and 1.30x vs F3 sync FP16 offload (16.42 vs 12.60 tok/s)",
+      "regime": "7B INT4 GQA-8 LLM (2048 prefill + 240 decode steps) on flagship mobile SoC (80 TOPS INT4 NPU, 16 MB SRAM, 68 GB/s LPDDR5X, 8 GB RAM); breaks_at context lengths > 48K tokens where INT4 KV exceeds remaining unified RAM headroom"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: ThermalMPC-DVFS (2-Node RC Thermal Model Predictive OPP Frequency Governor)",
+      "verdict": "PROMISING",
+      "metric": "Eliminates thermal violations completely (0 vs 2 for F2 Reactive-DVFS), cuts p99 TPOT 1.70x vs F2 (64.00 ms vs 109.04 ms), improves sustained throughput 1.10x (16.42 vs 14.93 tok/s), and lowers mean power (9.10 W vs 9.69 W) via cubic power convexity",
+      "regime": "Warm handheld sustained decode session (T_die_crit = 85.0 C, T_skin_crit = 43.0 C, 2.0 s lookahead MPC); breaks_at ambient temperatures > 40 C where steady-state TDP falls below minimum OPP leakage"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: All-CPU-LPDDR5X-FP16 (Mobile CPU Prefill/Decode + FP16 KV Cache)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Stalls prefill TTFT at 25600.00 ms (51.43x slower) and limits decode to 7.38 tok/s (2.22x slower, 135.42 ms mean TPOT)",
+      "regime": "7B GQA-8 interactive mobile chat (certified by Lean Theorem 6 `npu_prefill_dominates_cpu`)"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: Reactive-Thermal-Trip-DVFS (100% Boost Until 85C Die Trip + 35% Emergency Clamp)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Triggers 2 thermal violations (85.05 C peak die), spikes p99 TPOT 1.70x to 109.04 ms, burns more power (9.69 W vs 9.10 W), and drops sustained throughput to 14.93 tok/s",
+      "regime": "Sustained warm-phone decode under cubic CMOS power scaling (certified by Lean Theorem 4 `cubic_power_jensen_dvfs`)"
+    },
+    {
+      "id": "F3",
+      "pathway": "Falsified Dead End: Naive-Sync-KV-Offload (Blocking Per-Layer LPDDR5X FP16 KV Fetch Without Double Buffering)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Inflates mean TPOT 1.30x (79.39 vs 60.91 ms) and p99 TPOT 1.28x (82.21 vs 64.00 ms), reducing sustained throughput to 12.60 tok/s",
+      "regime": "7B mobile decode at 2048+ context length (certified by Lean Theorems 1 & 2 `int4_kv_bandwidth_reduction` and `double_buffer_hides_kv_latency`)"
+    }
+  ],
+  "verified_metrics": {
+    "lean4_theorems_proved": 9,
+    "lean4_sorry_count": 0,
+    "kv_fp16_bytes_per_tok": 131072,
+    "kv_int4_bytes_per_tok": 36864,
+    "kv_compression_ratio_x": 3.56,
+    "int4_attn_out_cos_sim": 0.99635,
+    "int4_attn_l1_err": 0.01673,
+    "sram_double_buf_mb": 12.0,
+    "opt_prefill_ttft_ms": 497.78,
+    "opt_mean_tpot_ms": 60.91,
+    "opt_p99_tpot_ms": 64.0,
+    "opt_sustained_tok_per_s": 16.42,
+    "opt_peak_die_c": 81.87,
+    "opt_thermal_violations": 0,
+    "f1_prefill_ttft_ms": 25600.0,
+    "f1_sustained_tok_per_s": 7.38,
+    "f2_p99_tpot_ms": 109.04,
+    "f2_thermal_violations": 2,
+    "f2_sustained_tok_per_s": 14.93,
+    "f3_mean_tpot_ms": 79.39,
+    "f3_sustained_tok_per_s": 12.6
+  }
+}
