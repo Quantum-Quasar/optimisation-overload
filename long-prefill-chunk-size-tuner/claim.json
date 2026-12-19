@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "lab": "long-prefill-chunk-size-tuner",
+  "audit_section": "Sec 4.3 (Wave 54 — Closed-Form Optimal Chunk-Size Tuner for Chunked Prefill)",
+  "verify_command": "python3 long-prefill-chunk-size-tuner/verify.py",
+  "exactness_contract": "Exact prefill token conservation across all 16 prompts (0 dropped/duplicated tokens), 0.0% ITL SLO violation invariant for novel tuners, and 9 theorems machine-checked in pure Lean 4.36.0 core (proofs.lean, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "ClosedForm-PrefixAware-QuadTuner",
+      "verdict": "PROMISING",
+      "metric": "Achieves 0.0% ITL SLO violations (44.5 ms p99 ITL, 21.6x lower than NonChunked and 2.56x lower than Fixed-2048), 4.35 ms ITL jitter (4.63x tighter than Fixed-2048), 97.5% Tensor Core utilization (3.71x higher than Fixed-128), and 743.8 ms mean TTFT (3.75x faster than Fixed-128)",
+      "regime": "16 long-context prompts (8K-24K tokens), B_d=24 piggybacked decode streams, H100 ridge=576, ITL SLO=45 ms, seed 42"
+    },
+    {
+      "id": "C2",
+      "pathway": "RidgePinned-SlackAware-Tuner",
+      "verdict": "PROMISING",
+      "metric": "Achieves 0.0% ITL SLO violations (43.0 ms p99 ITL), tightest SLO-compliant high-utilization jitter (3.14 ms std, 6.41x tighter than Fixed-2048), 98.3% Tensor Core utilization, and 749.4 ms mean TTFT (3.73x faster than Fixed-128)",
+      "regime": "O(1) linearized upper-bound chunk tuner pinned above Tensor Core ridge, ITL SLO=45 ms, seed 42"
+    },
+    {
+      "id": "C3",
+      "pathway": "Fixed-Large-Chunk-2048",
+      "verdict": "NOT_PROMISING",
+      "metric": "Violates 45 ms ITL SLO on 96.5% of steps (113.7 ms p99 ITL, 20.12 ms jitter std) because quadratic prefix attention grows linearly with prefix offset P",
+      "regime": "Static 2,048-token prefill chunks across 8K-24K prompts"
+    },
+    {
+      "id": "C4",
+      "pathway": "Fixed-Tiny-Chunk-128",
+      "verdict": "NOT_PROMISING",
+      "metric": "Starves Tensor Cores at 26.3% utilization (424 idle ridge tokens/step) and inflates mean prefill TTFT by 3.75x (2,792.8 ms vs 743.8 ms)",
+      "regime": "Static 128-token prefill chunks below H100 576-token compute ridge"
+    },
+    {
+      "id": "C5",
+      "pathway": "NonChunked-Atomic-Prefill",
+      "verdict": "NOT_PROMISING",
+      "metric": "Violates ITL SLO on 100.0% of prefill steps with catastrophic 961.9 ms p99 ITL (21.4x over 45 ms SLO) and 218.10 ms jitter",
+      "regime": "Atomic non-chunked execution of 8K-24K prefills blocking B_d=24 decode streams"
+    }
+  ]
+}
