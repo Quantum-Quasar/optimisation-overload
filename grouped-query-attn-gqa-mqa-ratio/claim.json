@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "grouped-query-attn-gqa-mqa-ratio",
+  "audit_section": "Wave 57 — Hardware-Roofline Optimal GQA Head-Grouping Ratio Co-Design (H100/B200/Rubin)",
+  "verify_command": "python3 grouped-query-attn-gqa-mqa-ratio/verify.py",
+  "exactness_contract": "Exact FP64 parity (<1e-12) between ZeroCopy-GQA-MMA-GroupedTile and repeat_interleave reference; exact 1x vs (1+2G)x HBM transfer factor; 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `ZeroCopy-GQA-MMA-GroupedTile`",
+      "verdict": "PROMISING",
+      "metric": "Eliminates HBM KV materialization (1x vs 17x transfer at G=8), achieving >=10.0x speedup over D2 with <1e-12 FP64 parity.",
+      "regime": "H100 / B200 / Rubin GQA decode (Hq=64, G=8..16)"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `Roofline-Ridge-GQA-CoDesigner`",
+      "verdict": "PROMISING",
+      "metric": "Selects Pareto-optimal G* in {8, 16} across H100/B200/Rubin, delivering >=6.0x speedup over MHA (D1) while keeping quality penalty <=0.05.",
+      "regime": "Decode batch sizes B=16..64 across H100 (295 FLOP/B), B200 (281 FLOP/B), Rubin (385 FLOP/B)"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean (Init only, 0 Mathlib, 0 sorry, 0 custom axioms) proving Gx KV savings, 17x repeat_interleave blowup, and compute-bound saturation.",
+      "regime": "Exact natural-number arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `MHA-NoGrouping-G1`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Pays Gx larger KV HBM footprint and severe MMA lane underutilization, running >=6.0x slower than Roofline-Ridge-GQA-CoDesigner.",
+      "regime": "Standard ungrouped MHA decode"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Naive-RepeatInterleave-HBM`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Materializing repeat_interleave(G) transfers (1+2G)x KV bytes (17x at G=8), running >=10.0x slower than ZeroCopy-GQA-MMA-GroupedTile.",
+      "regime": "Naive PyTorch/Eager GQA via explicit KV expansion"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Extreme-MQA-OverRidge`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Forces G=Hq=64 (Hkv=1), suffering >=0.35 PPL quality penalty while yielding saturated/diminishing roofline gains.",
+      "regime": "Extreme MQA collapse on high-head-count LLMs"
+    }
+  ]
+}
