@@ -252,7 +252,7 @@ class SimConfig:
     dim: int = 48
     n_rounds: int = 80
     inner_steps: int = 10
-    inner_lr: float = 0.032
+    inner_lr: float = 0.025
     outer_lr: float = 0.90
     tau: int = 1
     skew: float = 0.0
@@ -264,9 +264,9 @@ class SimConfig:
     use_damping: bool = True
     use_scaffold: bool = True
     use_reputation: bool = True
-    rep_ema_beta: float = 0.55
-    rep_threshold: float = 0.35
-    cos_threshold: float = 0.05
+    rep_ema_beta: float = 0.60
+    rep_threshold: float = 0.25
+    cos_threshold: float = -0.35
     trim_geo_blend: float = 0.80  # 0.80 * trimmed_mean + 0.20 * geometric_median
     seed: int = 42
 
@@ -341,6 +341,7 @@ def run_simulation(cfg: SimConfig) -> SimResult:
     c_workers = np.zeros((cfg.n_workers, cfg.dim), dtype=np.float64)
 
     reputation = np.ones(cfg.n_workers, dtype=np.float64)
+    quarantined = np.zeros(cfg.n_workers, dtype=bool)
 
     byz_set = set(prob.byz_indices.tolist())
     diverged = False
@@ -377,10 +378,16 @@ def run_simulation(cfg: SimConfig) -> SimResult:
                 if (cfg.method == "byzguard_delay_diloco" and cfg.use_scaffold)
                 else 0.0
             )
-            for _ in range(inner_H):
-                g = worker_grad(prob, int(w), w_theta, noise_rng=rng, noise_std=0.02)
-                if cfg.method == "byzguard_delay_diloco" and cfg.use_scaffold:
-                    g = g + drift_corr
+            g_start = None
+            for step_idx in range(inner_H):
+                g_raw = worker_grad(prob, int(w), w_theta, noise_rng=rng, noise_std=0.02)
+                if step_idx == 0:
+                    g_start = g_raw
+                g = (
+                    g_raw + drift_corr
+                    if (cfg.method == "byzguard_delay_diloco" and cfg.use_scaffold)
+                    else g_raw
+                )
                 w_theta = w_theta - cfg.inner_lr * g
                 nrm = float(np.linalg.norm(w_theta))
                 if nrm > max_safe_norm:
@@ -389,10 +396,9 @@ def run_simulation(cfg: SimConfig) -> SimResult:
             delta_w = theta_stale - w_theta
             deltas[int(w)] = delta_w
 
-            if cfg.method == "byzguard_delay_diloco" and cfg.use_scaffold:
-                c_est_map[int(w)] = (
-                    c_workers[w] - c_global + delta_w / (inner_H * cfg.inner_lr)
-                )
+            # SCAFFOLD Option-I unbiased control-variate estimator: c_est_w = grad F_w(theta_stale)
+            if cfg.method == "byzguard_delay_diloco" and cfg.use_scaffold and g_start is not None:
+                c_est_map[int(w)] = g_start
 
         honest_delta_list = [deltas[int(w)] for w in active_workers if int(w) not in byz_set]
         honest_deltas_arr = (
@@ -451,66 +457,76 @@ def run_simulation(cfg: SimConfig) -> SimResult:
 
         elif cfg.method == "byzguard_delay_diloco":
             m_active = len(all_active_ids)
-            norms = np.linalg.norm(all_deltas, axis=1)
+
+            # Exclude already-quarantined workers before computing norm cap and anchor
+            if cfg.use_reputation:
+                cand_indices = [
+                    i for i, wid in enumerate(all_active_ids) if not quarantined[wid]
+                ]
+                if len(cand_indices) < 2:
+                    cand_indices = list(range(m_active))
+            else:
+                cand_indices = list(range(m_active))
+
+            cand_deltas = all_deltas[cand_indices]
+            cand_wids = [all_active_ids[i] for i in cand_indices]
+            m_cand = len(cand_indices)
+
+            norms = np.linalg.norm(cand_deltas, axis=1)
             med_norm = float(np.median(norms)) + 1e-12
             clip_cap = 2.0 * med_norm
 
-            # Clip extreme norms first (neutralizes scaled_attack immediately)
-            clipped_deltas = all_deltas.copy()
-            for idx in range(m_active):
+            # Clip extreme norms (neutralizes scaled_attack immediately)
+            clipped_cand = cand_deltas.copy()
+            for idx in range(m_cand):
                 if norms[idx] > clip_cap:
-                    clipped_deltas[idx] = clipped_deltas[idx] * (clip_cap / norms[idx])
+                    clipped_cand[idx] = clipped_cand[idx] * (clip_cap / norms[idx])
 
             # 1. Sybil-immune robust direction anchor via coordinate-wise trimmed mean
             if cfg.byz_frac > 0.0:
-                est_f_active = min(
-                    int(math.ceil(cfg.byz_frac * m_active)), (m_active - 1) // 2
+                est_f_cand = min(
+                    int(math.ceil(cfg.byz_frac * m_cand)), (m_cand - 1) // 2
                 )
             else:
-                est_f_active = 0
-            g_ref = trimmed_mean(clipped_deltas, est_f_active)
+                est_f_cand = 0
+            g_ref = trimmed_mean(clipped_cand, est_f_cand)
             ref_norm = float(np.linalg.norm(g_ref))
 
-            # 2. Cosine-similarity EMA reputation gating (activated after 3-round
-            # SCAFFOLD warmup so non-IID minority-domain honest workers align first;
-            # frozen below noise floor ref_norm <= 0.10 so converged noise never flips reps).
-            gated_indices: List[int] = []
-            for idx, wid in enumerate(all_active_ids):
-                cos_val = cosine_similarity(clipped_deltas[idx], g_ref)
+            # 2. Cosine-similarity EMA reputation gating + quarantine
+            gated_local_indices: List[int] = []
+            for idx, wid in enumerate(cand_wids):
+                cos_val = cosine_similarity(clipped_cand[idx], g_ref)
                 if cfg.use_reputation:
-                    if r >= 3 and ref_norm > 0.10:
+                    if r >= 3 and ref_norm > 0.08:
                         good_signal = 1.0 if cos_val >= cfg.cos_threshold else 0.0
                         reputation[wid] = (
                             cfg.rep_ema_beta * reputation[wid]
                             + (1.0 - cfg.rep_ema_beta) * good_signal
                         )
-                    if r < 3:
-                        keep = cos_val >= -0.25
-                    else:
-                        keep = (reputation[wid] >= cfg.rep_threshold) and (
-                            ref_norm <= 0.10 or cos_val >= -0.15
-                        )
-                    if keep:
-                        gated_indices.append(idx)
+                        if reputation[wid] < cfg.rep_threshold:
+                            quarantined[wid] = True
+                    if (not quarantined[wid]) and (ref_norm <= 0.08 or cos_val >= cfg.cos_threshold):
+                        gated_local_indices.append(idx)
                 else:
-                    gated_indices.append(idx)
+                    gated_local_indices.append(idx)
 
-            if len(gated_indices) == 0:
-                gated_indices = list(range(m_active))
+            if len(gated_local_indices) == 0:
+                gated_local_indices = list(range(m_cand))
 
-            gated_deltas = clipped_deltas[gated_indices]
-            gated_wids = [all_active_ids[i] for i in gated_indices]
+            gated_deltas = clipped_cand[gated_local_indices]
+            gated_wids = [cand_wids[i] for i in gated_local_indices]
 
             # 3. Hybrid Geometric-Median / Trimmed-Mean robust aggregation
             m_gated = len(gated_deltas)
             if cfg.byz_frac > 0.0:
                 max_trim = (m_gated - 1) // 2
-                if cfg.use_reputation and r >= 3:
-                    # After reputation gating filters obvious attackers, trim conservatively
-                    # so minority-domain honest workers are preserved in the mean.
-                    trim_k = min(max(1, est_f_active // 3), max_trim)
+                # Count how many Byzantine slots may still be unquarantined
+                n_quar = int(np.sum(quarantined))
+                rem_f = max(0, int(math.ceil(cfg.byz_frac * cfg.n_workers)) - n_quar)
+                if cfg.use_reputation:
+                    trim_k = min(max(1, rem_f), max_trim)
                 else:
-                    trim_k = min(est_f_active, max_trim)
+                    trim_k = min(est_f_cand, max_trim)
             else:
                 trim_k = 0
 
@@ -539,15 +555,11 @@ def run_simulation(cfg: SimConfig) -> SimResult:
                     if c_norms[idx_g] > c_cap:
                         ce = ce * (c_cap / c_norms[idx_g])
                     c_workers[wid] = (1.0 - rho_c) * c_workers[wid] + rho_c * ce
-                trusted_ids = [
-                    i
-                    for i in range(cfg.n_workers)
-                    if (not cfg.use_reputation) or reputation[i] >= cfg.rep_threshold
-                ]
-                if len(trusted_ids) == 0:
-                    trusted_ids = gated_wids
-                c_pool = c_workers[trusted_ids]
-                c_trim = min(trim_k, (len(c_pool) - 1) // 2)
+                # Aggregate c_global over active gated workers (already cosine-filtered
+                # & norm-clipped), trimming at most 1 tail so minority-domain honest
+                # workers' control variates are never discarded from c_global.
+                c_pool = c_workers[gated_wids]
+                c_trim = 1 if (cfg.byz_frac > 0.0 and len(c_pool) >= 5) else 0
                 c_global = trimmed_mean(c_pool, c_trim)
 
         else:

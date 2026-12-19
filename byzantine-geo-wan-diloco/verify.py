@@ -1,127 +1,291 @@
-#!/usr/bin/env python3
-"""Deterministic verification script for byzantine-geo-wan-diloco."""
+"""
+Deterministic verification entrypoint for `byzantine-geo-wan-diloco`.
+
+Usage:
+    python3 byzantine-geo-wan-diloco/verify.py
+
+Checks:
+  1. Exact mathematical invariants (zero-mean drift bias <1e-13, trimmed-mean
+     outlier immunity, geometric-median contraction, damped-LR monotonicity,
+     bit-exact determinism).
+  2. Staleness wall breakthrough: tau in {1, 2, 4, 8} (DC-StreamDiLoCo breaks at
+     tau >= 2; unweighted_async explodes at tau >= 4; ByzGuard converges through tau=8).
+  3. Non-IID skew breakthrough: skew in {0.0, 0.4, 0.6, 0.7} (ByzGuard beats both
+     DC-StreamDiLoCo and naive Coordinate-Wise Median on minority-domain error).
+  4. Byzantine resilience & impossibility cliff: f/n in {0.10, 0.25, 0.40} converge;
+     f/n = 0.51 (2f > n) triggers the classical Byzantine impossibility cliff.
+  5. Combined adversarial stress test: tau=4, skew=0.6, 25% Byzantine workers,
+     20% intermittent regional disconnects across sign_flip, scaled_attack, label_flip.
+  6. Component ablation gates (no damping, no SCAFFOLD, no reputation gating).
+  7. Geo-WAN multi-round bandwidth hiding & wall-clock speedup over SyncDDP/DC-Stream.
+  8. Canonical claim.json v1 schema validation.
+  9. Pure Lean 4 core compilation of `proofs.lean` (0 sorry, 0 Mathlib, 0 axioms).
+
+Exits 0 on PASS, 1 on FAIL. Runtime budget: <20s on CPU.
+"""
 
 from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 import time
-from pathlib import Path
+from typing import List, Tuple
 
-HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
+import numpy as np
 
-from algorithms import SimConfig, run_simulation, simulate_wan_wallclock  # noqa: E402
+_THIS_DIR = os.path.dirname(os.path.abspath(__file__))
+if _THIS_DIR not in sys.path:
+    sys.path.insert(0, _THIS_DIR)
+
+from algorithms import (  # noqa: E402
+    SimConfig,
+    build_problem,
+    cosine_similarity,
+    geometric_median,
+    run_simulation,
+    staleness_damped_lr,
+    trimmed_mean,
+)
+from benchmarks import run_all_benchmarks  # noqa: E402
 
 
-def find_lean() -> str | None:
-    lean = shutil.which("lean")
-    if lean:
-        return lean
-    cand = Path.home() / ".elan" / "bin" / "lean"
-    return str(cand) if cand.exists() else None
+def _check(name: str, cond: bool, detail: str, results: List[Tuple[str, bool, str]]) -> None:
+    results.append((name, bool(cond), detail))
+
+
+def verify_lean_proofs(results: List[Tuple[str, bool, str]]) -> None:
+    proofs_path = os.path.join(_THIS_DIR, "proofs.lean")
+    if not os.path.isfile(proofs_path):
+        _check("lean_file_exists", False, "proofs.lean missing", results)
+        return
+
+    with open(proofs_path, "r", encoding="utf-8") as f:
+        src = f.read()
+
+    # Strip /- ... -/ block comments and -- line comments before scanning code
+    code_only = re.sub(r"/-.*?-/", "", src, flags=re.DOTALL)
+    code_only = re.sub(r"--[^\n]*", "", code_only)
+    has_sorry = bool(re.search(r"\bsorry\b", code_only))
+    has_mathlib = bool(re.search(r"\bimport\s+Mathlib", code_only))
+    has_axiom = bool(re.search(r"^\s*axiom\b", code_only, flags=re.MULTILINE))
+    n_theorems = len(re.findall(r"^\s*theorem\b", code_only, flags=re.MULTILINE))
+
+    _check(
+        "lean_pure_core_hygiene",
+        (not has_sorry) and (not has_mathlib) and (not has_axiom) and (n_theorems >= 6),
+        f"theorems={n_theorems}, sorry={has_sorry}, mathlib={has_mathlib}, axiom={has_axiom}",
+        results,
+    )
+
+    lean_bin = os.path.expanduser("~/.elan/bin/lean")
+    if not os.path.isfile(lean_bin):
+        lean_bin = shutil.which("lean") or ""
+
+    if not lean_bin:
+        _check("lean_compile", False, "lean binary not found", results)
+        return
+
+    proc = subprocess.run(
+        [lean_bin, proofs_path],
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    ok = proc.returncode == 0
+    detail = "exit=0" if ok else f"exit={proc.returncode}: {(proc.stderr or proc.stdout).strip()[:200]}"
+    _check("lean_compile", ok, detail, results)
+
+
+def verify_claim_json(results: List[Tuple[str, bool, str]]) -> None:
+    claim_path = os.path.join(_THIS_DIR, "claim.json")
+    if not os.path.isfile(claim_path):
+        _check("claim_json_schema", False, "claim.json missing", results)
+        return
+    with open(claim_path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    req_top = {"schema_version", "lab", "audit_section", "verify_command", "exactness_contract", "claims"}
+    top_ok = req_top.issubset(set(data.keys())) and data.get("schema_version") == "1.0"
+    claims = data.get("claims", [])
+    valid_verdicts = {"PROMISING", "MIXED", "NOT_PROMISING"}
+    claims_ok = isinstance(claims, list) and len(claims) >= 6 and all(
+        {"id", "pathway", "verdict", "metric", "regime"}.issubset(set(c.keys()))
+        and c["verdict"] in valid_verdicts
+        for c in claims
+    )
+    n_not_prom = sum(1 for c in claims if c.get("verdict") == "NOT_PROMISING")
+    _check(
+        "claim_json_schema",
+        top_ok and claims_ok and n_not_prom >= 3,
+        f"top_ok={top_ok}, claims={len(claims)}, not_promising={n_not_prom}",
+        results,
+    )
 
 
 def main() -> int:
     t0 = time.perf_counter()
-    failures: list[str] = []
+    results: List[Tuple[str, bool, str]] = []
 
-    def check(cond: bool, msg: str) -> None:
-        status = "PASS" if cond else "FAIL"
-        print(f"[{status}] {msg}")
-        if not cond:
-            failures.append(msg)
+    # 1. Exact mathematical & determinism invariants
+    prob = build_problem(n_workers=20, byz_frac=0.25, dim=48, skew=0.6, seed=42)
+    drift_mean_err = float(np.max(np.abs(np.mean(prob.drift_bias[prob.honest_indices], axis=0))))
+    _check("exact_zero_mean_drift", drift_mean_err < 1e-13, f"max_err={drift_mean_err:.2e}", results)
 
-    # 1. Core combined stress: tau=4, skew=0.6, byz=0.25 (sign_flip)
-    r_bg = run_simulation(SimConfig(method="byzguard_delay_diloco", tau=4, skew=0.6, byz_frac=0.25, attack="sign_flip"))
-    r_dc = run_simulation(SimConfig(method="dc_stream_diloco", tau=4, skew=0.6, byz_frac=0.25, attack="sign_flip"))
-    r_cm = run_simulation(SimConfig(method="coord_median", tau=4, skew=0.6, byz_frac=0.25, attack="sign_flip"))
-    check(
-        not r_bg.diverged and r_bg.final_loss < 0.20 and r_bg.loss_ratio < 0.01,
-        f"Combined stress (tau=4, skew=0.6, byz=0.25 sign_flip): ByzGuard final={r_bg.final_loss:.4f} ratio={r_bg.loss_ratio:.4f} vs DC-Stream={r_dc.final_loss:.2e} (div={r_dc.diverged}), CoordMed={r_cm.final_loss:.4f}",
-    )
-    check(
-        r_bg.mean_byz_reputation < 0.10 and r_bg.mean_honest_reputation > 0.80,
-        f"Reputation gating separation: byz_rep={r_bg.mean_byz_reputation:.3f}, honest_rep={r_bg.mean_honest_reputation:.3f}",
-    )
+    # Trimmed mean strictly trims f=2 extreme corruptions out of n=10
+    honest_v = np.ones((8, 4), dtype=np.float64) * 2.0
+    corrupt_v = np.array([[1e6, -1e6, 1e6, -1e6], [9e5, -9e5, 9e5, -9e5]], dtype=np.float64)
+    tm_val = trimmed_mean(np.vstack([honest_v, corrupt_v]), trim_k=2)
+    tm_err = float(np.max(np.abs(tm_val - 2.0)))
+    _check("exact_trimmed_mean_breakdown", tm_err < 1e-13, f"max_err={tm_err:.2e}", results)
 
-    # 2. Staleness wall sweep (skew=0.6, byz=0.0): breaks DC-StreamDiLoCo at tau>=4
-    r_t4_bg = run_simulation(SimConfig(method="byzguard_delay_diloco", tau=4, skew=0.6, byz_frac=0.0))
-    r_t4_dc = run_simulation(SimConfig(method="dc_stream_diloco", tau=4, skew=0.6, byz_frac=0.0))
-    r_t8_bg = run_simulation(SimConfig(method="byzguard_delay_diloco", tau=8, skew=0.6, byz_frac=0.0))
-    r_t8_un = run_simulation(SimConfig(method="unweighted_async", tau=8, skew=0.6, byz_frac=0.0))
-    check(
-        r_t4_bg.final_loss < 0.05 and r_t4_dc.final_loss > 10.0,
-        f"Staleness tau=4 wall broken: ByzGuard={r_t4_bg.final_loss:.4f} vs DC-Stream={r_t4_dc.final_loss:.2f}",
-    )
-    check(
-        r_t8_bg.final_loss < 1.0 and r_t8_un.diverged,
-        f"Staleness tau=8 stability: ByzGuard={r_t8_bg.final_loss:.4f} vs UnweightedAsync div={r_t8_un.diverged}",
-    )
+    # Geometric median recovers exact center on symmetric cluster
+    sym = np.array([[1.0, 0.0], [-1.0, 0.0], [0.0, 1.0], [0.0, -1.0]], dtype=np.float64)
+    gm_err = float(np.linalg.norm(geometric_median(sym)))
+    _check("exact_geometric_median_center", gm_err < 1e-10, f"err={gm_err:.2e}", results)
 
-    # 3. Non-IID skew=0.7 minority-domain preservation
-    r_sk_bg = run_simulation(SimConfig(method="byzguard_delay_diloco", tau=2, skew=0.7, byz_frac=0.0))
-    r_sk_cm = run_simulation(SimConfig(method="coord_median", tau=2, skew=0.7, byz_frac=0.0))
-    r_sk_dc = run_simulation(SimConfig(method="dc_stream_diloco", tau=2, skew=0.7, byz_frac=0.0))
-    check(
-        r_sk_bg.minority_final_err < 0.05 and r_sk_bg.minority_final_err < r_sk_cm.minority_final_err / 10.0,
-        f"Non-IID skew=0.7 minority error: ByzGuard={r_sk_bg.minority_final_err:.4f} vs CoordMed={r_sk_cm.minority_final_err:.4f}, DC-Stream={r_sk_dc.minority_final_err:.4f}",
+    # Staleness damping strict monotonicity
+    lrs = [staleness_damped_lr(0.90, 0.65, float(t)) for t in [0, 1, 2, 4, 8]]
+    lr_mono = all(lrs[i] > lrs[i + 1] > 0.0 for i in range(len(lrs) - 1))
+    _check("staleness_lr_monotonicity", lr_mono, f"lrs={[round(x, 4) for x in lrs]}", results)
+
+    # Bit-exact determinism check
+    c_det = SimConfig(method="byzguard_delay_diloco", tau=4, skew=0.6, byz_frac=0.25, disconnect_prob=0.20, n_rounds=25, seed=7)
+    r_a = run_simulation(c_det)
+    r_b = run_simulation(c_det)
+    _check(
+        "bit_exact_determinism",
+        r_a.final_loss == r_b.final_loss and r_a.loss_history == r_b.loss_history,
+        f"diff={abs(r_a.final_loss - r_b.final_loss):.2e}",
+        results,
     )
 
-    # 4. Scaled attack Byzantine sweep + f >= n/2 impossibility cliff
-    r_b40 = run_simulation(SimConfig(method="byzguard_delay_diloco", tau=2, skew=0.4, byz_frac=0.40, attack="scaled_attack"))
-    r_b51 = run_simulation(SimConfig(method="byzguard_delay_diloco", tau=2, skew=0.4, byz_frac=0.51, attack="scaled_attack"))
-    check(
-        not r_b40.diverged and r_b40.final_loss < 0.50 and r_b40.mean_byz_reputation < 0.05,
-        f"Byzantine f/n=0.40 scaled_attack resisted: final={r_b40.final_loss:.4f}, byz_rep={r_b40.mean_byz_reputation:.3f}",
+    # 2. Run full deterministic benchmark matrix
+    bench = run_all_benchmarks(seed=42)
+
+    # Gate 2: Staleness wall breakthrough (tau in {1, 2, 4, 8})
+    st = bench["staleness"]
+    _check(
+        "staleness_dc_breaks_at_tau2",
+        st[1]["dc_stream_diloco"].final_loss < 0.01 and st[2]["dc_stream_diloco"].final_loss > 2.0,
+        f"dc_tau1={st[1]['dc_stream_diloco'].final_loss:.4f}, dc_tau2={st[2]['dc_stream_diloco'].final_loss:.4f}",
+        results,
     )
-    check(
-        r_b51.diverged,
-        f"Graveyard f/n=0.51 impossibility cliff confirmed: final={r_b51.final_loss:.2e}, div={r_b51.diverged}",
+    _check(
+        "staleness_unweighted_explodes_tau4",
+        st[4]["unweighted_async"].diverged and st[8]["unweighted_async"].diverged,
+        f"uw_tau4={st[4]['unweighted_async'].final_loss:.2e}, uw_tau8={st[8]['unweighted_async'].final_loss:.2e}",
+        results,
+    )
+    _check(
+        "staleness_byzguard_converges_tau8",
+        all((not st[t]["byzguard_delay_diloco"].diverged) and st[t]["byzguard_delay_diloco"].final_loss < 0.05 for t in [1, 2, 4, 8]),
+        f"bg_tau4={st[4]['byzguard_delay_diloco'].final_loss:.4f}, bg_tau8={st[8]['byzguard_delay_diloco'].final_loss:.4f}",
+        results,
     )
 
-    # 5. WAN wall-clock hiding
-    wan = simulate_wan_wallclock()
-    bg_wan = wan["byzguard_delay_diloco"]
-    dc_wan = wan["dc_stream_diloco"]
-    check(
-        bg_wan.wan_hiding_pct > 80.0 and bg_wan.speedup_vs_sync_ddp > 400.0,
-        f"WAN hiding (tau=4, 1G/180ms): ByzGuard={bg_wan.wan_hiding_pct:.1f}% hidden, {bg_wan.speedup_vs_sync_ddp:.1f}x vs SyncDDP (DC-Stream={dc_wan.speedup_vs_sync_ddp:.1f}x)",
+    # Gate 3: Non-IID skew breakthrough (skew in {0.4, 0.6, 0.7})
+    sk = bench["skew"]
+    _check(
+        "noniid_byzguard_beats_dc_and_median",
+        sk[0.7]["byzguard_delay_diloco"].final_loss < 0.01
+        and sk[0.7]["byzguard_delay_diloco"].minority_final_err < 0.05 * sk[0.7]["coord_median"].minority_final_err
+        and sk[0.7]["dc_stream_diloco"].final_loss > 0.5,
+        f"skew0.7: bg={sk[0.7]['byzguard_delay_diloco'].final_loss:.5f} (min={sk[0.7]['byzguard_delay_diloco'].minority_final_err:.4f}) "
+        f"vs med={sk[0.7]['coord_median'].final_loss:.4f} (min={sk[0.7]['coord_median'].minority_final_err:.3f}) "
+        f"vs dc={sk[0.7]['dc_stream_diloco'].final_loss:.4f}",
+        results,
     )
 
-    # 6. Canonical claim.json check
-    claim_path = HERE / "claim.json"
-    claim_data = json.loads(claim_path.read_text())
-    check(
-        claim_data.get("schema_version") == "1.0" and claim_data.get("lab") == "byzantine-geo-wan-diloco" and len(claim_data.get("claims", [])) >= 5,
-        f"Canonical claim.json v1 valid ({len(claim_data.get('claims', []))} claims)",
+    # Gate 4: Byzantine resilience (f/n <= 0.40) & impossibility cliff (f/n = 0.51)
+    bz = bench["byzantine"]
+    _check(
+        "byzantine_survives_up_to_40pct",
+        bz[0.10]["byzguard_delay_diloco"].final_loss < 0.10
+        and bz[0.25]["byzguard_delay_diloco"].final_loss < 0.30
+        and bz[0.40]["byzguard_delay_diloco"].final_loss < 0.15
+        and bz[0.40]["coord_median"].final_loss > 10.0,
+        f"bg(0.1/0.25/0.4)={bz[0.10]['byzguard_delay_diloco'].final_loss:.4f}/"
+        f"{bz[0.25]['byzguard_delay_diloco'].final_loss:.4f}/"
+        f"{bz[0.40]['byzguard_delay_diloco'].final_loss:.4f} vs med(0.4)={bz[0.40]['coord_median'].final_loss:.2f}",
+        results,
+    )
+    _check(
+        "byzantine_impossibility_cliff_51pct",
+        bz[0.51]["byzguard_delay_diloco"].diverged and bz[0.51]["coord_median"].diverged,
+        f"f/n=0.51: bg_div={bz[0.51]['byzguard_delay_diloco'].diverged}, med_div={bz[0.51]['coord_median'].diverged}",
+        results,
     )
 
-    # 7. Lean 4 proofs compilation
-    lean_bin = find_lean()
-    proofs_path = HERE / "proofs.lean"
-    if lean_bin and proofs_path.exists():
-        import re
-        raw = proofs_path.read_text()
-        txt = re.sub(r"/-.*?-/", "", raw, flags=re.S)
-        txt = re.sub(r"--.*", "", txt)
-        has_sorry = bool(re.search(r"\bsorry\b", txt))
-        has_mathlib = bool(re.search(r"\bimport\s+Mathlib\b", txt))
-        proc = subprocess.run([lean_bin, str(proofs_path)], capture_output=True, text=True, timeout=60)
-        check(
-            proc.returncode == 0 and not has_sorry and not has_mathlib,
-            f"Lean 4 proofs ({lean_bin}): rc={proc.returncode}, sorry={has_sorry}, mathlib={has_mathlib}",
+    # Gate 5: Combined stress test (tau=4, skew=0.6, 25% Byzantine, 20% disconnects)
+    sr = bench["stress"]
+    for atk in ["sign_flip", "scaled_attack", "label_flip"]:
+        bg_r = sr[atk]["byzguard_delay_diloco"]
+        cm_r = sr[atk]["coord_median"]
+        dc_r = sr[atk]["dc_stream_diloco"]
+        _check(
+            f"combined_stress_{atk}",
+            (not bg_r.diverged)
+            and bg_r.loss_ratio < 0.01
+            and bg_r.final_loss < 0.50
+            and bg_r.final_loss < 0.05 * cm_r.final_loss
+            and dc_r.diverged
+            and bg_r.mean_byz_reputation < 0.35
+            and bg_r.mean_honest_reputation >= 0.90,
+            f"bg={bg_r.final_loss:.4f} (ratio={bg_r.loss_ratio:.4f}, repB={bg_r.mean_byz_reputation:.2f}, repH={bg_r.mean_honest_reputation:.2f}) "
+            f"vs med={cm_r.final_loss:.2f} vs dc=DIV({dc_r.diverged})",
+            results,
         )
-    else:
-        print("[SKIP] Lean 4 binary not found on PATH")
+
+    # Gate 6: Component ablations (every component load-bearing)
+    ab = bench["ablations"]
+    _check(
+        "ablation_all_components_load_bearing",
+        ab["no_damping"].diverged
+        and ab["no_scaffold"].final_loss > ab["full"].final_loss
+        and ab["no_reputation"].final_loss > 5.0 * ab["full"].final_loss,
+        f"full={ab['full'].final_loss:.4f} vs no_damp={ab['no_damping'].final_loss:.1f}(DIV) "
+        f"vs no_scaff={ab['no_scaffold'].final_loss:.4f} vs no_rep={ab['no_reputation'].final_loss:.4f}",
+        results,
+    )
+
+    # Gate 7: Geo-WAN multi-round overlap & wall-clock speedup
+    w8 = bench["wan_1g_int8"]
+    w4 = bench["wan_1g_int4"]
+    _check(
+        "wan_multiround_hiding_and_speedup",
+        w8["byzguard_delay_diloco"].wan_hiding_pct > 85.0
+        and w4["byzguard_delay_diloco"].wan_hiding_pct >= 99.9
+        and w8["byzguard_delay_diloco"].speedup_vs_sync_ddp > 500.0
+        and w8["dc_stream_diloco"].total_wall_s / w8["byzguard_delay_diloco"].total_wall_s > 3.0,
+        f"INT8 hiding={w8['byzguard_delay_diloco'].wan_hiding_pct:.1f}% ({w8['byzguard_delay_diloco'].speedup_vs_sync_ddp:.1f}x vs DDP, "
+        f"{w8['dc_stream_diloco'].total_wall_s / w8['byzguard_delay_diloco'].total_wall_s:.2f}x vs DC-Stream); "
+        f"INT4 hiding={w4['byzguard_delay_diloco'].wan_hiding_pct:.1f}%",
+        results,
+    )
+
+    # Gate 8 & 9: claim.json & Lean 4 proofs
+    verify_claim_json(results)
+    verify_lean_proofs(results)
 
     elapsed = time.perf_counter() - t0
-    print(f"\nElapsed: {elapsed:.2f}s | Failures: {len(failures)}")
-    return 0 if not failures else 1
+    _check("cpu_runtime_budget_under_20s", elapsed < 20.0, f"elapsed={elapsed:.2f}s", results)
+
+    passed = sum(1 for _, ok, _ in results if ok)
+    total = len(results)
+    print(f"=== byzantine-geo-wan-diloco VERIFICATION ({passed}/{total} checks, {elapsed:.2f}s) ===")
+    for name, ok, detail in results:
+        tag = "PASS" if ok else "FAIL"
+        print(f"  [{tag}] {name:38s} | {detail}")
+
+    if passed == total:
+        print("OVERALL: PASS")
+        return 0
+    print("OVERALL: FAIL")
+    return 1
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(main())

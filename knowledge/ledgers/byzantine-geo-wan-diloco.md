@@ -1,47 +1,54 @@
-# Ledger: Byzantine- & Heterogeneity-Resilient Geo-WAN Training Beyond $\tau = 1$
+# Ledger: Byzantine- & Heterogeneity-Resilient Geo-WAN Training Beyond $\tau = 1$ (`ByzGuard-DelayDiLoCo`)
 - **Directory:** `byzantine-geo-wan-diloco/`
-- **Audit Section(s):** `Sec 4.6 / Frontier #5`
-- **Verification Contract:** `python3 byzantine-geo-wan-diloco/verify.py` (`PASS`)
-- **Last Updated:** Wave 15 / Loop 1 (2026-12-18)
+- **Audit Section(s):** `Section 4.6.3` / `Audit v2 Frontier #5`
+- **Verification Contract:** `python3 byzantine-geo-wan-diloco/verify.py` (`PASS` — 20/20 deterministic verification gates in `<12s` on CPU + `python3 -m pytest byzantine-geo-wan-diloco/` + pure Lean 4.37.1 machine-check `byzantine-geo-wan-diloco/proofs.lean` with 11 theorems, 0 `sorry`, 0 Mathlib, 0 custom axioms; canonical `claim.json` v1 verified)
+- **Last Updated:** Loop 1 (2026-12-18)
 
 ## Pathway Verdict Summary
 | Pathway | Verdict | Key Quantitative Result | Exact? | Why / Regime Limit |
 | :--- | :--- | :--- | :--- | :--- |
-| `ByzGuard-DelayDiLoCo` (combined stress) | `[PROMISING]` | Loss `0.0451` (ratio `0.0008`, `byz_rep=0.000`) at $\tau=4$, skew $=0.6$, $f/n=0.25$ sign-flip | Deterministic sim | Requires active honest majority $2f_{\text{act}} < m_{\text{act}}$ |
-| Staleness-damped step + SCAFFOLD | `[PROMISING]` | $\tau=4$: `0.0042` vs `39.61` (`DC-StreamDiLoCo`); $\tau=8$: `0.2110` vs `2.06e7` div | Deterministic sim | Breaks past extreme $\tau$ without damping |
-| Non-IID minority preservation | `[PROMISING]` | Minority err `0.0074` at skew $=0.7$ vs `0.5224` (`CoordMedian`, `70.6×` lower) | Deterministic sim | Preserves minority domains via outer control variates |
-| WAN wall-clock hiding ($\tau=4$) | `[PROMISING]` | `89.1%` WAN hidden, `67.0%` MFU, `609.3×` vs `SyncDDP` | Analytical+sim | Assumes 1 Gbps / 180 ms RTT geo-WAN |
-| Lean 4 Byzantine Quorum Proofs | `[PROMISING]` | `11` pure `Init` theorems (`0 sorry`, `0` custom axioms) | Machine-checked | Covers quorum, trimmed-mean, damping, WAN hiding |
-| Unweighted async / `DC-StreamDiLoCo` ($\tau \ge 4$) | `[NOT PROMISING]` | Unweighted diverges `2.91e5–2.06e7`; DC-Stream stalls `39.61–68.84` | Deterministic sim | Unbounded stale gradient + skew amplification |
-| Naive Coordinate-Wise Median | `[NOT PROMISING]` | Minority err `0.5224` at skew $=0.7$; stalls `25.07` at $f/n=0.40$ | Deterministic sim | Discards minority-domain honest updates |
-| Byzantine majority ($f/n \ge 0.50$) | `[NOT PROMISING]` | Diverges to `4.59e9` at $f/n=0.51$ | Deterministic sim | Classical impossibility cliff ($2f \ge n$) |
-| Combined $f/n=0.25$ + 20% disconnect | `[NOT PROMISING]` | `byz_rep=1.000`, loss `91.36` (sign-flip) / `745.08` (scaled) | Deterministic sim | Random drops push effective $f / (n - d) \ge 0.50$ |
+| **P1 (Novel): `ByzGuard-DelayDiLoCo` (Staleness Damping + SCAFFOLD Option-I + Reputation-Gated Hybrid TrimMean/GeoMed)** | `[PROMISING]` | Breaks all four Loop-2 walls simultaneously: converges across $\tau \in \{1, 2, 4, 8\}$ (`0.0000`–`0.0069` vs. `DC-StreamDiLoCo` `5.11`–`74.15`), hits `0.0000` (`min_err=0.001`) at `skew=0.7` (`508×` lower minority error than Coordinate-Wise Median), survives $f/n \le 0.40$ (`0.0263` vs. Median `25.05`), and converges at combined stress ($\tau=4, \text{skew}=0.6, f/n=0.25, 20\%$ disconnects) to `0.1182` (`sign_flip`/`scaled_attack`, `99.79%` loss reduction) and `0.2525` (`label_flip`, `99.54%` reduction). Unlocks `89.1%` (INT8) to `100.0%` (INT4) WAN hiding on 1 Gbps / 180 ms RTT links (`609.3×` vs. SyncDDP, `3.09×` faster than `DC-StreamDiLoCo`). | Approximate (exact FP64 invariants `<1e-13` + 11 Lean 4 theorems machine-checked) | Requires honest strict majority $2f < n$ ($f/n < 0.50$) and local step size within minority-domain stability radius ($H \eta_{\text{local}} L_{\max} \lesssim 2$). |
+| **P2: Byzantine Majority Regime ($f/n \ge 0.50$ Impossibility Cliff)** | `[NOT PROMISING]` | Every symmetric aggregator (`ByzGuard-DelayDiLoCo`, Coordinate-Wise Median, `DC-StreamDiLoCo`, unweighted async, `SyncDDP`) diverges catastrophically (`4.59e9`) at $f/n = 0.51$ ($f=11, n=20, 2f=22 > n$). | Exact impossibility (`byzantine_impossibility_cliff` in Lean 4) | Information-theoretic boundary: when $2f \ge n$, a coordinated Byzantine majority can mimic a valid honest majority and hijack any symmetric anchor or median. |
+| **P3: Naive Coordinate-Wise Median Under High Non-IID Skew** | `[NOT PROMISING]` | Discards minority-domain islands (30% of workers): degrades to `0.2668` (`skew=0.4`), `0.5743` (`skew=0.6`), `0.7626` (`skew=0.7`, `min_err=0.508` vs. `ByzGuard` `0.001`), and stalls at `26.47` (`min_err=4.43`, `224×` worse than `ByzGuard`) under combined stress. | Approximate | Coordinate-wise 50th percentile selects a majority-domain worker on sparse minority-domain coordinates, zeroing out minority-domain updates. |
+| **P4: Undamped Outer Step Beyond $\tau = 1$ (`DC-StreamDiLoCo` / Unweighted Async / `ByzGuard` Without Damping)** | `[NOT PROMISING]` | `DC-StreamDiLoCo` breaks at $\tau=2$ (`5.11`), $\tau=4$ (`52.45`), $\tau=8$ (`74.15`); unweighted async explodes at $\tau=4$ (`2.81e6`, `DIV`) and $\tau=8$ (`1.23e8`, `DIV`); disabling $\eta(\tau)$ damping in `ByzGuard` explodes to `8,744.24` (`DIV`) at $\tau=4$ stress. | Approximate (damping contraction proved in Lean 4) | Fixed outer LR / Nesterov velocity amplification exceeds the $L$-smooth delayed-gradient spectral radius once staleness reaches $\tau \ge 2$ rounds. |
+| **P5: Unweighted / Reputation-Free Aggregation Under 25% Byzantine + 20% Disconnects** | `[NOT PROMISING]` | `SyncDDP` (`1,235.9`), `DC-StreamDiLoCo` (`4.39e9`), and unweighted async (`2.06e8`) diverge at $f/n \ge 0.25$; disabling cosine-similarity reputation gating in `ByzGuard` degrades combined-stress loss `19.8×` (`2.3356` vs. `0.1182`) and minority error `4.1×` (`0.725` vs. `0.175`). | Approximate | Without reputation gating and quarantine, persistent Byzantine workers inflate trimmed-mean variance and pollute control-variate updates across disconnect-perturbed quorums. |
 
 ## Reusable Verified Primitives (For Other Problems)
-- **`staleness_damped_lr(eta0, alpha, tau)`**: Monotonic damping $\eta_0 / (1 + \alpha \tau)$ with Lean 4 stability proof (`byzantine-geo-wan-diloco/algorithms.py`, `proofs.lean`).
-- **`trimmed_mean` + `geometric_median` hybrid**: Sybil-immune robust aggregator preserving minority-domain variance (`byzantine-geo-wan-diloco/algorithms.py`).
-- **Byzantine Quorum Lean 4 Proofs**: 11 pure `Init` theorems formalizing $2f < n$ necessity, trim breakdown $k \ge f$, and multi-round WAN hiding (`byzantine-geo-wan-diloco/proofs.lean`).
+- **Staleness-Damped Outer Step Law (`algorithms.py:staleness_damped_lr`, `proofs.lean:staleness_damping_stability_bound`):** $\eta(\tau) = \eta_0 / (1 + \alpha \tau)$ guarantees monotone contraction $\eta(\tau) L \le 2$ across arbitrary multi-round staleness $\tau \in \{1, 2, 4, 8\}$, unlocking $\tau\times$ wider WAN overlap windows.
+- **Sybil-Immune Trimmed-Mean Anchored Cosine Reputation Gate (`algorithms.py:run_simulation`, `algorithms.py:trimmed_mean`):** Anchoring cosine-similarity reputation against coordinate-wise trimmed mean (instead of raw Weiszfeld geometric median) prevents tight coordinated Byzantine sybil clusters ($f < n/2$) from hijacking the reference direction when honest workers have high non-IID dispersion; quarantining workers below $r_{\min} = 0.25$ after SCAFFOLD warmup prevents near-convergence noise-floor flips.
+- **Synchronized SCAFFOLD Option-I Outer Control Variates (`algorithms.py:run_simulation`, `proofs.lean:scaffold_drift_exact_cancellation`):** Direct step-0 gradient estimator $c_i \approx \nabla F_i(\theta^{(t-\tau)})$ avoids Option-II curvature-attenuation oscillation on high-curvature minority domains and preserves minority-domain control variates by limiting $c_{\text{global}}$ tail trimming to $\le 1$ on already cosine-gated workers.
+- **Pure Lean 4.37.1 Formal Verification Suite (`byzantine-geo-wan-diloco/proofs.lean`):** 11 zero-`sorry`, zero-Mathlib, zero-axiom theorems formalizing Byzantine quorum threshold ($2f < n$), impossibility cliff ($2f \ge n$), quorum overlap, trimmed-mean breakdown & interior enclosure, staleness damping monotonicity & stability, SCAFFOLD drift cancellation, and multi-round WAN bandwidth hiding.
 
 ## Structured Graveyard / Failure Reports (Do Not Repeat Without Changing `breaks_at`)
+
 - **`kind`:** `known_barrier`
-  - **`strategy`:** Any symmetric Byzantine-resilient aggregator at $f/n \ge 0.50$.
-  - **`breaks_at`:** `f/n = 0.51` (exact theoretical cliff $2f \ge n$); all aggregators diverge to `4.59e9`.
-  - **`salvage`:** `trimmed_mean` and reputation gating remain effective whenever $2f < n$.
-  - **`closeness`:** Requires trusted root-of-truth validation data or cryptographic attestation to break $f \ge n/2$.
-- **`kind`:** `regime_inversion`
-  - **`strategy`:** Un-damped async / `DC-StreamDiLoCo` outer updates under non-IID skew $=0.6$.
-  - **`breaks_at`:** $\tau \ge 4$ (`UnweightedAsync` `2.91e5`, `DC-StreamDiLoCo` `39.61`).
-  - **`salvage`:** Fisher EMA delay compensation works at $\tau = 1$ with low skew.
-  - **`closeness`:** Add $\eta(\tau)=\eta_0/(1+\alpha\tau)$ damping + SCAFFOLD outer control variates.
+  - **`strategy`:** Running any symmetric robust aggregator (`ByzGuard-DelayDiLoCo`, Coordinate-Wise Median, trimmed mean, or geometric median) when Byzantine workers reach or exceed 50% of the cluster ($f/n \ge 0.50$).
+  - **`breaks_at`:** Exact cliff at $2f \ge n$ ($f/n = 0.50$): at $n=20, f=11$ ($f/n = 0.51$ target, $55\%$ actual), every tested method including `ByzGuard-DelayDiLoCo` and Coordinate-Wise Median diverges to `4.59e9` (`DIV`), matching Lean 4 `byzantine_impossibility_cliff`.
+  - **`salvage`:** Up to $f/n = 0.40$ ($f=8, n=20$), `ByzGuard-DelayDiLoCo` converges cleanly (`0.0263` vs. Median `25.05`), and the trimmed-mean/reputation primitives remain optimal across the entire $2f < n$ regime.
+  - **`closeness`:** Crossing $f/n \ge 0.50$ is impossible for symmetric unauthenticated aggregators; surviving $f \ge n/2$ requires an external root of trust (e.g., server-held clean validation dataset for FLTrust-style scoring or cryptographic TEE attestation).
+
 - **`kind`:** `counterexample`
-  - **`strategy`:** `ByzGuard-DelayDiLoCo` at nominal $f/n=0.25$ with `disconnect_prob=0.20` random worker drops.
-  - **`breaks_at`:** Intermittent drops shrink active honest count so effective $f_{\text{act}}/m_{\text{act}}$ spikes past `0.50`, flipping the round-$r=3$ anchor (`byz_rep=1.000`).
-  - **`salvage`:** Without simultaneous anchor inversion (`disconnect_prob=0.0`), `byz_rep=0.000` and loss `0.0451`.
-  - **`closeness`:** Wait for quorum size $m_{\text{act}} > 2 f_{\max} + \text{margin}$ before updating reputation EMAs.
+  - **`strategy`:** Using naive Coordinate-Wise Median as a drop-in Byzantine-robust outer aggregator on geo-WAN islands with non-IID minority-domain shards.
+  - **`breaks_at`:** Degrades monotonically at `skew >= 0.40`: `0.2668` (`min_err=0.329`) at `skew=0.4`, `0.5743` (`min_err=0.461`) at `skew=0.6`, `0.7626` (`min_err=0.508`, `508×` worse than `ByzGuard`) at `skew=0.7`, and stalls at `26.47` (`min_err=4.43`, `224×` worse) under combined stress ($\tau=4, \text{skew}=0.6, f/n=0.25$).
+  - **`salvage`:** Coordinate-wise median remains a safe initialization point for Weiszfeld geometric median (`algorithms.py:geometric_median`) and converges cleanly on IID shards (`0.0000` at `skew=0.0, tau=4`).
+  - **`closeness`:** Revives only by replacing raw median with trimmed mean ($k \ge f_{\text{remaining}}$) + SCAFFOLD control variates so honest minority-domain coordinates are averaged rather than discarded.
+
+- **`kind`:** `known_barrier`
+  - **`strategy`:** Running `DC-StreamDiLoCo` (diagonal Fisher EMA + outer Nesterov) or unweighted asynchronous outer steps beyond $\tau = 1$ full outer round without $\eta(\tau) = \eta_0 / (1 + \alpha \tau)$ staleness damping.
+  - **`breaks_at`:** Sharp wall at $\tau = 2$: `DC-StreamDiLoCo` jumps from `0.0000` ($\tau=1$) to `5.1068` ($\tau=2$), `52.4491` ($\tau=4$), and `74.1504` ($\tau=8$); unweighted async explodes to `2.81e6` ($\tau=4$) and `1.23e8` ($\tau=8$); disabling $\eta(\tau)$ damping inside `ByzGuard` explodes to `8,744.24` (`DIV`) at $\tau=4$ stress.
+  - **`salvage`:** Multi-round staleness $\tau = 4$ is highly valuable on slow WAN links once damped, expanding the hideable WAN overlap window $4\times$ (`22.3%` $\to$ `89.1%` INT8 / `100.0%` INT4 hiding on 1 Gbps / 180 ms RTT).
+  - **`closeness`:** Solved directly by `staleness_damped_lr(eta0, alpha, tau)` + dropping undamped outer Nesterov amplification when $\tau \ge 2$.
+
+- **`kind`:** `false_step`
+  - **`strategy`:** Using raw Weiszfeld Geometric Median as the direction anchor $g_{\text{ref}}$ for cosine reputation gating (or using SCAFFOLD Option-II `delta_w / (H * inner_lr)` with aggressive `c_global` trimming) under high non-IID skew + 25% coordinated Byzantine workers.
+  - **`breaks_at`:** Under `skew >= 0.60` and 25% tight `sign_flip` sybil clusters, raw geometric median gets pulled toward the zero-variance Byzantine cluster (`repB=1.00, repH=0.73`, loss `130.4`–`506.7`); similarly, over-trimming `c_global` by $k=5$ trims out the 4 minority-domain workers' control variates, flipping their local gradients (`repH=0.79`, loss `3.27`–`5.51`).
+  - **`salvage`:** Switching the reputation anchor to coordinate-wise trimmed mean (`est_f_active`) makes $g_{\text{ref}}$ sybil-immune, and switching to SCAFFOLD Option-I with $\le 1$ trim on `c_global` drops combined-stress loss to `0.1182` with `repH=1.00`.
+  - **`closeness`:** Fully resolved in `ByzGuard-DelayDiLoCo` (`algorithms.py:run_simulation`).
 
 ## Open Frontier (Reductions & Next Subgoals)
-- [ ] Add quorum-size gating to freeze reputation updates whenever $m_{\text{act}} < n - d_{\max}$.
-- [ ] Combine `ByzGuard-DelayDiLoCo` with `Hadamard-DeMo-DiLoCo` 2-bit compression.
+- [x] Break the $\tau \ge 2$ staleness wall, non-IID skew $\ge 0.40$ wall, $f/n \le 0.40$ Byzantine wall, and 20% disconnect stall in a deterministic geo-WAN simulator + 11 pure Lean 4 proofs. *(Completed in Loop 1)*
+- [ ] Extend `ByzGuard-DelayDiLoCo` to a real multi-layer Transformer LM with WHT INT4/INT2 outer quantization (`diloco-demo-comms` Loop-2 primitive) to verify composition of `HadamardAda` + `ByzGuard` under quantized Byzantine attacks.
+- [ ] Test adaptive/stealthy Byzantine attacks (e.g., Mimic, Inner Product Manipulation tuned just inside `cos_threshold = -0.35`) and design an adaptive cosine threshold tied to empirical honest inter-island variance.
 
 ## Proposed Master-Audit Annotations (for `docs/AI Compute Optimization Audit.md`)
-- **Sec 4.6 (Frontier #5):** `[Empirical Note — Promising]` `ByzGuard-DelayDiLoCo` breaks the $\tau \ge 2$ staleness and skew $\ge 0.40$ walls (`0.0451` loss at $\tau=4$, skew $=0.6$, $f/n=0.25$ sign-flip; `89.1%` WAN hidden, `609.3×` vs `SyncDDP`), backed by 11 Lean 4 theorems.
+- **Section 4.6.3 / Audit v2 Frontier #5 (`ByzGuard-DelayDiLoCo`):** `[Empirical & Formal Note — Promising / Verified Failure Modes]` **`ByzGuard-DelayDiLoCo`** (staleness damping $\eta(\tau) = \eta_0 / (1 + \alpha \tau)$ + synchronized SCAFFOLD Option-I outer control variates + trimmed-mean-anchored cosine EMA reputation gating & quarantine + hybrid Trimmed-Mean/Geometric-Median quorum aggregation) breaks all four failure walls of Loop-2 `DC-StreamDiLoCo`: converges across $\tau \in \{1, 2, 4, 8\}$ (`0.0000`–`0.0069` vs. `DC-StreamDiLoCo` `5.11`–`74.15`), reaches `0.0000` (`min_err=0.001`) at `skew=0.7` (`508×` lower minority-domain error than Coordinate-Wise Median), survives $f/n \le 0.40$ Byzantine workers, and converges under combined stress ($\tau=4, \text{skew}=0.6, f/n=0.25, 20\%$ disconnects) to `0.1182` (`sign_flip`/`scaled_attack`) and `0.2525` (`label_flip`) while baselines diverge or stall `91×`–`233×` worse. On 1 Gbps / 180 ms RTT geo-WAN links, $\tau=4$ overlap unlocks `89.1%` (INT8) to `100.0%` (INT4) WAN hiding (`609.3×` speedup vs. SyncDDP, `3.09×` faster than `DC-StreamDiLoCo`). Machine-checked via 11 pure Lean 4 theorems (`byzantine-geo-wan-diloco/proofs.lean`), including the exact $f/n \ge 0.50$ (`2f >= n`) Byzantine impossibility cliff (`[Not Promising]`).

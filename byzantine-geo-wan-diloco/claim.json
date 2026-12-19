@@ -1,51 +1,68 @@
 {
   "schema_version": "1.0",
   "lab": "byzantine-geo-wan-diloco",
-  "audit_section": "Sec 4.6 / Frontier #5",
+  "problem_slug": "byzantine-geo-wan-diloco",
+  "audit_section": "Sec 4.6.3 / Audit v2 Frontier #5",
+  "status": "VERIFIED",
+  "date": "2026-12-18",
   "verify_command": "python3 byzantine-geo-wan-diloco/verify.py",
-  "exactness_contract": "Deterministic PRNG seed=42; loss ratio <0.01 at tau=4, skew=0.6, byz_frac=0.25; 11 machine-checked Lean 4 Init theorems (0 sorry, 0 axioms)",
+  "exactness_contract": "Exact FP64 parity (<1e-13) for zero-mean drift centering, trimmed-mean outlier rejection, and bit-exact PRNG determinism; Weiszfeld geometric median <1e-10 on symmetric clusters; 11 pure Lean 4.37.1 core theorems (0 sorry, 0 Mathlib, 0 custom axioms); approximate optimization trajectories verified by exact global excess loss F(theta)-F(theta*) and minority-domain L2 error.",
   "claims": [
     {
       "id": "C1",
-      "pathway": "ByzGuard-DelayDiLoCo (combined stress)",
+      "pathway": "ByzGuard-DelayDiLoCo: Staleness-Damped Multi-Round Overlap Beyond tau = 1",
       "verdict": "PROMISING",
-      "metric": "Final loss 0.0451 (ratio 0.0008, byz_rep=0.000, honest_rep=0.898) vs DC-StreamDiLoCo divergence and CoordMedian 29.90",
-      "regime": "N=20 workers, d=48, tau=4, non-IID skew=0.6, byz_frac=0.25 sign_flip"
+      "metric": "Converges across tau in {1, 2, 4, 8} (final excess loss 0.0000 / 0.0000 / 0.0002 / 0.0069 vs. DC-StreamDiLoCo 0.0000 / 5.1068 / 52.4491 / 74.1504 and unweighted async DIV 2.81e6 at tau=4); unlocks 89.1% (INT8) to 100.0% (INT4) WAN hiding on 1 Gbps / 180 ms RTT links (609.3x speedup vs. SyncDDP, 3.09x faster than DC-StreamDiLoCo)",
+      "regime": "n=20 geo-WAN islands, d=48, H=10, 80 outer rounds, tau in {1, 2, 4, 8}, 7B LLM 1 Gbps / 180 ms RTT analytical WAN model"
     },
     {
       "id": "C2",
-      "pathway": "Staleness-damped outer step + SCAFFOLD control variates",
+      "pathway": "ByzGuard-DelayDiLoCo: Synchronized SCAFFOLD Option-I Outer Control Variates Under High Non-IID Skew",
       "verdict": "PROMISING",
-      "metric": "tau=4 final loss 0.0042 vs DC-StreamDiLoCo 39.61 (9,431x lower); tau=8 final loss 0.2110 vs UnweightedAsync 2.06e7",
-      "regime": "N=20, skew=0.6, byz_frac=0.0, tau in {1,2,4,8}"
+      "metric": "Achieves 0.0000 excess loss and 0.001 minority-domain L2 error across skew in {0.0, 0.4, 0.6, 0.7}, beating Coordinate-Wise Median by 508x (min_err 0.001 vs. 0.508) and DC-StreamDiLoCo by 712x (min_err 0.001 vs. 0.712) at skew=0.7",
+      "regime": "n=20 islands (30% minority-domain subspace), skew in {0.0, 0.4, 0.6, 0.7}, tau=1, f=0"
     },
     {
       "id": "C3",
-      "pathway": "Non-IID minority-domain preservation",
+      "pathway": "ByzGuard-DelayDiLoCo: Combined Adversarial Stress (tau=4, Non-IID skew=0.6, 25% Byzantine, 20% Disconnects)",
       "verdict": "PROMISING",
-      "metric": "Minority-domain error 0.0074 at skew=0.7 vs CoordMedian 0.5224 (70.6x lower) and DC-StreamDiLoCo 0.9422 (127.3x lower)",
-      "regime": "N=20, tau=2, skew=0.7, byz_frac=0.0"
+      "metric": "Converges cleanly under all three attacks: sign_flip 0.1182 (99.79% loss reduction, min_err=0.18, repB=0.22, repH=1.00), scaled_attack 0.1182, label_flip 0.2525 (99.54% reduction, repB=0.22, repH=0.95); beats Coordinate-Wise Median by 91x-233x (22.97-27.57) while DC-StreamDiLoCo and unweighted async diverge (>4.6e6 to 4.39e9)",
+      "regime": "n=20 islands, tau=4, skew=0.6, f/n=0.25, 20% intermittent regional disconnects, sign_flip / scaled_attack / label_flip"
     },
     {
       "id": "C4",
-      "pathway": "WAN wall-clock hiding (tau=4)",
+      "pathway": "ByzGuard-DelayDiLoCo: Byzantine Resilience Up to f/n = 0.40",
       "verdict": "PROMISING",
-      "metric": "89.1% WAN hiding, 67.0% effective MFU, 609.3x speedup vs SyncDDP (vs DC-StreamDiLoCo 197.3x)",
-      "regime": "7B INT8, 1 Gbps WAN, 180 ms RTT, H=100, disconnect_prob=0.20"
+      "metric": "Survives up to 40% Byzantine sign-flip workers at tau=2, skew=0.4 (final loss 0.0162 at 10%, 0.1286 at 25%, 0.0263 at 40% vs. Coordinate-Wise Median 25.05 at 40% and SyncDDP/DC-StreamDiLoCo/unweighted async diverging >1.2e3 to 4.59e9 at >=25%)",
+      "regime": "n=20 islands, tau=2, skew=0.4, f/n in {0.10, 0.25, 0.40}, sign_flip"
     },
     {
-      "id": "C5",
-      "pathway": "Byzantine impossibility cliff (f/n >= 0.50)",
+      "id": "F1",
+      "pathway": "Byzantine Majority Regime (f/n >= 0.50 Impossibility Cliff)",
       "verdict": "NOT_PROMISING",
-      "metric": "At f/n=0.51 scaled_attack all aggregators diverge to ~4.59e9 (byz_rep=1.000)",
-      "regime": "N=20, tau=2, skew=0.4, f/n=0.51 scaled_attack"
+      "metric": "Every symmetric aggregator (ByzGuard-DelayDiLoCo, Coordinate-Wise Median, DC-StreamDiLoCo, unweighted async, SyncDDP) diverges catastrophically (4.59e9) at f/n=0.51 (f=11, n=20, 2f=22 > n); impossibility machine-checked in Lean 4 (`byzantine_impossibility_cliff`)",
+      "regime": "n=20, f=11 (f/n >= 0.50), coordinated sign_flip majority"
     },
     {
-      "id": "C6",
-      "pathway": "Unweighted async & DC-StreamDiLoCo at tau >= 4",
+      "id": "F2",
+      "pathway": "Naive Coordinate-Wise Median Under High Non-IID Minority-Domain Skew",
       "verdict": "NOT_PROMISING",
-      "metric": "UnweightedAsync diverges to 2.91e5 (tau=4) and 2.06e7 (tau=8); DC-StreamDiLoCo stalls at 39.61 (tau=4) and 68.84 (tau=8)",
-      "regime": "N=20, skew=0.6, byz_frac=0.0"
+      "metric": "Discards minority-domain islands (30% of workers): degrades to 0.2668 (skew=0.4), 0.5743 (skew=0.6), 0.7626 (skew=0.7, min_err=0.508 vs. ByzGuard 0.001) and stalls at 26.47 (min_err=4.43) under combined stress (224x worse than ByzGuard)",
+      "regime": "Non-IID skew >= 0.40 with 30% minority-domain workers, tau in {1, 4}"
+    },
+    {
+      "id": "F3",
+      "pathway": "Undamped Asynchronous / DC-StreamDiLoCo Outer Step Beyond tau = 1",
+      "verdict": "NOT_PROMISING",
+      "metric": "DC-StreamDiLoCo breaks at tau=2 (5.11), tau=4 (52.45), tau=8 (74.15); unweighted async explodes to 2.81e6 at tau=4; disabling staleness damping in ByzGuard explodes to 8744.24 (DIV) at tau=4 stress",
+      "regime": "tau >= 2 outer rounds without eta(tau) = eta0 / (1 + alpha * tau) staleness damping"
+    },
+    {
+      "id": "F4",
+      "pathway": "Unweighted / Reputation-Free Aggregation Under 25% Byzantine + 20% Disconnects",
+      "verdict": "NOT_PROMISING",
+      "metric": "SyncDDP (1235.9), DC-StreamDiLoCo (4.39e9), and unweighted async (2.06e8) diverge catastrophically at f/n >= 0.25; removing cosine reputation gating from ByzGuard degrades combined-stress loss 19.8x (2.3356 vs. 0.1182) and minority error 4.1x (0.725 vs. 0.175)",
+      "regime": "f/n >= 0.25 Byzantine workers, tau=4, skew=0.6, 20% regional disconnects"
     }
   ]
 }
