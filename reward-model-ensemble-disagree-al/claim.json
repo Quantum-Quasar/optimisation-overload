@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "lab": "reward-model-ensemble-disagree-al",
+  "audit_section": "Wave 55 — Active-Learning Preference Query Selection via Reward-Model Ensemble Epistemic Disagreement",
+  "verify_command": "python3 reward-model-ensemble-disagree-al/verify.py",
+  "exactness_contract": "Exact deterministic FP64 K=5 randomized-prior Bradley-Terry ensemble active learning over N=1800 preference pairs (d=16, B=12, seed=42) with damped Newton convergence; 9 theorems machine-checked in pure Lean 4.36.0 core (`reward-model-ensemble-disagree-al/proofs.lean`, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: BALD-Epistemic-AL (Ensemble Mutual Information Epistemic Disagreement)",
+      "verdict": "PROMISING",
+      "metric": "Reaches 90% preference accuracy in 112 labels (4.54x fewer labels than F1's 508) with 0.0% aleatoric noise waste in the first 120 queries and 91.10% accuracy at 120 labels",
+      "regime": "N=1800 mixed preference pool (67% easy, 15% aleatoric ties, 120 clone-cluster pairs, informative boundary), K=5 ensemble, B=12"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: Diverse-BALD-DPP-AL (Epistemic Disagreement + Orthogonal Batch Diversity)",
+      "verdict": "PROMISING",
+      "metric": "Reaches 90% preference accuracy in 88 labels (5.77x labeling compute reduction vs F1's 508), achieves 95.60% accuracy at 120 labels (+25.1 pp vs F1), 0.0% aleatoric waste, and cuts batch redundancy to 0.434 (-30.8% vs F3)",
+      "regime": "Batch active learning (B=12) on realistic pools with near-duplicate prompt/response clusters and 15% aleatoric noise"
+    },
+    {
+      "id": "F1",
+      "pathway": "Falsified Dead End: Uniform-Random-Labeling (Passive Sampling)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Requires 508 labels to reach 90% accuracy (5.77x higher labeling compute than Algo 2) and stalls at 70.50% accuracy at 120 labels",
+      "regime": "Heavy-tail RLHF preference pools dominated by easy/redundant pairs"
+    },
+    {
+      "id": "F2",
+      "pathway": "Falsified Dead End: Aleatoric-Entropy-Trap (Total Predictive Entropy H(p_bar))",
+      "verdict": "NOT_PROMISING",
+      "metric": "Wastes 87.0% of its first 120 queries on irreducible aleatoric tie-noise pairs, stalling at 66.70% accuracy at 120 labels (worse than random) and requiring 376 labels for 90%",
+      "regime": "Preference pools containing ambiguous/noisy ties where p_k ~ 0.5 across all ensemble members"
+    },
+    {
+      "id": "F3",
+      "pathway": "Falsified Dead End: Greedy-Var-NoDiv-ClusterTrap (Top-B Variance Without Diversity)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Suffers high batch redundancy (0.627 mean max |cos| vs Algo 2's 0.434) from selecting near-duplicate clones, requiring 100 labels vs Algo 2's 88",
+      "regime": "Batch size B=12 with near-duplicate high-uncertainty prompt clusters"
+    }
+  ],
+  "verified_metrics": {
+    "target_acc": 0.9,
+    "algo1_labels_to_target": 112,
+    "algo1_reduction_vs_f1_x": 4.54,
+    "algo1_acc_at_120": 0.911,
+    "algo1_aleatoric_frac_120": 0.0,
+    "algo2_labels_to_target": 88,
+    "algo2_reduction_vs_f1_x": 5.77,
+    "algo2_acc_at_120": 0.956,
+    "algo2_aleatoric_frac_120": 0.0,
+    "algo2_batch_redundancy_120": 0.434,
+    "f1_labels_to_target": 508,
+    "f1_acc_at_120": 0.705,
+    "f2_labels_to_target": 376,
+    "f2_acc_at_120": 0.667,
+    "f2_aleatoric_frac_120": 0.8704,
+    "f3_labels_to_target": 100,
+    "f3_batch_redundancy_120": 0.627,
+    "lean4_theorems_proved": 9,
+    "lean4_sorry_count": 0
+  }
+}
