@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0",
+  "lab": "multi-tenant-lora-batched-sgmv",
+  "audit_section": "Sec 4.6 + Sec 4.2 (Wave 28)",
+  "verify_command": "python3 multi-tenant-lora-batched-sgmv/verify.py",
+  "exactness_contract": "Exact FP64 algebraic parity vs per-request merged-weight LoRA execution (max abs err = 7.105e-15 normal, 4.619e-14 under +/-12-sigma outliers; 0 padding waste); 10 core theorems machine-checked in pure Lean 4.36.0 core (proofs.lean, Init only, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `Tiered-SGMV-PrefixCoalesce` (Zero-Padding Heterogeneous-Rank SGMV/BGMV + Exact Prefix-Aware Coalescing)",
+      "verdict": "PROMISING",
+      "metric": "Achieves 7.105e-15 FP64 max abs err vs merged reference (4.619e-14 under +/-12-sigma outliers), 1.00x (0%) rank padding waste, 1.36x prefix coalescing on mixed batches, and 3.47x LoRA FLOP reduction vs Uniform-Pad64-BGMV",
+      "regime": "Heterogeneous ranks r in {4, 8, 16, 32, 64}, shared prefix batches across multi-tenant LoRA adapters"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `DualTier-CSF-DRF` (Coupled SRAM/L2 + HBM Utility-Density Pinning + Deficit-Bounded Tail-SLO Fair Scheduler)",
+      "verdict": "PROMISING",
+      "metric": "H100-Operating (285 rps, SLO=150ms): 69,372.9 tok/s (+10.9% vs S-LoRA 62,580.5), 3.52x lower p99 TTFT (209.3ms vs 737.6ms), 93.3% vs 10.4% SLO attainment, Jain=0.998; H100-Overload (320 rps, SLO=450ms): 76,371.0 tok/s (+21.8% vs S-LoRA), 2.37x lower p99 TTFT (546.1ms vs 1293.5ms), 13.78x lower cold-tenant p99 TTFT vs Greedy-SRAM-NoFairness (169.6ms vs 2337.2ms); B200-Operating (540 rps, SLO=100ms): 132,455.0 tok/s (+12.6% vs S-LoRA), 3.76x lower p99 TTFT (115.6ms vs 434.2ms), 97.0% vs 30.2% SLO attainment",
+      "regime": "H100-SXM5 (32MB SRAM / 1GB HBM pool, A=260, Zipf s=1.20) & B200-SXM (64MB SRAM / 2GB HBM pool, A=480, Zipf s=1.20)"
+    },
+    {
+      "id": "C3",
+      "pathway": "Falsified Dead End 1: `Uniform-Pad64-BGMV` (Uniform r_max=64 Padding for Heterogeneous-Rank LoRA)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Wastes 5.45x (H100) to 5.78x (B200) LoRA rank-token FLOPs/HBM traffic (up to 16.0x on r=4 adapters), collapsing H100-Operating SLO attainment to 10.6% (p99=773.3ms vs 209.3ms) and B200-Operating SLO attainment to 29.1% (p99=445.0ms vs 115.6ms)",
+      "regime": "Heterogeneous adapter rank distributions r in {4, 8, 16, 32, 64}"
+    },
+    {
+      "id": "C4",
+      "pathway": "Falsified Dead End 2: `Greedy-SRAM-NoFairness` (Unbounded Affinity / SRAM-Priority Batching Without Tail-SLO Slack Guard)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Under H100-Overload (320 rps), starves cold/high-rank tenants: p99 TTFT explodes 2.81x to 1533.9ms (vs 546.1ms DualTier-CSF-DRF), cold-tenant p99 TTFT explodes 13.78x to 2337.2ms (vs 169.6ms), and Jain fairness drops from 0.974 to 0.843",
+      "regime": "Saturated / bursty multi-tenant serving with skewed Zipf popularity (s=1.20) and heterogeneous ranks"
+    },
+    {
+      "id": "C5",
+      "pathway": "Falsified Dead End 3: `Static-HBM-LRU-NoSRAM` (HBM LRU Eviction Without SRAM/HBM Utility Pinning)",
+      "verdict": "NOT_PROMISING",
+      "metric": "Collapses to 0.0% HBM hit rate on cyclic working set W = C + 1 = 17 (C=16) vs 94.12% hit rate (17.0x fewer PCIe swaps) for DualTier-CSF-DRF; loses +14 to +17 pp HBM+SRAM hit rate on Zipf workloads",
+      "regime": "Cyclic or active working sets exceeding HBM adapter pool capacity C"
+    }
+  ],
+  "verified_metrics": {
+    "fp64_parity_normal_max_err": 7.105e-15,
+    "fp64_parity_12sigma_max_err": 4.619e-14,
+    "h100_op_dualtier_tok_s": 69372.9,
+    "h100_op_slora_tok_s": 62580.5,
+    "h100_op_dualtier_p99_ms": 209.3,
+    "h100_op_slora_p99_ms": 737.6,
+    "h100_op_dualtier_slo_pct": 93.3,
+    "h100_op_slora_slo_pct": 10.4,
+    "h100_ov_dualtier_tok_s": 76371.0,
+    "h100_ov_slora_tok_s": 62714.8,
+    "h100_ov_dualtier_cold_p99_ms": 169.6,
+    "h100_ov_greedy_cold_p99_ms": 2337.2,
+    "h100_ov_dualtier_jain": 0.974,
+    "h100_ov_greedy_jain": 0.843,
+    "b200_op_dualtier_tok_s": 132455.0,
+    "b200_op_slora_tok_s": 117680.7,
+    "b200_op_dualtier_p99_ms": 115.6,
+    "b200_op_slora_p99_ms": 434.2,
+    "b200_op_dualtier_slo_pct": 97.0,
+    "b200_op_slora_slo_pct": 30.2,
+    "pad64_h100_waste_factor": 5.45,
+    "pad64_b200_waste_factor": 5.78,
+    "cyclic_lru_hit_rate": 0.0,
+    "cyclic_pinned_hit_rate": 0.9412,
+    "cyclic_swap_reduction": 17.0,
+    "lean4_theorems": 10
+  }
+}
