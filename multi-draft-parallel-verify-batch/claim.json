@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "lab": "multi-draft-parallel-verify-batch",
+  "audit_section": "Sec 6.2 (Wave 54 — Batched Heterogeneous-Draft Speculative Verification)",
+  "verify_command": "python3 multi-draft-parallel-verify-batch/verify.py",
+  "exactness_contract": "Exact lossless Leviathan-Chen rejection sampling (TVD = 5.6e-17, machine zero vs exact target distribution), exact per-session token conservation, and 9 theorems machine-checked in pure Lean 4.36.0 core (proofs.lean, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Dynamic-MarginalYield-Waterfill",
+      "verdict": "PROMISING",
+      "metric": "Achieves 3,479.9 tok/s (2.07x over NoSpec AR at 1,679.7 tok/s, 2.45x over Serialized at 1,421.5 tok/s, +14.0% over Uniform-MaxK at 3,053.0 tok/s) while cutting wasted verify tokens from 61.4% to 37.8% with TVD=5.6e-17",
+      "regime": "B=24 heterogeneous sessions (8 code/JSON a=0.88, 8 QA a=0.62, 8 creative a=0.25), shared target M_ridge=160, t_weight=14 ms, seed 42"
+    },
+    {
+      "id": "C2",
+      "pathway": "Ragged-HeteroK-RidgePacked-Verify",
+      "verdict": "PROMISING",
+      "metric": "Achieves 3,437.1 tok/s (2.05x over NoSpec AR, +12.6% over Uniform-MaxK), lowest speculative step latency (19.75 ms), and lowest speculative waste ratio (34.7%)",
+      "regime": "B=24 heterogeneous sessions, acceptance-calibrated k_i in {6,3,1} ragged-packed (104 <= 160 tokens), seed 42"
+    },
+    {
+      "id": "C3",
+      "pathway": "Uniform-MaxK-Padded-Verify",
+      "verdict": "NOT_PROMISING",
+      "metric": "Overflows Tensor Core ridge (192 > 160 tokens), wastes 61.4% of verified tokens on low-alpha sessions, and drops throughput to 3,053.0 tok/s (24.27 ms/step)",
+      "regime": "Uniform K=7 across all 24 heterogeneous sessions"
+    },
+    {
+      "id": "C4",
+      "pathway": "Serialized-PerClass-Verify",
+      "verdict": "NOT_PROMISING",
+      "metric": "Collapses to 1,421.5 tok/s (15.4% SLOWER than non-speculative AR decode) due to 3x HBM weight-load latency (47.75 ms/step)",
+      "regime": "3 separate target forward passes per step (one per heterogeneity class)"
+    },
+    {
+      "id": "C5",
+      "pathway": "NoSpec-Autoregressive-Batch",
+      "verdict": "NOT_PROMISING",
+      "metric": "Stuck at 1,679.7 tok/s (24.00 tok/step, 2.07x slower than Waterfill) because 24 tokens leave 85% of Tensor Core ridge idle",
+      "regime": "K=0 standard autoregressive decoding at batch size 24"
+    }
+  ]
+}
