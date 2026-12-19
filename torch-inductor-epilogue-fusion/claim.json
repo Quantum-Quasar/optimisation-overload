@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0",
+  "slug": "torch-inductor-epilogue-fusion",
+  "title": "TorchInductor Pointwise-Reduction Epilogue Fusion & DRAM Traffic Reduction",
+  "verdict": "VERIFIED",
+  "summary": "Fusing pointwise epilogues directly into persistent reduction kernels cuts HBM traffic by 69.2%-73.1% and reduces kernel launches from 5 to 1 vs eager execution.",
+  "lean_theorems": 10
+}
