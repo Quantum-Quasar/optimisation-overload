@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "lab": "systolic-array-ws-os-dataflow-dp",
+  "audit_section": "Wave 61 — Exact DP Selection of WS/OS/RS Systolic Array Dataflows",
+  "verify_command": "python3 systolic-array-ws-os-dataflow-dp/verify.py",
+  "exactness_contract": "Exact FP64 GEMM parity across WS, OS, and RS execution engines (<1e-13 max abs error); exact 0.0 optimality gap vs exhaustive 3^L brute-force search; 10 theorems machine-checked in pure Lean 4.36.0 core (Init only, 0 Mathlib, 0 sorry, 0 custom axioms).",
+  "claims": [
+    {
+      "id": "C1",
+      "pathway": "Novel Algorithm 1: `Exact-Viterbi-Dataflow-DP`",
+      "verdict": "PROMISING",
+      "metric": "Achieves exact 0.0 optimality gap vs exhaustive 3^L search in O(9L) time, dominating Fixed-WS, Fixed-OS, and transition-blind Greedy with <1e-13 FP64 GEMM parity.",
+      "regime": "128x128 systolic array with 4 MB SRAM executing mixed prefill/decode/MoE layer graphs"
+    },
+    {
+      "id": "C2",
+      "pathway": "Novel Algorithm 2: `Tile-CoOpt-Dataflow-DP`",
+      "verdict": "PROMISING",
+      "metric": "Jointly optimizes (dataflow, SRAM tile size) inside exact DP, beating Alg 1 by >=1.15x, D1 (Fixed-WS) by >=1.25x, D2 (Fixed-OS) by >=1.50x, and D3 (Greedy) by >=1.15x.",
+      "regime": "128x128 systolic array with double-buffered SRAM tiles in {64, 128, 256}"
+    },
+    {
+      "id": "C3",
+      "pathway": "Pure Lean 4.36.0 Core Proof Suite (`proofs.lean`: 10 Theorems)",
+      "verdict": "PROMISING",
+      "metric": "10 theorems verified cleanly by /usr/bin/lean proving Bellman optimality, fixed-dataflow & tile-coopt dominance, WS/OS crossover, and >4,920x search reduction at L=12.",
+      "regime": "Exact natural arithmetic"
+    },
+    {
+      "id": "C4",
+      "pathway": "Dead End D1: `Fixed-WS-AllLayers`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Weight-loading fill overhead and psum traffic on small-batch decode layers make it >=1.25x slower than Alg 2.",
+      "regime": "Static WS systolic mapping on heterogeneous prefill+decode graphs"
+    },
+    {
+      "id": "C5",
+      "pathway": "Dead End D2: `Fixed-OS-AllLayers`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Repeated weight reloads on large-batch prefill layers make it >=1.50x slower than Alg 2.",
+      "regime": "Static OS systolic mapping on large-batch Transformer layers"
+    },
+    {
+      "id": "C6",
+      "pathway": "Dead End D3: `Greedy-PerLayer-IgnoreTransition`",
+      "verdict": "NOT_PROMISING",
+      "metric": "Ignores inter-layer tensor repacking/transpose cost T(d_{l-1}, d_l), thrashing layouts and running >=1.15x slower than Alg 2.",
+      "regime": "Per-layer greedy dataflow selection on alternating-shape graphs"
+    }
+  ]
+}
